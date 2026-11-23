@@ -1,0 +1,25 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-19
+  title: "Groups can be renamed and deleted"
+spec:
+  goal: "Owners and admins can rename a group, and owners can delete it, through the membership worker."
+  affects:
+    - default/cookpool/membership-worker
+    - default/cookpool/membership-worker-tests
+    - default/cookpool/api-edge
+    - default/cookpool/api-edge-tests
+    - default/cookpool/contracts
+    - default/cookpool/sdk
+    - apps/membership-worker/**
+    - apps/api-edge/**
+    - packages/contracts/**
+    - packages/sdk/**
+    - packages/db/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-19.TaskContract.yaml
+  doneWhen:
+    - "PATCH /v1/organizations/{org} renames a group for owners and admins; DELETE soft-deletes it for owners only, others get 403"
+    - "A deleted group leaves members' balances readable; api-edge routes both; contract, worker and edge tests pass"
+  gates: []

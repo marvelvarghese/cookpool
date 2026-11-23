@@ -22,9 +22,10 @@ The canvas is the source of truth for look and motion. This file records what th
 9. **A dish is served by a measure, and people claim any amount of it.** No "Take 1" button. Only the cook finalizes. *Why:* the owner asked for any value in the dish's own measure.
 10. **Up for grabs is a vertical list** on Home and Kitchen. *Why:* a horizontal strip was hard to use.
 11. **Bought starts with Scan the receipt.** Add by hand shows the last purchase. Each line has − amount + and a price. Then Goes to (pantry), Paid by, and How to split (by use, equally, just me).
-12. **Paid a bill is one screen.** Amount on the phone keyboard, What for, then In · Paid by · Split rows. Split opens a list of five methods (Equally, ₹, %, Shares, By use). Groceries words pick By use. *Why:* two steps and a five-way switch were too much.
-13. **Settle up works like Splitwise.** It shows the fewest payments (yours, then others'), and lets you record anyone → anyone with a swap, a custom or partial amount, UPI · Cash · Bank, and a note.
-14. **Groups and You keep every feature they have today**, redrawn. That is invite code / Copy / Share / new link, roles Owner · Admin · Can only view, Make owner or admin, the waste rule, the currency lock, leave with the last-owner block, new group, join; and on You: handle check, About, who can follow, passkeys, notifications, AI, assistants and blocked. Nothing is added that the app never had (no member removal, rename or delete).
+12. **Paid a bill is one screen.** Amount on the phone keyboard, What for, then In · Paid by · Split rows. Split opens a list of five methods (Equally, ₹, %, Shares, By use). **It always starts on Equally**; By use is a choice, never automatic. *Why:* two steps and a five-way switch were too much; the owner set Equally as the default (2026-11-23).
+13. **Settle up works like Splitwise, on trust.** Any member can record any payment between any two people. It shows yours first, then others', and supports swap, a custom or partial amount, UPI · Cash · Bank, a note, and Undo. Both people are notified. *Why:* the owner wants trust, as in Splitwise, not owner-only recording.
+14. **Groups and You keep every feature they have today**, redrawn. That is invite code / Copy / Share / new link, roles Owner · Admin · Can only view, Make owner or admin, the waste rule, the currency lock, leave with the last-owner block, new group, join; and on You: handle check, About, who can follow, passkeys, notifications, AI, assistants and blocked. The owner added three that the app never had: **Rename** (owners and admins), **Remove from group** (owners, and admins for non-owners; the person keeps their balance and can rejoin with the link), and **Delete group** (owners only; it goes for everyone, unsettled balances stay on each person's page, and it can't be undone).
+15. **Simplify debts is a per-group switch** in group settings, on by default, using the Spliteco worker's existing simplify switch. When on, Settle up shows the fewest payments ("debts simplified"); when off, it shows who owes whom directly. Owners and admins can change it.
 
 ## The alternative we turned down
 
@@ -32,4 +33,6 @@ The canvas is the source of truth for look and motion. This file records what th
 
 ## What changes in data
 
-Only the serving measure (TM-10): `dishes.serving_word` (portion, bowl, plate, piece, g) and `serving_step`. Claims stay as integer steps; `portionsHalf` is read as steps of ½ when no word is set. Splits, settle, roles and invite codes all use existing APIs.
+Two pieces. **Group rename and delete (TM-19):** the membership worker gets `PATCH` and `DELETE` on `/v1/organizations/{org}`, for owners (and admins for rename only). Delete is soft: the ledger stays readable to its people. Member removal (`DELETE …/members/{id}`) and the simplify switch already exist.
+
+**The serving measure (TM-10):** `dishes.serving_word` (portion, bowl, plate, piece, g) and `serving_step`. Claims stay as integer steps; `portionsHalf` is read as steps of ½ when no word is set. Splits, settle, roles and invite codes all use existing APIs.

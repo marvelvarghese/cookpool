@@ -33,12 +33,13 @@ One task, one PR, on `orun/TM-n-<slug>` with an `Orun-Task: TM-n` trailer. Each 
 - **Done when:** a scanned receipt lands in Flat 4B's pantry and clears the To buy lines it matched.
 
 ## TM6 — money
-- **TM-13** the one-screen bill: amount, What for (groceries words pick By use), In / Paid by / Split rows, the method list, and per-person rows for each method with a live "Owes ₹", saving only once it adds up.
-- **TM-14** settle up: fewest payments (yours, then others'), Record a different payment, From / To with swap, a custom or partial amount, UPI · Cash · Bank, a note, Undo; opened from the group balance and a person's page.
+- **TM-13** the one-screen bill: amount, What for, Equally by default, In / Paid by / Split rows, the method list, and per-person rows for each method with a live "Owes ₹", saving only once it adds up.
+- **TM-14** settle up, on trust: anyone records any payment; fewest payments when the group simplifies debts, who owes whom when it doesn't (yours, then others'), Record a different payment, From / To with swap, a custom or partial amount, UPI · Cash · Bank, a note, Undo; opened from the group balance and a person's page.
 - **Done when:** one bill per method saves, and a ₹100-of-₹220 payment leaves ₹120 owed.
 
 ## TM7 — groups and You
-- **TM-15** the group page (faces, balance, Activity · Pantry · Money, + Add), invite, settings (members and roles, rules, currency lock, leave), new group, and join with its error states; Join and + New at the top of Groups.
+- **TM-19** the membership worker: rename (`PATCH`, owners and admins) and soft delete (`DELETE`, owners) of a group, through api-edge, with contracts and the SDK. Lands before TM-15.
+- **TM-15** the group page (faces, balance, Activity · Pantry · Money, + Add), invite, settings (rename, members and roles with Remove from group, rules, Simplify debts, currency lock, leave, Delete group), new group, and join with its error states; Join and + New at the top of Groups.
 - **TM-16** You: the profile header and edit (handle check, About, who can follow), the cooking card with Recipes | Cooks, account and passkeys, notifications, AI, assistants, blocked, sign out.
 - **Done when:** each of those flows runs on stage.
 

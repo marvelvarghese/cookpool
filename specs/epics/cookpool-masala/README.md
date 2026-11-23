@@ -12,8 +12,8 @@
 | Builds on | `money-native` (MY: look tokens with a `theme` prop, motion tokens, the expanding button, the settle box), `cookpool-kitchen-calm` (measures, Paid by), `cookpool-spliteco` (ledger and balances) |
 | Design | Claude Design canvas **Cookpool Calm Redesign**: https://claude.ai/artifact/8Tg59EhFqAGUqqMcfRpqa3 — the Play board (whole app), Shared pieces, Feature map |
 | Decisions locked | Fourteen, from the owner's rounds of 2026-11-22/23 — see [design.md](design.md) |
-| Migration | One: `620_kitchen_dish_serving` (TM-10) |
-| Open | Three; see [risks](risks-and-open-questions.md). None blocks TM1–TM3. |
+| Migration | One: `620_kitchen_dish_serving` (TM-10). Plus group rename and delete in the membership worker (TM-19), with no migration if `deleted_at` already exists, otherwise `630_org_soft_delete` |
+| Open | None. The owner settled all three on 2026-11-23; see [risks](risks-and-open-questions.md). |
 
 ## Read in this order
 
@@ -30,5 +30,5 @@
 | TM4 — dishes by any measure | serving measure in the worker (TM-10); Up for grabs and claiming (TM-9) | claimed in bowls, pieces, grams |
 | TM5 — buying | Bought screen (TM-11); receipt scan (TM-12) | a receipt lands in a pantry |
 | TM6 — money | one-screen bill, five splits (TM-13); settle up (TM-14) | each split saves; a partial payment settles |
-| TM7 — groups and You | groups (TM-15); You (TM-16) | create, join, roles, leave; profile edits |
+| TM7 — groups and You | rename and delete in the worker (TM-19); groups (TM-15); You (TM-16) | create, join, roles, rename, remove, delete, simplify, leave; profile edits |
 | TM8 — Home, old screens out | Home (TM-17); close-out (TM-18) | the old frame is gone |

@@ -15,6 +15,6 @@ spec:
     - specs/epics/cookpool-masala/**
     - tasks/TM-14.TaskContract.yaml
   doneWhen:
-    - "Suggested payments list yours then others'; Record a different payment opens From → To with swap and any member"
-    - "Custom or partial amount shows 'still owed' or 'clears it'; UPI · Cash · Bank and a note; balances update with Undo"
+    - "Anyone records any payment between any two members, on trust; both are notified; shows yours, then others'"
+    - "Fewest payments when the group simplifies debts, who owes whom when not; custom or partial amount; UPI · Cash · Bank; Undo"
   gates: []

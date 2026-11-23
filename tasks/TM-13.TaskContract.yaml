@@ -15,6 +15,6 @@ spec:
     - specs/epics/cookpool-masala/**
     - tasks/TM-13.TaskContract.yaml
   doneWhen:
-    - "Amount uses the phone keyboard; What for picks an icon, and groceries words pick By use; In, Paid by and Split are rows opening lists"
+    - "Amount uses the phone keyboard; What for picks an icon; In, Paid by and Split are rows opening lists; Split always starts on Equally"
     - "Equally, ₹, %, Shares, By use each show 'Owes ₹' live; Save waits until it adds up; big groups get search"
   gates: []

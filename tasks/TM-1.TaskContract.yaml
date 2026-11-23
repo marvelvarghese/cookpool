@@ -11,5 +11,5 @@ spec:
     - tasks/TM-1.TaskContract.yaml
   doneWhen:
     - "specs/epics/cookpool-masala has README, design, plan, risks, status and epic.yaml"
-    - "tasks/TM-1..TM-18 contracts exist and each doneWhen line is 200 chars or less"
+    - "tasks/TM-1..TM-19 contracts exist and each doneWhen line is 200 chars or less"
   gates: []

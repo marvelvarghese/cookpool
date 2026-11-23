@@ -13,6 +13,6 @@ spec:
     - specs/epics/cookpool-masala/**
     - tasks/TM-15.TaskContract.yaml
   doneWhen:
-    - "Group page: faces, balance → Settle up, Activity · Pantry · Money, + Add (none for viewers); Join and + New sit at the top of Groups"
-    - "Invite code with Copy, Share, new link; roles with Make owner/admin; waste rule; currency lock; leave blocks the last owner"
+    - "Group page: faces, balance → Settle up, Activity · Pantry · Money, + Add (none for viewers); Join and + New at the top of Groups"
+    - "Invite, roles, Rename, Remove from group, Simplify debts, waste rule, currency lock, Leave (last owner blocked), Delete group"
   gates: []
