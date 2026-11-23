@@ -104,7 +104,7 @@ export const MANIFEST_SCREENSHOTS: readonly ManifestScreenshot[] = [
 ];
 
 /** Herb green and the warm-neutral page: the kitchen palette's primary and background. */
-export const THEME_COLOR = "#1F7A4D";
+export const THEME_COLOR = "#8A4B2A";
 export const BACKGROUND_COLOR = "#F6F7F4";
 
 /** "cookpool" → "Cookpool": the product name as an app's home-screen label. */

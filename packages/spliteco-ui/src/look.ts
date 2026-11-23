@@ -1,7 +1,7 @@
 // Money-native MY-2: one look, two themes. The Theme_Tokens board holds the
 // token set; a page reads colours as `look.<token>` (a CSS variable) and holds
 // none of its own. A LookScope sets the variables for everything inside it.
-// "cookpool" is Cookpool's cream and herb green; "spliteco" is Deep ocean,
+// "cookpool" is Cookpool's Tamarind (cookpool-masala TM-2): cream and brown; "spliteco" is Deep ocean,
 // built from SPLITECO_INSIDE so it cannot drift from the existing Money tab.
 
 import * as React from "react";
@@ -21,20 +21,20 @@ export type LookColours = Readonly<Record<LookToken, string>>;
 export const LOOK_THEMES: readonly LookTheme[] = ["cookpool", "spliteco"];
 
 export const COOKPOOL_LOOK: LookColours = Object.freeze({
-  bg: "#F6F5F0",
+  bg: "#FBF6F0",
   surface: "#FFFFFF",
-  ink: "#1B2420",
-  muted: "#5E6862",
-  line: "#EFEDE6",
-  primary: "#1F7A4D",
+  ink: "#2B1D14",
+  muted: "#7A6A5F",
+  line: "#F2E8DE",
+  primary: "#8A4B2A",
   onPrimary: "#FFFFFF",
-  soft: "#E3EFE7",
-  softInk: "#1A6A43",
-  get: "#1A6A43",
-  owe: "#A3360A",
-  money: "#1A6A43",
-  navInk: "#1F7A4D",
-  grab: "#D8D5CA",
+  soft: "#F5E6DA",
+  softInk: "#6E3A20",
+  get: "#2F7D57",
+  owe: "#B83A2E",
+  money: "#2F7D57",
+  navInk: "#8A4B2A",
+  grab: "#EADBCB",
 });
 
 /** Deep ocean: the existing inside-look, plus the one new token, grab. */

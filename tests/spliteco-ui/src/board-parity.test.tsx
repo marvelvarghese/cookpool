@@ -180,7 +180,7 @@ describe("tokens, focus and dark", () => {
   });
 
   it("Theme_Tokens values, token by token", () => {
-    expect(COOKPOOL_LOOK).toEqual({ bg: "#F6F5F0", surface: "#FFFFFF", ink: "#1B2420", muted: "#5E6862", line: "#EFEDE6", primary: "#1F7A4D", onPrimary: "#FFFFFF", soft: "#E3EFE7", softInk: "#1A6A43", get: "#1A6A43", owe: "#A3360A", money: "#1A6A43", navInk: "#1F7A4D", grab: "#D8D5CA" });
+    expect(COOKPOOL_LOOK).toEqual({ bg: "#FBF6F0", surface: "#FFFFFF", ink: "#2B1D14", muted: "#7A6A5F", line: "#F2E8DE", primary: "#8A4B2A", onPrimary: "#FFFFFF", soft: "#F5E6DA", softInk: "#6E3A20", get: "#2F7D57", owe: "#B83A2E", money: "#2F7D57", navInk: "#8A4B2A", grab: "#EADBCB" });
     expect(SPLITECO_LOOK).toEqual({ bg: "#0B1426", surface: "#13203A", ink: "#E8EEF8", muted: "#94A3B8", line: "#1E2C4A", primary: "#2563EB", onPrimary: "#FFFFFF", soft: "#1A2B4D", softInk: "#BFD3FF", get: "#2DD4BF", owe: "#FB7185", money: "#F5B53D", navInk: "#F5B53D", grab: "#33466B" });
   });
 
