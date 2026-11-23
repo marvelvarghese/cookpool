@@ -198,9 +198,9 @@ describe("a payment's one action, or why there is none in two words", () => {
     expect(paymentAction(mine, { meId: ME, canWrite: true, manager: false })).toEqual({ record: true });
     expect(paymentAction(theirs, { meId: ME, canWrite: true, manager: true })).toEqual({ record: true });
   });
-  it("says why when you can't: you only view the group, or it is between two others", () => {
+  it("says why when you can't (you only view the group); anyone else records any payment on trust (TM-14)", () => {
     expect(paymentAction(mine, { meId: ME, canWrite: false, manager: false })).toEqual({ record: false, why: "View only" });
-    expect(paymentAction(theirs, { meId: ME, canWrite: true, manager: false })).toEqual({ record: false, why: "Not involved" });
+    expect(paymentAction(theirs, { meId: ME, canWrite: true, manager: false })).toEqual({ record: true });
     for (const p of [mine, theirs]) {
       const a = paymentAction(p, { meId: ME, canWrite: false, manager: false });
       if (!a.record) expect(a.why.split(" ")).toHaveLength(2);

@@ -397,11 +397,11 @@ describe("POST …/kitchen/settlements", () => {
     expect((await postSettlement(as, payment)).status).toBe(201);
   });
 
-  it("is 403 not_a_party for a member who is neither of the two", async () => {
-    const { status, body } = await postSettlement(DEV, payment);
-    expect(status).toBe(403);
-    expect(body.error).toMatchObject({ code: "forbidden", details: { reason: "not_a_party" } });
-    expect(count("kitchen_txns")).toBe(0);
+  it("lets any member record it on trust, even neither of the two (cookpool-masala TM-14)", async () => {
+    await postExpense(OWNER, dinner);
+    const { status } = await postSettlement(DEV, payment);
+    expect(status).toBe(201);
+    expect(events("kitchen.settlement.recorded")).toHaveLength(1);
   });
 
   it("is 422 for a payment to yourself, or of nothing", async () => {

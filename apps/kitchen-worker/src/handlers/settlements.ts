@@ -1,12 +1,12 @@
 import { KITCHEN_ERROR_REASONS, SETTLEMENT_METHODS, type SettlementMethod } from "@saas/contracts/kitchen";
 import { asUuid } from "@saas/db/ids";
-import { groupAllows, requireGroupAction } from "../authz.js";
+import { requireGroupAction } from "../authz.js";
 import type { OrgContext } from "../context.js";
 import { withKitchenRepo } from "../db.js";
 import { LedgerError, balances, buildSettlement, type Split } from "@saas/kitchen-engine/ledger";
 import { paymentCap } from "@saas/kitchen-engine/settle";
 import { formatMinor } from "@saas/kitchen-engine/money";
-import { forbidden, readJsonObject, unavailable, unprocessable, validationError } from "../http.js";
+import { readJsonObject, unavailable, unprocessable, validationError } from "../http.js";
 import { requestIdempotencyKey } from "../idempotency.js";
 import { toPublicId } from "../ids.js";
 import { KITCHEN_ONLY, groupCurrency, ledgerAudit, postedTxnResponse, toEngineTxns } from "../ledger.js";
@@ -17,9 +17,9 @@ import { Fields, minor, oneOf, subjectId, text, type FieldErrors } from "../vali
 // POST /v1/organizations/{org}/kitchen/settlements   kitchen.settlement.create
 //
 // A payment between two people in the group: `from` paid `to`, so from's
-// balance goes up and to's goes down. Either of the two records it, or an
-// owner or admin (the people who hold kitchen.txn.reverse_any, the grant to
-// correct anyone's entries). One batch writes it with
+// balance goes up and to's goes down. Anyone in the group who can write records
+// it, on trust (cookpool-masala TM-14, as in Splitwise; before, only the two or an
+// owner or admin). One batch writes it with
 // `kitchen.settlement.recorded`. Once it has committed, the person paid is
 // told (`kitchen.paid_you`, PW-5) — unless they recorded it themselves.
 //
@@ -77,14 +77,6 @@ export async function handleCreateSettlement(ctx: OrgContext, request: Request):
   const payment = parsed.value;
 
   const actor = ctx.actor.subjectId;
-  if (actor !== payment.fromSubjectId && actor !== payment.toSubjectId && !(await groupAllows(ctx, "kitchen.txn.reverse_any"))) {
-    return forbidden(
-      ctx.requestId,
-      "Only the two people a payment is between, or an owner or admin, can record it",
-      KITCHEN_ERROR_REASONS.NOT_A_PARTY,
-    );
-  }
-
   const roster = await ctx.timings.measure("roster", () => ctx.roster.members(ctx.orgId));
   if (!roster.ok) return unavailable(ctx.requestId);
   const outsiders = notInGroup(roster.members, [payment.fromSubjectId, payment.toSubjectId]);
