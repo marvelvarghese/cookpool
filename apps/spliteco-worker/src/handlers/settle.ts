@@ -104,6 +104,8 @@ async function rowsOfPayment(repo: SplitecoRepository, t: SplitecoTxnRecord): Pr
 }
 
 interface ParsedSettlement {
+  /** Who paid (cookpool-masala TM-20): any member, on trust; null is the caller. */
+  fromSubjectId: string | null;
   toSubjectId: string;
   amountMinor: number;
   method: (typeof SPLITECO_PAYMENT_METHODS)[number];
@@ -116,6 +118,7 @@ interface ParsedSettlement {
 function parseSettlement(body: Record<string, unknown>): { ok: true; value: ParsedSettlement } | { ok: false; fields: Fields["errors"] } {
   const fields = new Fields();
   const toSubjectId = subjectId(fields, "toSubjectId", body.toSubjectId);
+  const fromSubjectId = body.fromSubjectId === undefined || body.fromSubjectId === null ? null : subjectId(fields, "fromSubjectId", body.fromSubjectId);
   const amountMinor = minor(fields, "amountMinor", body.amountMinor, true);
   const method = oneOf(fields, "method", body.method, SPLITECO_PAYMENT_METHODS);
   const note = text(fields, "note", body.note, SPLITECO_LIMITS.note, true);
@@ -140,10 +143,10 @@ function parseSettlement(body: Record<string, unknown>): { ok: true; value: Pars
     else if (split) fields.add("split", "A Kitchen payment pays the Kitchen balance only");
     else bucket = "kitchen";
   }
-  if (!fields.ok || toSubjectId === undefined || amountMinor === undefined || !method || note === undefined) {
+  if (!fields.ok || toSubjectId === undefined || fromSubjectId === undefined || amountMinor === undefined || !method || note === undefined) {
     return { ok: false, fields: fields.errors };
   }
-  return { ok: true, value: { toSubjectId, amountMinor, method, note, split, bucket } };
+  return { ok: true, value: { fromSubjectId, toSubjectId, amountMinor, method, note, split, bucket } };
 }
 
 export async function handleCreateSettlement(ctx: RequestContext, request: Request, orgParam: string): Promise<Response> {
@@ -165,16 +168,19 @@ export async function handleCreateSettlement(ctx: RequestContext, request: Reque
   if (!parsed.ok) return validationError(ctx.requestId, parsed.fields);
   const pay = parsed.value;
   const me = ctx.actor.subjectId;
+  // TM-20: anyone in the group records anyone's payment, on trust; the caller stays who recorded it.
+  const payer = pay.fromSubjectId ?? me;
   // Cookpool's payment (SE3) is for a kitchen group's Kitchen balance.
   if (pay.bucket === "kitchen" && group.madeIn !== "cookpool") {
     return validationError(ctx.requestId, { bucket: ["Only a group made in Cookpool has a Kitchen balance"] });
   }
-  if (pay.toSubjectId === me) {
+  if (pay.toSubjectId === payer) {
     return unprocessable(ctx.requestId, "A payment needs two different people", SPLITECO_ERROR_REASONS.SAME_PERSON);
   }
-  if (!group.members.some((m) => m.subjectId === pay.toSubjectId)) {
-    return unprocessable(ctx.requestId, "You can pay only someone in the group", SPLITECO_ERROR_REASONS.NOT_IN_GROUP, {
-      subjectIds: [pay.toSubjectId],
+  const outside = [payer, pay.toSubjectId].filter((id) => !group.members.some((m) => m.subjectId === id));
+  if (outside.length > 0) {
+    return unprocessable(ctx.requestId, payer === me ? "You can pay only someone in the group" : "Both people must be in the group", SPLITECO_ERROR_REASONS.NOT_IN_GROUP, {
+      subjectIds: outside,
     });
   }
 
@@ -194,7 +200,7 @@ export async function handleCreateSettlement(ctx: RequestContext, request: Reque
     );
     const currency = currencyOf(currencies, orgId);
     const simplify = settings.get(orgId)?.simplifyDebts ?? true;
-    const owed = owedByBucket(rows, me, pay.toSubjectId, simplify);
+    const owed = owedByBucket(rows, payer, pay.toSubjectId, simplify);
     // Made in Cookpool (SE3, design §0.11): Kitchen only, never more than it —
     // the same engine rule, with all of it put on Kitchen; Other stays as it is.
     const allocated = pay.bucket === "kitchen"
@@ -203,14 +209,14 @@ export async function handleCreateSettlement(ctx: RequestContext, request: Reque
     if (!allocated.ok) {
       const details = { owed: allocated.owed, owedMinor: allocated.owed.kitchen + allocated.owed.other };
       if (allocated.reason === "nothing_owed") {
-        return conflict(ctx.requestId, "You don't owe them anything here", SPLITECO_ERROR_REASONS.NOTHING_OWED, details);
+        return conflict(ctx.requestId, payer === me ? "You don't owe them anything here" : "They don't owe them anything here", SPLITECO_ERROR_REASONS.NOTHING_OWED, details);
       }
       if (allocated.reason === "split_mismatch") {
         return unprocessable(ctx.requestId, "Kitchen and Other must add up to the amount", SPLITECO_ERROR_REASONS.SPLIT_MISMATCH, details);
       }
       return unprocessable(
         ctx.requestId,
-        `That is more than you owe (${formatMinor(details.owedMinor, currency)})`,
+        `That is more than ${payer === me ? "you owe" : "is owed"} (${formatMinor(details.owedMinor, currency)})`,
         SPLITECO_ERROR_REASONS.OVER_SETTLED,
         details,
       );
@@ -239,7 +245,7 @@ export async function handleCreateSettlement(ctx: RequestContext, request: Reque
       method: pay.method,
       sourceKind: PAYMENT_SOURCE_KIND,
       sourceId: paymentId,
-      splits: buildSettlement({ fromId: me, toId: pay.toSubjectId, amountMinor: allocated.allocation[bucket] }),
+      splits: buildSettlement({ fromId: payer, toId: pay.toSubjectId, amountMinor: allocated.allocation[bucket] }),
     }));
     const result = await ctx.timings.measure("db", () =>
       repo.write(
@@ -249,9 +255,13 @@ export async function handleCreateSettlement(ctx: RequestContext, request: Reque
           orgId,
           txnId: paymentId,
           idemKey: idem.key,
-          description: `Payment ${txnPublicId(paymentId)}: ${me} paid ${pay.toSubjectId} ${formatMinor(pay.amountMinor, currency)} by ${pay.method}`,
+          description:
+            payer === me
+              ? `Payment ${txnPublicId(paymentId)}: ${me} paid ${pay.toSubjectId} ${formatMinor(pay.amountMinor, currency)} by ${pay.method}`
+              : `Payment ${txnPublicId(paymentId)}: ${me} recorded ${payer} paid ${pay.toSubjectId} ${formatMinor(pay.amountMinor, currency)} by ${pay.method}`,
           payload: {
-            fromSubjectId: me,
+            fromSubjectId: payer,
+            recordedBy: me,
             toSubjectId: pay.toSubjectId,
             amountMinor: pay.amountMinor,
             currency,
@@ -279,7 +289,7 @@ export async function handleCreateSettlement(ctx: RequestContext, request: Reque
           paymentTxnPublicId: payment.id,
           orgPublicId: payment.groupId,
           groupName: groupLabel(group),
-          payer: me,
+          payer,
           payee: pay.toSubjectId,
           amount: formatMinor(payment.amountMinor, currency),
           method: pay.method,

@@ -28,7 +28,7 @@ spec:
       tasks: [TM-11, TM-12]
     - name: "TM6 — money"
       exitCriteria: ["a bill is saved on one screen in each of the five splits, and a partial anyone-to-anyone payment settles on stage"]
-      tasks: [TM-13, TM-14]
+      tasks: [TM-13, TM-20, TM-14]
     - name: "TM7 — groups and You"
       exitCriteria: ["a group is created, joined, renamed, a member removed, debts simplified, left and deleted; You edits the profile and every setting works"]
       tasks: [TM-19, TM-15, TM-16]

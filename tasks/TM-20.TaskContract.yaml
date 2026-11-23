@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-20
+  title: "Settle on trust: record anyone's payment"
+spec:
+  goal: "Any member of a group can record a payment between any two of its members, as in Splitwise."
+  affects:
+    - default/cookpool/spliteco-worker
+    - default/cookpool/spliteco-worker-tests
+    - default/cookpool/contracts
+    - apps/spliteco-worker/**
+    - tests/spliteco-worker/**
+    - packages/contracts/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-20.TaskContract.yaml
+  doneWhen:
+    - "POST …/settlements takes fromSubjectId: anyone in the group records anyone's payment; the audit names recordedBy; the person paid is told"
+    - "Both must be in the group and different; owed and over-settled are checked for the payer; spliteco-worker tests pass"
+  gates: []
