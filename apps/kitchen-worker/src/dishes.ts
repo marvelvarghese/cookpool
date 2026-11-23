@@ -15,6 +15,9 @@ import {
   MAX_STEP_LOG_SECONDS,
   RECIPE_MAX_FACTOR_MILLI,
   RECIPE_MIN_FACTOR_MILLI,
+  SERVING_STEP_MILLI,
+  SERVING_WORDS,
+  type ServingWord,
   type DishOwed,
   type DishSplitMode,
   type KitchenDish,
@@ -98,6 +101,7 @@ export interface ParsedDish {
   /** The recipe it is cooked from (RC-4): its stored UUID; null for none. */
   recipeId: Uuid | null;
   recipeFactorMilli: number | null;
+  servingWord: ServingWord;
   /** Each step's start and tick in a guided session (GC-2), as sent; checked against the recipe by `stepTimesOf`. */
   stepLog: ParsedStepLogEntry[];
 }
@@ -309,10 +313,15 @@ export function parseDish(body: Record<string, unknown>): Parsed<ParsedDish> {
   const stepLog = stepLogField(fields, body.stepLog);
   if ((body.recipeId === undefined || body.recipeId === null) && stepLog.length > 0) fields.add("stepLog", "Send it with recipeId");
 
+  let servingWord: ServingWord = "portion";
+  if (body.servingWord !== undefined && body.servingWord !== null) {
+    if (typeof body.servingWord === "string" && (SERVING_WORDS as readonly string[]).includes(body.servingWord)) servingWord = body.servingWord as ServingWord;
+    else fields.add("servingWord", `Must be one of ${SERVING_WORDS.join(", ")}`);
+  }
   if (!fields.ok || name === undefined || portionsHalf === undefined || extrasMinor === undefined || splitMode === undefined) {
     return { ok: false, fields: fields.errors };
   }
-  return { ok: true, value: { name, orgId, portionsHalf, extrasMinor, splitMode, ingredients, newItems, recipeId, recipeFactorMilli, stepLog } };
+  return { ok: true, value: { name, orgId, portionsHalf, extrasMinor, splitMode, ingredients, newItems, recipeId, recipeFactorMilli, stepLog, servingWord } };
 }
 
 /** `?state=`, or null when absent. */
@@ -559,6 +568,8 @@ export function planDish(ctx: RequestContext, dish: ParsedDish, input: DishPlanI
       now,
       recipeId: dish.recipeId,
       recipeFactorMilli: dish.recipeFactorMilli,
+      servingWord: dish.servingWord,
+      servingPerHalfMilli: SERVING_STEP_MILLI[dish.servingWord],
     },
     newItems,
     ingredients: ingredients.map(({ name: _name, what: _what, ...ingredient }) => ingredient),
@@ -644,6 +655,8 @@ export function toKitchenDish(record: KitchenDishRecord, viewer: string): Kitche
     })),
     recipeId: record.recipeId ? toPublicId("rcp", record.recipeId) : null,
     recipeFactorMilli: record.recipeFactorMilli,
+    servingWord: record.servingWord,
+    servingPerHalfMilli: record.servingPerHalfMilli,
     splitAt: record.splitAt?.toISOString() ?? null,
     fromMineMinor: record.ingredientsMinor - owed,
     owes: [...owes.values()],

@@ -1111,6 +1111,9 @@ export interface KitchenDishShareRecord {
 }
 
 /** A dish as stored, with its ingredients in the cook's order. */
+/** What a dish is served by (cookpool-masala TM-10). */
+export type KitchenServingWord = "portion" | "bowl" | "plate" | "piece" | "g";
+
 export interface KitchenDishRecord {
   id: string;
   /** Who cooked it (`usr_…`). */
@@ -1141,6 +1144,9 @@ export interface KitchenDishRecord {
   /** The recipe it was cooked from and the factor it was scaled by (RC-4, migration 350); null when it named none. */
   recipeId: string | null;
   recipeFactorMilli: number | null;
+  /** What a step is of, and how much of it one step is in thousandths (TM-10); portion / 500 for older dishes. */
+  servingWord: KitchenServingWord;
+  servingPerHalfMilli: number;
   /** When a dish cooked as its cook's own was split with a group (CM-8, migration 460); null otherwise. */
   splitAt: Date | null;
   ingredients: KitchenDishIngredientRecord[];
@@ -1201,6 +1207,9 @@ export interface CookDishInput {
     /** The recipe it is cooked from (RC-4), and the factor; absent or null for none. */
     recipeId?: Uuid | null;
     recipeFactorMilli?: number | null;
+    /** How it is served (TM-10); portion / 500 when absent. */
+    servingWord?: KitchenServingWord;
+    servingPerHalfMilli?: number;
   };
   /** Bought just now: added to the cook's own pantry before any of it is taken (each is also an ingredient, at version 1). */
   newItems: readonly NewKitchenItem[];

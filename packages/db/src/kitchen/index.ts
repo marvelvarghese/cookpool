@@ -55,6 +55,7 @@ export type {
   KitchenUsualsBucketQuery,
   KitchenDishState,
   KitchenDishSplitMode,
+  KitchenServingWord,
   KitchenDishError,
   KitchenDishResult,
   KitchenDishIngredientRecord,
