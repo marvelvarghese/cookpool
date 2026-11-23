@@ -33,6 +33,8 @@ import { useStapleActions, useStaples } from "./kitchen-staples-data";
 import { FinishedToList, PantrySwitcher, ShoppingListLink, StaplesCard } from "./kitchen-staples-ui";
 import { useSayIntoTicks } from "./kitchen-say-ui";
 import { CookStrip, KitchenGrid, type GridTile } from "./kitchen-grid-ui";
+import { AmountSheet } from "./amount-sheet-ui";
+import { TICK_EMPTY } from "./tick-row";
 import { useCookNow } from "./recipes-data";
 import { cookNowCounts } from "./cook-hub";
 
@@ -99,6 +101,7 @@ export function NewPantry() {
   const { roles } = useMyRoles();
   const [now] = React.useState(() => new Date());
   const cookNow = useCookNow();
+  const [sheetId, setSheetId] = React.useState<string | null>(null);
 
   const list = pantries.data;
   // The title's choice (RV-21): `?pantry=` on arrival, else what this device kept; `?filter=` still narrows All.
@@ -228,6 +231,7 @@ export function NewPantry() {
     return { row: r, low: lowIds.has(r.id), pickable: canPick, chip: canPick && ticks.picked.has(r.id) ? `${a.number} ${a.word}` : null };
   });
   const canMake = cookNow.data ? cookNowCounts(cookNow.data).can : null;
+  const sheetRow = sheetId ? byId.get(sheetId) ?? null : null;
 
   return (
     <div className="space-y-4 min-[900px]:max-w-[760px]">
@@ -316,7 +320,7 @@ export function NewPantry() {
             <NothingShown show={{ kind: "all" }} query={q} where={view === ALL_VIEW ? null : title} />
           ) : (
             <section aria-label="In your kitchen" className="pt-1">
-              <KitchenGrid tiles={tiles} onPick={(r) => ticks.toggle(r.id)} />
+              <KitchenGrid tiles={tiles} onPick={(r) => setSheetId(r.id)} />
             </section>
           )}
 
@@ -334,6 +338,37 @@ export function NewPantry() {
       )}
 
       <KitchenLogBar lines={pickLines} onLog={() => logPicks(pickedRows)} aboveSessionBar={sessionUp} />
+
+      {/* TM-6: how much, in the item's own units; the box is the row's tick box, so the chip and Log agree. */}
+      <AmountSheet
+        open={sheetRow !== null}
+        onOpenChange={(o) => {
+          if (!o) setSheetId(null);
+        }}
+        name={sheetRow?.name ?? ""}
+        left={sheetRow?.levelText ?? ""}
+        item={sheetRow?.item ?? null}
+        amount={sheetRow ? kitchenTickAmount(sheetRow, ticks) : null}
+        picked={sheetRow ? ticks.picked.has(sheetRow.id) : false}
+        onBox={(next) => sheetRow && ticks.setBox(sheetRow.id, next)}
+        onPick={() => {
+          if (!sheetRow) return;
+          const id = sheetRow.id;
+          ticks.setPicked((p) => new Set(p).add(id));
+          setSheetId(null);
+        }}
+        onRemove={() => {
+          if (!sheetRow) return;
+          const id = sheetRow.id;
+          ticks.setPicked((p) => {
+            const next = new Set(p);
+            next.delete(id);
+            return next;
+          });
+          ticks.setBox(id, TICK_EMPTY);
+          setSheetId(null);
+        }}
+      />
     </div>
   );
 }
