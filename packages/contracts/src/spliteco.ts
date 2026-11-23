@@ -642,6 +642,11 @@ export type SplitecoPaymentMethod = (typeof SPLITECO_PAYMENT_METHODS)[number] | 
 
 /** POST /v1/spliteco/groups/{org}/settlements — the caller paid `toSubjectId`. */
 export interface SplitecoSettlementRequest {
+  /**
+   * Who paid (cookpool-masala TM-20): any member of the group, recorded on trust
+   * by anyone in it; left out, the caller paid. Both are told.
+   */
+  fromSubjectId?: string | null;
   toSubjectId: string;
   amountMinor: number;
   method: (typeof SPLITECO_PAYMENT_METHODS)[number];

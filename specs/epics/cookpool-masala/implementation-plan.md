@@ -34,6 +34,7 @@ One task, one PR, on `orun/TM-n-<slug>` with an `Orun-Task: TM-n` trailer. Each 
 
 ## TM6 — money
 - **TM-13** the one-screen bill: amount, What for, Equally by default, In / Paid by / Split rows, the method list, and per-person rows for each method with a live "Owes ₹", saving only once it adds up.
+- **TM-20** the Spliteco worker records a payment between any two members (`fromSubjectId`), on trust, naming who recorded it. Lands before TM-14.
 - **TM-14** settle up, on trust: anyone records any payment; fewest payments when the group simplifies debts, who owes whom when it doesn't (yours, then others'), Record a different payment, From / To with swap, a custom or partial amount, UPI · Cash · Bank, a note, Undo; opened from the group balance and a person's page.
 - **Done when:** one bill per method saves, and a ₹100-of-₹220 payment leaves ₹120 owed.
 

@@ -94,6 +94,36 @@ describe("POST /v1/spliteco/groups/{org}/settlements", () => {
     expect(mail.body.idempotencyKey).toBe(`spliteco.paid_you:${payment.id}:${ME}`);
   });
 
+  it("records someone else's payment on trust (TM-20): their balances move, the audit names who recorded it, the person paid hears of it", async () => {
+    const { h, goa } = world();
+    await add(h, goa, equal(1200_00, ME, [ME, ANU, DEV, MEERA])); // each owes me 300
+    // Dev records that Anu paid me in cash.
+    const res = await settle(h, goa, { fromSubjectId: ANU, toSubjectId: ME, amountMinor: 120_00, method: "cash", note: "at the market" }, DEV);
+    expect(res.status).toBe(201);
+    const { payment } = (await envelope<SplitecoSettlementResponse>(res)).data;
+    expect(payment).toMatchObject({ fromSubjectId: ANU, toSubjectId: ME, amountMinor: 120_00, method: "cash" });
+    const g = await group(h, goa);
+    expect(balanceOf(g, ANU)).toBe(-180_00);
+    expect(balanceOf(g, DEV)).toBe(-300_00);
+    const audit = h.db.prepare("SELECT payload FROM events_event_log WHERE type = 'spliteco.settlement.recorded' ORDER BY rowid DESC LIMIT 1").get() as { payload: string };
+    expect(JSON.parse(audit.payload)).toMatchObject({ fromSubjectId: ANU, toSubjectId: ME, recordedBy: DEV });
+    expect(h.sent.find((s) => s.body.templateKey === SPLITECO_EMAILS.PAID_YOU)!.body.templateData).toMatchObject({ payerName: "Anu" });
+  });
+
+  it("refuses someone else's payment that isn't owed, is between one person, or names someone outside the group", async () => {
+    const { h, goa } = world();
+    await add(h, goa, equal(600_00, ME, [ME, ANU, DEV]));
+    const over = await settle(h, goa, { fromSubjectId: ANU, toSubjectId: ME, amountMinor: 200_01, method: "cash" }, DEV);
+    expect((await envelope(over)).error.details).toMatchObject({ reason: "over_settled", owedMinor: 200_00 });
+    const none = await settle(h, goa, { fromSubjectId: ME, toSubjectId: ANU, amountMinor: 100, method: "cash" }, DEV);
+    expect((await envelope(none)).error.details.reason).toBe("nothing_owed");
+    const same = await settle(h, goa, { fromSubjectId: ANU, toSubjectId: ANU, amountMinor: 100, method: "cash" }, DEV);
+    expect((await envelope(same)).error.details.reason).toBe("same_person");
+    const outside = await settle(h, goa, { fromSubjectId: OUTSIDER, toSubjectId: ME, amountMinor: 100, method: "cash" }, DEV);
+    expect((await envelope(outside)).error.details).toMatchObject({ reason: "not_in_group", subjectIds: [OUTSIDER] });
+    expect(balanceOf(await group(h, goa), ANU)).toBe(-200_00);
+  });
+
   it("a retry with the same key posts once", async () => {
     const { h, goa } = world();
     await add(h, goa, equal(400_00, ME, [ME, ANU]));
