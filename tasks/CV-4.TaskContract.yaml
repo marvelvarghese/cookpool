@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-4
+  title: "Home"
+spec:
+  goal: "Home is the Main board's Home."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-4.TaskContract.yaml
+  doneWhen:
+    - "Greeting and Kitchen ▾, avatar, search, four round food quick actions, Cook tonight, Needs you (two rows), Up for grabs"
+    - "Screenshots at 375px light and dark beside the board; the pre-canvas Home parts are deleted"
+  gates: []

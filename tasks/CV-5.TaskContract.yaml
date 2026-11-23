@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-5
+  title: "Kitchen"
+spec:
+  goal: "Kitchen is the Main board's Kitchen."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-5.TaskContract.yaml
+  doneWhen:
+    - "Kitchen ▾ (Cook from sheet), basket with count, one search, cook strip, three-across tiles with dot and chip, Up for grabs list"
+    - "Screenshots beside the board; the pre-canvas pantry list and its tests are deleted"
+  gates: []

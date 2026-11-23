@@ -1,0 +1,15 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-1
+  title: "Cookpool canvas: the spec"
+spec:
+  goal: "This epic's doc set and the CV-1..CV-18 contracts are on main."
+  affects:
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-*.TaskContract.yaml
+    - tasks/CV-1.TaskContract.yaml
+  doneWhen:
+    - "specs/epics/cookpool-canvas has README, design, plan, risks, status and epic.yaml"
+    - "tasks/CV-1..CV-18 exist; every doneWhen line is 200 chars or less"
+  gates: []

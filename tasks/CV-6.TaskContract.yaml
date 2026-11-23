@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-6
+  title: "Kitchen's sheets and tray"
+spec:
+  goal: "The amount sheet, the tray, the cook list and To buy are the boards'."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-6.TaskContract.yaml
+  doneWhen:
+    - "Amount sheet: unit switch, − number +, before → after bar, Remove/Update; tray: n picked · Log · Cook carrying the picks"
+    - "Cook list and To buy are sheets as drawn; screenshots beside the boards"
+  gates: []

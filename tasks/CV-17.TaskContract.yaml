@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-17
+  title: "Only the canvas"
+spec:
+  goal: "No new-frame route renders a pre-canvas screen."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - tests/spliteco-ui/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-17.TaskContract.yaml
+  doneWhen:
+    - "Every pre-canvas new-frame component and test is deleted; the Feature map shows no NEXT"
+    - "IMPLEMENTATION-STATUS lists every PR and every departure"
+  gates: []

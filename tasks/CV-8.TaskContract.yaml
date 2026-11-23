@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-8
+  title: "A dish to claim"
+spec:
+  goal: "A posted dish is the Main board's dish page for members and its cook."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-8.TaskContract.yaml
+  doneWhen:
+    - "Portions-left bar by person, How much did you have − n + in the dish's measure, rows with cost, leftovers"
+    - "Finalize for the cook only; the pre-canvas dish page is deleted"
+  gates: []

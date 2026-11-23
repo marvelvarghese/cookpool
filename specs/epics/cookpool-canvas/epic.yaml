@@ -1,0 +1,37 @@
+apiVersion: orun.io/v1
+kind: Epic
+metadata:
+  name: cookpool-canvas
+  key: CV
+spec:
+  title: "Cookpool, exactly the canvas"
+  summary: "The app rebuilt screen by screen from the Claude Design canvas (Cookpool Calm Redesign), on one shared kit of canvas pieces, with the pre-canvas new-frame UI deleted as each screen lands so nothing overlaps; stage first, prod when the owner switches it."
+  state: planning
+  milestones:
+    - name: "CV0 — the spec"
+      exitCriteria: ["this doc set and tasks/CV-1..CV-18 are on main"]
+      tasks: [CV-1]
+    - name: "CV1 — the canvas kit and a quiet frame"
+      exitCriteria: ["every canvas piece exists once in components/canvas and stage's frame shows no banners or prompts over the page"]
+      tasks: [CV-2, CV-3]
+    - name: "CV2 — Home"
+      exitCriteria: ["stage's Home matches the Main board's Home at 375px, light and dark"]
+      tasks: [CV-4]
+    - name: "CV3 — Kitchen"
+      exitCriteria: ["stage's Kitchen, amount sheet, tray, cook list and To buy match the boards"]
+      tasks: [CV-5, CV-6]
+    - name: "CV4 — cooking and dishes"
+      exitCriteria: ["stage's dish page, a dish to claim, the recipe page and step by step match the boards"]
+      tasks: [CV-7, CV-8, CV-9]
+    - name: "CV5 — money"
+      exitCriteria: ["stage's Money, a person, Paid a bill and Settle up match the boards"]
+      tasks: [CV-10, CV-11]
+    - name: "CV6 — groups and You"
+      exitCriteria: ["stage's group page and its sheets, and You, match the boards"]
+      tasks: [CV-12, CV-13]
+    - name: "CV7 — community, stock check, notifications"
+      exitCriteria: ["stage's Community, Stock check and Notifications match the rest-of-Cookpool boards"]
+      tasks: [CV-14, CV-15, CV-16]
+    - name: "CV8 — one UI, then prod"
+      exitCriteria: ["no new-frame route renders a pre-canvas screen; prod shows the canvas once the owner switches it"]
+      tasks: [CV-17, CV-18]
