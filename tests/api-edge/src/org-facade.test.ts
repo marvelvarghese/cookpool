@@ -281,12 +281,12 @@ describe("api-edge org facade", () => {
       expect(json.error.code).toBe("unsupported");
     });
 
-    it("returns 405 for non-GET on /v1/organizations/:id", async () => {
+    it("returns 405 for POST or PUT on /v1/organizations/:id (GET, PATCH and DELETE pass, TM-19)", async () => {
       const { fetcher: identityFetcher } = createSessionFetcher("usr_abc123");
       const { fetcher: membershipFetcher } = createFakeFetcher();
 
       const request = new Request("https://api.example.com/v1/organizations/org_abc", {
-        method: "DELETE",
+        method: "PUT",
         headers: { authorization: "Bearer sps_ses_abc.secret" },
       });
 

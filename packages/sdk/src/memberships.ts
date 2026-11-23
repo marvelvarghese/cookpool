@@ -10,6 +10,7 @@ import type {
   JoinPreviewPublic,
   JoinRequest,
   JoinResponse,
+  GetOrganizationResponse,
   LeaveResponse,
   ListInvitationsResponse,
   ListMembersResponse,
@@ -265,6 +266,26 @@ export class MembershipsClient {
         method: "POST",
         path: `/v1/organizations/${encodeURIComponent(orgId)}/leave`,
       },
+      opts,
+    );
+  }
+
+  /** PATCH /v1/organizations/:orgId — renames the group (owners and admins; cookpool-masala TM-19). */
+  rename(orgId: string, name: string, opts: RequestOptions = {}): Promise<GetOrganizationResponse> {
+    return this.transport.request<GetOrganizationResponse>(
+      { method: "PATCH", path: `/v1/organizations/${encodeURIComponent(orgId)}`, body: { name } },
+      opts,
+    );
+  }
+
+  /**
+   * DELETE /v1/organizations/:orgId — deletes the group for everyone (owners only;
+   * TM-19): it is marked deleted and every membership ends. Cookpool offers it only
+   * once everyone is settled.
+   */
+  deleteGroup(orgId: string, opts: RequestOptions = {}): Promise<GetOrganizationResponse> {
+    return this.transport.request<GetOrganizationResponse>(
+      { method: "DELETE", path: `/v1/organizations/${encodeURIComponent(orgId)}` },
       opts,
     );
   }

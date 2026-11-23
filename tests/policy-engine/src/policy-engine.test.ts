@@ -689,8 +689,8 @@ describe("listEffectivePermissions", () => {
     const allowed = result.permissions.filter((p) => p.allow);
     // 31 baseline actions + organization.join_code.{read,rotate} (Cookpool CP-3)
     // + the 15 kitchen.* actions (Cookpool CP-4) + the 2 spliteco.* actions
-    // (cookpool-spliteco SE1).
-    expect(allowed.length).toBe(50);
+    // (cookpool-spliteco SE1) + organization.delete (cookpool-masala TM-19).
+    expect(allowed.length).toBe(51);
   });
 
   it("returns limited permissions for viewer", () => {
@@ -1167,5 +1167,17 @@ describe("spliteco actions (cookpool-spliteco SE1)", () => {
     expect(decide("viewer", "spliteco.expense.write")).toBe(false);
     expect(decide("billing_admin", "spliteco.ledger.read")).toBe(false);
     expect(decide("billing_admin", "spliteco.expense.write")).toBe(false);
+  });
+});
+
+describe("deleting a group (cookpool-masala TM-19)", () => {
+  const ORG = "org-1";
+  it("is the owners' alone; renaming (settings.update) is owners' and admins'", () => {
+    expect(authorize(authReq("organization.delete", ORG, [orgFact("owner", ORG)])).allow).toBe(true);
+    for (const role of ["admin", "builder", "viewer", "billing_admin"]) {
+      expect([role, authorize(authReq("organization.delete", ORG, [orgFact(role, ORG)])).allow]).toEqual([role, false]);
+    }
+    for (const role of ["owner", "admin"]) expect(authorize(authReq("organization.settings.update", ORG, [orgFact(role, ORG)])).allow).toBe(true);
+    expect(authorize(authReq("organization.delete", ORG, [orgFact("owner", "org-2")])).allow).toBe(false);
   });
 });
