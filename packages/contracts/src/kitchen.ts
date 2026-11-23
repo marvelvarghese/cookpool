@@ -1408,6 +1408,8 @@ export interface CookDishRequest {
   recipeId?: string | null;
   /** The factor the recipe was scaled by, in thousandths (RECIPE_MIN_FACTOR_MILLI–RECIPE_MAX_FACTOR_MILLI); needs `recipeId`. */
   recipeFactorMilli?: number | null;
+  /** How it is served (TM-10); "portion" when absent. Its step is SERVING_STEP_MILLI's. */
+  servingWord?: ServingWord;
   /**
    * How long each step took in a guided session (GC-2), at most
    * MAX_STEP_LOG entries; needs `recipeId`. One time is kept per step key of
@@ -1495,6 +1497,9 @@ export interface KitchenDish {
    */
   recipeId?: string | null;
   recipeFactorMilli?: number | null;
+  /** How it is served and how much of that one step is, in thousandths (TM-10); portion / 500 for older dishes. */
+  servingWord?: ServingWord;
+  servingPerHalfMilli?: number;
   /**
    * When a dish cooked as its cook's own was split with its group (CM-8,
    * ./kitchen-split-later.ts); null for a dish cooked into a group or never
@@ -2202,3 +2207,11 @@ export * from "./kitchen-ai-stove.js";
 // staples, their status and equal-split Bought, and hand-added list lines —
 // ./kitchen-staples.ts (also through `@saas/contracts/kitchen`).
 export * from "./kitchen-staples.js";
+
+// ── How a dish is served (cookpool-masala TM-10) ───────────────────
+
+/** What a dish is served by; claims are any amount of it, in its steps. */
+export type ServingWord = "portion" | "bowl" | "plate" | "piece" | "g";
+export const SERVING_WORDS: readonly ServingWord[] = ["portion", "bowl", "plate", "piece", "g"];
+/** How much of its word one step (one of `portionsHalf`) is, in thousandths: ½ a portion, bowl or plate; 1 piece; 50 g. */
+export const SERVING_STEP_MILLI: Readonly<Record<ServingWord, number>> = { portion: 500, bowl: 500, plate: 500, piece: 1000, g: 50_000 };

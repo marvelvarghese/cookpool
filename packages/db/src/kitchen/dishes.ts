@@ -47,6 +47,7 @@ import type {
   NewDishShare,
   KitchenDishScope,
   KitchenDishSplitMode,
+  KitchenServingWord,
   KitchenDishState,
   KitchenDishesCursor,
   KitchenRepository,
@@ -74,7 +75,8 @@ export type DishesRepository = Pick<
 
 export const DISH_COLUMNS = `d.id, d.cook, d.org_id, d.name, d.portions_half, d.extras_minor, d.ingredients_minor,
   d.total_minor, d.currency, d.split_mode, d.state, d.txn_id, d.leftover_item_id, d.cooked_at, d.finalized_at,
-  d.canceled_at, d.idem_key, d.created_at, d.updated_at, d.version, d.recipe_id, d.recipe_factor_milli, d.split_at`;
+  d.canceled_at, d.idem_key, d.created_at, d.updated_at, d.version, d.recipe_id, d.recipe_factor_milli, d.split_at,
+  d.serving_word, d.serving_per_half_milli`;
 
 type Row = Record<string, unknown>;
 
@@ -111,6 +113,8 @@ function mapDish(row: Row, ingredients: KitchenDishIngredientRecord[], shares: K
     recipeId: nullableString(row.recipe_id),
     recipeFactorMilli: row.recipe_factor_milli === null || row.recipe_factor_milli === undefined ? null : Number(row.recipe_factor_milli),
     splitAt: nullableDate(row.split_at),
+    servingWord: (row.serving_word ?? "portion") as KitchenServingWord,
+    servingPerHalfMilli: row.serving_per_half_milli === null || row.serving_per_half_milli === undefined ? 500 : Number(row.serving_per_half_milli),
     ingredients,
     shares,
   };
@@ -364,13 +368,15 @@ export function createDishesRepository(executor: SqlExecutor): DishesRepository 
       statements.push({
         text: `INSERT INTO kitchen_dishes (
                  id, cook, org_id, name, portions_half, extras_minor, ingredients_minor, total_minor, currency,
-                 split_mode, state, cooked_at, idem_key, created_at, updated_at, recipe_id, recipe_factor_milli
+                 split_mode, state, cooked_at, idem_key, created_at, updated_at, recipe_id, recipe_factor_milli,
+                 serving_word, serving_per_half_milli
                ) VALUES (
                  ${d.add(dish.id)}, ${d.add(dish.cook)}, ${d.add(dish.orgId)}, ${d.add(dish.name)},
                  ${d.add(dish.portionsHalf)}, ${d.add(dish.extrasMinor)}, ${d.add(ingredientsMinor)},
                  ${d.add(ingredientsMinor + dish.extrasMinor)}, ${currency}, ${d.add(dish.splitMode)},
                  ${d.add(dish.state)}, ${d.add(dish.now)}, ${d.add(dish.idemKey)}, ${d.add(dish.now)}, ${d.add(dish.now)},
-                 ${d.add(dish.recipeId ?? null)}, ${d.add(dish.recipeFactorMilli ?? null)}
+                 ${d.add(dish.recipeId ?? null)}, ${d.add(dish.recipeFactorMilli ?? null)},
+                 ${d.add(dish.servingWord ?? "portion")}, ${d.add(dish.servingPerHalfMilli ?? 500)}
                )`,
         params: d.values,
       });

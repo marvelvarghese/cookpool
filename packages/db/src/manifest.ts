@@ -543,5 +543,14 @@ export const manifest: MigrationManifest = {
       description:
         "Tripeco: tripeco_vehicles (veh_ ids; the owner, name, plate, fuel petrol | diesel | cng | electric, odometer, the typed mileage and price, wear in paise per km, archived_at), tripeco_fuel_logs (ful_; paid, quantity ×1000, odometer, full or part, me | rider), tripeco_rides (trp_; open | done | posted, odo | trip, the readings, the car's average, km, the mileage and its source, price, wear, title, group, fuel/wear/extras/total in paise, version, the Spliteco expense it posted as), tripeco_ride_riders, tripeco_ride_extras (toll | parking) and tripeco_photos (pho_; start | end, base64 JPEG or WebP up to 400 KB), with owner and group indexes. Additive (tripeco TR-2)",
     },
+    {
+      id: "620_kitchen_dish_serving",
+      context: "kitchen",
+      path: "620_kitchen_dish_serving/up.sql",
+      checksum:
+        "e0a50a837737526b0022e1e570c1eb514514921d9c1fe32611398819ca36848e",
+      description:
+        "Dishes are served by a measure: kitchen_dishes.serving_word (portion | bowl | plate | piece | g, default portion) and serving_per_half_milli (how much of it one step is, in thousandths; default 500, half a portion). Claims and shares still count in steps. Additive (cookpool-masala TM-10)",
+    },
   ],
 };

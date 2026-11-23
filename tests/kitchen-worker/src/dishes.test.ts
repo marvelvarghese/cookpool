@@ -584,3 +584,35 @@ describe("cancelling a dish", () => {
     expect(undo.body.error.details).toEqual({ reason: "not_reversible" });
   });
 });
+
+// ── How a dish is served (cookpool-masala TM-10) ───────────────
+
+describe("a dish's serving measure (TM-10)", () => {
+  it("is half portions when the cook names none, as every older dish reads", async () => {
+    const p = await stock();
+    const res = await cook(RAHUL, paneerButterMasala(p));
+    expect(res.status).toBe(201);
+    expect(res.body.data.dish).toMatchObject({ servingWord: "portion", servingPerHalfMilli: 500 });
+  });
+
+  it("keeps the word the cook names, with its step: a bowl's half, one piece, 50 g", async () => {
+    for (const [word, step] of [["bowl", 500], ["piece", 1000], ["g", 50_000]] as const) {
+      const p = await stock();
+      const res = await cook(RAHUL, paneerButterMasala(p, { servingWord: word }), { "Idempotency-Key": `serving-${word}` });
+      expect([word, res.status]).toEqual([word, 201]);
+      expect(res.body.data.dish).toMatchObject({ servingWord: word, servingPerHalfMilli: step });
+      const row = h.db.prepare("SELECT serving_word, serving_per_half_milli FROM kitchen_dishes WHERE id = ?").get(h.db.prepare("SELECT id FROM kitchen_dishes ORDER BY created_at DESC, rowid DESC LIMIT 1").get()!.id as string) as { serving_word: string; serving_per_half_milli: number };
+      expect(row).toEqual({ serving_word: word, serving_per_half_milli: step });
+    }
+  });
+
+  it("refuses a word it doesn't know, and writes nothing", async () => {
+    const p = await stock();
+    const before = written();
+    const res = await cook(RAHUL, paneerButterMasala(p, { servingWord: "cup" }));
+    // A field the request gets wrong is the route's 422 (as portionsHalf and the others).
+    expect(res.status).toBe(422);
+    expect(JSON.stringify(res.body.error)).toContain("servingWord");
+    expect(written()).toEqual(before);
+  });
+});
