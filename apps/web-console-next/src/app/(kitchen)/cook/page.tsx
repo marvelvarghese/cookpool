@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
+import { FoodIcon } from "@/components/kitchen/food-icon-ui";
+import { foodIconFor } from "@/components/kitchen/food-icons";
 import type { DishSplitMode, KitchenItem, MyGroupBalance } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
@@ -158,6 +160,7 @@ function DishMaker({ linked, meId }: { linked: ItemRef | null; meId: string }) {
   const { roles, loading: rolesLoading } = useMyRoles();
   const recentSlugs = useRecentGroupSlugs();
   const cookDish = useCookDish();
+  const [eatersOpen, setEatersOpen] = React.useState(false);
 
   const [name, setName] = React.useState("");
   const [lines, setLines] = React.useState<readonly DishLine[]>([]);
@@ -445,9 +448,12 @@ function DishMaker({ linked, meId }: { linked: ItemRef | null; meId: string }) {
         {linkNote ? <p className="rounded-xl bg-cp-soon-tint p-3 text-sm font-medium text-cp-soon">{linkNote}</p> : null}
         <div className="space-y-2">
           <div ref={nameFieldRef} className="space-y-2">
-            <label htmlFor="dish-name" className="text-sm font-medium">
+            <label htmlFor="dish-name" className="sr-only">
               Dish
             </label>
+            {/* cookpool-masala TM-8: the dish's food icon beside its name. */}
+            <div className="flex items-center gap-3">
+            <FoodIcon name={foodIconFor(name || "pot")} size={36} tile={56} />
             <Input
               ref={nameRef}
               id="dish-name"
@@ -464,8 +470,9 @@ function DishMaker({ linked, meId }: { linked: ItemRef | null; meId: string }) {
               placeholder="What are you making?"
               autoComplete="off"
               aria-invalid={showProblem && problem?.field === "name"}
-              className="h-[52px] rounded-[14px] bg-card px-3.5 text-lg font-medium sm:h-[52px] sm:text-lg"
+              className="h-[56px] min-w-0 flex-1 rounded-[18px] border-transparent bg-card px-3.5 text-xl font-bold shadow-cp-card sm:h-[56px] sm:text-xl"
             />
+            </div>
           </div>
           <SuggestionList
             id="dish-name-suggestions"
@@ -579,29 +586,42 @@ function DishMaker({ linked, meId }: { linked: ItemRef | null; meId: string }) {
 
       {/* Extras, portions, who it is for and who ate. */}
       <div className="min-w-0 space-y-5 min-[900px]:col-start-2 min-[900px]:row-start-3">
-        <div className="grid grid-cols-2 gap-2.5 min-[900px]:max-[1099px]:grid-cols-1">
-          <ValueStepper
-            label="Extras"
-            hint="(gas, spices)"
-            value={formatMinor(extrasMinor, currency)}
-            lessLabel={`${formatMinor(EXTRAS_STEP_MINOR, currency)} less in extras`}
-            moreLabel={`${formatMinor(EXTRAS_STEP_MINOR, currency)} more in extras`}
-            canLess={extrasMinor > 0}
-            canMore={extrasMinor + EXTRAS_STEP_MINOR <= MAX_MINOR}
-            onLess={() => setExtras((x) => Math.max(0, x - EXTRAS_STEP_MINOR))}
-            onMore={() => setExtras((x) => x + EXTRAS_STEP_MINOR)}
-          />
-          <ValueStepper
-            label="Portions"
-            value={portionsText(portionsHalf)}
-            lessLabel="One portion fewer"
-            moreLabel="One portion more"
-            canLess={portionsHalf > 2}
-            canMore={portionsHalf < MAX_PORTIONS * 2}
-            onLess={() => setPortionsHalf((p) => Math.max(2, p - 2))}
-            onMore={() => setPortionsHalf((p) => Math.min(MAX_PORTIONS * 2, p + 2))}
-          />
+        {/* TM-8: Cost · Makes · Each side by side, then Extras on its own row. */}
+        <div data-dish-strip="" className="grid grid-cols-3 gap-2">
+          <div className="rounded-[20px] bg-card p-3 text-center shadow-cp-card">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Cost</p>
+            <p className="mt-0.5 text-lg font-extrabold tabular-nums">{formatMinor(totals.totalMinor, currency)}</p>
+          </div>
+          <div className="flex flex-col items-center rounded-[20px] bg-card px-1 py-2 shadow-cp-card">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Makes</p>
+            <div className="flex items-center">
+              <button type="button" aria-label="One portion fewer" disabled={!(portionsHalf > 2)} onClick={() => setPortionsHalf((p) => Math.max(2, p - 2))} className="grid h-9 w-9 place-items-center rounded-full text-xl font-bold text-primary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                −
+              </button>
+              <span className="min-w-[28px] text-center text-lg font-extrabold tabular-nums" aria-live="polite">
+                {portionsText(portionsHalf)}
+              </span>
+              <button type="button" aria-label="One portion more" disabled={!(portionsHalf < MAX_PORTIONS * 2)} onClick={() => setPortionsHalf((p) => Math.min(MAX_PORTIONS * 2, p + 2))} className="grid h-9 w-9 place-items-center rounded-full text-xl font-bold text-primary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                +
+              </button>
+            </div>
+          </div>
+          <div className="rounded-[20px] bg-card p-3 text-center shadow-cp-card">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Each</p>
+            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-primary">{formatMinor(totals.perPortionMinor, currency)}</p>
+          </div>
         </div>
+        <ValueStepper
+          label="Extras"
+          hint="(gas, spices)"
+          value={formatMinor(extrasMinor, currency)}
+          lessLabel={`${formatMinor(EXTRAS_STEP_MINOR, currency)} less in extras`}
+          moreLabel={`${formatMinor(EXTRAS_STEP_MINOR, currency)} more in extras`}
+          canLess={extrasMinor > 0}
+          canMore={extrasMinor + EXTRAS_STEP_MINOR <= MAX_MINOR}
+          onLess={() => setExtras((x) => Math.max(0, x - EXTRAS_STEP_MINOR))}
+          onMore={() => setExtras((x) => x + EXTRAS_STEP_MINOR)}
+        />
 
         <SharePicker
           groups={groups}
@@ -643,12 +663,40 @@ function DishMaker({ linked, meId }: { linked: ItemRef | null; meId: string }) {
               </Button>
             </KCard>
           ) : (
-            <EaterList
-              view={eaters ?? { rows: [], claimedHalf: 0, unclaimedHalf: 0, unclaimedMinor: 0, over: false }}
-              currency={currency}
-              loading={eaters === null}
-              onStep={stepEater}
-            />
+            <>
+              {/* TM-8: who ate is a row; the list (a big group's too) opens in a sheet. */}
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setEatersOpen(true)}
+                className="flex min-h-[64px] w-full items-center gap-3 rounded-[22px] bg-card px-4 text-left shadow-cp-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-bold uppercase tracking-wide text-muted-foreground">Who ate how much</span>
+                  <span className={cn("block truncate text-base font-bold tabular-nums", eaters?.over ? "text-cp-owe" : "")}>
+                    {eaters ? `${eaters.rows.filter((r) => r.half > 0).length} people · ${portionsText(eaters.claimedHalf)} of ${portionsText(portionsHalf)}` : "Loading who's in…"}
+                  </span>
+                </span>
+                <ChevronRight className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden />
+              </button>
+              <Sheet open={eatersOpen} onOpenChange={setEatersOpen}>
+                <SheetContent side="bottom" aria-describedby={undefined} className={cn(PICKER_SHEET, CLOSE_44)}>
+                  <div aria-hidden className="mx-auto mb-2 h-1.5 w-10 shrink-0 rounded-full bg-cp-line" />
+                  <SheetTitle className="flex min-h-11 shrink-0 items-center pr-12 text-[22px] font-bold">Who ate</SheetTitle>
+                  <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4 pb-3">
+                    <EaterList
+                      view={eaters ?? { rows: [], claimedHalf: 0, unclaimedHalf: 0, unclaimedMinor: 0, over: false }}
+                      currency={currency}
+                      loading={eaters === null}
+                      onStep={stepEater}
+                    />
+                  </div>
+                  <Button type="button" className={cn(K_BUTTON, "mb-[env(safe-area-inset-bottom)] h-12 w-full shrink-0 text-base font-bold")} onClick={() => setEatersOpen(false)}>
+                    Done
+                  </Button>
+                </SheetContent>
+              </Sheet>
+            </>
           )
         ) : null}
 
