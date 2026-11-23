@@ -218,6 +218,10 @@ export interface MembershipRepository {
   listMembers(orgId: Uuid): Promise<MembershipResult<OrganizationMember[]>>;
   listMembersPaged(orgId: Uuid, params: PageQueryParams): Promise<MembershipResult<PagedResult<OrganizationMember>>>;
   removeMember(orgId: Uuid, memberId: string, updatedAt: Date): Promise<MembershipResult<OrganizationMember>>;
+  /** Renames an active organization (cookpool-masala TM-19); `not_found` when there is none. */
+  renameOrganization(orgId: Uuid, name: string, updatedAt: Date): Promise<MembershipResult<Organization>>;
+  /** Ends every active membership of an organization (a deleted group, TM-19); the count ended. */
+  removeAllMembers(orgId: Uuid, updatedAt: Date): Promise<MembershipResult<number>>;
   /** The subject's ACTIVE member row in the org; `not_found` otherwise (CP-3). */
   getActiveMemberBySubject(orgId: Uuid, subjectId: string): Promise<MembershipResult<OrganizationMember>>;
   /** Active members only — no pending invitations (contrast countBillableMembers). */

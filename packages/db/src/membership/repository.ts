@@ -425,6 +425,31 @@ export function createMembershipRepository(executor: SqlExecutor): MembershipRep
       }
     },
 
+    async renameOrganization(orgId: string, name: string, updatedAt: Date): Promise<MembershipResult<Organization>> {
+      try {
+        const result = await executor.execute<Record<string, unknown>>(
+          `UPDATE membership_organizations SET name = $2, updated_at = $3 WHERE id = $1 AND status = 'active' RETURNING *`,
+          [orgId, name, updatedAt.toISOString()],
+        );
+        if (result.rowCount === 0) return { ok: false, error: { kind: "not_found" } };
+        return { ok: true, value: mapOrganization(result.rows[0]!) };
+      } catch (err) {
+        return safeError("Failed to rename organization", err);
+      }
+    },
+
+    async removeAllMembers(orgId: string, updatedAt: Date): Promise<MembershipResult<number>> {
+      try {
+        const result = await executor.execute<Record<string, unknown>>(
+          `UPDATE membership_organization_members SET status = 'removed', updated_at = $2 WHERE org_id = $1 AND status = 'active'`,
+          [orgId, updatedAt.toISOString()],
+        );
+        return { ok: true, value: result.rowCount };
+      } catch (err) {
+        return safeError("Failed to remove all members", err);
+      }
+    },
+
     async removeMember(orgId: string, memberId: string, updatedAt: Date): Promise<MembershipResult<OrganizationMember>> {
       try {
         const result = await executor.execute<Record<string, unknown>>(

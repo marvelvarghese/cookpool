@@ -59,6 +59,8 @@ const ORG_ROLE_PERMISSIONS: Record<OrganizationRole, readonly string[]> = {
     "project.repo_link.write",
     "organization.join_code.read",
     "organization.join_code.rotate",
+    // cookpool-masala TM-19: deleting a group is its owners' alone.
+    "organization.delete",
     "kitchen.pantry.read",
     "kitchen.ledger.read",
     "kitchen.item.create",
@@ -310,6 +312,8 @@ const ALL_KNOWN_ACTIONS: ReadonlySet<string> = new Set([
   // code is the invitation, and anyone may leave.
   "organization.join_code.read",
   "organization.join_code.rotate",
+  // Deleting a group (cookpool-masala TM-19): owners only.
+  "organization.delete",
   // The kitchen (Cookpool CP-4), granted per design.md §6 of the
   // cookpool-kitchen epic: every group role reads the pantry and the ledger;
   // members (builder) add, use, cook, claim, spend, settle and flag; owners

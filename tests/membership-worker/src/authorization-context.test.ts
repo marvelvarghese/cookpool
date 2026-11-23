@@ -47,6 +47,8 @@ function createFakeRepo(roleAssignments: RoleAssignment[] = []): MembershipRepos
     async countActiveMembers() { return { ok: true as const, value: 0 }; },
     async joinOrganization() { return { ok: false as const, error: { kind: "internal" as const, message: "not implemented" } }; },
     async leaveOrganization() { return { ok: false as const, error: { kind: "not_found" as const } }; },
+    async renameOrganization() { return { ok: false as const, error: { kind: "not_found" as const } }; },
+    async removeAllMembers() { return { ok: false as const, error: { kind: "not_found" as const } }; },
   };
 }
 

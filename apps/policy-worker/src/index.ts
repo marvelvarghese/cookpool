@@ -1,4 +1,5 @@
 import type { Env } from "./env.js";
+// cookpool-masala TM-19: rebuilt with policy-engine's organization.delete (owners only).
 import { route } from "./router.js";
 
 export default {

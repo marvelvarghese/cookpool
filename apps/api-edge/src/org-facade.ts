@@ -90,7 +90,8 @@ export async function handleOrgRoute(
     return errorResponse("unsupported", "Method not allowed", 405, requestId);
   }
 
-  if (ORG_ID_RE.test(pathname) && !ORG_API_KEYS_RE.test(pathname) && !ORG_API_KEY_ID_RE.test(pathname) && request.method !== "GET") {
+  // cookpool-masala TM-19: a group is read, renamed (PATCH) and deleted (DELETE) here.
+  if (ORG_ID_RE.test(pathname) && !ORG_API_KEYS_RE.test(pathname) && !ORG_API_KEY_ID_RE.test(pathname) && !["GET", "PATCH", "DELETE"].includes(request.method)) {
     return errorResponse("unsupported", "Method not allowed", 405, requestId);
   }
 

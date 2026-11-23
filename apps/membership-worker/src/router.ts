@@ -7,6 +7,7 @@ import { handleListMembers } from "./handlers/list-members.js";
 import { handleUpdateMemberRole } from "./handlers/update-member-role.js";
 import { handleAddMembers } from "./handlers/add-members.js";
 import { handleRemoveMember } from "./handlers/remove-member.js";
+import { handleUpdateOrganization } from "./handlers/update-organization.js";
 import { handleCreateInvitation } from "./handlers/create-invitation.js";
 import { handleListInvitations } from "./handlers/list-invitations.js";
 import { handleRevokeInvitation } from "./handlers/revoke-invitation.js";
@@ -325,6 +326,14 @@ export async function route(request: Request, env: Env): Promise<Response> {
           return errorResponse("unauthenticated", "Authentication required", 401, requestId);
         }
         return handleGetOrganization(env, requestId, actor, orgMatch[1]!);
+      }
+      // cookpool-masala TM-19: rename and delete a group.
+      if (request.method === "PATCH" || request.method === "DELETE") {
+        const actor = resolveActor(request);
+        if (!actor) {
+          return errorResponse("unauthenticated", "Authentication required", 401, requestId);
+        }
+        return handleUpdateOrganization(env, request, requestId, actor, orgMatch[1]!, request.method === "PATCH" ? "rename" : "delete");
       }
       return methodNotAllowed(requestId);
     }
