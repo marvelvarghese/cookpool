@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-16
+  title: "Notifications"
+spec:
+  goal: "Notifications is its board, and replaces banners and inline prompts."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-16.TaskContract.yaml
+  doneWhen:
+    - "Today and Earlier rows, each one action; Mark all read; Home's Needs you shows its first rows"
+    - "Every prompt the frame dropped in CV-3 appears here"
+  gates: []

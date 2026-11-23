@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-15
+  title: "Stock check"
+spec:
+  goal: "Stock check is its board."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-15.TaskContract.yaml
+  doneWhen:
+    - "A tall level from Empty to Full, the amount it means, where did the rest go, Save"
+    - "The pre-canvas stock check is deleted"
+  gates: []

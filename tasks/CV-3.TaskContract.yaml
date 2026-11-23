@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-3
+  title: "A quiet frame"
+spec:
+  goal: "The new frame shows only the page, the tab bar, the + and one toast line."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-3.TaskContract.yaml
+  doneWhen:
+    - "The new frame drops the install card, banners and inline prompts; toasts are one line at the top"
+    - "The tab bar and + match the board; their old new-frame variants and tests are deleted"
+  gates: []

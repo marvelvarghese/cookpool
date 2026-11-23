@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-9
+  title: "Recipe and step by step"
+spec:
+  goal: "The recipe page and step by step are their boards."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-9.TaskContract.yaml
+  doneWhen:
+    - "Recipe: How much scaling, ingredients with where they are, steps, Plan and Start step by step"
+    - "Step by step: progress, step text with icons, timer with Pause, Meanwhile, Back and Next; old screens deleted"
+  gates: []

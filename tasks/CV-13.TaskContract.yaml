@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-13
+  title: "You"
+spec:
+  goal: "You is the Main board's You."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-13.TaskContract.yaml
+  doneWhen:
+    - "Centred avatar with edit, followers, cooking card, account, notifications, AI and assistants, privacy, sign out; its sheets as drawn"
+    - "The pre-canvas You pages are deleted"
+  gates: []

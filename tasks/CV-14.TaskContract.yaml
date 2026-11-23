@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-14
+  title: "Community"
+spec:
+  goal: "Community is its board."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-14.TaskContract.yaml
+  doneWhen:
+    - "Feed | Activity, posts with the dish as a food icon, ♡ and Save recipe, find people"
+    - "The pre-canvas community screens are deleted"
+  gates: []

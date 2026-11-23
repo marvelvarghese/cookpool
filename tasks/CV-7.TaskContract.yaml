@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-7
+  title: "The dish page"
+spec:
+  goal: "Cooking a dish is the Main board's dish page."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-7.TaskContract.yaml
+  doneWhen:
+    - "Header with dish icon, name, Cook again, Save recipe; Cost · Makes · Each; Served by; ingredient steppers with pantry; sticky Cook & post"
+    - "Share with, How to split and Who ate are rows opening sheets; the pre-canvas dish maker is deleted"
+  gates: []

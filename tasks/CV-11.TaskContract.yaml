@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-11
+  title: "Paid a bill and What did you buy"
+spec:
+  goal: "Both are their boards."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-11.TaskContract.yaml
+  doneWhen:
+    - "Paid a bill on one screen: amount, what for, In / Paid by / Split rows and the How to split sheet"
+    - "What did you buy: Scan the receipt, lines with − amount + and price, Goes to, Paid by, How to split"
+  gates: []

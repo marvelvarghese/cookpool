@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-2
+  title: "The canvas kit"
+spec:
+  goal: "Every piece the boards repeat exists once in components/canvas."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-2.TaskContract.yaml
+  doneWhen:
+    - "components/canvas has shell, back, card, row, food tile, segmented, unit switch, stepper, toggle, radio row, sheet, morph, tray, toast, tab bar, + menu"
+    - "Each piece has a render test; reduced motion is honoured; tokens only, no raw hex"
+  gates: []

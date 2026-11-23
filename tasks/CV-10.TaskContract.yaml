@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CV-10
+  title: "Money"
+spec:
+  goal: "Money is the Main board's Money."
+  affects:
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - tests/spliteco-ui/**
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-canvas/**
+    - tasks/CV-10.TaskContract.yaml
+  doneWhen:
+    - "Balance card, People | Groups, rows growing into a person or group, Settle up with suggested payments and Record a payment"
+    - "Screenshots beside the board in both themes; the pre-canvas Money pages are deleted"
+  gates: []
