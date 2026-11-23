@@ -6,7 +6,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | 📝 Planned (2026-11-23) — the spec PR (TM-1) only; nothing built |
+| Status | 🟡 Built in the new frame (2026-11-23): TM0–TM7 done, TM8 waiting on the owner's call to switch prod — see [IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md) |
 | Cluster | **TM** (TM0–TM8, TM-1..TM-18) |
 | Owner(s) | `apps/web-console-next` (every screen), `packages/spliteco-ui` (look tokens, motion, the money pages it already owns), `apps/kitchen-worker` + `packages/contracts` + `packages/db` (the serving measure, TM-10), and their tests |
 | Builds on | `money-native` (MY: look tokens with a `theme` prop, motion tokens, the expanding button, the settle box), `cookpool-kitchen-calm` (measures, Paid by), `cookpool-spliteco` (ledger and balances) |
