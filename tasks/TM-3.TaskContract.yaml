@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-3
+  title: "Food icons"
+spec:
+  goal: "Every pantry item, group and bill category draws one food icon from a single set, with no emoji."
+  affects:
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-3.TaskContract.yaml
+  doneWhen:
+    - "A FoodIcon component draws the canvas's filled 24-grid icons from a name; unknown items fall back to the basket"
+    - "Items, groups and bill categories map to icons in one catalogue; snapshot tests cover each icon"
+  gates: []

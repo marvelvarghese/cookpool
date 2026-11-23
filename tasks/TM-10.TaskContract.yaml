@@ -1,0 +1,27 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-10
+  title: "Dishes are served by a measure"
+spec:
+  goal: "A dish stores its serving word and step, and claims and finalize work in those steps."
+  affects:
+    - default/cookpool/kitchen-worker
+    - default/cookpool/kitchen-worker-tests
+    - default/cookpool/contracts
+    - default/cookpool/contracts-tests
+    - default/cookpool/sdk
+    - default/cookpool/db
+    - default/cookpool/db-tests
+    - default/cookpool/db-migrate
+    - apps/kitchen-worker/**
+    - packages/contracts/**
+    - packages/sdk/**
+    - packages/db/**
+    - packages/db/src/migrations/620_kitchen_dish_serving/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-10.TaskContract.yaml
+  doneWhen:
+    - "Migration 620 adds serving_word (portion, bowl, plate, piece, g) and serving_step to dishes; old dishes read as ½ portions"
+    - "Claims and finalize accept steps; split totals add up to the paisa for ½, 1 and 50 g steps; worker and contract tests pass"
+  gates: []

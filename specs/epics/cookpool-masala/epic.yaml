@@ -1,0 +1,37 @@
+apiVersion: orun.io/v1
+kind: Epic
+metadata:
+  name: cookpool-masala
+  key: TM
+spec:
+  title: "Cookpool Masala: one calm, food-first app where every screen grows out of what you tap"
+  summary: "The whole of Cookpool redrawn from the Claude Design canvas: the Tamarind look, drawn food icons, a floating tab bar, a Kitchen grid you pick from, cooking that grows out of the pick, dishes served by any measure and claimed in any amount, receipt scan, a one-screen bill with five splits, Splitwise-style settle up, groups with roles, and You."
+  state: planning
+  milestones:
+    - name: "TM0 — the spec"
+      exitCriteria: ["this doc set and tasks/TM-1..TM-19 are on main"]
+      tasks: [TM-1]
+    - name: "TM1 — the look and the frame"
+      exitCriteria: ["stage shows the Tamarind look, food icons and the floating tab bar with its + menu on every tab, in light and dark"]
+      tasks: [TM-2, TM-3, TM-4]
+    - name: "TM2 — the Kitchen grid"
+      exitCriteria: ["on stage you find an item, set how much in its own unit, see its chip, and Log the tray; Cook from switches pantries"]
+      tasks: [TM-5, TM-6]
+    - name: "TM3 — cooking"
+      exitCriteria: ["on stage the tray or a suggestion grows into the dish page and posts a dish that is saved as a recipe"]
+      tasks: [TM-7, TM-8]
+    - name: "TM4 — dishes by any measure"
+      exitCriteria: ["a dish posted in bowls, pieces or grams is claimed in any amount from Up for grabs and finalized by what each had"]
+      tasks: [TM-10, TM-9]
+    - name: "TM5 — buying"
+      exitCriteria: ["a scanned receipt fills a bill that ticks To buy and lands in a pantry, split by use, equally or on you"]
+      tasks: [TM-11, TM-12]
+    - name: "TM6 — money"
+      exitCriteria: ["a bill is saved on one screen in each of the five splits, and a partial anyone-to-anyone payment settles on stage"]
+      tasks: [TM-13, TM-14]
+    - name: "TM7 — groups and You"
+      exitCriteria: ["a group is created, joined, renamed, a member removed, debts simplified, left and deleted; You edits the profile and every setting works"]
+      tasks: [TM-19, TM-15, TM-16]
+    - name: "TM8 — Home, and the old screens out"
+      exitCriteria: ["Home is the canvas's Home, the old frame's screens are gone, and IMPLEMENTATION-STATUS is as built"]
+      tasks: [TM-17, TM-18]

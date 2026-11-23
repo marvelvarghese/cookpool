@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-14
+  title: "Settle up, Splitwise style"
+spec:
+  goal: "Settle up shows the fewest payments and records anyone-to-anyone payments of any amount."
+  affects:
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-14.TaskContract.yaml
+  doneWhen:
+    - "Anyone records any payment between any two members, on trust; both are notified; shows yours, then others'"
+    - "Fewest payments when the group simplifies debts, who owes whom when not; custom or partial amount; UPI · Cash · Bank; Undo"
+  gates: []

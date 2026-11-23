@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-8
+  title: "The dish page"
+spec:
+  goal: "The tray or a suggestion grows into the dish page, which posts a dish and saves it as a recipe."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-8.TaskContract.yaml
+  doneWhen:
+    - "Header with Save recipe; Cost · Makes · Each; ingredients with inline steppers and their pantry; Cook & post sticks to the bottom"
+    - "Share with and Split now / Let them claim are rows; Who ate opens a searchable list with per-person steppers"
+  gates: []

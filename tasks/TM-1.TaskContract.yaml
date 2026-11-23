@@ -1,0 +1,15 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-1
+  title: "Cookpool Masala: the spec"
+spec:
+  goal: "This epic's doc set, epic.yaml and the TM-1..TM-18 contracts are on main."
+  affects:
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-*.TaskContract.yaml
+    - tasks/TM-1.TaskContract.yaml
+  doneWhen:
+    - "specs/epics/cookpool-masala has README, design, plan, risks, status and epic.yaml"
+    - "tasks/TM-1..TM-19 contracts exist and each doneWhen line is 200 chars or less"
+  gates: []

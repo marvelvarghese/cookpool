@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-6
+  title: "Amount sheet, chip, tray, Log"
+spec:
+  goal: "Picking an item sets how much in its own unit; a chip shows it; the tray logs every pick at once."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-6.TaskContract.yaml
+  doneWhen:
+    - "The sheet has a unit switch from the item's measures, − big number +, a before → after bar, and Remove/Update once picked; no presets"
+    - "Picked tiles show a ring and an amount chip; the tray reads 'n picked · Log · Cook'; Log writes uses and offers Undo"
+  gates: []
