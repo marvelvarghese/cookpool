@@ -55,6 +55,7 @@ import {
   type CountTone,
   type ShareDraft,
   type WhoRow,
+  servingOf,
 } from "@/components/kitchen/dish";
 
 /**
@@ -240,6 +241,7 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
       return (
         <PortionStepper
           value={row.half}
+          serving={servingOf(dish)}
           max={dish.portionsHalf}
           who={row.isMe ? "you" : row.label}
           disabled={actions.busy !== null}
@@ -255,6 +257,7 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
       return (
         <PortionStepper
           value={portions.halfOf(row.subjectId)}
+          serving={servingOf(dish)}
           max={portions.limitOf(row.subjectId)}
           who={row.isMe ? "you" : row.label}
           onStep={(delta) => portions.step(row.subjectId, delta)}

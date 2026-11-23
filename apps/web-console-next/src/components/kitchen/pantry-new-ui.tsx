@@ -35,6 +35,7 @@ import { useSayIntoTicks } from "./kitchen-say-ui";
 import { CookStrip, KitchenGrid, type GridTile } from "./kitchen-grid-ui";
 import { AmountSheet } from "./amount-sheet-ui";
 import { CookListSheet } from "./cook-list-sheet-ui";
+import { UpForGrabs } from "./up-for-grabs-ui";
 import { TICK_EMPTY } from "./tick-row";
 import { useCookNow } from "./recipes-data";
 import { cookNowCounts } from "./cook-hub";
@@ -295,6 +296,7 @@ export function NewPantry() {
 
       {searching ? null : <CookStrip can={canMake} onOpen={() => setCookOpen(true)} />}
       <CookListSheet open={cookOpen} onOpenChange={setCookOpen} />
+      {searching ? null : <UpForGrabs meId={meId} names={names} />}
 
       {loading ? (
         <PantrySkeleton />
