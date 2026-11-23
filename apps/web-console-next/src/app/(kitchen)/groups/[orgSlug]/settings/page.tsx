@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "@/components/kitchen/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Crown, DoorOpen, MoreVertical, RefreshCw, Share2, ShieldCheck } from "lucide-react";
+import { ChevronRight, Crown, DoorOpen, MoreVertical, RefreshCw, Share2, ShieldCheck, UserMinus } from "lucide-react";
 import type { PublicOrganization } from "@saas/contracts/membership";
 import type {
   KitchenMember,
@@ -103,8 +103,10 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
 
       <div className="grid gap-4 min-[900px]:grid-cols-2 min-[900px]:items-start">
         <div className="min-w-0 space-y-4">
+          {manager ? <NameCard group={group} /> : null}
           {manager ? <InviteCard group={group} /> : null}
           <RulesCard group={group} manager={manager} roleKnown={roleKnown} />
+          {manager ? <SimplifyCard group={group} /> : null}
         </div>
         <div className="min-w-0 space-y-4">
           <MembersCard
@@ -127,6 +129,7 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
                 : null
             }
           />
+          {role === "owner" ? <DeleteCard group={group} settled={!!balances.data && balances.data.balances.every((b) => b.balanceMinor === 0)} /> : null}
         </div>
       </div>
     </div>
@@ -134,6 +137,167 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
 }
 
 const CARD_TITLE = K_SECTION;
+
+// ── cookpool-masala TM-15: name, simplify, remove, delete ──────────
+
+/** The group's name, for owners and admins: Rename appears once it changes (TM-19's PATCH). */
+function NameCard({ group }: { group: PublicOrganization }) {
+  const { client } = useSession();
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [name, setName] = React.useState(group.name);
+  const [busy, setBusy] = React.useState(false);
+  React.useEffect(() => setName(group.name), [group.name]);
+  const next = name.trim().replace(/\s+/g, " ");
+  const dirty = next !== "" && next !== group.name && next.length <= 60;
+  const save = async () => {
+    if (!dirty || busy) return;
+    setBusy(true);
+    const r = await wrap(() => client.memberships.rename(group.id, next));
+    setBusy(false);
+    if (!r.ok) {
+      toast({ kind: "error", title: "Couldn't rename the group", description: r.error.message });
+      return;
+    }
+    void qc.invalidateQueries({ queryKey: qk.orgs() });
+    toast({ kind: "success", title: `Renamed to ${r.data.organization.name}` });
+  };
+  return (
+    <KCard className="p-4">
+      <Label htmlFor="group-name" className={CARD_TITLE}>
+        Group name
+      </Label>
+      <div className="mt-2 flex items-center gap-2">
+        <input
+          id="group-name"
+          value={name}
+          maxLength={60}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") void save();
+          }}
+          className="h-12 min-w-0 flex-1 rounded-xl bg-muted px-3.5 text-base font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        {dirty ? (
+          <Button type="button" className={K_BUTTON} disabled={busy} onClick={() => void save()}>
+            Rename
+          </Button>
+        ) : null}
+      </div>
+    </KCard>
+  );
+}
+
+/** Simplify debts, for owners and admins: on, Settle up is the fewest payments; off, who owes whom. */
+function SimplifyCard({ group }: { group: PublicOrganization }) {
+  const { client } = useSession();
+  const { toast } = useToast();
+  const plan = useApiQuery(["spliteco-settle-plan", group.id] as const, () => wrap(() => client.spliteco.settlePlan(group.id)));
+  const [on, setOn] = React.useState<boolean | null>(null);
+  const value = on ?? plan.data?.simplifyDebts ?? null;
+  const flip = async () => {
+    if (value === null) return;
+    const nextOn = !value;
+    setOn(nextOn);
+    const r = await wrap(() => client.spliteco.setGroupSettings(group.id, { simplifyDebts: nextOn }));
+    if (!r.ok) {
+      setOn(value);
+      toast({ kind: "error", title: "Couldn't change it", description: r.error.message });
+    }
+  };
+  return (
+    <KCard className="p-4">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={value === true}
+        disabled={value === null}
+        onClick={() => void flip()}
+        className="flex min-h-12 w-full items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-medium">Simplify debts</span>
+          <span className="block text-[13px] text-muted-foreground">
+            {value === false ? "Pay back exactly who you owe" : "Fewest payments: who owes whom is combined"}
+          </span>
+        </span>
+        <span aria-hidden className={cn("relative h-[30px] w-12 shrink-0 rounded-full transition-colors", value ? "bg-cp-owed" : "bg-muted")}>
+          <span className={cn("absolute left-[3px] top-[3px] h-6 w-6 rounded-full bg-cp-card shadow transition-transform", value ? "translate-x-[18px]" : "")} />
+        </span>
+      </button>
+    </KCard>
+  );
+}
+
+/** Remove from group: they keep their balance (it can still be settled) and can come back with the link. */
+function RemoveDialog({ group, target, name, onClose }: { group: PublicOrganization; target: KitchenMember | null; name: string; onClose: () => void }) {
+  const { client } = useSession();
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const remove = async () => {
+    if (!target?.memberId) return;
+    const r = await wrap(() => client.memberships.removeMember(group.id, target.memberId!));
+    for (const key of [qk.kitchenMembers(group.id), qk.members(group.id), qk.kitchenMe()]) void qc.invalidateQueries({ queryKey: key });
+    if (!r.ok) {
+      toast({ kind: "error", title: `Couldn't remove ${name}`, description: r.error.message });
+      return;
+    }
+    toast({ kind: "success", title: `${name} was removed` });
+  };
+  return (
+    <ConfirmDialog
+      open={target !== null}
+      onOpenChange={(open) => (open ? null : onClose())}
+      title={`Remove ${name} from ${group.name}?`}
+      description="Their balance here stays, so it can still be settled. They can come back with the join link."
+      confirmLabel="Remove"
+      destructive
+      onConfirm={remove}
+    />
+  );
+}
+
+/** Delete group, owners only, once everyone is settled (TM-19's DELETE). */
+function DeleteCard({ group, settled }: { group: PublicOrganization; settled: boolean }) {
+  const { client } = useSession();
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const router = useKitchenRouter();
+  const [open, setOpen] = React.useState(false);
+  const del = async () => {
+    const r = await wrap(() => client.memberships.deleteGroup(group.id));
+    if (!r.ok) {
+      toast({ kind: "error", title: "Couldn't delete the group", description: r.error.message });
+      return;
+    }
+    forgetRecentGroup(group.slug);
+    void qc.invalidateQueries({ queryKey: qk.orgs() });
+    toast({ kind: "success", title: `${group.name} deleted` });
+    router.push("/groups");
+  };
+  return (
+    <KCard className="p-4">
+      <button
+        type="button"
+        disabled={!settled}
+        onClick={() => setOpen(true)}
+        className="flex min-h-12 w-full items-center justify-center rounded-xl text-[15px] font-medium text-cp-owe disabled:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        Delete group
+      </button>
+      {!settled ? <p className="text-center text-[13px] text-muted-foreground">Settle everyone up first.</p> : null}
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Delete ${group.name}?`}
+        description="It goes for everyone: its pantry, dishes and bills. This can't be undone."
+        confirmLabel="Delete group"
+        destructive
+        onConfirm={del}
+      />
+    </KCard>
+  );
+}
 
 // ── Invite ─────────────────────────────────────────────────────────
 
@@ -376,6 +540,7 @@ function MembersCard({
   names: MemberNames;
 }) {
   const [promoting, setPromoting] = React.useState<{ member: KitchenMember; role: "owner" | "admin" } | null>(null);
+  const [removing, setRemoving] = React.useState<KitchenMember | null>(null);
   const sorted = React.useMemo(() => {
     if (!members) return [];
     // You first, then in the order people joined (the API's order).
@@ -409,6 +574,8 @@ function MembersCard({
             const you = m.subjectId === myId;
             // Owners hand over ownership (or make an admin); never of themselves.
             const canPromote = myRole === "owner" && !you && m.memberId !== null && role !== "owner";
+            // cookpool-masala TM-15: owners remove anyone else; admins anyone but an owner.
+            const canRemove = !you && m.memberId !== null && (myRole === "owner" || (myRole === "admin" && role !== "owner"));
             const who = (
               <>
                 <Face subjectId={m.subjectId} meId={myId} names={names} className="h-9 w-9 text-xs" />
@@ -428,7 +595,7 @@ function MembersCard({
                   </Link>
                 )}
                 {words ? <span className="shrink-0 text-[13px] font-medium text-muted-foreground">{words}</span> : null}
-                {canPromote ? (
+                {canPromote || canRemove ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       aria-label={`Change ${label}'s role`}
@@ -437,6 +604,7 @@ function MembersCard({
                       <MoreVertical className="h-5 w-5" aria-hidden />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="min-w-48 rounded-xl p-1.5">
+                      {canPromote ? (
                       <DropdownMenuItem
                         onSelect={() => setPromoting({ member: m, role: "owner" })}
                         className="min-h-11 rounded-lg px-3 text-[15px]"
@@ -444,7 +612,8 @@ function MembersCard({
                         <Crown className="h-4 w-4" aria-hidden />
                         Make owner
                       </DropdownMenuItem>
-                      {role !== "admin" ? (
+                      ) : null}
+                      {canPromote && role !== "admin" ? (
                         <DropdownMenuItem
                           onSelect={() => setPromoting({ member: m, role: "admin" })}
                           className="min-h-11 rounded-lg px-3 text-[15px]"
@@ -453,9 +622,15 @@ function MembersCard({
                           Make admin
                         </DropdownMenuItem>
                       ) : null}
+                      {canRemove ? (
+                        <DropdownMenuItem onSelect={() => setRemoving(m)} className="min-h-11 rounded-lg px-3 text-[15px] text-cp-owe">
+                          <UserMinus className="h-4 w-4" aria-hidden />
+                          Remove from group
+                        </DropdownMenuItem>
+                      ) : null}
                     </DropdownMenuContent>
                   </DropdownMenu>
-                ) : myRole === "owner" ? (
+                ) : myRole === "owner" || myRole === "admin" ? (
                   // Keeps the role words in one column beside rows that have a menu.
                   <span aria-hidden className="-mr-2 w-11 shrink-0" />
                 ) : null}
@@ -470,6 +645,7 @@ function MembersCard({
         name={promoting ? memberLabel(promoting.member.subjectId, myId, names) : ""}
         onClose={() => setPromoting(null)}
       />
+      <RemoveDialog group={group} target={removing} name={removing ? memberLabel(removing.subjectId, myId, names) : ""} onClose={() => setRemoving(null)} />
     </KCard>
   );
 }
