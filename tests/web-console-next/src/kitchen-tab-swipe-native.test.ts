@@ -27,13 +27,13 @@ const W = 390;
 describe("the release: distance or velocity", () => {
   it("goes past 35% of the width, whatever the speed (short of a flick back)", () => {
     expect(TAB_SWIPE_FRACTION).toBe(0.35);
-    expect(tabSwipeRelease("/pantry", -W * 0.35, 0, W)).toEqual({ href: "/cook", direction: "next" });
+    expect(tabSwipeRelease("/pantry", -W * 0.35, 0, W)).toEqual({ href: "/money", direction: "next" });
     expect(tabSwipeRelease("/pantry", -W * 0.35 + 1, 0, W)).toBeNull();
     expect(tabSwipeRelease("/pantry", W * 0.5, 0.2, W)).toEqual({ href: "/home", direction: "prev" });
   });
 
   it("a quick flick toward the tab beside goes, from 24 px on", () => {
-    expect(tabSwipeRelease("/pantry", -30, -0.5, W)).toEqual({ href: "/cook", direction: "next" });
+    expect(tabSwipeRelease("/pantry", -30, -0.5, W)).toEqual({ href: "/money", direction: "next" });
     expect(tabSwipeRelease("/pantry", 30, 0.8, W)).toEqual({ href: "/home", direction: "prev" });
     expect(tabSwipeRelease("/pantry", -30, -0.49, W)).toBeNull(); // not quite a flick
     expect(tabSwipeRelease("/pantry", -20, -2, W)).toBeNull(); // too short to be one
@@ -42,13 +42,13 @@ describe("the release: distance or velocity", () => {
   it("a flick back cancels even past the distance", () => {
     expect(tabSwipeRelease("/pantry", -250, 0.6, W)).toBeNull();
     expect(tabSwipeRelease("/pantry", 250, -0.6, W)).toBeNull();
-    expect(tabSwipeRelease("/pantry", -250, 0.3, W)).toEqual({ href: "/cook", direction: "next" }); // drifting back slowly still goes
+    expect(tabSwipeRelease("/pantry", -250, 0.3, W)).toEqual({ href: "/money", direction: "next" }); // drifting back slowly still goes
   });
 
   it("never past the first or last tab", () => {
     expect(tabSwipeRelease("/home", 300, 2, W)).toBeNull();
     expect(tabSwipeRelease("/you", -300, -2, W)).toBeNull();
-    expect(tabSwipeRelease("/cook", 0, 2, W)).toBeNull();
+    expect(tabSwipeRelease("/money", 0, 2, W)).toBeNull();
   });
 });
 
@@ -155,9 +155,9 @@ describe("the tab bar's finger", () => {
     expect(barDirection(-1, 2)).toBeNull();
   });
 
-  it("at rest is exactly RV-2's bar: the current tab filled, no gliding highlight; its drags are its own", () => {
+  it("at rest the current tab is the one stretched pill, with the + beside the bar; its drags are its own (TM-4)", () => {
     const html = renderToStaticMarkup(
-      React.createElement(PathnameContext.Provider, { value: "/cook" }, React.createElement(KitchenTabBar, { onAdd: () => undefined, addOpen: false, newFrame: true })),
+      React.createElement(PathnameContext.Provider, { value: "/pantry" }, React.createElement(KitchenTabBar, { onAdd: () => undefined, addOpen: false, newFrame: true })),
     );
     expect(html).not.toContain("data-tab-highlight");
     const nav = html.match(/<nav[^>]*>/)![0];
@@ -165,8 +165,11 @@ describe("the tab bar's finger", () => {
     expect(nav).toContain('data-vt-keep="tabs"');
     const current = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]).filter((a) => a.includes('aria-current="page"'));
     expect(current).toHaveLength(1);
-    expect(current[0]).toContain('href="/cook"');
-    expect(current[0]).toContain("bg-primary text-primary-foreground");
+    expect(current[0]).toContain('href="/pantry"');
+    expect(current[0]).toContain("bg-cp-accent-tint text-primary");
+    expect(html).toMatch(/flex-grow:2\.3/);
+    expect(html).toContain('data-plus=""');
+    expect(html).toContain('aria-haspopup="menu"');
   });
 
   it("ticks a light haptic at each crossing, only where vibrate exists and never with reduced motion", () => {

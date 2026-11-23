@@ -1,4 +1,4 @@
-import {
+import { PLUS_MENU,
   KITCHEN_SIDEBAR_LINKS,
   KITCHEN_TABS,
   NEW_FRAME_TABS,
@@ -28,11 +28,10 @@ describe("the tabs in each frame", () => {
     expect(sidebarLinks(false).map((l) => l.label)).toEqual(["Home", "Kitchen", "Groups", "People", "Me"]);
   });
 
-  it("are Home · Pantry · Cook · Money · You in the new frame, with no + Add", () => {
+  it("are Home · Kitchen · Money · You in the new frame, with no + Add among them (cookpool-masala TM-4)", () => {
     expect(kitchenTabs(true).map((t) => [t.label, t.kind === "link" ? t.href : null])).toEqual([
       ["Home", "/home"],
       ["Kitchen", "/pantry"],
-      ["Cook", "/cook"],
       ["Money", "/money"],
       ["You", "/you"],
     ]);
@@ -40,9 +39,10 @@ describe("the tabs in each frame", () => {
     for (const t of NEW_FRAME_TABS) expect(KITCHEN_ICONS[t.icon]).toBeDefined();
   });
 
-  it("put Cook in the middle, the one featured tab (its icon in a filled green square)", () => {
-    expect(NEW_FRAME_TABS[2]!.id).toBe("cook");
-    expect(NEW_FRAME_TABS.filter((t) => t.featured).map((t) => t.id)).toEqual(["cook"]);
+  it("have no featured tab: cooking lives in Kitchen, and the + sits beside the bar (TM-4)", () => {
+    expect(NEW_FRAME_TABS.some((t) => t.id === "cook")).toBe(false);
+    expect(NEW_FRAME_TABS.filter((t) => t.featured)).toEqual([]);
+    expect(PLUS_MENU.map((a) => a.label)).toEqual(["Paid a bill", "Cooked", "Used", "Bought"]);
   });
 
   it("are the same five in the sidebar from 900px", () => {
@@ -59,7 +59,7 @@ describe("the new frame's active tab", () => {
     expect(activeNewFrameTab("/home")).toBe("home");
     expect(activeNewFrameTab("/pantry/me:itm_1")).toBe("pantry");
     expect(activeNewFrameTab("/pantry/new")).toBe("pantry");
-    expect(activeNewFrameTab("/cook")).toBe("cook");
+    expect(activeNewFrameTab("/cook")).toBe("pantry");
     expect(activeNewFrameTab("/money")).toBe("money");
     expect(activeNewFrameTab("/you")).toBe("you");
     expect(activeNewFrameTab("/you/settings")).toBe("you");
@@ -72,11 +72,11 @@ describe("the new frame's active tab", () => {
     }
   });
 
-  it("puts Use under Home, and a dish and the recipe screens under Cook", () => {
+  it("puts Use under Home, and cooking, a dish and the recipe screens under Kitchen (TM-4)", () => {
     expect(activeNewFrameTab("/use")).toBe("home");
-    expect(activeNewFrameTab("/dishes/dsh_1")).toBe("cook");
-    expect(activeNewFrameTab("/recipes/rcp_1")).toBe("cook");
-    expect(activeNewFrameTab("/r/AB12")).toBe("cook");
+    expect(activeNewFrameTab("/dishes/dsh_1")).toBe("pantry");
+    expect(activeNewFrameTab("/recipes/rcp_1")).toBe("pantry");
+    expect(activeNewFrameTab("/r/AB12")).toBe("pantry");
   });
 
   it("matches no sibling prefix and nothing outside the app", () => {
@@ -98,9 +98,9 @@ describe("the new frame's active tab", () => {
 });
 
 describe("Back in the new frame", () => {
-  it("has no back control on the new five", () => {
+  it("has no back control on the four tabs, nor on Cook, which stays a root until TM-7", () => {
     for (const tab of NEW_FRAME_TAB_PAGES) expect(backParent(tab, {}, { newFrame: true })).toBeNull();
-    expect(NEW_FRAME_TAB_PAGES).toEqual(NEW_FRAME_TABS.map((t) => t.href));
+    expect(NEW_FRAME_TAB_PAGES).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/cook"]);
   });
 
   it("takes Groups, People, a group, a person and a join link back to Money", () => {

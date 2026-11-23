@@ -65,9 +65,9 @@ export function KitchenSidebar({ onAdd, addOpen, newFrame = false }: { onAdd: ()
         </Link>
       </div>
 
-      {newFrame ? null : (
+      {(
         <div className="px-4">
-          {/* One way in, as the tab bar's + Add (SM-15): Used · Cooked · Bought · Paid a bill. */}
+          {/* One way in, as the tab bar's + (SM-15; in the new frame too since TM-4): Used · Cooked · Bought · Paid a bill. */}
           <button
             type="button"
             onClick={onAdd}
@@ -81,7 +81,7 @@ export function KitchenSidebar({ onAdd, addOpen, newFrame = false }: { onAdd: ()
         </div>
       )}
 
-      <nav aria-label="Main" className={cn(newFrame ? "mt-1" : "mt-5", "px-3")}>
+      <nav aria-label="Main" className="mt-5 px-3">
         <ul className="space-y-0.5">
           {sidebarLinks(newFrame).map((link) => {
             const active = newFrame ? isTabActiveIn(true, link.id, pathname) : isSidebarLinkActive(link.id, pathname);

@@ -72,7 +72,7 @@ export function isKitchenTabActive(id: KitchenTabId, pathname: string | null | u
   return id !== "add" && activeKitchenTab(pathname) === id;
 }
 
-// ── The new frame's five tabs (cookpool-recipes RC-2, design §1.2) ─
+// ── The new frame's four tabs (cookpool-masala TM-4; were five, RC-2) ─
 
 /**
  * The new frame (`newFrame()`, everywhere but prod): Home · Pantry · Cook ·
@@ -82,8 +82,7 @@ export function isKitchenTabActive(id: KitchenTabId, pathname: string | null | u
  */
 export const NEW_FRAME_TABS: readonly KitchenNavLink[] = [
   { id: "home", kind: "link", href: "/home", label: "Home", icon: "House" },
-  { id: "pantry", kind: "link", href: "/pantry", label: "Kitchen", icon: "KitchenJar" },
-  { id: "cook", kind: "link", href: "/cook", label: "Cook", icon: "CookingPot", featured: true },
+  { id: "pantry", kind: "link", href: "/pantry", label: "Kitchen", icon: "ShoppingBasket" },
   { id: "money", kind: "link", href: "/money", label: "Money", icon: "MoneyCard" },
   { id: "you", kind: "link", href: "/you", label: "You", icon: "PlainPerson" },
 ];
@@ -100,7 +99,8 @@ export function kitchenTabs(newFrame: boolean): readonly KitchenNavItem[] {
 // §4): the feed, people search, Activity, a profile (`/u/…`) and a post (`/p/…`).
 const NEW_FRAME_PREFIXES: Partial<Record<KitchenNavLink["id"], readonly string[]>> = {
   home: ["/use"],
-  cook: ["/dishes", "/recipes", "/explore", "/r", "/community", "/u", "/p"],
+  // cookpool-masala TM-4: cooking lives in Kitchen (design §5, §7), so Cook's paths are Kitchen's.
+  pantry: ["/cook", "/dishes", "/recipes", "/explore", "/r", "/community", "/u", "/p"],
   money: ["/people", "/settle", "/groups", "/join"],
   // The consent page an assistant opens (cookpool-mcp MC-4) is You's, beside Connected assistants.
   you: ["/connect"],
@@ -258,3 +258,12 @@ export const ADD_TILES: readonly AddAction[] = [
   { id: "buy", label: "Bought", href: "/pantry/new", icon: "ShoppingBasket" },
   { id: "bill", label: "Paid a bill", href: "/groups/[slug]/expense", icon: "Receipt", pickGroup: true },
 ];
+
+/**
+ * The + beside the floating bar (cookpool-masala TM-4): the four ways in, top to
+ * bottom as they pop out of the button — Paid a bill nearest the thumb's reach
+ * from the top, Bought nearest the button.
+ */
+export const PLUS_MENU: readonly AddAction[] = (["bill", "cook", "use", "buy"] as const).map(
+  (id) => ADD_TILES.find((tile) => tile.id === id)!,
+);

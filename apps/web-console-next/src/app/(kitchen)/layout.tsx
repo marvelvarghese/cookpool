@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { KitchenSidebar } from "@/components/kitchen/sidebar";
 import { KitchenTabBar } from "@/components/kitchen/tab-bar";
 import { AddSheet } from "@/components/kitchen/add-sheet";
+import type { AddAction } from "@/components/kitchen/nav";
 import { SessionBar } from "@/components/kitchen/session-bar";
 import { AppNotify } from "@/components/kitchen/notify-device";
 import { BackTrailRecorder } from "@/components/kitchen/back-ui";
@@ -87,6 +88,16 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   useAskForNameOnce(ready);
   const [addOpen, setAddOpen] = React.useState(false);
   const openAdd = React.useCallback(() => setAddOpen(true), []);
+  // TM-4: the + menu's Paid a bill opens the sheet straight at its group picker.
+  const [addPick, setAddPick] = React.useState<AddAction | null>(null);
+  const pickBill = React.useCallback((action: AddAction) => {
+    setAddPick(action);
+    setAddOpen(true);
+  }, []);
+  const onAddOpenChange = React.useCallback((next: boolean) => {
+    setAddOpen(next);
+    if (!next) setAddPick(null);
+  }, []);
   const frame = React.useRef<HTMLDivElement>(null);
   const main = React.useRef<HTMLElement>(null);
 
@@ -145,8 +156,8 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
       </main>
 
       {frameNew ? <SessionBar /> : null}
-      {ready && !barHidden ? <KitchenTabBar onAdd={openAdd} addOpen={addOpen} newFrame={frameNew} /> : null}
-      {ready && !frameNew ? <AddSheet open={addOpen} onOpenChange={setAddOpen} /> : null}
+      {ready && !barHidden ? <KitchenTabBar onAdd={openAdd} addOpen={addOpen} newFrame={frameNew} onPickBill={pickBill} /> : null}
+      {ready ? <AddSheet open={addOpen} onOpenChange={onAddOpenChange} initialPick={addPick} /> : null}
       {ready ? <AppNotify /> : null}
       {ready ? <EdgeSwipeBack frame={frame} page={main} /> : null}
       {/* Swiping between the five tabs on a phone (RV-9), in the new frame only. */}

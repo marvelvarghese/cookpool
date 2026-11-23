@@ -4,12 +4,11 @@ import * as React from "react";
 import Link from "./link";
 import { usePathname } from "next/navigation";
 import { Plus } from "lucide-react";
-import { BOARD_FONT } from "@saas/spliteco-ui/board";
 import { cn } from "@/lib/cn";
 import { listenForDrags, prefersReducedMotion } from "@/lib/gestures";
 import { normalizePath, transitions } from "@/lib/transitions";
-import { isTabActiveIn, kitchenTabs } from "./nav";
-import { barDirection, barTabAt } from "./tab-swipe";
+import { PLUS_MENU, isTabActiveIn, kitchenTabs, type AddAction, type KitchenNavLink } from "./nav";
+import { barDirection } from "./tab-swipe";
 import { rememberTab } from "./tab-preview";
 import { navigate } from "./transition-ui";
 import { kitchenIcon } from "./icons";
@@ -21,12 +20,11 @@ import { kitchenIcon } from "./icons";
  * "this is the action" colour). Fixed to the bottom with the home-indicator
  * inset; every cell is at least 60px tall.
  *
- * In the new frame (`newFrame`, cookpool-recipes RC-2): Home · Pantry · Cook ·
- * Money · You, with no + Add, on the revamp's floating bar (RV-2,
- * `FloatingTabBar`).
+ * In the new frame (`newFrame`, cookpool-masala TM-4): Home · Kitchen · Money ·
+ * You on a white floating bar with the + beside it (`FloatingTabBar`).
  */
-export function KitchenTabBar({ onAdd, addOpen, newFrame = false }: { onAdd: () => void; addOpen: boolean; newFrame?: boolean }) {
-  return newFrame ? <FloatingTabBar /> : <TodayTabBar onAdd={onAdd} addOpen={addOpen} />;
+export function KitchenTabBar({ onAdd, addOpen, newFrame = false, onPickBill }: { onAdd: () => void; addOpen: boolean; newFrame?: boolean; onPickBill?: (action: AddAction) => void }) {
+  return newFrame ? <FloatingTabBar onPickBill={onPickBill ?? (() => onAdd())} /> : <TodayTabBar onAdd={onAdd} addOpen={addOpen} />;
 }
 
 /** Today's tab bar (prod): Home · Pantry · + Add · Groups · People. */
@@ -92,31 +90,26 @@ function tick(): void {
   }
 }
 
-/** The floating bar's padding (Tailwind `p-1.5`), inside which the five cells sit. */
-const BAR_PAD_PX = 6;
-
 /**
- * The new frame's tab bar (cookpool-revamp RV-2, design §3, the `HomeRevamp`
- * board's <nav>): it floats 12px from the sides and 14px from the bottom (or
- * above the home indicator, whichever is higher), radius 24, on `nav-bg` (ink
- * in light mode, the card in dark). The current tab is filled with the accent,
- * its words `on-accent`; the others are `nav-ink`. Labels are 11px, Medium.
+ * The new frame's tab bar (cookpool-masala TM-4, the canvas's Play board): a
+ * white bar floating 12px from the left and `--cp-bar-bottom` from the edge,
+ * with the round + beside it on the right. Four tabs; the current one stretches
+ * into a soft pill with its word, the others are icons alone. Sliding a finger
+ * along the bar (RV-12) stretches the tab under it, with a light tick at each
+ * crossing; lifting opens that tab. A plain tap is the link's.
  *
- * Sliding along it (RV-12): a finger pressed on the bar and moved sideways
- * takes the fill with it, gliding from tab to tab under the finger with a
- * light haptic at each crossing; lifting opens the tab it is on (the page
- * slides that way, `swipe-next`/`swipe-prev`). A plain tap is the link's, as
- * before. The slide reads the finger through PW-7's `listenForDrags`.
+ * The + pops the four ways in (`PLUS_MENU`) out of itself, one after another;
+ * the + turns into × while they show. Paid a bill asks for the group first,
+ * through the Add sheet (`onPickBill`).
  */
-function FloatingTabBar() {
+function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => void }) {
   const pathname = usePathname();
-  // Money's boards draw the bar on the page's surface with a tinted current tab (MY-18); the other tabs keep RV-2's.
-  const board = isMoneyBoardPath(pathname);
-  const tabs = kitchenTabs(true).filter((item) => item.kind === "link");
+  const tabs = kitchenTabs(true).filter((item): item is KitchenNavLink => item.kind === "link");
   const active = tabs.findIndex((item) => isTabActiveIn(true, item.id, pathname));
   const nav = React.useRef<HTMLElement>(null);
-  // The tab under the sliding finger; null when no slide is on (the bar is exactly RV-2's).
+  const list = React.useRef<HTMLUListElement>(null);
   const [slideAt, setSlideAt] = React.useState<number | null>(null);
+  const [menu, setMenu] = React.useState(false);
   const activeRef = React.useRef(active);
   activeRef.current = active;
   const hrefs = tabs.map((t) => t.href).join(" ");
@@ -124,12 +117,20 @@ function FloatingTabBar() {
   React.useEffect(() => {
     const el = nav.current;
     if (!el) return;
-    const list = hrefs.split(" ");
+    const paths = hrefs.split(" ");
     let at = -1;
-    let rect = { left: 0, width: 0 };
     let startX = 0;
     let swallow = 0;
-    // A slide that lifted on a tab must not also be the link's click.
+    // The tab under a finger: the cells stretch, so read their boxes, not equal fifths.
+    const tabAt = (x: number) => {
+      const cells = Array.from(list.current?.children ?? []) as HTMLElement[];
+      let best = 0;
+      cells.forEach((cell, i) => {
+        const r = cell.getBoundingClientRect();
+        if (x >= r.left) best = i;
+      });
+      return best;
+    };
     const onClick = (e: MouseEvent) => {
       if (performance.now() < swallow) {
         e.preventDefault();
@@ -139,16 +140,13 @@ function FloatingTabBar() {
     el.addEventListener("click", onClick, true);
     const stop = listenForDrags(el, {
       begin(start) {
-        const r = el.getBoundingClientRect();
-        rect = { left: r.left, width: r.width };
         startX = start.x;
         at = -1;
         return (dx, dy) => Math.abs(dx) > Math.abs(dy);
       },
       move(dx) {
-        const next = barTabAt(startX + dx, rect, list.length, BAR_PAD_PX);
+        const next = tabAt(startX + dx);
         if (at === -1) {
-          // The fill starts where it is (the current tab), then glides under the finger.
           at = activeRef.current >= 0 ? activeRef.current : next;
           setSlideAt(at);
         }
@@ -163,8 +161,7 @@ function FloatingTabBar() {
         swallow = performance.now() + 500;
         const from = activeRef.current;
         const direction = barDirection(from, to);
-        const href = list[to];
-        // Lifting on the tab already shown does nothing (on a page under it, it goes to its root, as a tap does).
+        const href = paths[to];
         const here = href !== undefined && normalizePath(window.location.pathname) === normalizePath(href);
         if (cancelled || to < 0 || !href || here) {
           setSlideAt(null);
@@ -176,7 +173,6 @@ function FloatingTabBar() {
         };
         if (direction) transitions.tabSwiped(direction, go);
         else go();
-        // The fill stays on the chosen tab until the page shows it current.
         window.setTimeout(() => setSlideAt(null), 1500);
       },
     });
@@ -186,68 +182,159 @@ function FloatingTabBar() {
     };
   }, [hrefs]);
 
-  // The new tab is current: the bar is RV-2's again.
-  React.useEffect(() => setSlideAt(null), [pathname]);
+  React.useEffect(() => {
+    setSlideAt(null);
+    setMenu(false);
+  }, [pathname]);
+
+  // Escape closes the menu.
+  React.useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menu]);
 
   const lit = slideAt ?? active;
   return (
-    <nav
-      ref={nav}
-      aria-label="Main"
-      data-toast-above=""
-      // It stays put while the page moves (RC-11's page transitions).
-      data-vt-keep="tabs"
-      // Its drags are its own (the slide): the edge swipe never starts here.
-      data-gestures="off"
-      {...(board ? { "data-look": "cookpool", "data-money-bar": "", style: { fontFamily: BOARD_FONT, fontVariantNumeric: "tabular-nums", color: "var(--look-ink)" } } : {})}
-      className={cn(
-        "fixed inset-x-3 bottom-[var(--cp-bar-bottom)] z-40 mx-auto max-w-lg",
-        board
-          ? "box-border h-[var(--cp-bar-h)] rounded-[26px] bg-[var(--look-surface)] px-1.5 shadow-[0_8px_28px_rgba(0,0,0,.12)] min-[900px]:hidden"
-          : "h-[var(--cp-bar-h)] rounded-[24px] bg-cp-nav-bg p-1.5 shadow-cp-nav min-[900px]:hidden",
-      )}
-    >
-      {slideAt !== null ? (
-        <span
-          aria-hidden
-          data-tab-highlight=""
-          className={cn(
-            "pointer-events-none absolute w-[calc((100%-12px)/5)] transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform motion-reduce:transition-none",
-            board ? "bottom-2 left-1.5 top-2 rounded-[18px] bg-[var(--look-soft)]" : "bottom-1.5 left-1.5 top-1.5 rounded-[18px] bg-primary",
-          )}
-          style={{ transform: `translate3d(${slideAt * 100}%, 0, 0)` }}
-        />
-      ) : null}
-      <ul className="relative grid h-full grid-cols-5 items-center">
-        {tabs.map((item, i) => {
-          const current = i === active;
-          const Icon = kitchenIcon(item.icon);
-          return (
-            <li key={item.id}>
-              <Link
-                href={item.href}
-                aria-current={current ? "page" : undefined}
-                className={cn(
-                  "flex flex-col items-center justify-center rounded-[18px] text-[11px] transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                  board
-                    ? "mx-0 h-[52px] gap-[2px] leading-[normal] " +
-                        (slideAt === null ? (current ? "mx-[2px] bg-[var(--look-soft)] font-semibold text-[var(--look-navInk)]" : "font-medium text-[var(--look-muted)]") : i === lit ? "mx-[2px] font-semibold text-[var(--look-navInk)]" : "font-medium text-[var(--look-muted)]")
-                    : "min-h-[56px] gap-0.5 font-medium " +
-                      // While a slide is on, the fill is the gliding highlight's; the words follow it.
-                      (slideAt === null ? (current ? "bg-primary text-primary-foreground" : "text-cp-nav-ink") : i === lit ? "text-primary-foreground" : "text-cp-nav-ink"),
-                )}
-              >
-                <Icon className="h-[22px] w-[22px]" strokeWidth={board ? 1.9 : 2} aria-hidden />
-                <span>{item.label}</span>
-              </Link>
-            </li>
+    <>
+      <div
+        aria-hidden
+        data-plus-scrim=""
+        onClick={() => setMenu(false)}
+        className={cn(
+          "fixed inset-0 z-40 bg-[hsl(var(--foreground)/0.28)] transition-opacity duration-300 motion-reduce:transition-none min-[900px]:hidden",
+          menu ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+      <div
+        id="plus-menu"
+        role="menu"
+        aria-label="Add"
+        aria-hidden={!menu}
+        className={cn("fixed right-3 z-50 flex flex-col items-end gap-2.5 min-[900px]:hidden", menu ? "" : "pointer-events-none")}
+        style={{ bottom: "calc(var(--cp-bar-top) + 12px)" }}
+      >
+        {PLUS_MENU.map((action, i) => {
+          const delay = `${(menu ? PLUS_MENU.length - 1 - i : 0) * 45}ms`;
+          const Icon = kitchenIcon(action.icon);
+          const face = (
+            <>
+              <span className={cn("grid h-10 w-10 place-items-center rounded-[14px]", PLUS_TONES[action.id] ?? "bg-cp-accent-tint text-primary")}>
+                <Icon className="h-[22px] w-[22px]" strokeWidth={2} aria-hidden />
+              </span>
+              {action.label}
+            </>
+          );
+          const cls = cn(
+            "flex h-[54px] origin-bottom-right items-center gap-2.5 rounded-[20px] bg-cp-card pl-2 pr-[18px] text-[15px] font-bold text-foreground shadow-[0_8px_24px_rgba(0,0,0,.10)]",
+            "transition-[opacity,transform] duration-500 ease-[cubic-bezier(.3,1.35,.5,1)] motion-reduce:transition-none",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            menu ? "translate-y-0 scale-100 opacity-100" : "translate-y-5 scale-[.6] opacity-0",
+          );
+          return action.pickGroup ? (
+            <button
+              key={action.id}
+              type="button"
+              role="menuitem"
+              tabIndex={menu ? 0 : -1}
+              className={cls}
+              style={{ transitionDelay: delay }}
+              onClick={() => {
+                setMenu(false);
+                onPickBill(action);
+              }}
+            >
+              {face}
+            </button>
+          ) : (
+            <Link
+              key={action.id}
+              href={action.href}
+              role="menuitem"
+              tabIndex={menu ? 0 : -1}
+              className={cls}
+              style={{ transitionDelay: delay }}
+              onClick={() => setMenu(false)}
+            >
+              {face}
+            </Link>
           );
         })}
-      </ul>
-    </nav>
+      </div>
+      <nav
+        ref={nav}
+        aria-label="Main"
+        data-toast-above=""
+        data-vt-keep="tabs"
+        data-gestures="off"
+        className="fixed bottom-[var(--cp-bar-bottom)] left-3 right-[calc(12px+var(--cp-bar-h)+8px)] z-40 mx-auto box-border h-[var(--cp-bar-h)] max-w-lg rounded-[24px] bg-cp-nav-bg px-2 shadow-[0_10px_30px_rgba(43,29,20,.10)] min-[900px]:hidden"
+      >
+        <ul ref={list} className="relative flex h-full items-center gap-0.5">
+          {tabs.map((item, i) => {
+            const on = i === lit;
+            const Icon = kitchenIcon(item.icon);
+            return (
+              <li
+                key={item.id}
+                data-tab-cell=""
+                className="min-w-0 transition-[flex-grow] duration-[550ms] ease-[cubic-bezier(.3,1.25,.5,1)] motion-reduce:transition-none"
+                style={{ flexGrow: on ? 2.3 : 1, flexBasis: 0 }}
+              >
+                <Link
+                  href={item.href}
+                  aria-current={i === active ? "page" : undefined}
+                  aria-label={item.label}
+                  className={cn(
+                    "flex h-[50px] items-center justify-center overflow-hidden rounded-[25px] transition-colors duration-300",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                    on ? "gap-2 bg-cp-accent-tint text-primary" : "gap-0 text-cp-nav-ink",
+                  )}
+                >
+                  <Icon className="h-[22px] w-[22px] shrink-0" strokeWidth={2} aria-hidden />
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "overflow-hidden whitespace-nowrap text-[14px] font-bold transition-[max-width,opacity] duration-[550ms] ease-[cubic-bezier(.3,1.25,.5,1)] motion-reduce:transition-none",
+                      on ? "max-w-[80px] opacity-100" : "max-w-0 opacity-0",
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <button
+        type="button"
+        data-plus=""
+        aria-label={menu ? "Close" : "Add"}
+        aria-haspopup="menu"
+        aria-expanded={menu}
+        aria-controls="plus-menu"
+        onClick={() => setMenu((m) => !m)}
+        className="fixed bottom-[var(--cp-bar-bottom)] right-3 z-50 grid h-[var(--cp-bar-h)] w-[var(--cp-bar-h)] place-items-center rounded-[24px] bg-primary text-primary-foreground shadow-[0_10px_26px_hsl(var(--primary)/0.32)] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-[900px]:hidden"
+      >
+        <Plus
+          className={cn("h-7 w-7 transition-transform duration-[550ms] ease-[cubic-bezier(.3,1.3,.5,1)] motion-reduce:transition-none", menu ? "rotate-[135deg]" : "")}
+          strokeWidth={2.6}
+          aria-hidden
+        />
+      </button>
+    </>
   );
 }
+
+const PLUS_TONES: Record<string, string> = {
+  bill: "bg-cp-accent-tint text-primary",
+  cook: "bg-cp-soon-tint text-cp-soon",
+  use: "bg-cp-owed-tint text-cp-owed",
+  buy: "bg-cp-slate-tint text-cp-slate",
+};
 
 /** Money's own pages (`/money`, `/money?side=people`, a person's page): the boards' tab bar. */
 export function isMoneyBoardPath(pathname: string | null | undefined): boolean {
