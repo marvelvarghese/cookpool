@@ -10,22 +10,20 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { useProfile } from "./data";
-import { IconBubble, KCard, K_BUTTON, K_BUTTON_QUIET, K_ROWS, K_SECTION } from "./kit";
+import { IconBubble, KCard, K_BUTTON, K_BUTTON_QUIET, K_SECTION } from "./kit";
 import { RING } from "./new-home-parts-ui";
 import { FromYourGroups } from "./groups-cooked-ui";
 import { useMemberNames, useMyRoles } from "./people-data";
 import { usePantries, usePantryItems, useUsuals } from "./pantry-data";
 import { usualFor } from "./quick-use";
 import { pantryChips, pantryKey } from "./pantry";
-import { KITCHEN_CHIPS, addItemHref, kitchenSplit, parseKitchenChip, parseOpenParam, parseShow, pantryRow, showParams, type KitchenChip, type PantryRow, type PantryShow } from "./pantry-list";
-import { tickPickedText } from "./tick-row";
-import { KitchenLogBar, KitchenTickRow, kitchenTickAmount, pickable, useKitchenTicks, useLogPicks } from "./kitchen-tick-ui";
+import { addItemHref, kitchenSplit, parseKitchenChip, parseOpenParam, parseShow, pantryRow, showParams, type KitchenChip, type PantryRow, type PantryShow } from "./pantry-list";
+import { KitchenLogBar, kitchenTickAmount, pickable, useKitchenTicks, useLogPicks } from "./kitchen-tick-ui";
 import type { PickLine } from "./kitchen-picks";
 import { useCookSession } from "@/lib/cook-session-store";
 import { sessionBarShows } from "./cook-session";
 import { useMinWidth } from "./use-min-width";
-import { useAsks, useMinuteNow } from "./ask-data";
-import { askName, askStatus } from "./ask-before-use";
+import { askName } from "./ask-before-use";
 import { useRestock } from "./restock-data";
 import { finishedRows, nameKeyOf, type FinishedRow } from "./restock";
 import { useSayItShows } from "./say-it-data";
@@ -34,6 +32,9 @@ import { ALL_VIEW, KITCHEN_VIEW_KEY, kitchenTitle, parseView, shoppingCount, sta
 import { useStapleActions, useStaples } from "./kitchen-staples-data";
 import { FinishedToList, PantrySwitcher, ShoppingListLink, StaplesCard } from "./kitchen-staples-ui";
 import { useSayIntoTicks } from "./kitchen-say-ui";
+import { CookStrip, KitchenGrid, type GridTile } from "./kitchen-grid-ui";
+import { useCookNow } from "./recipes-data";
+import { cookNowCounts } from "./cook-hub";
 
 type Row = PantryRow & { item: ReachableItem };
 
@@ -92,15 +93,12 @@ export function NewPantry() {
   const cookSession = useCookSession(meId);
   const wide = useMinWidth(900);
   const sessionUp = !wide && sessionBarShows(pathname, cookSession);
-  // Ask before use (cookpool-pantry PN-9): your asks, for the rows that must ask.
-  const asks = useAsks();
-  const mine = asks.data?.mine ?? null;
-  const askNow = useMinuteNow();
   const restock = useRestock();
   const staples = useStaples();
   const stapleActions = useStapleActions();
   const { roles } = useMyRoles();
   const [now] = React.useState(() => new Date());
+  const cookNow = useCookNow();
 
   const list = pantries.data;
   // The title's choice (RV-21): `?pantry=` on arrival, else what this device kept; `?filter=` still narrows All.
@@ -116,9 +114,7 @@ export function NewPantry() {
   const searchRef = React.useRef<HTMLInputElement>(null);
   const focus = params?.get("focus") === "1";
   // The board's chips (KC-10): `?filter=` on arrival, then this screen's choice.
-  const [chip, setChip] = React.useState<KitchenChip>(() => parseKitchenChip(params?.get("filter")));
-  // The search hides behind its round button until it is wanted (`?q=` and `?focus=1` open it).
-  const [searchOpen, setSearchOpen] = React.useState(() => focus || (params?.get("q") ?? "") !== "");
+  const [chip] = React.useState<KitchenChip>(() => parseKitchenChip(params?.get("filter")));
 
   // `?focus=1` and `?open=` are for arriving (Home's field, /use): used once, then dropped from the address.
   const dropParam = React.useCallback((name: string) => {
@@ -170,7 +166,6 @@ export function NewPantry() {
     const a = kitchenTickAmount(r, ticks)!;
     return { id: r.id, name: r.name, number: a.number, word: a.word };
   });
-  const pickedIn = (of: readonly Row[]) => tickPickedText(of.filter((r) => ticks.picked.has(r.id)).length);
 
   // Say what you used (RV-21): the read ticks the rows it names, with the amounts said.
   const sayRows = React.useMemo(() => new Map(rows.map((r) => [r.id, { item: r.item, pickable: pickable(r, kitchenTickAmount(r, ticks)) }] as const)), [rows, ticks]);
@@ -210,19 +205,6 @@ export function NewPantry() {
     dropParam("open");
   }, [openItemId, byId, dropParam]);
 
-  const rowFor = (r: Row) => (
-    <KitchenTickRow
-      key={r.id}
-      row={r}
-      usual={usualFor(r.id, usualList)}
-      ticks={ticks}
-      meId={meId}
-      names={names}
-      now={now}
-      askName={askName(r.item, { names })}
-      askStatus={askStatus(r.id, mine, { now: askNow, names })}
-    />
-  );
   // A pantry's Always have, under its rows; not while searching.
   const staplesFor = (key: string) => {
     if (searching) return null;
@@ -237,39 +219,25 @@ export function NewPantry() {
   const nothingAnywhere = !loading && !failed && rows.length === 0 && view === ALL_VIEW;
   const listCount = shoppingCount(staples.data);
 
+  // cookpool-masala TM-5: one grid, what to use first leading, then the rest.
+  const gridRows = [...split.useFirst, ...split.shelf];
+  const lowIds = new Set(split.useFirst.map((r) => r.id));
+  const tiles: GridTile[] = gridRows.map((r) => {
+    const a = kitchenTickAmount(r, ticks);
+    const canPick = pickable(r, a);
+    return { row: r, low: lowIds.has(r.id), pickable: canPick, chip: canPick && ticks.picked.has(r.id) ? `${a.number} ${a.word}` : null };
+  });
+  const canMake = cookNow.data ? cookNowCounts(cookNow.data).can : null;
+
   return (
-    <div className="space-y-5 min-[900px]:max-w-[760px]">
-      <header className="flex items-center gap-2">
-        <PantrySwitcher title={title} options={options} onPick={choose} />
+    <div className="space-y-4 min-[900px]:max-w-[760px]">
+      <header className="flex items-center gap-2.5">
+        <div className="min-w-0 flex-1">
+          <PantrySwitcher title={title} options={options} onPick={choose} />
+        </div>
         <ShoppingListLink count={listCount} />
-        <button
-          type="button"
-          aria-label="Search"
-          aria-expanded={searchOpen || sayMode}
-          onClick={() => {
-            const next = !(searchOpen || sayMode);
-            setSearchOpen(next);
-            if (next) window.setTimeout(() => searchRef.current?.focus(), 0);
-            else {
-              setQuery("");
-              setSayMode(false);
-              setSaid("");
-            }
-          }}
-          className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card text-foreground shadow-cp-card", RING)}
-        >
-          <Search className="h-5 w-5" aria-hidden />
-        </button>
-        <Link
-          href={addItemHref(view === ALL_VIEW ? { kind: "all" } : { kind: "pantry", key: view })}
-          aria-label="Add item"
-          className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90", RING)}
-        >
-          <Plus className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
-        </Link>
       </header>
 
-      {searchOpen || sayMode || query !== "" ? (
       <div className={cn("flex min-h-[52px] items-center gap-2.5 rounded-[18px] pr-1 shadow-cp-card focus-within:ring-2 focus-within:ring-ring", sayMode ? "bg-cp-accent-tint pl-4" : "bg-card pl-3.5")}>
         {sayMode ? null : <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />}
         <label htmlFor="kitchen-field" className="sr-only">
@@ -295,7 +263,7 @@ export function NewPantry() {
               setSaid("");
             }
           }}
-          placeholder={sayMode ? "Say what you used" : "Find an item"}
+          placeholder={sayMode ? "Say what you used" : "Find in the kitchen"}
           aria-busy={say.reading || undefined}
           autoComplete="off"
           enterKeyHint={sayMode ? "go" : "search"}
@@ -318,25 +286,8 @@ export function NewPantry() {
           </button>
         ) : null}
       </div>
-      ) : null}
 
-      <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
-        {KITCHEN_CHIPS.map((c) => (
-          <button
-            key={c.key}
-            type="button"
-            aria-pressed={chip === c.key}
-            onClick={() => setChip(c.key)}
-            className={cn(
-              "h-9 rounded-full px-3.5 text-sm font-medium transition-colors",
-              chip === c.key ? "bg-primary text-primary-foreground" : "bg-card text-foreground shadow-cp-card",
-              RING,
-            )}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
+      {searching ? null : <CookStrip can={canMake} />}
 
       {loading ? (
         <PantrySkeleton />
@@ -361,36 +312,21 @@ export function NewPantry() {
         </>
       ) : (
         <>
-          {split.useFirst.length === 0 && split.shelf.length === 0 ? (
-            <NothingShown show={chip === "all" ? { kind: "all" } : { kind: chip }} query={q} where={view === ALL_VIEW ? null : title} />
+          {tiles.length === 0 ? (
+            <NothingShown show={{ kind: "all" }} query={q} where={view === ALL_VIEW ? null : title} />
           ) : (
-            ([
-              ["kitchen-use-first", "Use first", split.useFirst],
-              ["kitchen-shelf", "Shelf", split.shelf],
-            ] as const).map(([id, label, of]) =>
-              of.length === 0 ? null : (
-                <section key={id} aria-labelledby={id} className="flex flex-col gap-2">
-                  <div className="flex items-baseline justify-between gap-2 px-1">
-                    <h2 id={id} className={K_SECTION}>
-                      {label}
-                    </h2>
-                    <span className="shrink-0 text-[13px] font-normal text-muted-foreground">{pickedIn(of)}</span>
-                  </div>
-                  <div className={K_ROWS}>
-                    <ul className="divide-y divide-cp-line">{of.map((r) => rowFor(r))}</ul>
-                  </div>
-                </section>
-              ),
-            )
+            <section aria-label="In your kitchen" className="pt-1">
+              <KitchenGrid tiles={tiles} onPick={(r) => ticks.toggle(r.id)} />
+            </section>
           )}
 
-          {/* One pantry's Always have, under its rows (RV-21). */}
+          {/* One pantry's Always have, under its items (RV-21). */}
           {view !== ALL_VIEW ? staplesFor(view) : null}
 
           {/* Finished this week (PN-6), on All. */}
           {finishedSection}
 
-          {/* Your groups cooked (cookpool-home HM-3; it left Home in HM-2), on All. */}
+          {/* Your groups cooked (cookpool-home HM-3), on All. */}
           {view === ALL_VIEW && !searching ? <FromYourGroups meId={meId} names={names} /> : null}
 
           {items.data?.truncated ? <p className="text-[13px] font-normal text-muted-foreground">Showing the first 1,000 items.</p> : null}
