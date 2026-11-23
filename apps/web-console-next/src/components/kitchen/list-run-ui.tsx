@@ -1,5 +1,7 @@
 "use client";
 
+import { FoodIcon } from "./food-icon-ui";
+import { foodIconFor } from "./food-icons";
 import * as React from "react";
 import { Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Plus, ReceiptText, X, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -105,7 +107,14 @@ export function ListRun() {
           <ChevronLeft className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
         </button>
         <h1 className={cn(K_TITLE, "min-w-0 flex-1")}>
-          Shopping run {view.count > 0 ? <span className="font-normal text-muted-foreground">· {view.count}</span> : null}
+          {/* TM-11: from the + it is "What did you buy?"; with ticked lines, the run. */}
+          {view.count > 0 ? (
+            <>
+              Shopping run <span className="font-normal text-muted-foreground">· {view.count}</span>
+            </>
+          ) : (
+            "What did you buy?"
+          )}
         </h1>
       </header>
 
@@ -211,7 +220,7 @@ export function ListRun() {
                 setDraft("");
               }
             }}
-            className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-card px-3 text-base font-normal text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-transparent bg-card px-3 shadow-cp-card text-base font-normal text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button type="button" aria-label="Add it" onClick={addExtra} className={cn("grid h-11 w-12 shrink-0 place-items-center rounded-xl bg-cp-accent-tint text-cp-accent-text", RING)}>
             <ArrowRight className="h-5 w-5" strokeWidth={2.2} aria-hidden />
@@ -303,7 +312,8 @@ function RunSectionView({
   );
 }
 
-const BOX = "flex min-h-11 items-center rounded-xl border focus-within:ring-2 focus-within:ring-ring";
+// TM-11: calm filled fields, no borders (an invalid amount still shows its ring).
+const BOX = "flex min-h-11 items-center rounded-xl border border-transparent bg-muted focus-within:ring-2 focus-within:ring-ring";
 
 function RunRowLine({
   row,
@@ -332,6 +342,7 @@ function RunRowLine({
           className={cn("flex min-h-12 min-w-0 flex-col items-start justify-center gap-[3px] rounded-lg text-left text-foreground", RING)}
         >
           <span className="flex min-w-0 max-w-full items-center gap-[5px]">
+            <FoodIcon name={foodIconFor(row.name)} size={22} />
             <span className="truncate text-base font-medium">{row.name}</span>
             {row.matched ? <Check className="h-4 w-4 shrink-0 text-cp-accent-text" strokeWidth={2.8} aria-hidden /> : null}
           </span>
@@ -343,7 +354,7 @@ function RunRowLine({
             {row.note ? <span className="truncate text-xs font-normal text-muted-foreground">{row.note}</span> : null}
           </span>
         </button>
-        <div className={cn(BOX, "gap-0.5 pl-2 pr-0.5", row.qtyInvalid ? "border-cp-expired" : "border-border")}>
+        <div className={cn(BOX, "gap-0.5 pl-2 pr-0.5", row.qtyInvalid ? "border-cp-expired" : "")}>
           <input
             type="text"
             inputMode="decimal"
@@ -367,7 +378,7 @@ function RunRowLine({
             {row.units.length > 1 ? <ChevronDown className="h-[11px] w-[11px]" strokeWidth={2.4} aria-hidden /> : null}
           </button>
         </div>
-        <div className={cn(BOX, "gap-0.5 px-2", row.matched ? "border-transparent bg-cp-accent-tint" : "border-border")}>
+        <div className={cn(BOX, "gap-0.5 px-2", row.matched ? "bg-cp-accent-tint" : "")}>
           <span aria-hidden className="text-[15px] font-normal text-muted-foreground">
             ₹
           </span>
