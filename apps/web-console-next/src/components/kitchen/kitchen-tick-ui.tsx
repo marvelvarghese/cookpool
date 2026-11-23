@@ -4,7 +4,8 @@ import { measureInputs, measuresOf } from "./measures";
 import { useSetMeasures } from "./measures-data";
 
 import * as React from "react";
-import { Check, Lock } from "lucide-react";
+import { CookingPot, Lock } from "lucide-react";
+import Link from "./link";
 import type { KitchenUsual, ReachableItem } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { saveUsualUnit, useUsualUnits } from "@/lib/pantry-device";
@@ -263,21 +264,25 @@ export function KitchenLogBar({ lines, onLog, aboveSessionBar = false }: { lines
           : "bottom-[calc(var(--cp-bottom-bar,calc(max(14px,env(safe-area-inset-bottom))+76px))+6px)]",
       )}
     >
-      <button
-        type="button"
-        onClick={onLog}
-        aria-label={bar.label}
-        className={cn(
-          "flex min-h-[60px] w-full items-center gap-3 rounded-[18px] bg-primary px-[18px] text-left text-primary-foreground shadow-[0_10px_30px_rgba(0,0,0,0.18)] transition-colors hover:bg-primary/90",
-          RING,
-        )}
-      >
-        <Check className="h-[22px] w-[22px] shrink-0" strokeWidth={2.4} aria-hidden />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[17px] font-medium">{bar.title}</span>
-          <span className="truncate text-[13px] font-normal opacity-[0.85]">{bar.sub}</span>
+      {/* cookpool-masala TM-6: the dark tray — how many are picked, Log, and Cook (cooking from the picks comes in TM-8). */}
+      <div data-pick-tray="" className="flex h-16 items-center gap-2 rounded-[22px] bg-foreground p-2 text-background shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
+        <span className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5" title={bar.sub}>
+          <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-background/15 px-2 text-[15px] font-extrabold tabular-nums">{lines.length}</span>
+          <span className="truncate text-[15px] font-bold">picked</span>
         </span>
-      </button>
+        <button
+          type="button"
+          onClick={onLog}
+          aria-label={bar.label}
+          className={cn("h-12 shrink-0 rounded-2xl bg-background/[0.12] px-4 text-[15px] font-extrabold transition-colors hover:bg-background/20", RING)}
+        >
+          Log
+        </button>
+        <Link href="/cook" className={cn("flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-background px-4 text-[15px] font-extrabold text-foreground", RING)}>
+          <CookingPot className="h-5 w-5 text-primary" aria-hidden />
+          Cook
+        </Link>
+      </div>
     </div>
   );
 }
