@@ -13,7 +13,7 @@ import { kitchenFirst } from "./settle.js";
 /** Which way the money goes in the box: you pay them, or they paid you (Got it). */
 export type SettleDirection = "pay" | "got";
 export type SettleMode = "all" | "kitchen" | "custom";
-export type SettleMethod = "upi" | "cash";
+export type SettleMethod = "upi" | "cash" | "bank";
 
 /**
  * One payment to record. `fromSubjectId` pays `toSubjectId` in one group; a
@@ -31,6 +31,8 @@ export interface PaymentRequest {
   toSubjectId: string;
   amountMinor: number;
   method: SettleMethod;
+  /** Recorded for someone else (cookpool-masala TM-20): send who paid. */
+  onBehalf?: true;
   /** For a group made in Cookpool: how much pays each balance, Kitchen first. */
   split?: { kitchen: number; other: number } | null;
   note?: string | null;
@@ -58,7 +60,7 @@ export function receivedRequest(fromSubjectId: string, toSubjectId: string, amou
 
 /** The body of Spliteco's settlement call for a request that is the caller paying. */
 export function settlementBody(r: PaymentRequest): SplitecoSettlementRequest {
-  return { toSubjectId: r.toSubjectId, amountMinor: r.amountMinor, method: r.method, note: r.note ?? null, ...(r.split ? { split: r.split } : {}) };
+  return { ...(r.onBehalf ? { fromSubjectId: r.fromSubjectId } : {}), toSubjectId: r.toSubjectId, amountMinor: r.amountMinor, method: r.method, note: r.note ?? null, ...(r.split ? { split: r.split } : {}) };
 }
 
 /** What you owe (or are owed) in one group, in one currency. */

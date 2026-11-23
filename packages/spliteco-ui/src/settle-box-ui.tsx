@@ -124,7 +124,7 @@ export function SettleContent({ person, meId, direction = "pay", currency: wante
   const lines = allocate(groups, mode, keypadMinor(typed));
   const total = linesTotal(lines);
   const who = direction === "pay" ? { fromSubjectId: meId, toSubjectId: person.subjectId } : { fromSubjectId: person.subjectId, toSubjectId: meId };
-  const method: SettleMethod = flow.method === "cash" ? "cash" : "upi";
+  const method: SettleMethod = flow.method;
   const requests: PaymentRequest[] = direction === "got" && total > 0
     ? [receivedRequest(person.subjectId, meId, total, currency, method, mode === "kitchen" ? "kitchen" : null)]
     : requestsOf(lines, who, method);
@@ -228,7 +228,7 @@ export function SettleContent({ person, meId, direction = "pay", currency: wante
         </div>
       ) : null}
       <div role="group" aria-label="Method" style={{ display: "flex", gap: 8 }}>
-        {(["upi", "cash"] as const).map((m) => {
+        {(["upi", "cash", "bank"] as const).map((m) => {
           const on = flow.method === m;
           return (
             <button
@@ -239,7 +239,7 @@ export function SettleContent({ person, meId, direction = "pay", currency: wante
               onClick={() => setFlow((s) => settleStep(s, { type: "pick", method: m }).state)}
               style={{ flex: 1, height: 44, border: 0, borderRadius: 10, fontSize: 14, fontWeight: 500, fontFamily: "inherit", cursor: "pointer", background: on ? look.soft : "transparent", color: on ? look.softInk : look.ink, boxShadow: on ? undefined : `inset 0 0 0 1px ${look.grab}` }}
             >
-              {m === "upi" ? "UPI" : "Cash"}
+              {m === "upi" ? "UPI" : m === "cash" ? "Cash" : "Bank"}
             </button>
           );
         })}

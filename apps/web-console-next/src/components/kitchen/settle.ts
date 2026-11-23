@@ -195,9 +195,8 @@ export function paymentAction(
   p: SettlePayment,
   ctx: { meId: string | null | undefined; canWrite: boolean; manager: boolean },
 ): { record: true } | { record: false; why: string } {
+  // cookpool-masala TM-14: anyone who can write records any payment, on trust (as in Splitwise).
   if (!ctx.canWrite) return { record: false, why: "View only" };
-  const yours = !!ctx.meId && (p.fromSubjectId === ctx.meId || p.toSubjectId === ctx.meId);
-  if (!yours && !ctx.manager) return { record: false, why: "Not involved" };
   return { record: true };
 }
 
