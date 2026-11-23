@@ -86,17 +86,27 @@ function TileBody({ tile, onPick }: { tile: GridTile; onPick: (row: PantryRow) =
   );
 }
 
-/** "You can make N dishes": one strip into cooking (the cook list comes in TM-7; today it opens Cook). */
-export function CookStrip({ can }: { can: number | null }) {
+/** "You can make N dishes": one strip into cooking (TM-7: it opens the cook list sheet; without `onOpen`, Cook). */
+export function CookStrip({ can, onOpen }: { can: number | null; onOpen?: () => void }) {
   const words = can === null ? "What can I cook?" : can === 0 ? "Nothing to cook yet" : `You can make ${can} ${can === 1 ? "dish" : "dishes"}`;
-  return (
-    <Link href="/cook" className={cn("flex h-[72px] items-center gap-3 rounded-[22px] bg-cp-card px-3.5 shadow-cp-card", RING)}>
+  const cls = cn("flex h-[72px] w-full items-center gap-3 rounded-[22px] bg-cp-card px-3.5 text-left shadow-cp-card", RING);
+  const body = (
+    <>
       <FoodIcon name="pot" size={32} tile={48} />
       <span className="min-w-0 flex-1">
         <span className="block text-base font-bold">{words}</span>
         <span className="block text-xs font-semibold text-muted-foreground">From what&apos;s in your kitchen</span>
       </span>
       <ChevronRight className="h-[18px] w-[18px] text-muted-foreground" aria-hidden />
+    </>
+  );
+  return onOpen ? (
+    <button type="button" onClick={onOpen} aria-haspopup="dialog" className={cls}>
+      {body}
+    </button>
+  ) : (
+    <Link href="/cook" className={cls}>
+      {body}
     </Link>
   );
 }

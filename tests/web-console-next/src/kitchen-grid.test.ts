@@ -1,4 +1,6 @@
 import * as React from "react";
+import { readFileSync } from "node:fs";
+import { cwd } from "node:process";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CookStrip, KitchenGrid, type GridTile } from "@web-console-next/components/kitchen/kitchen-grid-ui";
 import type { PantryRow } from "@web-console-next/components/kitchen/pantry-list";
@@ -39,5 +41,17 @@ describe("the Kitchen grid (TM-5)", () => {
     expect(strip(0)).toContain("Nothing to cook yet");
     expect(strip(null)).toContain("What can I cook?");
     expect(strip(4)).toContain('href="/cook"');
+  });
+
+  it("opens the cook list sheet when Kitchen hands it one (TM-7), with the Cook hub inside", () => {
+    const out = renderToStaticMarkup(React.createElement(CookStrip, { can: 2, onOpen: () => undefined }));
+    expect(out).toContain("<button");
+    expect(out).toContain('aria-haspopup="dialog"');
+    expect(out).not.toContain('href="/cook"');
+    const sheet = readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/cook-list-sheet-ui.tsx`, "utf8");
+    expect(sheet).toContain("<CookHub />");
+    const page = readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/pantry-new-ui.tsx`, "utf8");
+    expect(page).toContain("onOpen={() => setCookOpen(true)}");
+    expect(page).toContain("<CookListSheet open={cookOpen}");
   });
 });

@@ -34,6 +34,7 @@ import { FinishedToList, PantrySwitcher, ShoppingListLink, StaplesCard } from ".
 import { useSayIntoTicks } from "./kitchen-say-ui";
 import { CookStrip, KitchenGrid, type GridTile } from "./kitchen-grid-ui";
 import { AmountSheet } from "./amount-sheet-ui";
+import { CookListSheet } from "./cook-list-sheet-ui";
 import { TICK_EMPTY } from "./tick-row";
 import { useCookNow } from "./recipes-data";
 import { cookNowCounts } from "./cook-hub";
@@ -102,6 +103,7 @@ export function NewPantry() {
   const [now] = React.useState(() => new Date());
   const cookNow = useCookNow();
   const [sheetId, setSheetId] = React.useState<string | null>(null);
+  const [cookOpen, setCookOpen] = React.useState(false);
 
   const list = pantries.data;
   // The title's choice (RV-21): `?pantry=` on arrival, else what this device kept; `?filter=` still narrows All.
@@ -291,7 +293,8 @@ export function NewPantry() {
         ) : null}
       </div>
 
-      {searching ? null : <CookStrip can={canMake} />}
+      {searching ? null : <CookStrip can={canMake} onOpen={() => setCookOpen(true)} />}
+      <CookListSheet open={cookOpen} onOpenChange={setCookOpen} />
 
       {loading ? (
         <PantrySkeleton />
