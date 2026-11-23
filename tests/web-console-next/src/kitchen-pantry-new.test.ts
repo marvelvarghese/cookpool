@@ -156,12 +156,15 @@ describe("the Kitchen list (KC-10, the canvas's Kitchen board)", () => {
     expect(KITCHEN_CHIPS.map((c) => c.label)).toEqual(["All", "Use soon", "Running low"]);
   });
 
-  it("draws the board: round Search and + Add item, the chips, Use first and Shelf, no + Groceries", () => {
+  it("draws the canvas (cookpool-masala TM-5): the switcher, the basket, one search, the cook strip and the grid; no chips, no + Add item", () => {
     const ui = readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/pantry-new-ui.tsx`, "utf8");
-    expect(ui).toContain('aria-label="Search"');
-    expect(ui).toContain('aria-label="Add item"');
-    expect(ui).toContain('"Use first"');
-    expect(ui).toContain('"Shelf"');
+    expect(ui).toContain("<PantrySwitcher");
+    expect(ui).toContain("<ShoppingListLink");
+    expect(ui).toContain('placeholder={sayMode ? "Say what you used" : "Find in the kitchen"}');
+    expect(ui).toContain("<CookStrip");
+    expect(ui).toContain("<KitchenGrid");
+    expect(ui).not.toContain('aria-label="Add item"');
+    expect(ui).not.toContain("KITCHEN_CHIPS.map");
     expect(ui).not.toContain("usualNowRows(");
     expect(ui).not.toContain("href={boughtHref()}");
   });

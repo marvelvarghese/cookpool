@@ -752,3 +752,6 @@ html[data-vt]::view-transition-old(kp-share-title):only-child,
 html[data-vt]::view-transition-old(kp-share-tile):only-child {
   animation: kp-vt-fade-out 120ms ease-out both;
 }
+
+/* cookpool-masala TM-5: a picked tile's chip pops in. */
+@keyframes cp-bump { 0% { transform: translateX(-50%) scale(.7); } 100% { transform: translateX(-50%) scale(1); } }
