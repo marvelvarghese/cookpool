@@ -1,5 +1,7 @@
 "use client";
 
+import { FoodIcon } from "./food-icon-ui";
+import type { FoodIconName } from "./food-icons";
 import * as React from "react";
 import Link from "./link";
 import { Bookmark, CookingPot, PackageMinus, Receipt, ShoppingBag, type LucideIcon } from "lucide-react";
@@ -159,6 +161,9 @@ const ACTION_ICON: Record<HomeActionKey, LucideIcon> = { scan: Receipt, use: Pac
  * over label — Scan bill (only while receipt scan shows), Log use, Cook,
  * Groceries.
  */
+/** Home's quick actions as food (TM-17): a receipt, a pot, a basket; Log use keeps its tick. */
+const HOME_FOOD: Partial<Record<string, FoodIconName>> = { scan: "receipt", cook: "pot", groceries: "basket" };
+
 export function HomeQuickActions() {
   const actions = homeQuickActions(useReceiptScanShows());
   return (
@@ -169,13 +174,13 @@ export function HomeQuickActions() {
           <Link
             key={a.key}
             href={a.href}
-            className={cn(
-              "flex min-h-[78px] flex-col items-center justify-center gap-2 rounded-[20px] bg-card px-1 text-[13px] font-medium shadow-cp-card transition-colors hover:bg-muted/40",
-              RING,
-            )}
+            className={cn("flex flex-col items-center gap-2 rounded-[22px] px-1 text-[13px] font-medium active:scale-[.96] motion-safe:transition-transform", RING)}
           >
-            <Icon className="h-[22px] w-[22px] text-cp-accent-text" strokeWidth={1.8} aria-hidden />
-            <span className="truncate">{a.label}</span>
+            {/* cookpool-masala TM-17: each way in as a round food-icon tile (the canvas's Home). */}
+            <span className="grid h-[70px] w-[70px] place-items-center rounded-full bg-card shadow-cp-card">
+              {HOME_FOOD[a.key] ? <FoodIcon name={HOME_FOOD[a.key]!} size={38} /> : <Icon className="h-[26px] w-[26px] text-cp-accent-text" strokeWidth={1.8} aria-hidden />}
+            </span>
+            <span className="max-w-full truncate">{a.label}</span>
           </Link>
         );
       })}
