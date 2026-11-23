@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { ChevronRight, Plus } from "lucide-react";
 import { FoodIcon } from "@/components/kitchen/food-icon-ui";
 import { foodIconFor } from "@/components/kitchen/food-icons";
+import { SERVING_STEP_MILLI, SERVING_WORDS, type ServingWord } from "@saas/contracts/kitchen";
+import { servingAmount, servingWordFor, type Serving } from "@/components/kitchen/dish";
 import type { DishSplitMode, KitchenItem, MyGroupBalance } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
@@ -161,6 +163,8 @@ function DishMaker({ linked, meId }: { linked: ItemRef | null; meId: string }) {
   const recentSlugs = useRecentGroupSlugs();
   const cookDish = useCookDish();
   const [eatersOpen, setEatersOpen] = React.useState(false);
+  const [servingWord, setServingWord] = React.useState<ServingWord>("portion");
+  const serving: Serving = { word: servingWord, perHalfMilli: SERVING_STEP_MILLI[servingWord] };
 
   const [name, setName] = React.useState("");
   const [lines, setLines] = React.useState<readonly DishLine[]>([]);
@@ -376,7 +380,8 @@ function DishMaker({ linked, meId }: { linked: ItemRef | null; meId: string }) {
     const shares = assigning && roster ? sharesRequest(halves, roster, meId) : null;
     const groupName = shareGroup?.name ?? null;
     const r = await cookDish({
-      request: cookRequest(form),
+      // TM-9: how it is served; a portion is the default the worker assumes.
+      request: { ...cookRequest(form), ...(servingWord !== "portion" ? { servingWord } : {}) },
       shares,
       idempotencyKey: idemKey.current,
       lines,
@@ -599,7 +604,8 @@ function DishMaker({ linked, meId }: { linked: ItemRef | null; meId: string }) {
                 −
               </button>
               <span className="min-w-[28px] text-center text-lg font-extrabold tabular-nums" aria-live="polite">
-                {portionsText(portionsHalf)}
+                {servingAmount(portionsHalf, serving)}
+                <span className="sr-only"> {servingWordFor(portionsHalf, serving)}</span>
               </span>
               <button type="button" aria-label="One portion more" disabled={!(portionsHalf < MAX_PORTIONS * 2)} onClick={() => setPortionsHalf((p) => Math.min(MAX_PORTIONS * 2, p + 2))} className="grid h-9 w-9 place-items-center rounded-full text-xl font-bold text-primary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 +
@@ -609,6 +615,27 @@ function DishMaker({ linked, meId }: { linked: ItemRef | null; meId: string }) {
           <div className="rounded-[20px] bg-card p-3 text-center shadow-cp-card">
             <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Each</p>
             <p className="mt-0.5 text-lg font-extrabold tabular-nums text-primary">{formatMinor(totals.perPortionMinor, currency)}</p>
+          </div>
+        </div>
+        {/* TM-9: what a portion is — people claim any amount of it. */}
+        <div className="flex items-center gap-2.5">
+          <span className="shrink-0 text-xs font-bold uppercase tracking-wide text-muted-foreground">Served by</span>
+          <div role="radiogroup" aria-label="Served by" className="flex min-w-0 flex-1 gap-0.5 rounded-2xl bg-muted p-1">
+            {SERVING_WORDS.map((w) => (
+              <button
+                key={w}
+                type="button"
+                role="radio"
+                aria-checked={servingWord === w}
+                onClick={() => setServingWord(w)}
+                className={cn(
+                  "h-9 min-w-0 flex-1 truncate rounded-xl text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  servingWord === w ? "bg-card text-foreground shadow-[0_2px_8px_rgba(0,0,0,.08)]" : "text-muted-foreground",
+                )}
+              >
+                {w}
+              </button>
+            ))}
           </div>
         </div>
         <ValueStepper

@@ -64,6 +64,53 @@ export function portionsText(half: number): string {
   return `${halfText(half)} ${half <= 2 && half > 0 ? "portion" : "portions"}`;
 }
 
+
+// ── How a dish is served (cookpool-masala TM-9, TM-10) ──────────────
+
+/** A dish's serving: its word and how much of it one step is, in thousandths (portion / 500 for older dishes). */
+export interface Serving {
+  word: "portion" | "bowl" | "plate" | "piece" | "g";
+  perHalfMilli: number;
+}
+
+export const PORTION_SERVING: Serving = Object.freeze({ word: "portion", perHalfMilli: 500 }) as Serving;
+
+export function servingOf(dish: { servingWord?: Serving["word"] | undefined; servingPerHalfMilli?: number | undefined } | null | undefined): Serving {
+  const word = dish?.servingWord ?? "portion";
+  const perHalfMilli = dish?.servingPerHalfMilli && dish.servingPerHalfMilli > 0 ? dish.servingPerHalfMilli : 500;
+  return word === "portion" && perHalfMilli === 500 ? PORTION_SERVING : { word, perHalfMilli };
+}
+
+/** Steps as an amount of the serving: "1½" (bowls), "3" (pieces), "150" (g). */
+export function servingAmount(half: number, serving: Serving = PORTION_SERVING): string {
+  if (serving.perHalfMilli === 500) return halfText(half);
+  const milli = half * serving.perHalfMilli;
+  if (milli % 1000 === 0) return String(milli / 1000);
+  const whole = Math.floor(milli / 1000);
+  if (milli % 1000 === 500) return whole === 0 ? "½" : `${whole}½`;
+  return String(Math.round(milli) / 1000);
+}
+
+const SERVING_WORDS_OF: Record<Serving["word"], [string, string]> = {
+  portion: ["portion", "portions"],
+  bowl: ["bowl", "bowls"],
+  plate: ["plate", "plates"],
+  piece: ["piece", "pieces"],
+  g: ["g", "g"],
+};
+
+/** The serving's word for an amount: "bowl" for up to one, "bowls" above, "g" always. */
+export function servingWordFor(half: number, serving: Serving = PORTION_SERVING): string {
+  const [one, many] = SERVING_WORDS_OF[serving.word];
+  const milli = half * serving.perHalfMilli;
+  return milli > 0 && milli <= 1000 ? one : many;
+}
+
+/** "½ portion", "1½ bowls", "3 pieces", "150 g". */
+export function servingText(half: number, serving: Serving = PORTION_SERVING): string {
+  return `${servingAmount(half, serving)} ${servingWordFor(half, serving)}`;
+}
+
 /** The portion chips on Home's to-do (SM-10: 0 · ½ · 1 · 1½ · 2). */
 export const CLAIM_CHOICES: readonly number[] = [0, 1, 2, 3, 4];
 
@@ -522,11 +569,13 @@ export type CountTone = "exact" | "over" | "under";
  * (SM-10, rule 3): "had", whether people said it or the cook did.
  */
 export function claimCount(
-  dish: Pick<KitchenDish, "portionsHalf">,
+  dish: Pick<KitchenDish, "portionsHalf"> & Partial<Pick<KitchenDish, "servingWord" | "servingPerHalfMilli">>,
   split: Pick<SplitView, "claimedHalf" | "over">,
 ): { text: string; tone: CountTone } {
   const tone: CountTone = split.over || split.claimedHalf > dish.portionsHalf ? "over" : split.claimedHalf === dish.portionsHalf ? "exact" : "under";
-  return { text: `${halfText(split.claimedHalf)} of ${halfText(dish.portionsHalf)} had`, tone };
+  const s = servingOf(dish);
+  const of = s === PORTION_SERVING ? "" : ` ${servingWordFor(dish.portionsHalf, s)}`;
+  return { text: `${servingAmount(split.claimedHalf, s)} of ${servingAmount(dish.portionsHalf, s)}${of} had`, tone };
 }
 
 /**
@@ -534,11 +583,13 @@ export function claimCount(
  * shown once, over everyone's rows: green when every portion is had.
  */
 export function portionsLeft(
-  dish: Pick<KitchenDish, "portionsHalf">,
+  dish: Pick<KitchenDish, "portionsHalf"> & Partial<Pick<KitchenDish, "servingWord" | "servingPerHalfMilli">>,
   split: Pick<SplitView, "unclaimedHalf" | "over">,
 ): { text: string; tone: CountTone } {
   const tone: CountTone = split.over ? "over" : split.unclaimedHalf === 0 ? "exact" : "under";
-  return { text: `${halfText(split.unclaimedHalf)} of ${halfText(dish.portionsHalf)} left`, tone };
+  const s = servingOf(dish);
+  const of = s === PORTION_SERVING ? "" : ` ${servingWordFor(dish.portionsHalf, s)}`;
+  return { text: `${servingAmount(split.unclaimedHalf, s)} of ${servingAmount(dish.portionsHalf, s)}${of} left`, tone };
 }
 
 /** The alert when more portions are set than were cooked. */
@@ -550,18 +601,18 @@ export const OVER_CLAIMED = "More portions set than cooked";
  * for a dish shared with a group only (one just for its cook makes none).
  */
 export function leftoverNote(
-  input: DishPeople & { dish: Pick<KitchenDish, "cook" | "orgId" | "state" | "totalMinor" | "portionsHalf" | "currency">; split: SplitView },
+  input: DishPeople & { dish: Pick<KitchenDish, "cook" | "orgId" | "state" | "totalMinor" | "portionsHalf" | "currency"> & Partial<Pick<KitchenDish, "servingWord" | "servingPerHalfMilli">>; split: SplitView },
 ): string | null {
   const { dish, split, meId, names } = input;
   if (!dish.orgId || dish.state === "canceled" || split.over || split.unclaimedHalf <= 0) return null;
-  const portions = capitalize(portionsText(split.unclaimedHalf));
+  const portions = capitalize(servingText(split.unclaimedHalf, servingOf(dish)));
   const worth = formatMinor(split.unclaimedMinor, dish.currency);
   const finalized = dish.state === "finalized";
   if (meId !== null && dish.cook === meId) {
     return finalized ? `${portions} in your kitchen as Leftovers · ${worth}` : `${portions} left over · to your kitchen · ${worth}`;
   }
   const cook = memberLabel(dish.cook, meId, names);
-  return finalized ? `${cook} kept ${portionsText(split.unclaimedHalf)}` : `${portions} left over · to ${cook}`;
+  return finalized ? `${cook} kept ${servingText(split.unclaimedHalf, servingOf(dish))}` : `${portions} left over · to ${cook}`;
 }
 
 // ── Claims ────────────────────────────────────────────────────────

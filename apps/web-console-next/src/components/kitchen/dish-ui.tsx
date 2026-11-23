@@ -20,13 +20,18 @@ import {
   ingredientLines,
   ingredientsSummary,
   perPortionText,
-  portionsText,
   type DishChip,
   type DishPeople,
   type FlowLine,
   type MoneyFlow,
   type MoneySummaryLine,
   type WhoRow,
+  PORTION_SERVING,
+  servingAmount,
+  servingOf,
+  servingText,
+  servingWordFor,
+  type Serving,
 } from "./dish";
 
 /**
@@ -66,8 +71,11 @@ export function PortionStepper({
   who,
   max,
   disabled,
+  serving,
 }: {
   value: number;
+  /** How the dish is served (TM-9): the number reads in its word, "1½" bowls, "150" g. */
+  serving?: Serving;
   onStep: (delta: 1 | -1) => void;
   /** Who it is for, in the buttons' names: "Anu", "you". */
   who: string;
@@ -82,7 +90,8 @@ export function PortionStepper({
         <Minus className="h-4 w-4" aria-hidden />
       </RepeatButton>
       <span className="min-w-[32px] text-center text-[17px] font-medium tabular-nums" aria-live="polite">
-        {halfText(value)}
+        {servingAmount(value, serving)}
+        {serving && serving !== PORTION_SERVING ? <span className="ml-1 text-[13px] text-muted-foreground">{servingWordFor(value, serving)}</span> : null}
       </span>
       <RepeatButton className={cn(btn, "bg-cp-accent-tint text-cp-accent-text hover:bg-cp-accent-tint/80")} aria-label={`Half a portion more for ${who}`} disabled={disabled || value >= max} onStep={() => onStep(1)}>
         <Plus className="h-4 w-4" aria-hidden />
@@ -247,7 +256,7 @@ export function DishMoney({
                 ) : null}
                 <li className="flex justify-between gap-3 border-t pt-1 font-medium">
                   <span>
-                    Total · {portionsText(dish.portionsHalf)} · {perPortionText(dish)} each
+                    Total · {servingText(dish.portionsHalf, servingOf(dish))}{servingOf(dish) === PORTION_SERVING ? <> · {perPortionText(dish)} each</> : null}
                   </span>
                   <Money minor={dish.totalMinor} currency={dish.currency} className="shrink-0" />
                 </li>

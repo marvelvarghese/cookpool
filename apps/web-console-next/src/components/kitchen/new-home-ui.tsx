@@ -1,5 +1,6 @@
 "use client";
 
+import { UpForGrabs } from "./up-for-grabs-ui";
 import * as React from "react";
 import Link from "./link";
 import type { AskInboxItem } from "@saas/contracts/kitchen";
@@ -75,6 +76,8 @@ export function NewHome() {
         </div>
         <div className="contents min-[900px]:flex min-[900px]:min-w-0 min-[900px]:flex-col min-[900px]:gap-6">
           {shows.has("install") ? <InstallCard fresh /> : null}
+          {/* TM-9: the open dishes in your groups, before Needs you. */}
+          <UpForGrabs meId={meId} names={names} />
           {shows.has("todo") ? <NeedsYou inbox={inbox} meId={meId} names={names} asks={asks} caughtUp /> : null}
         </div>
       </div>
