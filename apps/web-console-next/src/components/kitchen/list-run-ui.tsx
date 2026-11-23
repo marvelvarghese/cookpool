@@ -164,14 +164,16 @@ export function ListRun() {
         <button
           type="button"
           onClick={scan.open}
-          className={cn("flex min-h-[76px] w-full items-center gap-3 rounded-cp-card bg-card px-3.5 py-3 text-left text-foreground shadow-cp-card", RING)}
+          data-scan-card=""
+          className={cn("flex min-h-[96px] w-full items-center gap-3.5 rounded-[24px] bg-card px-4 py-3 text-left text-foreground shadow-cp-card", RING)}
         >
-          <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-cp-accent-tint text-cp-accent-text">
-            <Camera className="h-6 w-6" strokeWidth={2} />
+          {/* TM-12: the way in, first and biggest (the canvas's Scan the receipt card). */}
+          <span aria-hidden className="grid h-[60px] w-[60px] shrink-0 place-items-center rounded-[20px] bg-cp-accent-tint text-primary">
+            <Camera className="h-8 w-8" strokeWidth={2} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-base font-medium">Scan the receipt</span>
-            <span className="text-[13px] font-normal text-muted-foreground">Fills prices and adds anything else you got</span>
+            <span className="text-[17px] font-bold">Scan the receipt</span>
+            <span className="text-[13px] font-semibold text-muted-foreground">Items, amounts and prices fill in</span>
           </span>
           <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.2} aria-hidden />
         </button>
