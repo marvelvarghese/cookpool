@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import "@/components/canvas/canvas.css";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { newFrame } from "@/lib/features";
