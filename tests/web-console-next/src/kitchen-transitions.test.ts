@@ -44,8 +44,8 @@ import { KitchenTabBar } from "@web-console-next/components/kitchen/tab-bar";
 const kind = (from: string, to: string | null, direction?: "back" | "forward") => transitionKind(from, to, { newFrame: true, direction });
 
 describe("the kind of a step (transitionKind)", () => {
-  it("cross-fades between the five tabs, both ways", () => {
-    expect(TAB_ROOTS).toEqual(NEW_FRAME_TABS.map((t) => t.href));
+  it("cross-fades between the tabs' roots (the four, and Cook until TM-7), both ways", () => {
+    expect(TAB_ROOTS).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/cook"]);
     expect(kind("/home", "/money")).toBe("tab");
     expect(kind("/money", "/home")).toBe("tab");
     expect(kind("/pantry", "/cook")).toBe("tab");

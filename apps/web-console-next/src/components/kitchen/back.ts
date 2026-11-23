@@ -18,8 +18,8 @@ import { PERSONAL_PANTRY, parseItemRef } from "./pantry";
 /** The tabs (+ Add is a sheet): they have no back control and no parent. */
 export const TAB_PAGES: readonly string[] = ["/home", "/pantry", "/groups", "/people"];
 
-/** The new frame's tabs (cookpool-recipes RC-2): Home · Pantry · Cook · Money · You. */
-export const NEW_FRAME_TAB_PAGES: readonly string[] = ["/home", "/pantry", "/cook", "/money", "/you"];
+/** The new frame's tab roots (cookpool-masala TM-4): Home · Kitchen · Money · You, and Cook until TM-7. */
+export const NEW_FRAME_TAB_PAGES: readonly string[] = ["/home", "/pantry", "/money", "/you", "/cook"];
 
 /** Where a screen's parent is when nothing on its address says (an unknown screen). */
 export const DEFAULT_PARENT = "/home";

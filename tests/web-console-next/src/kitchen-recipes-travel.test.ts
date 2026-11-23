@@ -554,8 +554,8 @@ describe("Explore and /r/<code> exist only in the new frame", () => {
   });
 
   it("are Cook's, and go back to Cook", () => {
-    expect(activeNewFrameTab("/explore")).toBe("cook");
-    expect(activeNewFrameTab("/r/7kq2mxAb3Z")).toBe("cook");
+    expect(activeNewFrameTab("/explore")).toBe("pantry");
+    expect(activeNewFrameTab("/r/7kq2mxAb3Z")).toBe("pantry");
     expect(backParent("/explore", {}, { newFrame: true })).toBe("/cook");
     expect(backParent("/r/7kq2mxAb3Z", {}, { newFrame: true })).toBe("/cook");
   });

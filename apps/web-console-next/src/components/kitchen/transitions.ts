@@ -29,8 +29,12 @@ import { staticPageFor } from "@/lib/static-pages.mjs";
 /** Which way the history moved, when it is known (a Back control: back; the trail's counts on a pop). */
 export type Direction = "back" | "forward";
 
-/** The five tabs' roots (`nav.ts`): `/home`, `/pantry`, `/cook`, `/money`, `/you`. */
-export const TAB_ROOTS: readonly string[] = NEW_FRAME_TABS.map((t) => t.href);
+/**
+ * The tabs' roots (`nav.ts`): `/home`, `/pantry`, `/money`, `/you`, and `/cook`, which
+ * left the bar in cookpool-masala TM-4 but stays a root (no back control, tab
+ * cross-fades) until Kitchen's cook list takes its place (TM-7).
+ */
+export const TAB_ROOTS: readonly string[] = [...NEW_FRAME_TABS.map((t) => t.href), "/cook"];
 
 /** Whether a pathname is one of the five tabs' roots. */
 export function isTabRoot(pathname: string): boolean {

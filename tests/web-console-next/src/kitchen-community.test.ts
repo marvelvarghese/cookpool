@@ -304,9 +304,9 @@ describe("Community's pages: Cook's, files, new frame only", () => {
     expect(redirectRules()).toEqual(expect.arrayContaining(["/u/:handle /u/_ 200", "/p/:postId /p/_ 200"]));
   });
 
-  it("count as the Cook tab (and HandleSetup as You), never a sibling prefix", () => {
+  it("count as the Kitchen tab, where cooking lives (TM-4; HandleSetup as You), never a sibling prefix", () => {
     for (const path of ["/community", "/community?tab=discover", "/community/search", "/community/activity", "/u/meeracooks", "/p/pst_1"]) {
-      expect([path, activeNewFrameTab(path.split("?")[0])]).toEqual([path, "cook"]);
+      expect([path, activeNewFrameTab(path.split("?")[0])]).toEqual([path, "pantry"]);
     }
     expect(activeNewFrameTab("/you/profile")).toBe("you");
     expect(activeNewFrameTab("/you/blocked")).toBe("you");

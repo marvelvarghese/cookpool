@@ -167,24 +167,42 @@ describe("the floating tab bar (design §3)", () => {
       React.createElement(PathnameContext.Provider, { value: path }, React.createElement(KitchenTabBar, { onAdd: () => undefined, addOpen: false, newFrame: frame })),
     );
 
-  it("floats 12px from the sides and 14px (`--cp-bar-bottom`) from the bottom, radius 24, on nav-bg", () => {
-    const nav = bar("/home", true).match(/<nav[^>]*>/)![0];
-    expect(nav).toContain("inset-x-3");
+  it("floats white 12px from the left and `--cp-bar-bottom` from the bottom, radius 24, with the + beside it on the right (TM-4)", () => {
+    const html = bar("/home", true);
+    const nav = html.match(/<nav[^>]*>/)![0];
+    expect(nav).toContain("left-3");
+    expect(nav).toContain("right-[calc(12px+var(--cp-bar-h)+8px)]");
     expect(nav).toContain("bottom-[var(--cp-bar-bottom)]");
     expect(nav).toContain("h-[var(--cp-bar-h)]");
     expect(nav).toContain("rounded-[24px]");
     expect(nav).toContain("bg-cp-nav-bg");
+    const plus = html.match(/<button[^>]*data-plus=""[^>]*>/)![0];
+    expect(plus).toContain('aria-label="Add"');
+    expect(plus).toContain('aria-expanded="false"');
+    expect(plus).toContain("right-3");
   });
 
-  it("fills the current tab with the accent, its words on-accent, and only that one", () => {
+  it("stretches the current tab into a labelled pill; the others are icons alone", () => {
     const html = bar("/pantry/me:itm_1", true);
-    const tabs = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
-    expect(tabs).toHaveLength(5);
+    const tabs = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]).filter((a) => !a.includes('role="menuitem"'));
+    expect(tabs).toHaveLength(4);
     const current = tabs.filter((a) => a.includes('aria-current="page"'));
     expect(current).toHaveLength(1);
     expect(current[0]).toContain('href="/pantry"');
-    expect(current[0]).toContain("bg-primary text-primary-foreground");
+    expect(current[0]).toContain("bg-cp-accent-tint text-primary");
     for (const a of tabs.filter((t) => !t.includes("aria-current"))) expect(a).toContain("text-cp-nav-ink");
+    expect((html.match(/flex-grow:2\.3/g) ?? []).length).toBe(1);
+  });
+
+  it("keeps the + menu's four ways in hidden and out of the tab order until the + opens it", () => {
+    const html = bar("/home", true);
+    const menu = html.match(/<div[^>]*id="plus-menu"[^>]*>/)![0];
+    expect(menu).toContain('role="menu"');
+    expect(menu).toContain('aria-hidden="true"');
+    const items = [...html.matchAll(/role="menuitem"[^>]*>/g)];
+    expect(items).toHaveLength(4);
+    expect(html.match(/role="menuitem"[^>]*tabindex="-1"|tabindex="-1"[^>]*role="menuitem"/g)?.length).toBe(4);
+    for (const word of ["Paid a bill", "Cooked", "Used", "Bought"]) expect(html).toContain(word);
   });
 
   it("leaves today's frame on its own bar", () => {

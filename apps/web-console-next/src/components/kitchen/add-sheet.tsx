@@ -31,7 +31,7 @@ const TILE_TONES: Record<string, string> = {
  * person only views (CP-9). The title and × never scroll away: only the list
  * under them does. A bottom sheet on phones, a floating panel from 900px.
  */
-export function AddSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function AddSheet({ open, onOpenChange, initialPick = null }: { open: boolean; onOpenChange: (open: boolean) => void; initialPick?: AddAction | null }) {
   const router = useRouter();
   const allGroups = useGroups();
   const { roles } = useMyRoles();
@@ -46,7 +46,8 @@ export function AddSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
   // Each opening starts at the tiles.
   React.useEffect(() => {
     if (!open) setPicking(null);
-  }, [open]);
+    else if (initialPick) setPicking(initialPick);
+  }, [open, initialPick]);
 
   const go = (action: AddAction, slug: string) => {
     close();
