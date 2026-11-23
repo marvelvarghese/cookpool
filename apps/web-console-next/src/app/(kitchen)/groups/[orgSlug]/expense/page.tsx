@@ -17,7 +17,7 @@ import { RepeatButton } from "@/components/kitchen/row-gestures-ui";
 import { KCard, K_BUTTON, K_BUTTON_QUIET, K_INPUT } from "@/components/kitchen/kit";
 import { BackButton } from "@/components/kitchen/back-ui";
 import { useAddExpense, useBalances, useGroupRole } from "@/components/kitchen/ledger-data";
-import { Money, Segmented } from "@/components/kitchen/ledger-ui";
+import { Money } from "@/components/kitchen/ledger-ui";
 import { Face, FaceRow, MAIN_BUTTON, MainButtonLabel } from "@/components/kitchen/faces-ui";
 import { memberLabel, memberLabelInline, sortMembers, type MemberNames } from "@/components/kitchen/members";
 import { useMemberNames } from "@/components/kitchen/people-data";
@@ -25,7 +25,7 @@ import { currencyPrefix } from "@/components/kitchen/money";
 import {
   EXPENSE_TITLE_MAX,
   MAX_SHARES,
-  SPLIT_MODE_OPTIONS,
+  SPLIT_WAYS,
   expenseButton,
   expenseToast,
   firstExpenseError,
@@ -36,6 +36,9 @@ import {
   type ExpenseCheck,
   type ExpenseForm,
 } from "@/components/kitchen/expense-form";
+import { FoodIcon } from "@/components/kitchen/food-icon-ui";
+import { billIconFor } from "@/components/kitchen/food-icons";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useKitchenRouter } from "@/components/kitchen/transition-ui";
 
 /**
@@ -150,6 +153,7 @@ function ExpenseFormView({
   const [serverError, setServerError] = React.useState<string | null>(null);
   // Exact, % and Shares are one tap away, not on screen (SM-11).
   const [otherWays, setOtherWays] = React.useState(false);
+  const [waysOpen, setWaysOpen] = React.useState(false);
   const people = roster;
   const preview = React.useMemo(() => previewExpense(form, people, currency), [form, people, currency]);
   const prefix = currencyPrefix(currency);
@@ -197,7 +201,7 @@ function ExpenseFormView({
     <div className="space-y-4">
       <header className="flex min-h-11 items-center gap-1">
         <BackButton />
-        <h1 className="min-w-0 flex-1 truncate text-[26px] font-medium leading-tight tracking-tight">Add a bill</h1>
+        <h1 className="min-w-0 flex-1 truncate text-[26px] font-medium leading-tight tracking-tight">Paid a bill</h1>
         <span className="max-w-[40%] shrink-0 truncate text-sm font-medium text-muted-foreground">{group.name}</span>
       </header>
 
@@ -208,27 +212,8 @@ function ExpenseFormView({
       >
         {/* What and how much */}
         <KCard className="space-y-5 p-5 min-[900px]:col-start-1">
-          <div className="space-y-2" data-field="title">
-            <Label htmlFor="expense-title">What for</Label>
-            <Input
-              id="expense-title"
-              value={form.title}
-              onChange={(e) => update({ title: e.target.value })}
-              placeholder="e.g. Vegetables from the market"
-              maxLength={EXPENSE_TITLE_MAX}
-              autoComplete="off"
-              aria-invalid={!!err("title")}
-              aria-describedby={err("title") ? "expense-title-error" : undefined}
-              className={K_INPUT}
-            />
-            {err("title") ? (
-              <p id="expense-title-error" className="text-sm font-medium text-destructive">
-                {err("title")}
-              </p>
-            ) : null}
-          </div>
           <div className="space-y-2" data-field="amount">
-            <Label htmlFor="expense-amount">Amount</Label>
+            <Label htmlFor="expense-amount" className="sr-only">Amount</Label>
             <div className="relative">
               <span aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-medium text-muted-foreground">
                 {prefix}
@@ -242,12 +227,35 @@ function ExpenseFormView({
                 autoComplete="off"
                 aria-invalid={!!err("amount")}
                 aria-describedby={err("amount") ? "expense-amount-error" : undefined}
-                className={cn(K_INPUT, "h-14 text-xl font-medium tabular-nums sm:h-14 sm:text-xl", prefix.length > 1 ? "pl-14" : "pl-9")}
+                className={cn(K_INPUT, "h-20 border-transparent bg-transparent text-center text-5xl font-medium tracking-tight tabular-nums shadow-none sm:h-20 sm:text-5xl", prefix.length > 1 ? "pl-14" : "pl-9")}
               />
             </div>
             {err("amount") ? (
               <p id="expense-amount-error" className="text-sm font-medium text-destructive">
                 {err("amount")}
+              </p>
+            ) : null}
+          </div>
+          <div className="space-y-2" data-field="title">
+            <Label htmlFor="expense-title" className="sr-only">What for</Label>
+            {/* TM-13: what it was for, with its icon (billIconFor). */}
+            <div className="flex items-center gap-2.5">
+            <FoodIcon name={billIconFor(form.title)} size={22} tile={36} />
+            <Input
+              id="expense-title"
+              value={form.title}
+              onChange={(e) => update({ title: e.target.value })}
+              placeholder="What was it for?"
+              maxLength={EXPENSE_TITLE_MAX}
+              autoComplete="off"
+              aria-invalid={!!err("title")}
+              aria-describedby={err("title") ? "expense-title-error" : undefined}
+              className={cn(K_INPUT, "flex-1")}
+            />
+            </div>
+            {err("title") ? (
+              <p id="expense-title-error" className="text-sm font-medium text-destructive">
+                {err("title")}
               </p>
             ) : null}
           </div>
@@ -308,20 +316,63 @@ function ExpenseFormView({
         {/* How it's split, and Save */}
         <div className="space-y-4 min-[900px]:sticky min-[900px]:top-6 min-[900px]:col-start-2 min-[900px]:row-span-3 min-[900px]:row-start-1">
           <KCard className="p-5" data-field="split">
-            {otherWays || form.mode !== "equal" ? (
-              <>
-                <h2 id="split-heading" className="text-[15px] font-medium">
-                  Split
-                </h2>
-                <Segmented
-                  label="How to split it"
-                  value={form.mode}
-                  options={SPLIT_MODE_OPTIONS}
-                  onChange={(mode) => update({ mode })}
-                  className="mb-4 mt-2.5"
-                />
-              </>
-            ) : null}
+            {/* TM-13: the way it is split is one row; the five ways open in a list. */}
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setWaysOpen(true)}
+              className="mb-4 flex min-h-[58px] w-full items-center gap-3 rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium uppercase tracking-wide text-muted-foreground">Split</span>
+                <span id="split-heading" className="block text-base font-medium">
+                  {SPLIT_WAYS.find((w) => w.id === form.mode)?.label ?? "Equally"}
+                </span>
+              </span>
+              <ChevronDown className="h-5 w-5 -rotate-90 text-muted-foreground" aria-hidden />
+            </button>
+            <Sheet open={waysOpen} onOpenChange={setWaysOpen}>
+              <SheetContent side="bottom" aria-describedby={undefined} className="mx-auto max-w-xl rounded-t-[30px] border-x-0 bg-background px-4 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-2.5">
+                <div aria-hidden className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" />
+                <SheetTitle className="mb-3 text-xl font-medium">How to split</SheetTitle>
+                <ul role="radiogroup" aria-label="How to split" className="space-y-1.5">
+                  {SPLIT_WAYS.map((w) => {
+                    const on = w.id === form.mode;
+                    const body = (
+                      <>
+                        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cp-accent-tint text-[17px] font-medium text-primary">{w.glyph}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[15px] font-medium">{w.label}</span>
+                          <span className="block text-xs font-medium text-muted-foreground">{w.sub}</span>
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={w.id}>
+                        {w.id === "use" ? (
+                          <Link href="/pantry/run?from=list" className="flex min-h-[64px] items-center gap-3 rounded-[18px] bg-card px-3.5 shadow-cp-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                            {body}
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={on}
+                            onClick={() => {
+                              update({ mode: w.id as typeof form.mode });
+                              setWaysOpen(false);
+                            }}
+                            className={cn("flex min-h-[64px] w-full items-center gap-3 rounded-[18px] bg-card px-3.5 text-left shadow-cp-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", on && "ring-2 ring-primary")}
+                          >
+                            {body}
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </SheetContent>
+            </Sheet>
             {form.mode === "equal" ? (
               <div className="relative">
                 <FaceRow
