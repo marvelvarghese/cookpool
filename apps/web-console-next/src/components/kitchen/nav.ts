@@ -259,11 +259,16 @@ export const ADD_TILES: readonly AddAction[] = [
   { id: "bill", label: "Paid a bill", href: "/groups/[slug]/expense", icon: "Receipt", pickGroup: true },
 ];
 
+/** What did you buy? (cookpool-masala TM-11): the shopping run with nothing ticked, Scan the receipt first. */
+export const BOUGHT_HREF = "/pantry/run?from=list";
+
 /**
  * The + beside the floating bar (cookpool-masala TM-4): the four ways in, top to
  * bottom as they pop out of the button — Paid a bill nearest the thumb's reach
  * from the top, Bought nearest the button.
  */
-export const PLUS_MENU: readonly AddAction[] = (["bill", "cook", "use", "buy"] as const).map(
-  (id) => ADD_TILES.find((tile) => tile.id === id)!,
-);
+export const PLUS_MENU: readonly AddAction[] = (["bill", "cook", "use", "buy"] as const).map((id) => {
+  const tile = ADD_TILES.find((t) => t.id === id)!;
+  // TM-11: Bought is "What did you buy?" — the run, with Scan the receipt first (the new frame's only).
+  return id === "buy" ? { ...tile, href: BOUGHT_HREF } : tile;
+});
