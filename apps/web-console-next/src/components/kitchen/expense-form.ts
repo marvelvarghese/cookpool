@@ -27,6 +27,15 @@ export const SPLIT_MODE_OPTIONS: readonly { id: SplitMode; label: string; name: 
   { id: "shares", label: "Shares", name: "By shares" },
 ];
 
+/** The split list's lines (cookpool-masala TM-13): each way in a few words, and By use, which sends groceries to a pantry. */
+export const SPLIT_WAYS: readonly { id: SplitMode | "use"; glyph: string; label: string; sub: string }[] = [
+  { id: "equal", glyph: "=", label: "Equally", sub: "Everyone who is in pays the same" },
+  { id: "exact", glyph: "₹", label: "By exact amounts", sub: "Type what each person owes" },
+  { id: "percent", glyph: "%", label: "By percent", sub: "Give each person a share of 100%" },
+  { id: "shares", glyph: "×", label: "By shares", sub: "Someone ate double? Give them 2 shares" },
+  { id: "use", glyph: "◔", label: "By use", sub: "Groceries go into the pantry; each pays for what they use" },
+];
+
 export interface ExpenseForm {
   title: string;
   /** The total as typed (rupees, decimal). */
