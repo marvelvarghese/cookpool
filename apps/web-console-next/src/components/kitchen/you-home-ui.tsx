@@ -1,8 +1,9 @@
 "use client";
 
+import { YouCookingCard } from "./you-cooking-ui";
 import * as React from "react";
 import Link from "./link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Pencil } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { ROW_TITLE, cannotInstallLine } from "@/lib/install";
 import { LOOKS, LOOK_KEY, applyLook, parseLook, type Look } from "@/lib/look";
@@ -44,21 +45,27 @@ export function YouHome() {
   return (
     // RV-18: room under Sign out, so the floating tab bar never covers it (the board's 120 px).
     <div className="flex w-full max-w-xl flex-col gap-[22px] pb-10">
-      <header className="flex items-center gap-3.5">
-        {user ? (
-          <PersonAvatar initials={personInitials(user)} className="h-16 w-16 text-[26px] font-medium" />
-        ) : (
-          <Skeleton className="h-16 w-16 shrink-0 rounded-full" />
-        )}
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          {profile.loading ? (
-            <Skeleton className="h-7 w-40" />
+      {/* cookpool-masala TM-16: centred, the avatar's pencil opening your public profile. */}
+      <header className="flex flex-col items-center gap-1 pt-2 text-center">
+        <Link href="/you/profile" aria-label="Edit your public profile" className="relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {user ? (
+            <PersonAvatar initials={personInitials(user)} className="h-24 w-24 text-[38px] font-medium" />
           ) : (
-            <h1 className={cn(K_TITLE, "truncate")}>{user ? shownName(user) : "You"}</h1>
+            <Skeleton className="h-24 w-24 shrink-0 rounded-full" />
           )}
-          {user ? <span className="truncate text-sm font-normal text-muted-foreground">{youSubline(handle, user.email)}</span> : null}
-        </div>
+          <span aria-hidden className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full bg-foreground text-background ring-[3px] ring-background">
+            <Pencil className="h-3.5 w-3.5" />
+          </span>
+        </Link>
+        {profile.loading ? (
+          <Skeleton className="mt-2 h-7 w-40" />
+        ) : (
+          <h1 className={cn(K_TITLE, "mt-2 max-w-full truncate")}>{user ? shownName(user) : "You"}</h1>
+        )}
+        {user ? <span className="max-w-full truncate text-sm font-normal text-muted-foreground">{youSubline(handle, user.email)}</span> : null}
       </header>
+
+      {user ? <YouCookingCard meId={user.id} /> : null}
 
       {profile.error && !user ? (
         <KCard className="flex flex-wrap items-center justify-between gap-3 p-4">
