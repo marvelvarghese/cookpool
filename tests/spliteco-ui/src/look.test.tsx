@@ -15,7 +15,7 @@ describe("the token set", () => {
   });
 
   it("matches the Theme_Tokens board", () => {
-    expect(lookColours("cookpool")).toMatchObject({ bg: "#F6F5F0", surface: "#FFFFFF", primary: "#1F7A4D", owe: "#A3360A", navInk: "#1F7A4D", grab: "#D8D5CA" });
+    expect(lookColours("cookpool")).toMatchObject({ bg: "#FBF6F0", surface: "#FFFFFF", primary: "#8A4B2A", owe: "#B83A2E", navInk: "#8A4B2A", grab: "#EADBCB" });
     expect(lookColours("spliteco")).toMatchObject({ money: "#F5B53D", navInk: "#F5B53D", grab: "#33466B" });
   });
 

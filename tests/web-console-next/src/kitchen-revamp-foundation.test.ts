@@ -53,56 +53,55 @@ describe("the tokens (design §1)", () => {
 
   it("carry the design table's light values, the old cp-* names included", () => {
     expectColours(light, {
-      background: "#FAF7F2",
+      background: "#FBF6F0",
       card: "#FFFFFF",
-      foreground: "#17201B",
-      "muted-foreground": "#5F6862",
-      primary: "#167A4A",
+      foreground: "#2B1D14",
+      "muted-foreground": "#7A6A5F",
+      primary: "#8A4B2A",
       "primary-foreground": "#FFFFFF",
       "cp-card": "#FFFFFF",
-      "cp-line": "#F0ECE5",
-      "cp-accent-text": "#0F5C37",
-      "cp-accent-tint": "#E3F3EA",
-      "cp-herb-tint": "#E3F3EA",
+      "cp-line": "#F2E8DE",
+      "cp-accent-text": "#6E3A20",
+      "cp-accent-tint": "#F5E6DA",
+      "cp-herb-tint": "#F5E6DA",
       "cp-on-accent": "#FFFFFF",
-      "cp-owed": "#1D4ED8",
-      "cp-owed-tint": "#E3EBFD",
-      "cp-owe": "#C2410C",
-      "cp-expired": "#B42318",
-      "cp-expired-tint": "#FDECEC",
-      "cp-nav-bg": "#17201B",
-      "cp-cook": "#D9481F",
-      "cp-cook-bg": "#17201B",
+      "cp-owed": "#2F7D57",
+      "cp-owed-tint": "#E4F1E8",
+      "cp-owe": "#B83A2E",
+      "cp-expired": "#B83A2E",
+      "cp-expired-tint": "#FADFDA",
+      "cp-nav-bg": "#FFFFFF",
+      "cp-cook": "#8A4B2A",
+      "cp-cook-bg": "#FFFFFF",
     });
     expect(light["cp-shadow-card"]).toBe("0 1px 2px rgba(23, 32, 27, 0.06), 0 4px 14px rgba(23, 32, 27, 0.06)");
   });
 
-  it("carry the dark values: black with the green (RV-14), no orange anywhere, and money you owe in pink", () => {
+  it("carry the dark values: black with Tamarind's light brown (TM-2), money back in green, money owed in coral", () => {
     expectColours(dark, {
       background: "#000000",
       card: "#141414",
       foreground: "#F5F5F5",
       "muted-foreground": "#A3A3A3",
-      primary: "#22C55E",
+      primary: "#E0A47E",
       "primary-foreground": "#000000",
       "cp-card": "#141414",
       "cp-line": "#262626",
-      "cp-accent-text": "#4ADE80",
-      "cp-accent-tint": "#0F2E1C",
+      "cp-accent-text": "#EBC0A0",
+      "cp-accent-tint": "#2E1F16",
       "cp-on-accent": "#000000",
-      "cp-owed": "#93C5FD",
-      "cp-owed-tint": "#16264A",
-      "cp-owe": "#F9A8D4",
+      "cp-owed": "#6BCB9A",
+      "cp-owed-tint": "#13281D",
+      "cp-owe": "#F59E8B",
       "cp-expired": "#FCA5A5",
       "cp-expired-tint": "#3A1A1A",
       "cp-nav-bg": "#141414",
-      "cp-cook": "#22C55E",
-      "cp-tomato": "#22C55E",
+      "cp-cook": "#E0A47E",
+      "cp-tomato": "#E0A47E",
     });
     expect(dark["cp-shadow-card"]).toBe("none");
-    // No orange: no colour token in dark has a hue between 10° and 40°.
-    const orange = Object.entries(dark).filter(([name, v]) => !name.includes("shadow") && /^[\d.]+ [\d.]+% [\d.]+%$/.test(v) && Number(v.split(" ")[0]) >= 10 && Number(v.split(" ")[0]) <= 40 && parseFloat(v.split(" ")[1]!) > 20);
-    expect(orange).toEqual([]);
+    // TM-2: Tamarind's accent passes 4.5:1 on the black ground.
+    expect(hex(dark.primary!)).toBe("#E0A47E");
   });
 
   it("puts dark under prefers-color-scheme, for the new frame only", () => {

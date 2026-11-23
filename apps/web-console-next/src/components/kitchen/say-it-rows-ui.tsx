@@ -74,7 +74,7 @@ export function SaidRow({
   return (
     <div className={cn(AI_EDGE, "flex flex-col gap-1.5 rounded-[18px] px-3 py-2.5")}>
       <div className="flex items-center gap-2.5">
-        <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#1F7A4D]" />
+        <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" />
         <span className="min-w-0 flex-1 truncate text-base font-extrabold">{view.name}</span>
         <span className="flex shrink-0 items-center overflow-hidden rounded-xl border border-[#D5DAD2]">
           <RepeatButton aria-label={`Less ${view.name}`} className={STEP} disabled={!view.canLess} onStep={() => onPick(pickStep(item, pick, -1))}>

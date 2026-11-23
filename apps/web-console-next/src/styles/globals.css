@@ -73,7 +73,9 @@
    * which redefines the kit's tokens for that subtree only. The admin
    * console's theme above is untouched.
    *
-   * The values are cookpool-revamp's (RV-2, design §1): Fresh green on a warm
+   * The values are cookpool-masala's Tamarind (TM-2): brown actions on a warm
+   * cream ground, green for money back, red for money owed. Before that they
+   * were cookpool-revamp's (RV-2, design §1): Fresh green on a warm
    * ground, white cards with a soft shadow and no border. The `cp-*` names
    * kept their meaning and took the new values, so older screens moved with
    * the palette. Dark mode (Gold, no orange; money you owe in pink) is below,
@@ -81,60 +83,60 @@
    */
   .cookpool {
     color-scheme: light;
-    --background: 37.5 44.4% 96.5%; /* #FAF7F2 ground */
-    --foreground: 146.7 16.4% 10.8%; /* #17201B ink */
+    --background: 32.7 57.9% 96.3%; /* #FBF6F0 Tamarind */
+    --foreground: 23.5 36.5% 12.4%; /* #2B1D14 Tamarind */
     --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 146.7 16.4% 10.8%;
+    --card-foreground: 23.5 36.5% 12.4%; /* #2B1D14 Tamarind */
     --popover: 0 0% 100%;
-    --popover-foreground: 146.7 16.4% 10.8%;
-    --primary: 151.2 69.4% 28.2%; /* #167A4A accent */
+    --popover-foreground: 23.5 36.5% 12.4%; /* #2B1D14 Tamarind */
+    --primary: 20.6 53.3% 35.3%; /* #8A4B2A Tamarind */
     --primary-foreground: 0 0% 100%; /* on the accent */
-    --secondary: 38.2 26.8% 92%; /* #F0ECE5 */
-    --secondary-foreground: 146.7 16.4% 10.8%;
-    --muted: 38.2 26.8% 92%; /* #F0ECE5 */
-    --muted-foreground: 140 4.5% 39%; /* #5F6862 muted */
-    --accent: 146.3 40% 92.2%; /* #E3F3EA accent tint */
-    --accent-foreground: 151.2 72% 21%; /* #0F5C37 accent text */
-    --destructive: 4.2 76.5% 40%; /* #B42318 expired */
+    --secondary: 30 43.5% 91%; /* #F2E8DE Tamarind */
+    --secondary-foreground: 23.5 36.5% 12.4%; /* #2B1D14 Tamarind */
+    --muted: 30 43.5% 91%; /* #F2E8DE Tamarind */
+    --muted-foreground: 24.4 12.4% 42.5%; /* #7A6A5F Tamarind */
+    --accent: 26.7 57.4% 90.8%; /* #F5E6DA Tamarind */
+    --accent-foreground: 20 54.9% 27.8%; /* #6E3A20 Tamarind */
+    --destructive: 5.2 60% 45.1%; /* #B83A2E Tamarind */
     --destructive-foreground: 0 0% 100%;
     --warning: 39.1 100% 27.1%; /* #8A5A00 use soon */
     --warning-foreground: 39.1 100% 27.1%;
-    --success: 151.2 69.4% 28.2%;
+    --success: 150.8 45.3% 33.7%; /* #2F7D57 Tamarind */
     --success-foreground: 0 0% 100%;
-    --border: 37.5 22.9% 86.3%; /* #E4DED4 */
-    --input: 135 3.5% 55.7%; /* #8A928C, 3:1 on white and the ground */
-    --ring: 151.2 69.4% 28.2%;
+    --border: 31 42.5% 85.7%; /* #EADBCB Tamarind */
+    --input: 25.7 12.2% 54.9%; /* #9A8A7E Tamarind */
+    --ring: 20.6 53.3% 35.3%; /* #8A4B2A Tamarind */
     --radius: 0.75rem;
 
     /* Cookpool-only roles (the `cp-*` Tailwind colors). */
     --cp-card: 0 0% 100%; /* #FFFFFF */
-    --cp-line: 38.2 26.8% 92%; /* #F0ECE5 row dividers */
-    --cp-accent-text: 151.2 72% 21%; /* #0F5C37 */
-    --cp-accent-tint: 146.3 40% 92.2%; /* #E3F3EA */
+    --cp-line: 30 43.5% 91%; /* #F2E8DE Tamarind */
+    --cp-accent-text: 20 54.9% 27.8%; /* #6E3A20 Tamarind */
+    --cp-accent-tint: 26.7 57.4% 90.8%; /* #F5E6DA Tamarind */
     --cp-on-accent: 0 0% 100%; /* #FFFFFF */
-    --cp-herb-tint: 146.3 40% 92.2%; /* #E3F3EA, the accent tint */
-    --cp-nav-bg: 146.7 16.4% 10.8%; /* #17201B the floating tab bar */
-    --cp-nav-ink: 140 6.7% 73.5%; /* #B7C0BA */
-    --cp-cook: 13.2 75% 48.6%; /* #D9481F the cook tile */
+    --cp-herb-tint: 26.7 57.4% 90.8%; /* #F5E6DA Tamarind */
+    --cp-nav-bg: 0 0% 100%; /* #FFFFFF Tamarind */
+    --cp-nav-ink: 25.4 11.4% 55.3%; /* #9A8B80 Tamarind */
+    --cp-cook: 20.6 53.3% 35.3%; /* #8A4B2A Tamarind */
     --cp-on-cook: 0 0% 100%;
-    --cp-cook-bg: 146.7 16.4% 10.8%; /* #17201B the cook strip */
-    --cp-cook-ink: 0 0% 100%;
-    --cp-tomato: 13.2 75% 48.6%; /* #D9481F the cook colour */
-    --cp-tomato-tint: 26.2 88.9% 92.9%; /* #FDEBDD */
-    --cp-owed: 224.3 76.3% 48%; /* #1D4ED8 money back */
-    --cp-owed-tint: 221.5 86.7% 94.1%; /* #E3EBFD */
-    --cp-owe: 17.5 88.3% 40.4%; /* #C2410C money you owe */
-    --cp-owe-tint: 26.2 88.9% 92.9%; /* #FDEBDD */
-    --cp-soon: 39.1 100% 27.1%; /* #8A5A00 use soon */
-    --cp-soon-tint: 42.4 100% 92%; /* #FFF3D6 (RV-23) */
-    --cp-expired: 4.2 76.5% 40%; /* #B42318 */
-    --cp-expired-tint: 0 81% 95.9%; /* #FDECEC */
+    --cp-cook-bg: 0 0% 100%; /* #FFFFFF Tamarind */
+    --cp-cook-ink: 23.5 36.5% 12.4%; /* #2B1D14 Tamarind */
+    --cp-tomato: 28.3 62.8% 48.4%; /* #C9772E Tamarind */
+    --cp-tomato-tint: 41.4 87.5% 90.6%; /* #FCEFD2 Tamarind */
+    --cp-owed: 150.8 45.3% 33.7%; /* #2F7D57 Tamarind */
+    --cp-owed-tint: 138.5 31.7% 92%; /* #E4F1E8 Tamarind */
+    --cp-owe: 5.2 60% 45.1%; /* #B83A2E Tamarind */
+    --cp-owe-tint: 9.4 76.2% 91.8%; /* #FADFDA Tamarind */
+    --cp-soon: 41.3 79.2% 30.2%; /* #8A6410 Tamarind */
+    --cp-soon-tint: 41.4 87.5% 90.6%; /* #FCEFD2 Tamarind */
+    --cp-expired: 5.2 60% 45.1%; /* #B83A2E Tamarind */
+    --cp-expired-tint: 9.4 76.2% 91.8%; /* #FADFDA Tamarind */
     /* The expired part of a stock bar (RV-23; RV-24's Kitchen): `hsl(var(--cp-expired-bar))`. */
     --cp-expired-bar: 6.4 62.3% 79.2%; /* #EBB0A9 */
     /* An amount box's edge (RV-23, the boards' `box`): `hsl(var(--cp-box))`. */
-    --cp-box: 37.5 22.9% 86.3%; /* #E4DED4, the border */
+    --cp-box: 31 42.5% 85.7%; /* #EADBCB Tamarind */
     /* Faces (RV-19): white initials on each, 4.8:1 or more; yours is the accent. */
-    --cp-face-me: 151.2 69.4% 28.2%; /* #167A4A the accent */
+    --cp-face-me: 20.6 53.3% 35.3%; /* #8A4B2A Tamarind */
     --cp-face-me-ink: 0 0% 100%; /* the initials on your face: white, black in dark */
     --cp-face-1: 255.6 44.3% 52.2%; /* #6B4FBB */
     --cp-face-2: 342.9 53.8% 45.9%; /* #B4365A */
@@ -170,49 +172,49 @@
       --card-foreground: 0 0% 96.1%;
       --popover: 0 0% 7.8%;
       --popover-foreground: 0 0% 96.1%;
-      --primary: 142.1 70.6% 45.3%; /* #22C55E green */
+      --primary: 23.3 61.2% 68.6%; /* #E0A47E Tamarind */
       --primary-foreground: 0 0% 0%; /* black on the accent */
       --secondary: 0 0% 12.2%; /* #1F1F1F */
       --secondary-foreground: 0 0% 96.1%;
       --muted: 0 0% 12.2%;
       --muted-foreground: 0 0% 63.9%; /* #A3A3A3 */
-      --accent: 145.2 50.8% 12%; /* #0F2E1C */
-      --accent-foreground: 141.9 69.2% 58%; /* #4ADE80 */
-      --destructive: 0 93.5% 81.8%; /* #FCA5A5 */
+      --accent: 22.5 35.3% 13.3%; /* #2E1F16 Tamarind */
+      --accent-foreground: 25.6 65.2% 77.5%; /* #EBC0A0 Tamarind */
+      --destructive: 10.8 84.1% 75.3%; /* #F59E8B Tamarind */
       --destructive-foreground: 0 0% 0%;
       --warning: 45.9 96.7% 64.5%; /* #FCD34D */
       --warning-foreground: 45.9 96.7% 64.5%;
-      --success: 142.1 70.6% 45.3%;
+      --success: 149.4 48% 60.8%; /* #6BCB9A Tamarind */
       --success-foreground: 0 0% 0%;
       --border: 0 0% 20%; /* #333333 */
       --input: 0 0% 42%; /* #6B6B6B, 3:1 on the card */
-      --ring: 142.1 70.6% 45.3%;
+      --ring: 23.3 61.2% 68.6%; /* #E0A47E Tamarind */
 
       --cp-card: 0 0% 7.8%; /* #141414 */
       --cp-line: 0 0% 14.9%; /* #262626 */
-      --cp-accent-text: 141.9 69.2% 58%; /* #4ADE80 */
-      --cp-accent-tint: 145.2 50.8% 12%; /* #0F2E1C */
+      --cp-accent-text: 25.6 65.2% 77.5%; /* #EBC0A0 Tamarind */
+      --cp-accent-tint: 22.5 35.3% 13.3%; /* #2E1F16 Tamarind */
       --cp-on-accent: 0 0% 0%; /* #000000 */
-      --cp-herb-tint: 145.2 50.8% 12%;
+      --cp-herb-tint: 22.5 35.3% 13.3%; /* #2E1F16 Tamarind */
       --cp-nav-bg: 0 0% 7.8%; /* #141414, the card */
       --cp-nav-ink: 0 0% 63.9%; /* #A3A3A3 */
-      --cp-cook: 142.1 70.6% 45.3%; /* the accent */
+      --cp-cook: 23.3 61.2% 68.6%; /* #E0A47E Tamarind */
       --cp-on-cook: 0 0% 0%;
-      --cp-cook-bg: 145.2 50.8% 12%; /* on its tint */
+      --cp-cook-bg: 22.5 35.3% 13.3%; /* #2E1F16 Tamarind */
       --cp-cook-ink: 0 0% 96.1%;
-      --cp-tomato: 142.1 70.6% 45.3%; /* no orange in dark: the cook colour is the green */
-      --cp-tomato-tint: 145.2 50.8% 12%;
-      --cp-owed: 211.7 96.4% 78.4%; /* #93C5FD */
-      --cp-owed-tint: 221.5 54.2% 18.8%; /* #16264A */
-      --cp-owe: 327.4 87.1% 81.8%; /* #F9A8D4 pink */
-      --cp-owe-tint: 315.6 30.3% 17.5%; /* #3A1F33 */
+      --cp-tomato: 23.3 61.2% 68.6%; /* #E0A47E Tamarind */
+      --cp-tomato-tint: 22.5 35.3% 13.3%; /* #2E1F16 Tamarind */
+      --cp-owed: 149.4 48% 60.8%; /* #6BCB9A Tamarind */
+      --cp-owed-tint: 148.6 35.6% 11.6%; /* #13281D Tamarind */
+      --cp-owe: 10.8 84.1% 75.3%; /* #F59E8B Tamarind */
+      --cp-owe-tint: 8.6 43.2% 15.9%; /* #3A1C17 Tamarind */
       --cp-soon: 45.9 96.7% 64.5%; /* #FCD34D */
       --cp-soon-tint: 45.4 80.4% 10%; /* #2E2405 (RV-23) */
       --cp-expired: 0 93.5% 81.8%; /* #FCA5A5 */
       --cp-expired-tint: 0 38.1% 16.5%; /* #3A1A1A */
       --cp-expired-bar: 0 50.3% 33.1%; /* #7F2A2A */
       --cp-box: 0 0% 14.9%; /* #262626 */
-      --cp-face-me: 142.1 70.6% 45.3%; /* #22C55E the accent, black initials (RV-23) */
+      --cp-face-me: 23.3 61.2% 68.6%; /* #E0A47E Tamarind */
       --cp-face-me-ink: 0 0% 0%;
       --cp-purple: 252.5 94.7% 85.1%; /* #C4B5FD */
       --cp-purple-tint: 254 32.6% 18%; /* #261F3D */
@@ -234,20 +236,20 @@
    * `!important` is what lets this stylesheet win over the inline values.
    */
   .cookpool [data-look="cookpool"] {
-    --look-bg: #F6F5F0 !important;
+    --look-bg: #FBF6F0 !important;
     --look-surface: #FFFFFF !important;
-    --look-ink: #1B2420 !important;
-    --look-muted: #5E6862 !important;
-    --look-line: #EFEDE6 !important;
-    --look-primary: #1F7A4D !important;
+    --look-ink: #2B1D14 !important;
+    --look-muted: #7A6A5F !important;
+    --look-line: #F2E8DE !important;
+    --look-primary: #8A4B2A !important;
     --look-onPrimary: #FFFFFF !important;
-    --look-soft: #E3EFE7 !important;
-    --look-softInk: #1A6A43 !important;
-    --look-get: #1A6A43 !important;
-    --look-owe: #A3360A !important;
-    --look-money: #1A6A43 !important;
-    --look-navInk: #1F7A4D !important;
-    --look-grab: #D8D5CA !important;
+    --look-soft: #F5E6DA !important;
+    --look-softInk: #6E3A20 !important;
+    --look-get: #2F7D57 !important;
+    --look-owe: #B83A2E !important;
+    --look-money: #2F7D57 !important;
+    --look-navInk: #8A4B2A !important;
+    --look-grab: #EADBCB !important;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -261,9 +263,9 @@
       --look-onPrimary: hsl(var(--primary-foreground)) !important;
       --look-soft: hsl(var(--cp-accent-tint)) !important;
       --look-softInk: hsl(var(--cp-accent-text)) !important;
-      --look-get: hsl(var(--cp-accent-text)) !important;
+      --look-get: hsl(var(--cp-owed)) !important;
       --look-owe: hsl(var(--cp-owe)) !important;
-      --look-money: hsl(var(--cp-accent-text)) !important;
+      --look-money: hsl(var(--cp-owed)) !important;
       --look-navInk: hsl(var(--primary)) !important;
       --look-grab: hsl(var(--border)) !important;
     }
@@ -279,9 +281,9 @@
     --look-onPrimary: hsl(var(--primary-foreground)) !important;
     --look-soft: hsl(var(--cp-accent-tint)) !important;
     --look-softInk: hsl(var(--cp-accent-text)) !important;
-    --look-get: hsl(var(--cp-accent-text)) !important;
+    --look-get: hsl(var(--cp-owed)) !important;
     --look-owe: hsl(var(--cp-owe)) !important;
-    --look-money: hsl(var(--cp-accent-text)) !important;
+    --look-money: hsl(var(--cp-owed)) !important;
     --look-navInk: hsl(var(--primary)) !important;
     --look-grab: hsl(var(--border)) !important;
   }
@@ -306,49 +308,49 @@
     --card-foreground: 0 0% 96.1%;
     --popover: 0 0% 7.8%;
     --popover-foreground: 0 0% 96.1%;
-    --primary: 142.1 70.6% 45.3%; /* #22C55E green */
+    --primary: 23.3 61.2% 68.6%; /* #E0A47E Tamarind */
     --primary-foreground: 0 0% 0%; /* black on the accent */
     --secondary: 0 0% 12.2%; /* #1F1F1F */
     --secondary-foreground: 0 0% 96.1%;
     --muted: 0 0% 12.2%;
     --muted-foreground: 0 0% 63.9%; /* #A3A3A3 */
-    --accent: 145.2 50.8% 12%; /* #0F2E1C */
-    --accent-foreground: 141.9 69.2% 58%; /* #4ADE80 */
-    --destructive: 0 93.5% 81.8%; /* #FCA5A5 */
+    --accent: 22.5 35.3% 13.3%; /* #2E1F16 Tamarind */
+    --accent-foreground: 25.6 65.2% 77.5%; /* #EBC0A0 Tamarind */
+    --destructive: 10.8 84.1% 75.3%; /* #F59E8B Tamarind */
     --destructive-foreground: 0 0% 0%;
     --warning: 45.9 96.7% 64.5%; /* #FCD34D */
     --warning-foreground: 45.9 96.7% 64.5%;
-    --success: 142.1 70.6% 45.3%;
+    --success: 149.4 48% 60.8%; /* #6BCB9A Tamarind */
     --success-foreground: 0 0% 0%;
     --border: 0 0% 20%; /* #333333 */
     --input: 0 0% 42%; /* #6B6B6B, 3:1 on the card */
-    --ring: 142.1 70.6% 45.3%;
+    --ring: 23.3 61.2% 68.6%; /* #E0A47E Tamarind */
 
     --cp-card: 0 0% 7.8%; /* #141414 */
     --cp-line: 0 0% 14.9%; /* #262626 */
-    --cp-accent-text: 141.9 69.2% 58%; /* #4ADE80 */
-    --cp-accent-tint: 145.2 50.8% 12%; /* #0F2E1C */
+    --cp-accent-text: 25.6 65.2% 77.5%; /* #EBC0A0 Tamarind */
+    --cp-accent-tint: 22.5 35.3% 13.3%; /* #2E1F16 Tamarind */
     --cp-on-accent: 0 0% 0%; /* #000000 */
-    --cp-herb-tint: 145.2 50.8% 12%;
+    --cp-herb-tint: 22.5 35.3% 13.3%; /* #2E1F16 Tamarind */
     --cp-nav-bg: 0 0% 7.8%; /* #141414, the card */
     --cp-nav-ink: 0 0% 63.9%; /* #A3A3A3 */
-    --cp-cook: 142.1 70.6% 45.3%; /* the accent */
+    --cp-cook: 23.3 61.2% 68.6%; /* #E0A47E Tamarind */
     --cp-on-cook: 0 0% 0%;
-    --cp-cook-bg: 145.2 50.8% 12%; /* on its tint */
+    --cp-cook-bg: 22.5 35.3% 13.3%; /* #2E1F16 Tamarind */
     --cp-cook-ink: 0 0% 96.1%;
-    --cp-tomato: 142.1 70.6% 45.3%; /* no orange in dark: the cook colour is the green */
-    --cp-tomato-tint: 145.2 50.8% 12%;
-    --cp-owed: 211.7 96.4% 78.4%; /* #93C5FD */
-    --cp-owed-tint: 221.5 54.2% 18.8%; /* #16264A */
-    --cp-owe: 327.4 87.1% 81.8%; /* #F9A8D4 pink */
-    --cp-owe-tint: 315.6 30.3% 17.5%; /* #3A1F33 */
+    --cp-tomato: 23.3 61.2% 68.6%; /* #E0A47E Tamarind */
+    --cp-tomato-tint: 22.5 35.3% 13.3%; /* #2E1F16 Tamarind */
+    --cp-owed: 149.4 48% 60.8%; /* #6BCB9A Tamarind */
+    --cp-owed-tint: 148.6 35.6% 11.6%; /* #13281D Tamarind */
+    --cp-owe: 10.8 84.1% 75.3%; /* #F59E8B Tamarind */
+    --cp-owe-tint: 8.6 43.2% 15.9%; /* #3A1C17 Tamarind */
     --cp-soon: 45.9 96.7% 64.5%; /* #FCD34D */
     --cp-soon-tint: 45.4 80.4% 10%; /* #2E2405 (RV-23) */
     --cp-expired: 0 93.5% 81.8%; /* #FCA5A5 */
     --cp-expired-tint: 0 38.1% 16.5%; /* #3A1A1A */
     --cp-expired-bar: 0 50.3% 33.1%; /* #7F2A2A */
     --cp-box: 0 0% 14.9%; /* #262626 */
-    --cp-face-me: 142.1 70.6% 45.3%; /* #22C55E the accent, black initials (RV-23) */
+    --cp-face-me: 23.3 61.2% 68.6%; /* #E0A47E Tamarind */
     --cp-face-me-ink: 0 0% 0%;
     --cp-purple: 252.5 94.7% 85.1%; /* #C4B5FD */
     --cp-purple-tint: 254 32.6% 18%; /* #261F3D */

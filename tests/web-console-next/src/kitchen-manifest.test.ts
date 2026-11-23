@@ -34,7 +34,7 @@ describe("The installable app: manifest and icons (CP-23)", () => {
       start_url: "/home",
       scope: "/",
       display: "standalone",
-      theme_color: "#1F7A4D",
+      theme_color: "#8A4B2A",
       background_color: "#F6F7F4",
     });
     expect(manifest.id).toBe("/home");
