@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-14
+  title: "Settle up, Splitwise style"
+spec:
+  goal: "Settle up shows the fewest payments and records anyone-to-anyone payments of any amount."
+  affects:
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-14.TaskContract.yaml
+  doneWhen:
+    - "Suggested payments list yours then others'; Record a different payment opens From → To with swap and any member"
+    - "Custom or partial amount shows 'still owed' or 'clears it'; UPI · Cash · Bank and a note; balances update with Undo"
+  gates: []

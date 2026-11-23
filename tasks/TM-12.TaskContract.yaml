@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-12
+  title: "Scan the receipt"
+spec:
+  goal: "Scan the receipt fills the Bought screen's lines from the existing receipt read."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - apps/kitchen-worker/src/ai/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-12.TaskContract.yaml
+  doneWhen:
+    - "Scan opens the camera, shows the scan animation, then fills item, amount and price; To buy matches are tagged"
+    - "Every scanned line stays editable; failures fall back to add by hand with a plain message; tests pass"
+  gates: []

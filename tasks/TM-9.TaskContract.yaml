@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-9
+  title: "Up for grabs and claiming"
+spec:
+  goal: "Group members find open dishes on Home and Kitchen and say how much they had in the dish's measure."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-9.TaskContract.yaml
+  doneWhen:
+    - "Up for grabs is a vertical list on Home and Kitchen; a row opens the dish; the member page has 'How much did you have?' − n +"
+    - "Only the cook sees Finalize, which splits by what each had; leftovers show; claims offer Undo; tests pass"
+  gates: []

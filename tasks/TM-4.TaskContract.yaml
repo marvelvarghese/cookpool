@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-4
+  title: "Floating tab bar, + menu and morphs"
+spec:
+  goal: "The frame has the floating tab bar and the + menu, and sheets and pages grow out of what you tap."
+  affects:
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-4.TaskContract.yaml
+  doneWhen:
+    - "Home · Kitchen · Money · You on a floating bar; the active tab stretches into a labelled pill; + opens Paid a bill, Cooked, Used, Bought"
+    - "Morph primitives grow from a button or row and are hidden when closed; reduced motion fades; tests pin both"
+  gates: []

@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-17
+  title: "Home"
+spec:
+  goal: "Home is the canvas's Home."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-17.TaskContract.yaml
+  doneWhen:
+    - "Greeting and balance pill, four quick actions, Cook tonight opening the dish page, Up for grabs, and Needs you with one action each"
+    - "Matches the canvas at 375px in both themes; tests pass"
+  gates: []

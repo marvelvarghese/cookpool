@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-18
+  title: "Cookpool Masala: close-out"
+spec:
+  goal: "The old screens this epic replaces are gone and the status is as built."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-18.TaskContract.yaml
+  doneWhen:
+    - "No route renders a screen from the old frame; dead components and their tests are removed"
+    - "IMPLEMENTATION-STATUS has a row per milestone with its PRs and every departure from design.md"
+  gates: []

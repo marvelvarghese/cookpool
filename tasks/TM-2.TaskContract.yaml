@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-2
+  title: "Tamarind look tokens"
+spec:
+  goal: "Cookpool reads the Tamarind palette from look tokens in light and dark, and no screen holds its own colours."
+  affects:
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-2.TaskContract.yaml
+  doneWhen:
+    - "look.ts has a tamarind theme (bg, surface, ink, muted, primary, tints, get, owe) with dark values, and Cookpool's frame uses it"
+    - "Text and icons pass 4.5:1 in both themes; package tests pin the token set; typecheck, lint and tests pass"
+  gates: []

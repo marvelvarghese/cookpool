@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-7
+  title: "Cook list and To buy sheets"
+spec:
+  goal: "The cook list suggests what you can make and the To buy sheet ticks off what you got."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-7.TaskContract.yaml
+  doneWhen:
+    - "Cook list: Can make / Missing 1 from the recipe match, Missing adds to To buy, My recipes, Cook something new"
+    - "To buy rows say why they are there and tick 'got it'; 'Got n' opens Bought with those lines; tests pass"
+  gates: []

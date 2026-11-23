@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-5
+  title: "Kitchen grid, search, Cook from"
+spec:
+  goal: "Kitchen is one search, a 3-across grid of icon tiles, a basket with its count, a cook strip and a Cook from switch."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-5.TaskContract.yaml
+  doneWhen:
+    - "Search filters the grid; low items show a dot; the basket badge counts To buy; 'You can make N dishes' shows the real match count"
+    - "Cook from lists All pantries, Mine and each group; in All, tiles name their pantry; tests pass"
+  gates: []

@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TM-16
+  title: "You"
+spec:
+  goal: "You keeps every feature it has, redrawn as calm lists."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-masala/**
+    - tasks/TM-16.TaskContract.yaml
+  doneWhen:
+    - "Profile edit has name, handle check, About and Who can follow you; the cooking card opens Recipes | Cooks"
+    - "Passkeys add/remove, notifications, AI use and switches, assistants with Disconnect, blocked with Unblock, sign out"
+  gates: []
