@@ -7,13 +7,12 @@
 .cv-press { transition: transform .18s cubic-bezier(.3,1.4,.5,1), background-color .3s ease; }
 .cv-press:active { transform: scale(.95); }
 .cv-num { font-variant-numeric: tabular-nums; }
-@keyframes cv-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-/* `backwards`, never `both`: a finished rise must leave no transform behind, or it becomes the
-   containing block of every `position: fixed` inside it (sheets, bars) and they land in the page. */
-.cv-rise > * { animation: cv-rise .6s cubic-bezier(.22,1,.36,1) backwards; }
-.cv-rise > :nth-child(2) { animation-delay: .05s; } .cv-rise > :nth-child(3) { animation-delay: .1s; }
-.cv-rise > :nth-child(4) { animation-delay: .15s; } .cv-rise > :nth-child(5) { animation-delay: .2s; }
-.cv-rise > :nth-child(6) { animation-delay: .25s; }
+/*
+ * `.cv-rise` no longer animates (after CV-17, the owner saw flicker). A section that rose on
+ * mount rose again whenever it mounted late (data arriving, a page transition ending), so
+ * content blinked out and back. The page transition is a navigation's one animation; the class
+ * stays as the boards' marker for a screen's stacked sections.
+ */
 
 .cv-tab { flex: 1 1 0; height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 0;
   color: hsl(var(--cp-nav-ink)); transition: flex-grow .55s cubic-bezier(.3,1.25,.5,1), background-color .4s ease, color .3s ease, gap .4s ease; }
@@ -81,13 +80,5 @@ body.cookpool-new [data-offline-banner] { position: fixed; top: calc(env(safe-ar
 /* CV-4: Cook tonight's dish floats (the board's `float`). */
 @keyframes cv-float { 50% { transform: translateY(-6px) rotate(-3deg); } }
 .cv-float { animation: cv-float 4s ease-in-out infinite; }
-
-/* An installed iPhone's short launch window (launch-viewport.ts): sheets and panels reach the real bottom. */
-.cv-sheet, .cv-panel { bottom: calc(0px - var(--cp-launch-gap, 0px)); }
-.cv-sheet { padding-bottom: calc(20px + env(safe-area-inset-bottom) + var(--cp-launch-gap, 0px)); }
-.cv-panel { padding-bottom: var(--cp-launch-gap, 0px); }
-
-/* Performance (after CV-17). A page transition already moves the whole screen: the sections don't also rise. */
-html[data-vt] .cv-rise > * { animation: none; }
 /* Full-screen blur is costly on phones; the new frame's surfaces are solid. */
 .cookpool-new [class*="backdrop-blur"] { -webkit-backdrop-filter: none; backdrop-filter: none; }

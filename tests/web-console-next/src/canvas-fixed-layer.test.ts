@@ -9,9 +9,9 @@ describe("what floats over the page stays over the page", () => {
   const css = read("components/canvas/canvas.css");
   const kit = read("components/canvas/kit.tsx");
 
-  it("lets a finished rise leave no transform behind (it would trap every fixed child)", () => {
-    expect(css).toContain(".cv-rise > * { animation: cv-rise .6s cubic-bezier(.22,1,.36,1) backwards; }");
-    expect(css).not.toMatch(/\.cv-rise > \* \{[^}]*\bboth\b/);
+  it("has no rise animation at all: no transform can trap a fixed child, nothing blinks when a section mounts late", () => {
+    expect(css).not.toMatch(/\.cv-rise > \*[^{]*\{[^}]*animation/);
+    expect(css).not.toContain("@keyframes cv-rise");
   });
 
   it("hides a closed sheet or panel, not only moves it away", () => {
@@ -32,22 +32,6 @@ describe("what floats over the page stays over the page", () => {
 describe("the font", () => {
   it("declares Plus Jakarta Sans' whole axis, so the canvas's 700 and 800 render", () => {
     expect(read("lib/font.ts")).toContain('weight: "200 800"');
-  });
-});
-
-describe("the installed app's short launch window", () => {
-  it("measures the gap between the window and the screen, in either orientation, capped", async () => {
-    const { launchGap } = await import("@web-console-next/components/kitchen/launch-viewport");
-    expect(launchGap({ innerHeight: 792, screenW: 393, screenH: 852, portrait: true })).toBe(60);
-    expect(launchGap({ innerHeight: 852, screenW: 393, screenH: 852, portrait: true })).toBe(0);
-    expect(launchGap({ innerHeight: 333, screenW: 393, screenH: 852, portrait: false })).toBe(60);
-    expect(launchGap({ innerHeight: 600, screenW: 393, screenH: 852, portrait: true })).toBe(0);
-  });
-
-  it("moves the tab bar, the + and the sheets down by that gap", () => {
-    expect(read("styles/globals.css")).toContain("--cp-bar-bottom: calc(14px - var(--cp-launch-gap, 0px));");
-    expect(read("components/canvas/canvas.css")).toContain(".cv-sheet, .cv-panel { bottom: calc(0px - var(--cp-launch-gap, 0px)); }");
-    expect(read("components/kitchen/launch-viewport.ts")).toContain('root.style.setProperty("--cp-launch-gap", `${gap}px`);');
   });
 });
 
@@ -93,8 +77,7 @@ describe("performance", () => {
     expect(morph).toContain("will-change: transform, opacity;");
   });
 
-  it("doesn't rise sections under a page transition, and drops full-screen blur", () => {
-    expect(css).toContain("html[data-vt] .cv-rise > * { animation: none; }");
+  it("drops full-screen blur", () => {
     expect(css).toContain('.cookpool-new [class*="backdrop-blur"] { -webkit-backdrop-filter: none; backdrop-filter: none; }');
   });
 
