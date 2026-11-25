@@ -21,7 +21,9 @@ import { useMemberNames } from "@/components/kitchen/people-data";
 import { usePantries } from "@/components/kitchen/pantry-data";
 import { countWords } from "@/components/kitchen/pantry";
 import { GroupDishesPanel } from "@/components/kitchen/dish-ui";
-import { CanvasGroup } from "@/components/kitchen/canvas-group-ui";
+import { useKitchenRouter } from "@/components/kitchen/transition-ui";
+import { groupMoneyHref } from "@/components/kitchen/canvas-group";
+import { useSearchParams } from "next/navigation";
 import { newFrame } from "@/lib/features";
 import {
   GROUP_ACTIVITY_ROWS,
@@ -74,7 +76,19 @@ export default function GroupPage() {
   }
   if (!group) return <NotInGroup />;
   // The Main board's group page (cookpool-canvas CV-12) in the new frame; today's page in today's.
-  return newFrame() ? <CanvasGroup group={group} /> : <GroupView group={group} />;
+  // The new frame has no group page (the owner, 2026-11-26): a group is Money's group layer, its settings a drawer.
+  return newFrame() ? <ToMoney group={group} /> : <GroupView group={group} />;
+}
+
+/** Every old link to `/groups/<slug>` (joining, a new group, a bill's Back, Inbox) lands on the group in Money. */
+function ToMoney({ group }: { group: PublicOrganization }) {
+  const router = useKitchenRouter();
+  const sheet = useSearchParams()?.get("sheet");
+  const drawer = sheet === "invite" || sheet === "settings" ? sheet : null;
+  React.useEffect(() => {
+    router.replace(groupMoneyHref(group.id, drawer));
+  }, [router, group.id, drawer]);
+  return <GroupSkeleton />;
 }
 
 /**

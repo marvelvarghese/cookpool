@@ -84,11 +84,19 @@ export function MoneyRow({ row, onOpen }: { row: MoneyRowView; onOpen: (el: HTML
 }
 
 /** The white head of a person's (or a group's) page: Back, the 72 tile, the name, the 40/800 amount and its word. */
-export function DetailHead({ name, icon, amount, word, tone, onBack }: { name: string; icon: FoodIconName | null; amount: string; word: string; tone: MoneyTone; onBack: () => void }) {
+export function DetailHead({ name, icon, amount, word, tone, onBack, onSettings }: { name: string; icon: FoodIconName | null; amount: string; word: string; tone: MoneyTone; onBack: () => void; onSettings?: () => void }) {
   const ink = TONE_INK[tone];
   return (
     <div className="flex h-[250px] flex-col bg-card p-5 min-[1024px]:h-[236px] min-[1024px]:px-8 min-[1024px]:pt-6">
-      <MoneyBack onCard onClick={onBack} />
+      <div className="flex items-center justify-between">
+        <MoneyBack onCard onClick={onBack} />
+        {/* A group's settings (members, invite, rules with Simplify debts, Leave): one drawer, no page of its own. */}
+        {onSettings ? (
+          <button type="button" aria-label="Group settings" aria-haspopup="dialog" onClick={onSettings} className="cv-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></svg>
+          </button>
+        ) : null}
+      </div>
       <div className="mt-1 flex flex-col items-center">
         {icon ? <FoodIcon name={icon} tile={72} size={46} /> : (
           <span aria-hidden="true" className="flex h-[72px] w-[72px] items-center justify-center rounded-[24px] bg-[hsl(var(--cp-accent-tint))] text-[28px] font-extrabold text-[hsl(var(--cp-accent-text))]">{name.charAt(0).toUpperCase()}</span>
@@ -112,12 +120,12 @@ export function DetailLine({ name, when, amount, icon, face, ink }: { name: stri
   );
 }
 
-/** The page's two buttons: the quiet one (Remind, Later, Manage) and Settle up. */
-export function DetailButtons({ second, onSecond, onSettle, secondDisabled = false }: { second: string; onSecond: () => void; onSettle: () => void; secondDisabled?: boolean }) {
+/** The page's buttons: the quiet one (Remind, Later), when there is one, and Settle up. */
+export function DetailButtons({ second, onSecond, onSettle, secondDisabled = false }: { second?: string; onSecond?: () => void; onSettle: () => void; secondDisabled?: boolean }) {
   return (
     <div className="sticky bottom-0 z-[1] mt-auto bg-[hsl(var(--cp-card))] px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 min-[1024px]:px-8 min-[1024px]:pb-6">
-      <div className="mx-auto grid max-w-[440px] grid-cols-2 gap-2.5">
-      <button type="button" onClick={onSecond} disabled={secondDisabled} className="cv-press h-14 rounded-[18px] bg-background text-[16px] font-extrabold disabled:opacity-50">{second}</button>
+      <div className={cx("mx-auto grid max-w-[440px] gap-2.5", second ? "grid-cols-2" : "grid-cols-1")}>
+      {second ? <button type="button" onClick={onSecond} disabled={secondDisabled} className="cv-press h-14 rounded-[18px] bg-background text-[16px] font-extrabold disabled:opacity-50">{second}</button> : null}
       <button type="button" onClick={onSettle} className="cv-press h-14 rounded-[18px] bg-primary text-[16px] font-extrabold text-primary-foreground">Settle up</button>
       </div>
     </div>

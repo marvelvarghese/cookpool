@@ -29,7 +29,7 @@ describe("Simplify debts is instant", () => {
     expect(src).toMatch(/if \(!groupId \|\| pending\.current\) return "ignored"/);
   });
 
-  it.each([["kitchen/canvas-money-ui.tsx"], ["kitchen/money-manage-ui.tsx"]])("%s uses it, and never awaits the save before the switch moves", (file) => {
+  it.each([["kitchen/money-manage-ui.tsx"]])("%s uses it, and never awaits the save before the switch moves", (file) => {
     const src = read(file);
     expect(src).toContain("useSimplifyToggle(");
     expect(src).not.toMatch(/await (wrap\(\(\) => )?client\.spliteco\.setGroupSettings\([^)]*simplifyDebts/);

@@ -1,27 +1,10 @@
 import { readFileSync } from "node:fs";
 import { cwd } from "node:process";
 
-// cookpool-desktop DK-9: a group's page and You at desktop. Every change sits behind 1024px, so 375px is unchanged.
+// cookpool-desktop DK-9: You at desktop (a group has no page of its own since 2026-11-26). Every change sits behind 1024px, so 375px is unchanged.
 const src = `${cwd()}/../../apps/web-console-next/src`;
 const read = (p: string) => readFileSync(`${src}/${p}`, "utf8");
-const group = read("components/kitchen/canvas-group-ui.tsx");
 const you = read("components/kitchen/canvas-you-ui.tsx");
-
-describe("A group's page at desktop (DK-9)", () => {
-  it("is the head and tabs beside the open member, named ?open=member:<id>", () => {
-    expect(group).toContain('<CanvasSplit open={paneOpen} label="Member"');
-    expect(group).toContain("desk && paneMember ? `member:${paneMember}` : null");
-    expect(group).toContain('parseSplitOpen(params?.get("open"), ["member"])');
-    expect(group).toContain("<MemberPane ");
-  });
-  it("keeps the phone: the main's classes, the fixed + Add, the Money rows as links, the member sheet", () => {
-    expect(group).toContain('className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background pb-[120px] text-foreground min-[1024px]:');
-    expect(group).toContain("cv-press fixed inset-x-5 bottom-[calc(24px+env(safe-area-inset-bottom))] z-30");
-    expect(group).toContain("<Link href={`/people/${encodeURIComponent(r.subjectId)}`}");
-    expect(group).toContain('setSheet("member");');
-    expect(group).toContain("{...(desk ? { onOpen: setPaneMember } : {})}");
-  });
-});
 
 describe("You at desktop (DK-9)", () => {
   it("is the menu beside the sheet's content, every sheet but Sign out in the pane", () => {

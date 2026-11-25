@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter, useSearchParams } from "next/navigation";
 import type { WastePolicy } from "@saas/contracts/kitchen";
 import { qk } from "@/lib/query";
 import { wrap } from "@/lib/api";
@@ -13,16 +12,18 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useGroups, useProfile } from "./data";
 import { leaveBalance } from "./groups";
 import { joinUrl } from "./join-code";
-import { moneyHref } from "./money-native";
-import { currencyChange, isKitchenGroup, manageGroupIdFrom, manageRights } from "./money-manage";
+import { currencyChange, isKitchenGroup, manageRights } from "./money-manage";
 import { ManageGroupView } from "./money-manage-view";
 import { useSimplifyToggle } from "./simplify-toggle";
 import { CanvasNote, cvRowButton } from "../canvas/kit";
 
-/** `/money/group?id=org_…`: reads the group and settings, and wires each row to its existing call. */
-export function MoneyManageGroup() {
-  const router = useRouter();
-  const id = manageGroupIdFrom(useSearchParams());
+/**
+ * A Money-only group's settings (a group made in Spliteco, not a Cookpool
+ * kitchen group), shown in the group layer's settings drawer. Once the
+ * Manage page (`/money/group`, MY-11); a kitchen group's drawer is
+ * GroupSettingsDrawer. `onLeft` runs once you have left the group.
+ */
+export function MoneyManageGroup({ id, onLeft }: { id: string; onLeft: () => void }) {
   const { client } = useSession();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -52,11 +53,9 @@ export function MoneyManageGroup() {
     enabled: !!id && rules,
   });
 
-  const back = () => router.replace(moneyHref({ kind: "groups" }));
   const refresh = () => void qc.invalidateQueries({ queryKey: ["money"] });
-  const { set: setSimplify } = useSimplifyToggle(id ?? null);
+  const { set: setSimplify } = useSimplifyToggle(id);
 
-  if (!id) return <Notice text="This group isn't here." action="Back to Money" onAction={back} />;
   if (detail.isError) return <Notice text="Couldn't load this group." action="Try again" onAction={() => void detail.refetch()} />;
   if (!group || left) return <div aria-hidden style={{ padding: 20, minHeight: 200 }} />;
 
@@ -85,7 +84,6 @@ export function MoneyManageGroup() {
         meId={meId}
         settings={settings.data ?? null}
         joinLink={link}
-        onBack={back}
         onSimplify={async (on) => {
           // Instant: the switch moves now and the save runs behind it (simplify-toggle.ts); no "Saved" toast for a switch.
           if ((await setSimplify(on)) === "failed") toast({ kind: "error", title: "Couldn't save" });
@@ -131,7 +129,7 @@ export function MoneyManageGroup() {
           toast({ kind: "success", title: `You left ${group.group.name}` });
           void qc.invalidateQueries({ queryKey: qk.orgs() });
           refresh();
-          back();
+          onLeft();
         }}
       />
     </>

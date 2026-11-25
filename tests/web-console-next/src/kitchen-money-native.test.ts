@@ -76,8 +76,8 @@ describe("what /money's address names", () => {
     expect(moneyHref({ kind: "person", subjectId: "usr_zoya" })).toBe("/money/people/usr_zoya");
   });
 
-  it("opens a group on its Manage page", () => {
-    expect(moneyGroupHref("org_flat")).toBe("/money/group?id=org_flat");
+  it("opens a group's settings in its drawer on Money", () => {
+    expect(moneyGroupHref("org_flat")).toBe("/money?group=org_flat&drawer=settings");
   });
 
   it("sends + Group and Add group to the Add group route", () => {

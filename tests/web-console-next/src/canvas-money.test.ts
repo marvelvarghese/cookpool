@@ -139,14 +139,13 @@ describe("a person or a group grows out of its row", () => {
     expect(out).toContain('aria-label="Back"');
   });
 
-  it("keeps a group's Simplify debts and Manage", () => {
+  it("a group's Simplify debts and settings are its drawer, behind the gear", () => {
     const ui = read("components/kitchen/canvas-money-ui.tsx");
-    expect(ui).toContain('<CanvasToggle label="Simplify debts"');
-    // Saved through the shared, instant hook (simplify-toggle.ts), on the open group.
-    expect(ui).toContain("useSimplifyToggle(g?.group.id ?? null)");
-    expect(read("components/kitchen/simplify-toggle.ts")).toContain("client.spliteco.setGroupSettings(groupId, { simplifyDebts: on }");
-    expect(ui).toContain('second="Manage"');
+    expect(ui).toContain('onSettings={() => setDrawer("settings")}');
+    expect(ui).not.toContain('<CanvasToggle label="Simplify debts"');
+    expect(ui).not.toContain('second="Manage"');
   });
+
 });
 
 describe("Settle up", () => {

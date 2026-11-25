@@ -51,9 +51,9 @@ export function legacyMoneyHref(params: { get(name: string): string | null } | n
   return view.kind === "groups" ? null : moneyHref(view);
 }
 
-/** A group's Manage page (MY-11): any group on Money's list opens it, by id. */
+/** A group's settings (once the Manage page, MY-11): Money with the group open and its settings drawer. */
 export function moneyGroupHref(groupId: string): string {
-  return `/money/group?id=${encodeURIComponent(groupId)}`;
+  return `/money?group=${encodeURIComponent(groupId)}&drawer=settings`;
 }
 
 /** The expense box's groups from the groups' own reads: a Cookpool group has exactly one currency. */

@@ -7,11 +7,6 @@
 import type { SplitecoGroupResponse, SplitecoGroupSummary } from "@saas/contracts/spliteco";
 import type { WastePolicy } from "@saas/contracts/kitchen";
 
-/** A group's Manage page: its id (`org_…`) in the query, so any group on Money's list opens. */
-export function moneyManageHref(groupId: string): string {
-  return `/money/group?id=${encodeURIComponent(groupId)}`;
-}
-
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 
 /** The group `/money/group?id=` names, or null when it is missing or malformed. */
