@@ -46,20 +46,6 @@ export async function addKitchenBill(client: Client, orgId: string, request: Spl
   }
 }
 
-/** Pay someone in a kitchen: Kitchen only, never more than it (spliteco-worker refuses more). */
-export async function payKitchen(
-  client: Client,
-  orgId: string,
-  body: { toSubjectId: string; amountMinor: number; method: "upi" | "cash" | "bank"; note: string | null },
-  idempotencyKey: string,
-): Promise<void> {
-  try {
-    await client.spliteco.settle(orgId, { ...body, bucket: "kitchen" }, { idempotencyKey });
-  } catch (err) {
-    throw new Error(moneyError(err));
-  }
-}
-
 /** A one-time, 60-second code that signs this person into Spliteco at `origin`. */
 export async function handoffCode(client: Client, origin: string): Promise<string> {
   return (await client.auth.createHandoff({ targetOrigin: origin })).code;

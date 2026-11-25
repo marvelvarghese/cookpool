@@ -231,7 +231,6 @@ describe("the screens' source", () => {
   it.each([
     "components/kitchen/money-group-ui.tsx",
     "components/kitchen/kitchen-money-ui.tsx",
-    "components/kitchen/kitchen-settle-ui.tsx",
     "components/kitchen/profile-ui.tsx",
     "components/kitchen/group-detail-ui.tsx",
     "components/kitchen/activity-feed.tsx",
@@ -261,12 +260,6 @@ describe("the screens' source", () => {
   it("the kitchen money screens left have no kitchen chips, and Pay goes to the settle path", () => {
     expect(read("components/kitchen/kitchen-money-ui.tsx")).not.toContain("KitchenChips");
     expect(read("components/kitchen/money-group-ui.tsx")).toContain("settleHref(row.orgId, row.subjectId, back)");
-  });
-
-  it("the settle screen goes back where it came from, with a quiet Back to Money", () => {
-    const settle = read("components/kitchen/kitchen-settle-ui.tsx");
-    expect(settle).toContain('safeSettleBack(params?.get("back"))');
-    expect(settle).not.toContain('variant="outline"');
   });
 
   it("People leads to Money in the new frame, today's page in prod", () => {

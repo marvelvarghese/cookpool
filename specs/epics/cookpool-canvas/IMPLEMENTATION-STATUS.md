@@ -7,7 +7,7 @@
 | CV2 — Home | ✅ done | CV-4 (#241) |
 | CV3 — Kitchen | ✅ done | CV-5 (#242), CV-6 |
 | CV4 — cooking and dishes | ✅ done | CV-7 (#244), CV-8 (#245), CV-9 |
-| CV5 — money | ⬜ |  |
+| CV5 — money | 🟡 in progress | CV-10 |
 | CV6 — groups and You | ⬜ |  |
 | CV7 — community, stock check, notifications | ⬜ |  |
 | CV8 — one UI, then prod | ⬜ |  |
@@ -44,3 +44,10 @@
 28. **CV-9: step by step has no prompt, Before you start or Done.** Start step by step opens the first step; long prep is the recipe page's card, and prep not done waits in Meanwhile (a tap does it). The tools list and the gather ticks are gone: every line goes in on the dish page (CV-7's departure 15).
 29. **CV-9: Finish lands as the dish page's does.** Finish on the last step (and "Cook without the steps", under the cards) hands the session to the dish page, where Cook & post lands on the posted dish with the board's toast (CV-8). Cooked! and the tick list's Finish sheets are no longer reached from cooking; `?cooked=1` still opens Cooked!.
 30. **CV-9: the step screen keeps, quietly**: Read aloud (a round button opposite Back), the flame and tip under the icons, other steps' timers as pills under the progress and the ended-timer banner, Can't hear it? for a cooker, and "Next time, use today's times" on the last step. The Keep the screen on switch and the push hint are gone: the screen stays on while a step shows. Next step on a step cooking on its own goes on with its timer running; Back on the first step leaves for where you came from. Screenshots beside the boards were not taken (no signed-in preview here).
+31. **CV-10: Money is drawn in Cookpool, not in `packages/spliteco-ui`.** The board's Money is built from the canvas kit (`canvas-money*.ts(x)`), which the shared package cannot import; it reuses the package's pure money logic (`settle-box`, `settle`, `money`) for every write. The shared pages are untouched, so Tripeco and Spliteco render as before.
+32. **CV-10: Money opens on People** (the board's first side); `/money/people` and `/money/people/<id>` open Money on People, the second with that person's page grown open. People | Groups is a switch on one page, so it no longer adds a step to Back.
+33. **CV-10: a group's row grows into its money**, not the board's group page (CV-12's): the head is your balance there, then Simplify debts (owners and admins switch it), everyone's balance, and Manage (today's `/money/group`) beside Settle up. Its Settle up suggests the group's plan, simplified or pair by pair as the group is set.
+34. **CV-10: a person's page lists the groups behind the balance** ("Flat 4B · they owe you"), where the board draws bills: there is no per-person bill read. Remind sends today's reminder (once a day); Later closes the page.
+35. **CV-10: Settle up from a person is Record a payment straight away**, as the board's: what you pay them is spread over your groups Kitchen first (anything over goes on the first); what they paid you is one received payment Spliteco spreads. In a group anyone records anyone's payment on trust, naming who paid (TM-14, TM-20). UPI from you opens your UPI app with their ID, then the button reads "I paid ₹…" and records; with no ID it records at once.
+36. **CV-10: `/money/settle?group=&to=`** (a dish, a profile, a group) opens Money with Record a payment for you paying that person in that group. It pays Kitchen first, then the rest, where the pre-canvas screen paid Kitchen only.
+37. **CV-10: no Undo on the paid toast** (there is no API to take a payment back), and no Expense button on Money: the + menu's Paid a bill adds one. The page's buttons sit at the bottom, since the morph covers the tab bar. Screenshots beside the board were not taken (no signed-in preview here).

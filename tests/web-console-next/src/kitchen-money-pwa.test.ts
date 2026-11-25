@@ -70,15 +70,13 @@ describe("Money's pages are routes (switching pages, Back)", () => {
     expect(legacyMoneyHref(query("person=../x"))).toBeNull();
   });
 
-  it("navigates through the frame's router and Back, never the bare router or a replace", () => {
-    const src = read("components/kitchen/money-native-ui.tsx");
-    expect(src).not.toMatch(/\brouter\.replace\((?!legacy)/);
+  it("navigates through the frame's router, never the bare router or a replace", () => {
+    // CV-10: People | Groups is a switch and a person a morph on /money; Manage, Join and + New are pages.
+    const src = read("components/kitchen/canvas-money-ui.tsx");
+    expect(src).not.toMatch(/\brouter\.replace\(/);
     expect(src).not.toMatch(/import \{[^}]*useRouter[^}]*\} from "next\/navigation"/);
     expect(src).toContain("useKitchenRouter()");
-    expect(src).toContain("onBack={goBack}");
-    expect(src).toContain("router.push(moneyHref({ kind: side }))");
-    expect(src).toContain("router.push(moneyHref({ kind: \"person\", subjectId: p.subjectId }))");
-    expect(src).toContain("router.push(moneyGroupHref(id))");
+    expect(src).toContain("router.push(moneyGroupHref(groupSummary.id))");
     expect(MONEY_ADD_GROUP_HREF).toBe("/money/add-group");
     expect(moneyGroupHref("org_a")).toBe("/money/group?id=org_a");
   });
@@ -125,7 +123,6 @@ describe("Money sits in the frame once (no double padding)", () => {
     // Expense and Settle up default to the variable; the Money pages no longer measure the inset.
     const button = readFileSync(`${ui}/expand-button.tsx`, "utf8");
     expect(button).toContain('DEFAULT_BOTTOM = "var(--cp-fab-bottom, 96px)"');
-    expect(read("components/kitchen/money-native-ui.tsx")).not.toMatch(/bottomOffset|safe-area-inset/);
     for (const page of ["groups-ui.tsx", "people-ui.tsx"]) expect(readFileSync(`${ui}/${page}`, "utf8")).toContain("var(--cp-page-end, 120px)");
   });
 });

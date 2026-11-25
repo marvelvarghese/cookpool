@@ -6,13 +6,7 @@
 
 import { readFileSync } from "node:fs";
 import { cwd } from "node:process";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { balanceView } from "@saas/spliteco-ui/balance";
-import { BalanceCard } from "@saas/spliteco-ui/components";
-import { SplitecoUiProvider } from "@saas/spliteco-ui/theme";
 import { MORE_IN_SPLITECO, SPLITECO_LOCAL_ORIGIN, handoffUrl, splitecoOriginFor } from "@/components/kitchen/spliteco-link";
-import { COOKPOOL_SPLITECO_THEME } from "@/components/kitchen/spliteco-theme";
 import { PUSH_ROWS } from "@/lib/push";
 
 const root = `${cwd()}/../../apps/web-console-next/src`;
@@ -44,50 +38,20 @@ describe("More in Spliteco", () => {
 });
 
 describe("the Money tab on spliteco-worker", () => {
-  it("reads a kitchen as Cookpool's view, and writes bills and payments on the Kitchen balance", () => {
+  it("reads a kitchen as Cookpool's view, and writes bills on the Kitchen balance", () => {
     const data = read("components/kitchen/kitchen-money-data.ts");
     expect(data).toContain("client.spliteco.kitchenGroup(orgId!)");
     expect(data).toContain('client.spliteco.createExpense(orgId, { ...request, bucket: "kitchen" }');
-    expect(data).toContain('client.spliteco.settle(orgId, { ...body, bucket: "kitchen" }');
     expect(data).not.toMatch(/client\.spliteco\.group\(/);
   });
 
 
-  it("Settle up is the shared flow, recorded on Kitchen", () => {
-    const settle = read("components/kitchen/kitchen-settle-ui.tsx");
-    expect(settle).toContain("<SettleUp");
-    expect(settle).toContain("payKitchen(");
-  });
-
   it.each([
-    "components/kitchen/spliteco-theme.ts",
     "components/kitchen/kitchen-money-ui.tsx",
-    "components/kitchen/kitchen-settle-ui.tsx",
-    "app/(kitchen)/money/settle/page.tsx",
   ])("%s uses tokens, no raw hex, and weights of 400 and 500 only", (file) => {
     const src = read(file);
     expect(src).not.toMatch(/#[0-9A-Fa-f]{6}\b/);
     expect(src).not.toMatch(/font-(semibold|bold|extrabold|black)\b/);
-  });
-
-  it("draws the shared balance card with the revamp's card, money colours and a quiet pill", () => {
-    const view = balanceView(
-      {
-        group: { id: "org_flat", name: "Flat 4B", kind: "kitchen", madeIn: "cookpool", role: "builder", currency: "INR", memberCount: 2, myBalanceMinor: -86000, myPlan: [], myBuckets: null },
-        members: [{ subjectId: "usr_me", name: "You", role: "builder" }, { subjectId: "usr_zoya", name: "Zoya", role: "owner" }],
-        balances: [{ subjectId: "usr_me", balanceMinor: -86000 }],
-        plan: [{ fromSubjectId: "usr_me", toSubjectId: "usr_zoya", amountMinor: 86000 }],
-        buckets: null, totalSpentMinor: 0, expenses: [], people: [], canWrite: true, settings: { simplifyDebts: true }, upi: [], reminded: [],
-      },
-      "usr_me",
-      new Map([["usr_zoya", "Zoya"]]),
-    );
-    const html = renderToStaticMarkup(createElement(SplitecoUiProvider, { theme: COOKPOOL_SPLITECO_THEME, children: createElement(BalanceCard, { view, onSettle: () => undefined }) }));
-    expect(html).toContain("rounded-cp-card");
-    expect(html).toContain("text-cp-owe");
-    expect(html).toContain("bg-cp-accent-tint");
-    expect(html).toContain("₹860.00");
-    expect(html).toContain("Settle up with Zoya");
   });
 });
 

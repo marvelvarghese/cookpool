@@ -1,17 +1,19 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNewFrameOnly } from "@/components/kitchen/frame-ui";
-import { MoneyNative } from "@/components/kitchen/money-native-ui";
+import { CanvasMoney } from "@/components/kitchen/canvas-money-ui";
+import { moneyViewFrom } from "@/components/kitchen/money-native";
 
 /**
- * Money (cookpool-recipes RC-2; native since money-native MY-8): the new
- * frame's tab is the shared Money pages in Cookpool's own look
- * (`MoneyNative`), reading and writing through this app's client. It exists
- * only in the new frame: a prod visitor is sent Home.
+ * Money (cookpool-canvas CV-10): the Main board's Money, opening on People.
+ * The first build's `?side=people` and `?person=<id>` still open their view.
+ * It exists only in the new frame: a prod visitor is sent Home.
  */
 export default function MoneyPage() {
   const shows = useNewFrameOnly("/money");
+  const view = moneyViewFrom(useSearchParams());
   if (!shows) return <Skeleton className="h-8 w-32" aria-hidden />;
-  return <MoneyNative />;
+  return <CanvasMoney list="people" personId={view.kind === "person" ? view.subjectId : null} />;
 }
