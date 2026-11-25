@@ -16,6 +16,7 @@ import { joinUrl } from "./join-code";
 import { moneyHref } from "./money-native";
 import { currencyChange, isKitchenGroup, manageGroupIdFrom, manageRights } from "./money-manage";
 import { ManageGroupView } from "./money-manage-view";
+import { useSimplifyToggle } from "./simplify-toggle";
 import { CanvasNote, cvRowButton } from "../canvas/kit";
 
 /** `/money/group?id=org_…`: reads the group and settings, and wires each row to its existing call. */
@@ -53,6 +54,7 @@ export function MoneyManageGroup() {
 
   const back = () => router.replace(moneyHref({ kind: "groups" }));
   const refresh = () => void qc.invalidateQueries({ queryKey: ["money"] });
+  const { set: setSimplify } = useSimplifyToggle(id ?? null);
 
   if (!id) return <Notice text="This group isn't here." action="Back to Money" onAction={back} />;
   if (detail.isError) return <Notice text="Couldn't load this group." action="Try again" onAction={() => void detail.refetch()} />;
@@ -85,10 +87,8 @@ export function MoneyManageGroup() {
         joinLink={link}
         onBack={back}
         onSimplify={async (on) => {
-          const r = await wrap(() => client.spliteco.setGroupSettings(id, { simplifyDebts: on }, { idempotencyKey: crypto.randomUUID() }));
-          if (!r.ok) toast({ kind: "error", title: "Couldn't save", description: r.error.message });
-          else toast({ kind: "success", title: "Saved" });
-          refresh();
+          // Instant: the switch moves now and the save runs behind it (simplify-toggle.ts); no "Saved" toast for a switch.
+          if ((await setSimplify(on)) === "failed") toast({ kind: "error", title: "Couldn't save" });
         }}
         onCurrency={(next) => {
           const verdict = currencyChange(group, currentCurrency, next);

@@ -591,6 +591,8 @@ function RulesCard({ group, manager }: { group: PublicOrganization; manager: boo
       toast({ kind: "error", title: "Couldn't change it", description: r.error.message });
       return;
     }
+    // The plan (who pays whom) is what Simplify changes; it is read here, outside ["money"].
+    plan.reload();
     void qc.invalidateQueries({ queryKey: ["money"] });
   };
 
