@@ -803,7 +803,7 @@ export function CanvasRailItem({ href, label, icon, active }: { href: string; la
  * a recipe link. Below 1024px it is `display: contents`, so the phone's
  * layout is untouched.
  */
-export const CV_NARROW = "contents min-[1024px]:mx-auto min-[1024px]:block min-[1024px]:w-full min-[1024px]:max-w-[720px]";
+export const CV_NARROW = "contents min-[1024px]:mx-auto min-[1024px]:block min-[1024px]:w-full min-[1024px]:max-w-[720px] min-[1024px]:[&>*]:mx-0";
 export function CanvasNarrow({ children }: { children: React.ReactNode }) {
   return <div data-cv="narrow" className={CV_NARROW}>{children}</div>;
 }

@@ -61,6 +61,7 @@ describe("narrow pages (DK-7)", () => {
   it("cap at 720px from 1024px and are display: contents below", () => {
     expect(Kit.CV_NARROW).toMatch(/^contents /);
     expect(Kit.CV_NARROW).toContain("min-[1024px]:max-w-[720px]");
+    expect(Kit.CV_NARROW).toContain("min-[1024px]:[&>*]:mx-0");
     for (const f of ["kitchen/recipe-form-ui.tsx", "kitchen/plan-views.tsx", "kitchen/cooked-ui.tsx"]) expect(read(f)).toContain("<CanvasNarrow>");
     for (const f of ["kitchen/cook-hub-views.tsx", "kitchen/recipe-link-views.tsx"]) expect(read(f)).toContain("min-[1024px]:max-w-[720px]");
   });
