@@ -35,12 +35,18 @@ describe("the font", () => {
   });
 });
 
-describe("the installed app's launch", () => {
-  it("re-measures the viewport after launch and on return, only when installed", () => {
-    const hook = read("components/kitchen/launch-viewport.ts");
-    expect(hook).toContain('window.matchMedia("(display-mode: standalone)").matches');
-    expect(hook).toContain("window.scrollTo(window.scrollX, y + 1);");
-    expect(hook).toContain('addEventListener("visibilitychange", onShow)');
-    expect(read("app/(kitchen)/layout.tsx")).toContain("useLaunchViewport();");
+describe("the installed app's short launch window", () => {
+  it("measures the gap between the window and the screen, in either orientation, capped", async () => {
+    const { launchGap } = await import("@web-console-next/components/kitchen/launch-viewport");
+    expect(launchGap({ innerHeight: 792, screenW: 393, screenH: 852, portrait: true })).toBe(60);
+    expect(launchGap({ innerHeight: 852, screenW: 393, screenH: 852, portrait: true })).toBe(0);
+    expect(launchGap({ innerHeight: 333, screenW: 393, screenH: 852, portrait: false })).toBe(60);
+    expect(launchGap({ innerHeight: 600, screenW: 393, screenH: 852, portrait: true })).toBe(0);
+  });
+
+  it("moves the tab bar, the + and the sheets down by that gap", () => {
+    expect(read("styles/globals.css")).toContain("--cp-bar-bottom: calc(14px - var(--cp-launch-gap, 0px));");
+    expect(read("components/canvas/canvas.css")).toContain(".cv-sheet, .cv-panel { bottom: calc(0px - var(--cp-launch-gap, 0px)); }");
+    expect(read("components/kitchen/launch-viewport.ts")).toContain('root.style.setProperty("--cp-launch-gap", `${gap}px`);');
   });
 });

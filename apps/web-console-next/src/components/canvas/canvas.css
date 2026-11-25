@@ -77,3 +77,8 @@ body.cookpool-new [data-offline-banner] { position: fixed; top: calc(env(safe-ar
 /* CV-4: Cook tonight's dish floats (the board's `float`). */
 @keyframes cv-float { 50% { transform: translateY(-6px) rotate(-3deg); } }
 .cv-float { animation: cv-float 4s ease-in-out infinite; }
+
+/* An installed iPhone's short launch window (launch-viewport.ts): sheets and panels reach the real bottom. */
+.cv-sheet, .cv-panel { bottom: calc(0px - var(--cp-launch-gap, 0px)); }
+.cv-sheet { padding-bottom: calc(20px + env(safe-area-inset-bottom) + var(--cp-launch-gap, 0px)); }
+.cv-panel { padding-bottom: var(--cp-launch-gap, 0px); }

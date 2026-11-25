@@ -109,7 +109,7 @@ describe("Money sits in the frame once (no double padding)", () => {
     const css = read("styles/globals.css");
     const vars = css.match(/:root \{\s*--cp-bar-h:[^}]*\}/)?.[0] ?? "";
     expect(vars).toContain("--cp-bar-h: 68px");
-    expect(vars).toContain("--cp-bar-bottom: 14px");
+    expect(vars).toContain("--cp-bar-bottom: calc(14px - var(--cp-launch-gap, 0px));");
     expect(vars).toContain("--cp-bar-top: calc(var(--cp-bar-bottom) + var(--cp-bar-h))");
     expect(vars).toContain("--cp-fab-gap: 14px");
     expect(vars).toContain("--cp-fab-bottom: calc(var(--cp-bar-top) + var(--cp-fab-gap))");
