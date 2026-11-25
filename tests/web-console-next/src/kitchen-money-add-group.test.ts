@@ -26,10 +26,10 @@ function fakeApi(over: { create?: unknown; save?: unknown } = {}) {
 }
 
 describe("Add group: entry points", () => {
-  it("opens from + Group and the Add group row, both through the one route", () => {
-    // GroupsPage draws both (+ Group in the header, the Add group row) from the one `onAddGroup`.
-    const ui = read("components/kitchen/money-native-ui.tsx");
-    expect(ui).toContain("onAddGroup={() => router.push(MONEY_ADD_GROUP_HREF)}");
+  it("opens from Money's + New, through the one route", () => {
+    // CV-10: Money's + New (on the Groups side) opens it.
+    const ui = read("components/kitchen/canvas-money-ui.tsx");
+    expect(ui).toContain("onNew={() => router.push(MONEY_ADD_GROUP_HREF)}");
     expect(read("app/(kitchen)/money/add-group/page.tsx")).toContain("MoneyAddGroup");
     expect(read("components/kitchen/money-add-group-ui.tsx")).toContain("<AddGroupSheet open");
   });

@@ -27,30 +27,23 @@ const read = (file: string) => readFileSync(`${root}/${file}`, "utf8");
 const query = (s: string) => new URLSearchParams(s);
 
 describe("the /money route", () => {
-  it("mounts the native page, not the old tab", () => {
+  it("mounts the canvas Money (CV-10), not the shared pages or the old tab", () => {
     const page = read("app/(kitchen)/money/page.tsx");
-    expect(page).toContain("<MoneyNative />");
+    expect(page).toContain("<CanvasMoney");
+    expect(page).not.toContain("MoneyNative");
     expect(page).not.toContain("MoneyInside");
-  });
-
-  it("draws the shared pages with theme cookpool and holds no colour of its own", () => {
-    const ui = read("components/kitchen/money-native-ui.tsx");
-    for (const part of ["<GroupsPage", "<PeopleScreen", "<PersonScreen", "<SettleBox", "<SettleUpBox", "<ExpenseButton"]) expect(ui).toContain(part);
-    expect(ui).not.toContain('theme="spliteco"');
-    expect(ui.match(/theme="cookpool"/g)?.length).toBeGreaterThanOrEqual(5);
-    expect(ui).not.toMatch(/#[0-9A-Fa-f]{6}\b/);
-    expect(ui).not.toContain("SPLITECO_INSIDE");
+    expect(existsSync(`${root}/components/kitchen/money-native-ui.tsx`)).toBe(false);
   });
 
   it("has no hand-off to Spliteco", () => {
-    for (const file of ["components/kitchen/money-native-ui.tsx", "components/kitchen/money-native.ts", "components/kitchen/money-add-group-ui.tsx"]) {
+    for (const file of ["components/kitchen/canvas-money-ui.tsx", "components/kitchen/money-native.ts", "components/kitchen/money-add-group-ui.tsx"]) {
       const src = read(file);
       expect(src).not.toMatch(/handoff/i);
       expect(src).not.toContain("splitecoOriginFor");
       expect(src).not.toContain("SplitecoMoneyTab");
     }
-    // The one place it navigates away is the person's own UPI app, with the link the settle box built.
-    expect(read("components/kitchen/money-native-ui.tsx").match(/window\.location\.assign\(([^)]*)\)/g)).toEqual(["window.location.assign(url)"]);
+    // The one place it navigates away is the person's own UPI app, with the shared upiLink.
+    expect(read("components/kitchen/canvas-money-ui.tsx").match(/window\.location\.assign\(([^)]*)\)/g)).toEqual(["window.location.assign(upiUrl)"]);
   });
 
   it("leaves the old tab and its Tripeco use untouched", () => {
@@ -90,7 +83,7 @@ describe("what /money's address names", () => {
   it("sends + Group and Add group to the Add group route", () => {
     expect(MONEY_ADD_GROUP_HREF).toBe("/money/add-group");
     expect(existsSync(`${root}/app/(kitchen)/money/add-group/page.tsx`)).toBe(true);
-    expect(read("components/kitchen/money-native-ui.tsx")).toContain("router.push(MONEY_ADD_GROUP_HREF)");
+    expect(read("components/kitchen/canvas-money-ui.tsx")).toContain("router.push(MONEY_ADD_GROUP_HREF)");
   });
 });
 

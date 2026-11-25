@@ -2,11 +2,11 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNewFrameOnly } from "@/components/kitchen/frame-ui";
-import { MoneyPeople } from "@/components/kitchen/money-native-ui";
+import { CanvasMoney } from "@/components/kitchen/canvas-money-ui";
 
-/** Money's People side (MY-21): `/money/people`, a route of its own so Back goes to Groups. */
+/** `/money/people` (MY-21's address): Money on its People side (CV-10). */
 export default function MoneyPeoplePage() {
   const shows = useNewFrameOnly("/money/people");
   if (!shows) return <Skeleton className="h-8 w-32" aria-hidden />;
-  return <MoneyPeople />;
+  return <CanvasMoney list="people" />;
 }
