@@ -23,7 +23,6 @@ import { useKitchenBodyTheme } from "@/components/kitchen/theme-scope";
 import { NEW_FRAME_BILL_HREF, isWideKitchenPage, moneyFlush, tabBarHidden } from "@/components/kitchen/nav";
 import { useProfile } from "@/components/kitchen/data";
 import { firstRunRedirect } from "@/components/kitchen/sign-in";
-import { useLaunchViewport } from "@/components/kitchen/launch-viewport";
 
 /**
  * Cookpool, the consumer app (epic cookpool-kitchen, CP-5), beside the admin
@@ -88,8 +87,6 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   const [search, setSearch] = React.useState("");
   const barHidden = tabBarHidden(frameNew, pathname, search);
   useAskForNameOnce(ready);
-  // An installed iPhone can launch with the bottom bar too high until the first scroll (launch-viewport.ts).
-  useLaunchViewport();
   const [addOpen, setAddOpen] = React.useState(false);
   const openAdd = React.useCallback(() => setAddOpen(true), []);
   // TM-4: the + menu's Paid a bill opens the sheet straight at its group picker.
