@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { KitchenItem, RecipeMatchResponse, RecipeResponse } from "@saas/contracts/kitchen";
+import type { KitchenDish, KitchenItem, RecipeMatchResponse, RecipeResponse } from "@saas/contracts/kitchen";
 import { wrap } from "@/lib/api";
 import { isOffline } from "@/lib/connection";
 import { useSession } from "@/lib/session";
@@ -94,7 +94,7 @@ export function useFinishSession() {
   // One key per attempt: a refusal is stored against its key at the edge, so the next try needs a new one.
   const cookKey = React.useRef<string | null>(null);
   return React.useCallback(
-    async (plan: FinishPlan, groupName: string | null): Promise<FinishOutcome> => {
+    async (plan: FinishPlan, groupName: string | null, titleOf?: (dish: KitchenDish, out: { recipeError: string | null }) => string): Promise<FinishOutcome> => {
       cookKey.current ??= crypto.randomUUID();
       const key = cookKey.current;
       const out = await runFinish(plan, {
@@ -129,7 +129,8 @@ export function useFinishSession() {
         currency: dish.currency,
       });
       offerUndo({
-        title: text.title,
+        // The canvas's dish page words it as the board does (CV-8): "Kheer posted to Flat 4B · recipe saved".
+        title: titleOf ? titleOf(dish, { recipeError: out.recipeError }) : text.title,
         undo: async (): Promise<UndoResult> => {
           const c = await wrap(() => client.kitchen.cancelDish(dish.id, { idempotencyKey: crypto.randomUUID() }));
           refreshAfterDish(qc, dish);

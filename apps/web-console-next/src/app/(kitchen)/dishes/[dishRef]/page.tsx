@@ -16,7 +16,8 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGroups, useProfile } from "@/components/kitchen/data";
 import { KCard, K_BUTTON, K_BUTTON_QUIET } from "@/components/kitchen/kit";
-import { BackButton } from "@/components/kitchen/back-ui";
+import { BackButton, useBack } from "@/components/kitchen/back-ui";
+import { CanvasDish } from "@/components/kitchen/canvas-dish-ui";
 import { canManageGroup, canWriteInGroup, roleFromKitchen } from "@/components/kitchen/groups";
 import { memberLabel, sortMembers } from "@/components/kitchen/members";
 import { useMembersOf } from "@/components/kitchen/pantry-data";
@@ -131,6 +132,9 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
   const [touched, setTouched] = React.useState(false);
   const [note, setNote] = React.useState("");
   const [confirmCancel, setConfirmCancel] = React.useState(false);
+  // The canvas's rows show who had some; "Count someone else in" shows everyone, with −/+.
+  const [everyone, setEveryone] = React.useState(false);
+  const back = useBack({ groupSlug: group?.slug ?? null });
   const editing: EditMode = mode ?? (dish.state === "draft" && dish.orgId !== null && isCook ? "assign" : null);
   React.useEffect(() => {
     if (!touched) setDraft(sharesOf(dish));
@@ -320,6 +324,20 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
     </>
   );
 
+  const cancelDialog = (
+  <ConfirmDialog
+    open={confirmCancel}
+    onOpenChange={setConfirmCancel}
+    title={`Cancel ${dish.name}?`}
+    description="Its ingredients go back to their pantries, and nobody owes for it."
+    confirmLabel="Cancel dish"
+    cancelLabel="Keep it"
+    onConfirm={async () => {
+      await actions.cancel();
+    }}
+  />
+  );
+
   if (cooked) {
     return (
       <>
@@ -345,6 +363,127 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
           }
         />
         {sheets}
+      </>
+    );
+  }
+
+  const settleTo = dishSettleHref(dish, meId, group?.slug ?? null);
+
+  // The new frame (cookpool-canvas CV-8): the Main board's dish page.
+  if (newFrame()) {
+    const editBar =
+      editing === "correct" || (editing === "assign" && (dish.state === "open" || !isCook)) ? (
+        <div className="flex gap-2.5">
+          <button type="button" onClick={stopEditing} disabled={actions.busy !== null} className="cv-press h-[58px] flex-1 rounded-[20px] bg-card text-[17px] font-extrabold disabled:opacity-60">
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => void saveEdit()}
+            disabled={!dirty || split.over || actions.busy !== null}
+            aria-busy={actions.busy === "shares" || actions.busy === "correct"}
+            className="cv-press h-[58px] flex-[1.4] rounded-[20px] bg-primary text-[17px] font-extrabold text-primary-foreground disabled:opacity-60"
+          >
+            {editing === "correct" ? "Post correction" : "Save portions"}
+          </button>
+        </div>
+      ) : editing === "assign" && isCook && dirty ? (
+        <div className="flex gap-2.5">
+          <button type="button" onClick={() => void saveEdit()} disabled={split.over || actions.busy !== null} className="cv-press h-[58px] flex-1 rounded-[20px] bg-card text-[17px] font-extrabold disabled:opacity-60">
+            Save for later
+          </button>
+          <button
+            type="button"
+            onClick={() => void actions.finalize(draft).then((ok) => ok && setTouched(false))}
+            disabled={split.over || portions.pending || actions.busy !== null}
+            className="cv-press h-[58px] flex-[1.4] rounded-[20px] bg-primary text-[17px] font-extrabold text-primary-foreground disabled:opacity-60"
+          >
+            Finalize
+          </button>
+        </div>
+      ) : null;
+    const meHalf = canClaim && meId && dish.state === "open" ? portions.halfOf(meId) : null;
+    const button = (() => {
+      if (!shared || dish.state === "canceled") return null;
+      if (isCook && isSplitOpen(dish)) {
+        return { onClick: () => void actions.finalize(), disabled: split.over || portions.pending || (actions.busy !== null && actions.busy !== "finalize"), done: false, busy: actions.busy === "finalize" };
+      }
+      if (dish.state === "finalized") return { onClick: () => router.push(settleTo), disabled: false, done: isCook, busy: false };
+      if (!isCook && canClaim && dish.state === "open") return { onClick: back, disabled: portions.pending, done: false, busy: false };
+      return null;
+    })();
+    return (
+      <>
+        <CanvasDish
+          dish={dish}
+          isCook={isCook}
+          cookName={cookName}
+          groupName={groupName}
+          split={split}
+          rows={rows}
+          myHalf={meHalf}
+          myMax={meId ? portions.limitOf(meId) : 0}
+          onMyStep={(delta) => meId && portions.step(meId, delta)}
+          stepFor={(row) => {
+            if (row.exactMinor !== null) return null;
+            if (editing) {
+              return {
+                value: row.half,
+                max: dish.portionsHalf,
+                onStep: (delta) => {
+                  setTouched(true);
+                  actions.setError(null);
+                  setDraft((cur) => withHalf(cur, row.subjectId, Math.max(0, Math.min(dish.portionsHalf, halfOf(cur, row.subjectId) + delta))));
+                },
+              };
+            }
+            if (stepping && everyone) return { value: portions.halfOf(row.subjectId), max: portions.limitOf(row.subjectId), onStep: (delta) => portions.step(row.subjectId, delta) };
+            return null;
+          }}
+          menu={menu}
+          onBack={back}
+          button={editBar ? null : button}
+          editing={editBar}
+          everyone={everyone}
+          alert={actions.error ?? (split.over ? OVER_CLAIMED : null)}
+          below={
+            <>
+              {stepping && !everyone ? (
+                <button type="button" onClick={() => setEveryone(true)} className="min-h-11 w-full text-[13px] font-bold text-muted-foreground">
+                  Count someone else in
+                </button>
+              ) : null}
+              {editing === "correct" ? (
+                <label className="block rounded-[24px] bg-card p-3.5">
+                  <span className="text-[13px] font-extrabold text-muted-foreground">WHY? (OPTIONAL)</span>
+                  <input value={note} maxLength={500} placeholder="Dev had seconds" onChange={(e) => setNote(e.target.value)} className="mt-1 h-11 w-full border-0 bg-transparent text-base font-bold outline-none" />
+                </label>
+              ) : null}
+              {!editing && isCook && dish.state === "finalized" && dish.leftoverItemId ? (
+                <Link href={itemHref({ kind: "personal", itemId: dish.leftoverItemId })} className="cv-press flex min-h-11 items-center justify-center text-[13px] font-bold text-primary">
+                  Open the leftovers
+                </Link>
+              ) : null}
+              {!editing ? <DishMoney dish={dish} summary={summary} flow={flow} people={people} now={now} /> : null}
+              {!editing && offersSaveAsRecipe(newFrame(), dish) ? <SaveAsRecipeButton dishId={dish.id} /> : null}
+              {!editing && (next.post === "offer" || next.split) ? (
+                <NextActionList
+                  actions={cookedActions({ postId: null, orgId: null, groupName: null }).filter((a) => (a.id === "post" ? next.post === "offer" : next.split))}
+                  postId={sharedPost}
+                  dishId={dish.id}
+                  onPost={() => setShareOpen(true)}
+                  onSplit={() => {
+                    setSplitHint(null);
+                    setSplitOpen(true);
+                  }}
+                />
+              ) : null}
+              {!editing && next.post === "posted" ? <DishShareButton postId={sharedPost} onShare={() => setShareOpen(true)} /> : null}
+            </>
+          }
+        />
+        {sheets}
+        {cancelDialog}
       </>
     );
   }
@@ -437,22 +576,6 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
             </div>
           ) : null}
           <DishMoney dish={dish} summary={finalizing ? [] : summary} flow={flow} people={people} now={now} />
-          {/* The new frame (cookpool-recipes RC-5): a dish that was cooked becomes a recipe of yours. */}
-          {!editing && offersSaveAsRecipe(newFrame(), dish) ? <SaveAsRecipeButton dishId={dish.id} /> : null}
-          {/* Post and Split, whichever isn't done yet, in any order (CM-9); See your post once posted. */}
-          {!editing && (next.post === "offer" || next.split) ? (
-            <NextActionList
-              actions={cookedActions({ postId: null, orgId: null, groupName: null }).filter((a) => (a.id === "post" ? next.post === "offer" : next.split))}
-              postId={sharedPost}
-              dishId={dish.id}
-              onPost={() => setShareOpen(true)}
-              onSplit={() => {
-                setSplitHint(null);
-                setSplitOpen(true);
-              }}
-            />
-          ) : null}
-          {!editing && next.post === "posted" ? <DishShareButton postId={sharedPost} onShare={() => setShareOpen(true)} /> : null}
         </div>
       </div>
 
@@ -499,24 +622,14 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
           </>
         ) : dish.state === "finalized" && shared ? (
           <Button asChild className={cn(K_BUTTON, "h-[60px] flex-1 rounded-[18px] text-[17px] font-medium")}>
-            <Link href={dishSettleHref(dish, meId, group?.slug ?? null)}>Settle up</Link>
+            <Link href={settleTo}>Settle up</Link>
           </Button>
         ) : null}
       </ActionBar>
 
       {sheets}
 
-      <ConfirmDialog
-        open={confirmCancel}
-        onOpenChange={setConfirmCancel}
-        title={`Cancel ${dish.name}?`}
-        description="Its ingredients go back to their pantries, and nobody owes for it."
-        confirmLabel="Cancel dish"
-        cancelLabel="Keep it"
-        onConfirm={async () => {
-          await actions.cancel();
-        }}
-      />
+      {cancelDialog}
     </div>
   );
 }

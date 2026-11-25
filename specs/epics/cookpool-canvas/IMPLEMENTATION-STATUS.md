@@ -6,7 +6,7 @@
 | CV1 — the canvas kit and a quiet frame | ✅ done | CV-2 (#239), CV-3 |
 | CV2 — Home | ✅ done | CV-4 (#241) |
 | CV3 — Kitchen | ✅ done | CV-5 (#242), CV-6 |
-| CV4 — cooking and dishes | 🟡 in progress | CV-7 |
+| CV4 — cooking and dishes | 🟡 in progress | CV-7 (#244), CV-8 |
 | CV5 — money | ⬜ |  |
 | CV6 — groups and You | ⬜ |  |
 | CV7 — community, stock check, notifications | ⬜ |  |
@@ -33,3 +33,8 @@
 17. **CV-7: "+ From pantry" opens Kitchen**, as the board does: the tray's Cook adds to the open session. The board has no place for searching every pantry or "Bought it just now?", so a quiet line under the list opens today's item picker sheet. Steps and Discard stay under the rows.
 18. **CV-7: Save recipe shows only where saving makes sense** (`finishSaveSwitch`): it is hidden on your own recipe with today's amounts unchanged. Posting lands on Cooked! (CM-9), not the board's toast and dish page; that is CV-8's.
 19. **CV-7: Served by and Makes go with the dish**: the cook write sends `servingWord` (TM-10), and Makes is the dish's size, never less than Who ate gives out. Screenshots beside the board were not taken (no signed-in preview here).
+20. **CV-8: posting lands on the posted dish's page** (`/dishes/…`), with the board's toast ("Kheer posted to Flat 4B · recipe saved", "Kheer cooked") and its Undo. Cooked! stays for the guided cook's Finish and `?cooked=1`; its Post to Community and Split with a group are under the dish page's rows.
+21. **CV-8: the dish page is a page, not a morph**, as CV-7's: the board's header, bar, How much did you have, rows and Leftovers, and the one button held at the bottom. What the board has no place for stays under the rows: Details (the money), Save as recipe, Post / Split / See your post, and "Open the leftovers" for the cook once it is final.
+22. **CV-8: the "…" menu sits beside the status pill**: the cook's Cancel dish and Correct it, an owner's or admin's Set portions, Finalize for the cook and Correct it. Set portions and Correct it put −/+ on the rows, and the bar's two buttons (Cancel, Save portions / Post correction; the cook's draft has Save for later and Finalize).
+23. **CV-8: counting someone else in** (SM-7, anyone steps anyone's portion) is a quiet "Count someone else in" under the rows: it shows the whole group, each row with −/+. The board shows only who had some.
+24. **CV-8: a finalized dish's button** is the board's "Finalized · in Money" for the cook (it opens the group's Money) and Settle up for a member, which the board does not draw. A member's Done goes Back; the claim itself saves as it is stepped, with its own Undo toast. Screenshots beside the board were not taken (no signed-in preview here).
