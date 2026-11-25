@@ -40,6 +40,8 @@ import { FoodIcon } from "@/components/kitchen/food-icon-ui";
 import { billIconFor } from "@/components/kitchen/food-icons";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useKitchenRouter } from "@/components/kitchen/transition-ui";
+import { newFrame } from "@/lib/features";
+import { CanvasBill } from "@/components/kitchen/canvas-bill-ui";
 
 /**
  * Add a bill (CP-8; SM-11 under the seven rules): what for, how much, who
@@ -53,6 +55,13 @@ import { useKitchenRouter } from "@/components/kitchen/transition-ui";
  */
 export default function AddExpensePage() {
   const slug = usePathParam("/groups/:orgSlug/expense", "orgSlug");
+  // cookpool-canvas CV-11: the new frame's Paid a bill is the Main board's.
+  if (newFrame()) return <CanvasBill slug={slug || null} />;
+  return <TodaysExpensePage slug={slug} />;
+}
+
+/** Today's (prod's) Add a bill. */
+function TodaysExpensePage({ slug }: { slug: string | null | undefined }) {
   const groups = useGroups();
   const group = groups.data?.find((g) => g.slug === slug) ?? null;
   const foundSlug = group?.slug ?? null;

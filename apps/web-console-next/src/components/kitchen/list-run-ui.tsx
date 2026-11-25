@@ -1,41 +1,54 @@
 "use client";
 
-import { FoodIcon } from "./food-icon-ui";
-import { foodIconFor } from "./food-icons";
 import * as React from "react";
-import { Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Plus, ReceiptText, X, ArrowRight } from "lucide-react";
-import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button";
+import type { StaplePantry } from "@saas/contracts/kitchen";
+import { foodIconFor, groupIconFor } from "./food-icons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CanvasChoiceRows, CanvasFace, CanvasFoodTile, CanvasPanel, CanvasPickRow, CanvasSegmented, CanvasUnitSwitch } from "../canvas/kit";
 import { useProfile } from "./data";
-import { KCard, K_ROWS, K_SECTION, K_TITLE } from "./kit";
-import { MAIN_BUTTON, MainButtonLabel } from "./faces-ui";
-import { RING } from "./new-home-parts-ui";
 import { useBack } from "./back-ui";
 import { useMemberNames, useMyRoles } from "./people-data";
 import { useStaples } from "./kitchen-staples-data";
-import { cleanTyped } from "./tick-row";
-import { memberInitials, memberLabelInline } from "./members";
+import { memberLabel } from "./members";
 import { readingText } from "./receipt-run";
 import { ReceiptCapture, ReceiptProblem, ReceiptReading } from "./receipt-scan-ui";
 import { useReceiptScan } from "./receipt-scan-flow";
-import { extraRow, runStartRows, runView, type RowEdit, type RunRow, type RunRowView, type RunSection } from "./list-run";
+import {
+  boughtSaveLabel,
+  defaultGoesTo,
+  extraRow,
+  goesToHow,
+  rowTag,
+  runDests,
+  runRows,
+  runStartRows,
+  runView,
+  splitChoices,
+  steppedQty,
+  type RowEdit,
+  type RunRow,
+  type RunDest,
+  type RunRowView,
+  type RunSplit,
+} from "./list-run";
 import { readGot } from "./shopping-list-data";
 import { useListRunSave, useRunCategories } from "./list-run-data";
 import { nameKeyOf } from "./restock";
+import { pantryName, stapleKey } from "./kitchen-staples";
+import { PERSONAL_PANTRY } from "./pantry";
+import { shortMoney } from "./from-before";
+import type { ListUnit } from "./shopping-list";
 
 /**
- * The shopping run from the list (cookpool-revamp RV-22, the board
- * RvShoppingRun), `/pantry/run?from=list`: "Shopping run · 6", **Scan the
- * receipt** (AI-8's read; hidden when AI isn't there), then the rows ticked
- * (none when it is opened from + Groceries, RV-24: Scan and + Add something
- * else are the way in)
- * on the list by where they go — "Flat 4B · split equally" for a group's
- * Always have, "· by use" for its pantry, Mine — each with its amount and ₹
- * price (last time's in grey), the name opening where it goes; once read,
- * the receipt's card with its one question (Include in item costs? Yes/No)
- * and "Also on the receipt"; **+ Add something else**; Paid by; and **Add
- * to kitchen · ₹1,240**, with Undo. Pure parts in list-run.ts; the write in
+ * What did you buy? (cookpool-canvas CV-11, the Main board's "BOUGHT"),
+ * `/pantry/run?from=list`: the back and the title, **Scan the receipt** first
+ * (AI-8's read; hidden when AI isn't there) and, once read, "Read 6 items ·
+ * 3 from your list" with the receipt's one question (Include in item costs?);
+ * Add an item; then one card per line (its tile, name and where it came
+ * from, the ₹ price, − amount + and the bin); Goes to (one pantry for the
+ * run), Paid by, How to split (By who uses it, Equally now, Just me), and
+ * "Add 5 items · ₹412" at the bottom, with Undo. The rows ticked on the list
+ * start it (none from the +). Pure parts in list-run.ts; the write in
  * list-run-data.ts.
  */
 export function ListRun() {
@@ -53,8 +66,13 @@ export function ListRun() {
   const [removed, setRemoved] = React.useState<ReadonlySet<string>>(new Set());
   const [adjustIn, setAdjustIn] = React.useState(true);
   const [payer, setPayer] = React.useState<string | null>(null);
-  const [open, setOpen] = React.useState<{ key: string; what: "dest" | "unit" } | null>(null);
-  const [adding, setAdding] = React.useState(false);
+  const [unitsFor, setUnitsFor] = React.useState<string | null>(null);
+  const [goesTo, setGoesTo] = React.useState<string | null>(null);
+  const [split, setSplit] = React.useState<RunSplit>("use");
+  const [sheet, setSheet] = React.useState<"dest" | "payer" | null>(null);
+  // A line's own destination, over the run's Goes to (a run can still go to several pantries).
+  const [lineDest, setLineDest] = React.useState<Readonly<Record<string, RunDest>>>({});
+  const [destFor, setDestFor] = React.useState<string | null>(null);
   const [draft, setDraft] = React.useState("");
   const idemKey = React.useRef(crypto.randomUUID());
   // The rows are taken once from the first read, so saving (which clears the list) doesn't empty the screen.
@@ -68,18 +86,28 @@ export function ListRun() {
   const categories = useRunCategories(start ?? []);
   const rows = React.useMemo(() => (start ?? []).map((r) => ({ ...r, category: r.category ?? categories[nameKeyOf(r.name)] ?? null })), [start, categories]);
   const receipt = scan.read && scan.phase === "result" ? scan.read : null;
-  const view = runView({ rows, extras, receipt, edits, removed, adjustIn, pantries, meId, names, payer });
+  const goes = goesTo ?? (start ? defaultGoesTo(start, pantries) : PERSONAL_PANTRY);
+  const shown = runRows({ rows, extras, receipt, removed, pantries });
+  const all = shown.rows;
+  const matchedN = shown.matched.size;
+  // The run's Goes to and How to split set every line's destination; the line's own edits (amount, unit, price) stay.
+  const eqOffered = all.some((r) => r.origin.kind === "staple" && r.origin.home === goes);
+  const how: RunSplit = goes === PERSONAL_PANTRY ? "me" : split === "eq" && !eqOffered ? "use" : split;
+  const dests = runDests(all, goes, how);
+  const merged = Object.fromEntries(all.map((r) => [r.key, { ...dests[r.key], ...edits[r.key], ...(lineDest[r.key] ? { dest: lineDest[r.key] } : {}) }]));
+  const view = runView({ rows, extras, receipt, edits: merged, removed, adjustIn, pantries, meId, names, payer });
   const edit = (key: string, e: RowEdit) => setEdits((x) => ({ ...x, [key]: { ...x[key], ...e } }));
 
   const addExtra = () => {
     const name = draft.trim();
     setDraft("");
-    setAdding(false);
     if (name) setExtras((x) => [...x, extraRow(name.slice(0, 60), x.length)]);
   };
   const finish = () => {
     if (!view.plan) return;
-    void save(view.plan, { title: view.toast, idempotencyKey: idemKey.current });
+    const word = how === "me" ? " · on you" : how === "eq" ? " · split equally" : " · split as used";
+    const title = `${view.count} ${view.count === 1 ? "item" : "items"} in ${pantryLabel(pantries, goes)} · ${shortMoney(view.totalMinor, view.currency)}${word}`;
+    void save(view.plan, { title, idempotencyKey: idemKey.current });
     idemKey.current = crypto.randomUUID();
     close();
   };
@@ -100,327 +128,260 @@ export function ListRun() {
     );
   }
 
+  const listed = view.sections.flatMap((s) => s.rows);
+  const goesName = pantryLabel(pantries, goes);
+  const splits = splitChoices({ goesTo: goes, pantries, rows: all, totalMinor: view.totalMinor, currency: view.currency });
+  const total = shortMoney(view.totalMinor, view.currency);
+  const fromReceipt = new Set(all.filter((r) => r.origin.kind === "receipt").map((r) => r.key));
+  const ready = !!view.plan;
+
   return (
-    <div className="space-y-5 pb-4 min-[900px]:max-w-[640px]">
-      <header className="-ml-2 flex items-center gap-1.5">
-        <button type="button" onClick={close} aria-label="Back" className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-foreground", RING)}>
-          <ChevronLeft className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
+    <div data-cv="bought" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-3.5 pb-36 text-foreground">
+      <header className="flex items-center gap-3">
+        <button type="button" onClick={close} aria-label="Back" className="cv-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         </button>
-        <h1 className={cn(K_TITLE, "min-w-0 flex-1")}>
-          {/* TM-11: from the + it is "What did you buy?"; with ticked lines, the run. */}
-          {view.count > 0 ? (
-            <>
-              Shopping run <span className="font-normal text-muted-foreground">· {view.count}</span>
-            </>
-          ) : (
-            "What did you buy?"
-          )}
-        </h1>
+        <h1 className="text-[22px] font-extrabold">What did you buy?</h1>
       </header>
 
       {view.receipt ? (
-        <KCard className="overflow-hidden">
-          <div className="flex min-h-16 items-center gap-3 py-2 pl-3.5 pr-2">
-            <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cp-accent-tint text-cp-accent-text">
-              <ReceiptText className="h-5 w-5" strokeWidth={2} />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-base font-medium">{view.receipt.title}</span>
-              <span className="truncate text-[13px] font-normal text-muted-foreground">{view.receipt.fact}</span>
-            </span>
-            <button type="button" onClick={scan.open} className={cn("min-h-11 rounded-[14px] px-3 text-sm font-medium text-cp-accent-text", RING)}>
-              Retake
-            </button>
+        <div className="flex flex-col gap-2">
+          <div className="cv-num flex items-center gap-2 rounded-[18px] bg-[hsl(var(--cp-owed-tint))] px-3.5 py-3 text-[13px] font-extrabold text-[hsl(var(--cp-owed))]">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6" /></svg>
+            <span className="flex-1">Read {matchedN + fromReceipt.size} items · {matchedN} from your list</span>
+            <span>{total}</span>
+            <button type="button" onClick={scan.open} className="cv-press -my-2 min-h-11 px-1 text-[13px] font-extrabold">Retake</button>
           </div>
           {view.receipt.asks ? (
-            <div role="group" aria-labelledby="adj-q" className="flex flex-col gap-2 border-t border-cp-line py-2.5 pl-3.5 pr-2.5">
-              <span className="text-[13px] font-normal text-muted-foreground">{view.receipt.adjust}</span>
+            <div role="group" aria-labelledby="adj-q" className="flex flex-col gap-2 rounded-[18px] bg-card px-3.5 py-3">
+              <span className="text-[13px] font-semibold text-muted-foreground">{view.receipt.adjust}</span>
               <div className="flex items-center gap-2.5">
-                <span id="adj-q" className="min-w-0 flex-1 text-[15px] font-medium">
-                  Include in item costs?
-                </span>
-                <div className="flex gap-1 rounded-[14px] bg-cp-line p-[3px]">
-                  {([true, false] as const).map((yes) => (
-                    <button
-                      key={String(yes)}
-                      type="button"
-                      aria-pressed={adjustIn === yes}
-                      onClick={() => setAdjustIn(yes)}
-                      className={cn(
-                        "min-h-10 min-w-[52px] rounded-[11px] px-3.5 text-sm font-medium",
-                        adjustIn === yes ? "bg-card text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]" : "bg-transparent text-muted-foreground",
-                        RING,
-                      )}
-                    >
-                      {yes ? "Yes" : "No"}
-                    </button>
-                  ))}
+                <span id="adj-q" className="min-w-0 flex-1 text-[15px] font-extrabold">Include in item costs?</span>
+                <div className="w-[132px]">
+                  <CanvasSegmented label="Include in item costs?" value={adjustIn ? "yes" : "no"} options={[{ value: "yes", label: "Yes" }, { value: "no", label: "No" }]} onChange={(v) => setAdjustIn(v === "yes")} />
                 </div>
               </div>
             </div>
           ) : null}
-        </KCard>
+        </div>
       ) : scan.shows ? (
-        <button
-          type="button"
-          onClick={scan.open}
-          data-scan-card=""
-          className={cn("flex min-h-[96px] w-full items-center gap-3.5 rounded-[24px] bg-card px-4 py-3 text-left text-foreground shadow-cp-card", RING)}
-        >
-          {/* TM-12: the way in, first and biggest (the canvas's Scan the receipt card). */}
-          <span aria-hidden className="grid h-[60px] w-[60px] shrink-0 place-items-center rounded-[20px] bg-cp-accent-tint text-primary">
-            <Camera className="h-8 w-8" strokeWidth={2} />
+        <button type="button" onClick={scan.open} data-scan-card="" className="cv-press flex h-24 w-full items-center gap-3.5 rounded-[24px] bg-card px-4 text-left">
+          {/* The way in, first and biggest (the Main board's Scan the receipt). */}
+          <span aria-hidden="true" className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[20px] bg-[hsl(var(--cp-accent-tint))] text-primary">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2" /><path d="M8 9h8M8 12h8M8 15h5" /></svg>
           </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-[17px] font-bold">Scan the receipt</span>
-            <span className="text-[13px] font-semibold text-muted-foreground">Items, amounts and prices fill in</span>
-          </span>
-          <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.2} aria-hidden />
+          <span className="flex-1"><span className="block text-[17px] font-extrabold">Scan the receipt</span><span className="block text-[13px] font-semibold text-muted-foreground">Items, amounts and prices fill in</span></span>
         </button>
       ) : null}
 
+      <label className="flex h-[52px] items-center gap-2.5 rounded-[18px] bg-card px-4">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted-foreground"><path d="M12 5v14M5 12h14" /></svg>
+        <input
+          type="text"
+          autoComplete="off"
+          enterKeyHint="done"
+          maxLength={60}
+          value={draft}
+          placeholder="Add an item"
+          aria-label="Add an item"
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") addExtra();
+            if (e.key === "Escape") setDraft("");
+          }}
+          onBlur={addExtra}
+          className="min-w-0 flex-1 border-0 bg-transparent text-[16px] font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+        />
+      </label>
+
       {start === null ? (
-        <div className="space-y-3" aria-hidden>
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-[136px] w-full rounded-cp-card" />
+        <div className="space-y-2" aria-hidden>
+          <Skeleton className="h-[112px] w-full rounded-[20px]" />
+          <Skeleton className="h-[112px] w-full rounded-[20px]" />
         </div>
-      ) : view.count === 0 ? null : (
-        view.sections.map((s) => (
-          <RunSectionView
-            key={s.key}
-            section={s}
-            open={open}
-            onOpen={(key, what) => setOpen((o) => (o && o.key === key && o.what === what ? null : { key, what }))}
-            onEdit={(key, e) => {
-              edit(key, e);
-              if (e.dest || e.unit) setOpen(null);
-            }}
-            onRemove={(key) => setRemoved((x) => new Set([...x, key]))}
-          />
-        ))
-      )}
-
-      {adding ? (
-        <div className="flex min-h-16 items-center gap-2.5 rounded-cp-card bg-card py-2 pl-3.5 pr-2.5 shadow-cp-card">
-          <label htmlFor="run-add" className="sr-only">
-            Something else you got
-          </label>
-          <input
-            id="run-add"
-            type="text"
-            autoFocus
-            autoComplete="off"
-            enterKeyHint="done"
-            maxLength={60}
-            value={draft}
-            placeholder="What else did you get?"
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") addExtra();
-              if (e.key === "Escape") {
-                setAdding(false);
-                setDraft("");
-              }
-            }}
-            className="min-h-11 min-w-0 flex-1 rounded-xl border border-transparent bg-card px-3 shadow-cp-card text-base font-normal text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          />
-          <button type="button" aria-label="Add it" onClick={addExtra} className={cn("grid h-11 w-12 shrink-0 place-items-center rounded-xl bg-cp-accent-tint text-cp-accent-text", RING)}>
-            <ArrowRight className="h-5 w-5" strokeWidth={2.2} aria-hidden />
-          </button>
+      ) : listed.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          {listed.map((r) => (
+            <BoughtLine
+              key={r.key}
+              row={r}
+              tag={rowTag(r, fromReceipt.has(r.key))}
+              away={lineDest[r.key] ? r.chip : null}
+              onDest={() => setDestFor(r.key)}
+              unitsOpen={unitsFor === r.key}
+              onUnits={() => setUnitsFor((k) => (k === r.key ? null : r.key))}
+              onEdit={(e) => {
+                edit(r.key, e);
+                if (e.unit) setUnitsFor(null);
+              }}
+              onRemove={() => setRemoved((x) => new Set([...x, r.key]))}
+            />
+          ))}
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className={cn("flex min-h-[52px] w-full items-center justify-center gap-1.5 rounded-cp-card bg-card text-[15px] font-medium text-cp-accent-text shadow-cp-card", RING)}
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
-          Add something else
-        </button>
-      )}
+      ) : null}
 
-      {/* Paid by and the one main button, in thumb reach, at the screen's bottom (no tab bar here). */}
-      <div
-        data-toast-above=""
-        className="sticky bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem))] z-30 -mx-4 flex flex-col gap-2.5 bg-gradient-to-t from-background from-[78%] to-transparent px-4 pb-1 pt-7 min-[900px]:static min-[900px]:mx-0 min-[900px]:max-w-sm min-[900px]:bg-none min-[900px]:px-0 min-[900px]:pt-0"
-      >
-        {view.payers.length > 1 ? (
-          <div role="group" aria-labelledby="paid-h" className="flex items-center gap-2">
-            <span id="paid-h" className="flex-1 text-[15px] font-medium">
-              Paid by
-            </span>
-            {view.payers.map((id) => {
-              const on = id === view.payer;
+      <div className="rounded-[22px] bg-card px-3.5 py-1">
+        <CanvasPickRow label="Goes to" value={`${goesName} pantry`} status={goesToHow(goes, how)} onClick={() => setSheet("dest")} />
+        <CanvasPickRow
+          label="Paid by"
+          value={view.payer ? memberLabel(view.payer, meId, names) : "You"}
+          onClick={view.payers.length > 1 ? () => setSheet("payer") : undefined}
+        />
+        <div className="flex flex-col gap-1.5 pb-3 pt-2 shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
+          <span className="pt-1.5 text-[12px] font-extrabold uppercase text-muted-foreground">How to split</span>
+          <div role="radiogroup" aria-label="How to split" className="flex flex-col gap-1.5">
+            {splits.map((m) => {
+              const on = m.value === how;
               return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={on}
-                  aria-label={`Paid by ${memberLabelInline(id, meId, names)}`}
-                  onClick={() => setPayer(id)}
-                  className={cn(
-                    "grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 text-[15px] font-medium",
-                    on ? "border-primary bg-primary text-primary-foreground" : "border-transparent bg-card text-foreground shadow-cp-card",
-                    RING,
-                  )}
-                >
-                  {id === meId ? "Y" : memberInitials(id, meId, names)}
+                <button key={m.value} type="button" role="radio" aria-checked={on} onClick={() => setSplit(m.value)} className={`cv-press flex items-center gap-3 rounded-[16px] px-3 py-2.5 text-left transition-colors duration-300 ${on ? "bg-background" : "bg-card"}`}>
+                  <span className="flex-1"><span className="block text-[15px] font-extrabold">{m.label}</span><span className="cv-num block text-[12px] font-semibold text-muted-foreground">{m.caption}</span></span>
+                  <span aria-hidden="true" className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${on ? "shadow-[inset_0_0_0_2px_hsl(var(--primary))]" : "shadow-[inset_0_0_0_2px_hsl(var(--cp-line))]"}`}>
+                    <span className={`h-[11px] w-[11px] rounded-full bg-primary transition-transform duration-300 ease-[cubic-bezier(.3,1.4,.5,1)] ${on ? "scale-100" : "scale-0"}`} />
+                  </span>
                 </button>
               );
             })}
           </div>
-        ) : null}
-        {view.problem ? <p className="text-center text-[13px] font-normal text-muted-foreground">{view.problem}</p> : null}
-        <Button
+        </div>
+      </div>
+
+      {/* The one button at the bottom, as the board's (no tab bar here). */}
+      <div data-toast-above="" className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[480px] flex-col gap-2 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
+        {view.problem ? <p className="text-center text-[13px] font-semibold text-muted-foreground">{view.problem}</p> : null}
+        <button
           type="button"
           onClick={finish}
-          disabled={!view.plan}
-          className={cn(MAIN_BUTTON, !view.plan && "bg-muted text-muted-foreground disabled:opacity-100", "shadow-cp-nav min-[900px]:shadow-none")}
+          aria-disabled={!ready}
+          className={`cv-press cv-num h-[58px] w-full rounded-[20px] text-[17px] font-extrabold text-primary-foreground transition-colors duration-300 ${ready ? "bg-primary" : "bg-muted-foreground/40"}`}
         >
-          <MainButtonLabel title={view.mainLabel} />
-        </Button>
+          {boughtSaveLabel(view.count, total)}
+        </button>
       </div>
+
+      <CanvasPanel open={sheet === "dest"} onClose={() => setSheet(null)} title="Goes to">
+        <CanvasChoiceRows
+          label="Goes to"
+          value={goes}
+          options={pantries.map((p) => {
+            const key = stapleKey(p.owner);
+            return { value: key, label: pantryName(p.owner), caption: goesToHow(key, "use"), leading: <CanvasFoodTile name={p.owner.kind === "personal" ? "pot" : groupIconFor(p.owner.name)} size={42} /> };
+          })}
+          onChange={(k) => {
+            setGoesTo(k);
+            if (k === PERSONAL_PANTRY) setSplit("me");
+            else if (split === "me") setSplit("use");
+            setSheet(null);
+          }}
+        />
+      </CanvasPanel>
+      <CanvasPanel open={destFor !== null} onClose={() => setDestFor(null)} title="This one goes to">
+        {(() => {
+          const row = listed.find((x) => x.key === destFor);
+          if (!row) return null;
+          const cur = row.choices.find((c) => c.on)?.id ?? null;
+          return (
+            <CanvasChoiceRows
+              label={`Where ${row.name} goes`}
+              value={cur}
+              options={row.choices.map((c) => ({ value: c.id, label: c.label }))}
+              onChange={(id) => {
+                const c = row.choices.find((x) => x.id === id);
+                if (c) setLineDest((x) => ({ ...x, [row.key]: c.dest }));
+                setDestFor(null);
+              }}
+            />
+          );
+        })()}
+        {destFor && lineDest[destFor] ? (
+          <button type="button" onClick={() => { setLineDest((x) => { const n = { ...x }; delete n[destFor]; return n; }); setDestFor(null); }} className="cv-press mt-3 h-11 w-full text-[14px] font-extrabold text-primary">
+            Same as the run ({pantryLabel(pantries, goes)})
+          </button>
+        ) : null}
+      </CanvasPanel>
+      <CanvasPanel open={sheet === "payer"} onClose={() => setSheet(null)} title="Who paid?">
+        <CanvasChoiceRows
+          label="Who paid?"
+          value={view.payer}
+          options={view.payers.map((id) => ({ value: id, label: memberLabel(id, meId, names), caption: id === meId ? "You paid" : undefined, leading: <CanvasFace name={memberLabel(id, meId, names)} size={42} me={id === meId} /> }))}
+          onChange={(id) => {
+            setPayer(id);
+            setSheet(null);
+          }}
+        />
+      </CanvasPanel>
     </div>
   );
 }
 
-function RunSectionView({
-  section,
-  open,
-  onOpen,
-  onEdit,
-  onRemove,
-}: {
-  section: RunSection;
-  open: { key: string; what: "dest" | "unit" } | null;
-  onOpen: (key: string, what: "dest" | "unit") => void;
-  onEdit: (key: string, e: RowEdit) => void;
-  onRemove: (key: string) => void;
-}) {
-  return (
-    <section aria-label={`${section.title} ${section.sub}`.trim()} className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className={K_SECTION}>
-          {section.title} {section.sub ? <span className="font-normal text-muted-foreground">{section.sub}</span> : null}
-        </h2>
-        <span className="text-[13px] font-normal text-muted-foreground">{section.total}</span>
-      </div>
-      <div className={K_ROWS}>
-        {section.rows.map((r) => (
-          <RunRowLine key={r.key} row={r} open={open?.key === r.key ? open.what : null} onOpen={(what) => onOpen(r.key, what)} onEdit={(e) => onEdit(r.key, e)} onRemove={() => onRemove(r.key)} />
-        ))}
-      </div>
-    </section>
-  );
+function pantryLabel(pantries: readonly StaplePantry[], key: string): string {
+  const p = pantries.find((x) => stapleKey(x.owner) === key);
+  return p ? pantryName(p.owner) : "Mine";
 }
 
-// TM-11: calm filled fields, no borders (an invalid amount still shows its ring).
-const BOX = "flex min-h-11 items-center rounded-xl border border-transparent bg-muted focus-within:ring-2 focus-within:ring-ring";
-
-function RunRowLine({
+/** One bought line, the board's: its tile, name and tag, the ₹ price; under it − amount + and the bin. */
+function BoughtLine({
   row,
-  open,
-  onOpen,
+  tag,
+  away,
+  onDest,
+  unitsOpen,
+  onUnits,
   onEdit,
   onRemove,
 }: {
   row: RunRowView;
-  open: "dest" | "unit" | null;
-  onOpen: (what: "dest" | "unit") => void;
+  tag: { text: string; listed: boolean };
+  /** Where this line goes when it is not the run's Goes to. */
+  away: string | null;
+  onDest: () => void;
+  unitsOpen: boolean;
+  onUnits: () => void;
   onEdit: (e: RowEdit) => void;
   onRemove: () => void;
 }) {
-  const chipsId = React.useId();
-  const units = open === "unit" && row.units.length > 1;
+  const qtyText = `${row.qty.trim() || row.qtyGhost} ${row.unit}`;
   return (
-    <div>
-      <div className={cn("grid min-h-[66px] items-center gap-1.5 py-2 pl-3.5", row.removable ? "grid-cols-[minmax(0,1fr)_88px_76px_40px] pr-1" : "grid-cols-[minmax(0,1fr)_88px_76px] pr-3")}>
-        <button
-          type="button"
-          aria-expanded={open === "dest"}
-          aria-controls={open === "dest" ? chipsId : undefined}
-          aria-label={`${row.name}${row.matched ? ", on the receipt" : ""}, goes to ${row.choices.find((c) => c.on)?.label ?? row.chip}, change`}
-          onClick={() => onOpen("dest")}
-          className={cn("flex min-h-12 min-w-0 flex-col items-start justify-center gap-[3px] rounded-lg text-left text-foreground", RING)}
-        >
-          <span className="flex min-w-0 max-w-full items-center gap-[5px]">
-            <FoodIcon name={foodIconFor(row.name)} size={22} />
-            <span className="truncate text-base font-medium">{row.name}</span>
-            {row.matched ? <Check className="h-4 w-4 shrink-0 text-cp-accent-text" strokeWidth={2.8} aria-hidden /> : null}
-          </span>
-          <span className="flex max-w-full items-center gap-1.5 whitespace-nowrap">
-            <span className="flex shrink-0 items-center gap-px rounded-full bg-cp-line py-px pl-2 pr-1 text-xs font-medium text-foreground">
-              {row.chip}
-              <ChevronDown className="h-3 w-3" strokeWidth={2.4} aria-hidden />
-            </span>
-            {row.note ? <span className="truncate text-xs font-normal text-muted-foreground">{row.note}</span> : null}
-          </span>
-        </button>
-        <div className={cn(BOX, "gap-0.5 pl-2 pr-0.5", row.qtyInvalid ? "border-cp-expired" : "")}>
-          <input
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            aria-label={`Amount of ${row.name}, ${row.unit}`}
-            aria-invalid={row.qtyInvalid || undefined}
-            value={row.qty}
-            placeholder={row.qtyGhost}
-            onChange={(e) => onEdit({ qty: cleanTyped(e.target.value) })}
-            className="w-full min-w-0 bg-transparent text-right text-base font-medium tabular-nums text-foreground outline-none placeholder:font-medium placeholder:text-muted-foreground"
-          />
-          <button
-            type="button"
-            aria-expanded={units}
-            aria-label={`Unit: ${row.unit}, change`}
-            disabled={row.units.length < 2}
-            onClick={() => onOpen("unit")}
-            className={cn("flex min-h-8 shrink-0 items-center gap-px rounded-md pl-[3px] pr-0.5 text-[13px] font-normal text-muted-foreground disabled:cursor-default", RING)}
-          >
-            {row.unit}
-            {row.units.length > 1 ? <ChevronDown className="h-[11px] w-[11px]" strokeWidth={2.4} aria-hidden /> : null}
+    <div className="cv-rise flex flex-col gap-2.5 rounded-[20px] bg-card px-3 py-2.5">
+      <div className="flex items-center gap-3">
+        <CanvasFoodTile name={foodIconFor(row.name)} size={44} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-extrabold">{row.name}</span>
+          <button type="button" onClick={onDest} aria-label={`${tag.text}, where ${row.name} goes: change`} className={`block max-w-full truncate text-left text-[12px] font-bold ${tag.listed ? "text-[hsl(var(--cp-owed))]" : "text-muted-foreground"}`}>
+            {tag.text}
+            {row.note ? ` · ${row.note}` : ""}
+            {away ? <span className="text-primary">{` → ${away}`}</span> : null}
           </button>
-        </div>
-        <div className={cn(BOX, "gap-0.5 px-2", row.matched ? "bg-cp-accent-tint" : "")}>
-          <span aria-hidden className="text-[15px] font-normal text-muted-foreground">
-            ₹
-          </span>
+        </span>
+        <label className="flex h-10 w-[92px] shrink-0 items-center gap-0.5 rounded-[13px] bg-background px-2.5">
+          <span aria-hidden="true" className="text-[14px] font-extrabold text-muted-foreground">₹</span>
           <input
             type="text"
             inputMode="decimal"
             autoComplete="off"
-            aria-label={`Price of ${row.name}, rupees${!row.matched && row.priceGhost !== "0" ? `, last time ${row.priceGhost}` : ""}`}
+            aria-label={`Price of ${row.name}${!row.matched && row.priceGhost !== "0" ? `, last time ${row.priceGhost}` : ""}`}
             value={row.price}
             placeholder={row.priceGhost}
             onChange={(e) => onEdit({ price: e.target.value.replace(/[^0-9.]/g, "").slice(0, 10) })}
-            className="w-full min-w-0 bg-transparent text-right text-base font-medium tabular-nums text-foreground outline-none placeholder:font-medium placeholder:text-muted-foreground"
+            className="cv-num w-full min-w-0 border-0 bg-transparent text-right text-[16px] font-extrabold text-foreground outline-none placeholder:text-muted-foreground"
           />
-        </div>
-        {row.removable ? (
-          <button type="button" aria-label={`Remove ${row.name}`} onClick={onRemove} className={cn("grid h-11 w-10 place-items-center rounded-xl text-muted-foreground", RING)}>
-            <X className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
-          </button>
-        ) : null}
+        </label>
       </div>
-      {open === "dest" || units ? (
-        <div id={chipsId} role="group" aria-label={units ? `Unit for ${row.name}` : `Where ${row.name} goes`} className="flex flex-wrap gap-1.5 px-3.5 pb-3">
-          {(units
-            ? row.units.map((u) => ({ id: u, label: u, on: u === row.unit, pick: () => onEdit({ unit: u, qty: "" }) }))
-            : row.choices.map((c) => ({ id: c.id, label: c.label, on: c.on, pick: () => onEdit({ dest: c.dest }) }))
-          ).map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={c.on}
-              onClick={c.pick}
-              className={cn(
-                "min-h-11 rounded-full px-3.5 text-sm font-medium",
-                c.on ? "bg-primary text-primary-foreground" : "bg-cp-accent-tint text-cp-accent-text hover:bg-cp-accent-tint/80",
-                RING,
-              )}
-            >
-              {c.label}
-            </button>
-          ))}
+      <div className="flex items-center gap-2 pl-14">
+        <span role="group" aria-label={`Amount of ${row.name}`} className={`flex h-[38px] items-center rounded-[13px] bg-background ${row.qtyInvalid ? "shadow-[inset_0_0_0_2px_hsl(var(--cp-owe))]" : ""}`}>
+          <button type="button" aria-label="Less" onClick={() => onEdit({ qty: steppedQty(row.qtyMilli, row.unit, -1) })} className="cv-press h-[38px] w-9 text-[18px] font-extrabold">−</button>
+          <button type="button" aria-expanded={unitsOpen} aria-label={`${qtyText}, change the unit`} disabled={row.units.length < 2} onClick={onUnits} className="cv-num min-w-16 text-center text-[14px] font-extrabold">
+            {qtyText}
+          </button>
+          <button type="button" aria-label="More" onClick={() => onEdit({ qty: steppedQty(row.qtyMilli, row.unit, 1) })} className="cv-press h-[38px] w-9 text-[18px] font-extrabold">+</button>
+        </span>
+        <span className="flex-1" />
+        <button type="button" aria-label={`Remove ${row.name}`} onClick={onRemove} className="cv-press flex h-[38px] w-[38px] items-center justify-center rounded-[13px] text-muted-foreground">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" /></svg>
+        </button>
+      </div>
+      {unitsOpen ? (
+        <div className="pl-14">
+          <CanvasUnitSwitch units={row.units} value={row.unit} onChange={(u) => onEdit({ unit: u as ListUnit, qty: "" })} />
         </div>
       ) : null}
     </div>
