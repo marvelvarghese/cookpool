@@ -89,3 +89,16 @@ describe("performance", () => {
     expect(tail).not.toContain('el.addEventListener("touchmove"');
   });
 });
+
+describe("a layer's buttons stay put (a person's Remind / Settle up, Record a payment's save)", () => {
+  it("pin with sticky at the foot of the layer's own column, never fixed inside the growing layer", () => {
+    expect(read("components/canvas/kit.tsx")).toContain('<div className="cv-in flex min-h-full flex-col">{children}</div>');
+    const views = read("components/kitchen/canvas-money-views.tsx");
+    for (const fn of ["DetailButtons", "PaySave"]) {
+      const body = views.slice(views.indexOf(`export function ${fn}(`));
+      const own = body.slice(0, body.indexOf("\n}\n"));
+      expect(own).toContain("sticky bottom-0");
+      expect(own).not.toMatch(/className="fixed/);
+    }
+  });
+});

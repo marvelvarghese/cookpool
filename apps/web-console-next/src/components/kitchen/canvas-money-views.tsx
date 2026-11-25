@@ -115,9 +115,11 @@ export function DetailLine({ name, when, amount, icon, face, ink }: { name: stri
 /** The page's two buttons: the quiet one (Remind, Later, Manage) and Settle up. */
 export function DetailButtons({ second, onSecond, onSettle, secondDisabled = false }: { second: string; onSecond: () => void; onSettle: () => void; secondDisabled?: boolean }) {
   return (
-    <div className="fixed inset-x-5 bottom-[calc(24px+env(safe-area-inset-bottom))] mx-auto grid max-w-[440px] grid-cols-2 gap-2.5">
+    <div className="sticky bottom-0 z-[1] mt-auto bg-[hsl(var(--cp-card))] px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
+      <div className="mx-auto grid max-w-[440px] grid-cols-2 gap-2.5">
       <button type="button" onClick={onSecond} disabled={secondDisabled} className="cv-press h-14 rounded-[18px] bg-background text-[16px] font-extrabold disabled:opacity-50">{second}</button>
       <button type="button" onClick={onSettle} className="cv-press h-14 rounded-[18px] bg-primary text-[16px] font-extrabold text-primary-foreground">Settle up</button>
+      </div>
     </div>
   );
 }
@@ -244,7 +246,7 @@ export function PayForm(p: PayFormProps) {
 /** The held button at the bottom of Record a payment: 58 tall, radius 20, grey until it can save. */
 export function PaySave({ label, ready, busy, onSave }: { label: string; ready: boolean; busy: boolean; onSave: () => void }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 mx-auto max-w-[480px] bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
+    <div className="sticky bottom-0 z-[1] mt-auto w-full bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
       <button type="button" onClick={onSave} disabled={!ready || busy} aria-busy={busy} className={cx("cv-press cv-num h-[58px] w-full rounded-[20px] text-[17px] font-extrabold text-primary-foreground", ready ? "bg-primary" : "bg-[hsl(var(--input))]")}>{label}</button>
     </div>
   );
