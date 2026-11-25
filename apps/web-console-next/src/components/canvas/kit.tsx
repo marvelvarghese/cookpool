@@ -439,7 +439,8 @@ export function CanvasMorph({ open, from, label, onClose, children }: { open: bo
   return (
     <CanvasPortal>
     <div role="dialog" aria-modal="true" aria-label={label} aria-hidden={!open} data-cv="morph" data-open={open} className="cv-morph overflow-y-auto" style={{ transformOrigin: morphOrigin(from) }}>
-      <div className="cv-in">{children}</div>
+      {/* A column at least the layer's height: a footer pins with `sticky bottom-0 mt-auto` (never `fixed`, which the grow transform would carry). */}
+      <div className="cv-in flex min-h-full flex-col">{children}</div>
     </div>
     </CanvasPortal>
   );
