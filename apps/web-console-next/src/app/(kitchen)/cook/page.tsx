@@ -89,6 +89,8 @@ import {
 import { useRecipes } from "@/components/kitchen/from-before-data";
 import { SuggestionList, useTypeahead } from "@/components/kitchen/from-before-ui";
 import { newFrame } from "@/lib/features";
+import { cookSessions } from "@/lib/cook-session-store";
+import { SESSION_PATH, addItemLine, blankSession, isEmptySession } from "@/components/kitchen/cook-session";
 import { cookPageShows } from "@/components/kitchen/cook-hub";
 import { CookHub } from "@/components/kitchen/cook-hub-ui";
 import { useKitchenRouter } from "@/components/kitchen/transition-ui";
@@ -120,15 +122,36 @@ const NO_GROUPS: readonly MyGroupBalance[] = [];
  *
  * In the new frame (cookpool-recipes RC-5, everywhere but prod) `/cook` is
  * the Cook hub instead — Start cooking, Cook now, My recipes (`CookHub`) —
- * except for Cook with it (`?item=`), which still starts this dish maker
- * with the item in it (`cookPageShows`).
+ * and Cook with it (`?item=`) puts the item in the cooking session, the
+ * canvas's dish page (cookpool-canvas CV-7, `cookPageShows`).
  */
 export default function CookPage() {
   const searchParams = useSearchParams();
   const item = searchParams?.get("item") ?? null;
-  if (cookPageShows(newFrame(), item) === "hub") return <CookHub />;
+  const shows = cookPageShows(newFrame(), item);
+  if (shows === "hub") return <CookHub />;
   const linked = parseItemRef(item);
+  if (shows === "session") return <CookWithItem linked={linked} />;
   return <CookScreen key={linked ? itemRefParam(linked) : "new"} linked={linked} />;
+}
+
+/** Cook with it in the new frame (CV-7): the item goes into the session (one already open, else a new one), then the dish page. */
+function CookWithItem({ linked }: { linked: ItemRef | null }) {
+  const router = useKitchenRouter();
+  const profile = useProfile();
+  const meId = profile.data?.id ?? null;
+  const item = useKitchenItem(linked);
+  const done = React.useRef(false);
+  React.useEffect(() => {
+    if (done.current || !meId || (linked && !item.data && !item.error)) return;
+    done.current = true;
+    if (item.data) {
+      const open = cookSessions.read(meId);
+      cookSessions.write(meId, addItemLine(open && !isEmptySession(open) ? open : blankSession(new Date()), item.data));
+    }
+    router.replace(SESSION_PATH);
+  }, [meId, linked, item.data, item.error, router]);
+  return <Skeleton className="h-8 w-48" aria-hidden />;
 }
 
 function CookScreen({ linked }: { linked: ItemRef | null }) {

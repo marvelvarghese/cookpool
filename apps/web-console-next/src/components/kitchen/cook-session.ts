@@ -38,6 +38,7 @@ import {
   type RecipeLineInput,
   type RecipeMatchResponse,
   type SaveDishAsRecipeRequest,
+  type ServingWord,
   type SetDishSharesRequest,
   type UpdateRecipeRequest,
   type AskState,
@@ -202,6 +203,24 @@ export interface CookSession {
    * and any draft written before it.
    */
   guide?: CookGuide;
+  /**
+   * The canvas's dish page (cookpool-canvas CV-7): how it is served, how
+   * many it makes, how it splits, who ate and the save switch, as the cook
+   * set them; absent until one is set (`canvas-cook.ts` gives the defaults).
+   */
+  dish?: SessionDish;
+}
+
+/** The dish page's own choices (CV-7), kept with the draft. */
+export interface SessionDish {
+  servingWord: ServingWord;
+  /** How many it makes, in steps of the serving (½ a portion, 1 piece, 50 g). */
+  portionsHalf: number;
+  /** Split now (you set who ate how much) or let them claim. */
+  mode: "now" | "claim";
+  /** Who ate, in steps; split now only. */
+  halves: Record<string, number>;
+  save: boolean;
 }
 
 /** A factor as the URL gives it (`?f=450`): a whole number of thousandths in range, else 1 (×1). */
@@ -1303,6 +1322,10 @@ export interface FinishChoices {
    * portion, as before.
    */
   portionsHalf?: number;
+  /** How it is served (TM-10, the dish page's Served by); "portion" when absent. */
+  servingWord?: ServingWord;
+  /** Shared, and people claim their portion: no shares are set (the dish page's Let them claim). */
+  letClaim?: boolean;
 }
 
 export type RecipeWrite =
@@ -1407,11 +1430,14 @@ export function finishPlan(
     return { ok: false, problem: { message: odd, lineKey: item ? (lineOfItem[item.key] ?? null) : null, field: "currency" } };
   }
 
-  const portionsHalf = shared
-    ? Math.max(1, eatenHalf(choices.halves))
-    : choices.portionsHalf !== undefined
-      ? Math.max(1, Math.min(MAX_EATEN_HALF, Math.round(choices.portionsHalf)))
-      : 2;
+  // Shared: Who ate's total, or what it makes when given (the dish page's Makes), never less than is given out.
+  const given = shared && !choices.letClaim ? eatenHalf(choices.halves) : 0;
+  const portionsHalf =
+    choices.portionsHalf !== undefined
+      ? Math.max(1, given, Math.min(MAX_EATEN_HALF, Math.round(choices.portionsHalf)))
+      : shared
+        ? Math.max(1, eatenHalf(choices.halves))
+        : 2;
   // Guided mode's step log (GC-5): each cook step's start and tick, with the recipe.
   const stepLog = s.recipeId ? guideStepLog(s.guide) : [];
   const request: CookDishRequest = {
@@ -1419,12 +1445,13 @@ export function finishPlan(
     orgId: shared ? choices.postTo : null,
     portionsHalf,
     splitMode: shared ? "claims" : "assign",
+    ...(choices.servingWord && choices.servingWord !== "portion" ? { servingWord: choices.servingWord } : {}),
     ...(ingredients.length > 0 ? { ingredients } : {}),
     ...(newItems.length > 0 ? { newItems } : {}),
     ...(s.recipeId ? { recipeId: s.recipeId, recipeFactorMilli: s.factorMilli } : {}),
     ...(stepLog.length > 0 ? { stepLog } : {}),
   };
-  const eaters = shared && choices.roster ? eaterShares(choices.halves, choices.roster, choices.meId) : [];
+  const eaters = shared && !choices.letClaim && choices.roster ? eaterShares(choices.halves, choices.roster, choices.meId) : [];
   const shares: SetDishSharesRequest | null =
     eaters.length > 0 ? { shares: eaters.map((e) => ({ subjectId: e.subjectId, portionsHalf: e.portionsHalf! })) } : null;
 

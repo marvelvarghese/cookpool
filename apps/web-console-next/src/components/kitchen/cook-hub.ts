@@ -34,11 +34,14 @@ import {
 
 /**
  * What `/cook` shows (design §8): the Cook hub in the new frame; today's
- * dish maker in prod — and in the new frame too for Cook with it
- * (`/cook?item=…`, from an item's page), which starts a dish from that item.
+ * dish maker in prod. Cook with it (`/cook?item=…`, from an item's page)
+ * starts a dish from that item: in prod the dish maker, in the new frame
+ * the item goes into the cooking session, the dish page (cookpool-canvas
+ * CV-7).
  */
-export function cookPageShows(isNewFrame: boolean, itemParam: string | null | undefined): "hub" | "dish-maker" {
-  return isNewFrame && !itemParam ? "hub" : "dish-maker";
+export function cookPageShows(isNewFrame: boolean, itemParam: string | null | undefined): "hub" | "dish-maker" | "session" {
+  if (!isNewFrame) return "dish-maker";
+  return itemParam ? "session" : "hub";
 }
 
 // ── A recipe's tile ───────────────────────────────────────────────

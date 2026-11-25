@@ -22,17 +22,13 @@ import { lineQuantity, recipeUnitOf } from "@saas/contracts/kitchen";
 import { amountUnits, amountView, type PickItem } from "./amount-picker";
 import { AMOUNT_STEPS } from "./item-use";
 import { memberLabelInline, type MemberNames } from "./members";
-import { shortMoney } from "./from-before";
 import { tickAmount, tickStartAt, TICK_EMPTY, type TickAmount, type TickMeta, type TickState } from "./tick-row";
 import {
   amountText,
   lineShort,
   lineTakes,
   pluralWord,
-  progress,
-  sessionCurrency,
   setLineAmount,
-  soFarMinor,
   type CookSession,
   type SessionLine,
 } from "./cook-session";
@@ -191,20 +187,6 @@ export function cookLineMeta(line: SessionLine, meId: string | null, names?: Mem
 /** A line's amount in words, where there is no box: "To taste", "90 g". */
 export function cookLineFixed(line: SessionLine): string {
   return line.qtyMilli !== null && line.unit !== null ? amountText(line.qtyMilli, line.unit) : "To taste";
-}
-
-/** The progress bar's width: the share of the lines that can go in that are in, 0–100. */
-export function cookTickPercent(s: CookSession): number {
-  const p = progress(s);
-  return p.of > 0 ? Math.round((p.ticked / p.of) * 100) : 0;
-}
-
-/** Under Finish: "₹223 so far · 3 in", or "₹0 · nothing taken from the kitchen" while nothing is in. Only ticked lines count. */
-export function cookFinishText(s: CookSession): string {
-  const currency = sessionCurrency(s);
-  const n = progress(s).ticked;
-  if (n === 0) return `${shortMoney(0, currency)} · nothing taken from the kitchen`;
-  return `${shortMoney(soFarMinor(s), currency)} so far · ${n} in`;
 }
 
 /** The tick's name: "Tick Onions, 2 onions"; once in, "Onions went in, 2 onions, untick". */
