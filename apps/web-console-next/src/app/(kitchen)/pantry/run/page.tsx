@@ -1,5 +1,6 @@
 "use client";
 
+import { DeskPage } from "@/components/kitchen/desk-page";
 import * as React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNewFrameOnly } from "@/components/kitchen/frame-ui";
@@ -21,5 +22,5 @@ export default function ShoppingRunPage() {
   const [list, setList] = React.useState<boolean | null>(null);
   React.useEffect(() => setList(fromList(window.location.search)), []);
   if (!shows || list === null) return <Skeleton className="h-8 w-32" aria-hidden />;
-  return list ? <ListRun /> : <ShoppingRun />;
+  return <DeskPage>{list ? <ListRun /> : <ShoppingRun />}</DeskPage>;
 }

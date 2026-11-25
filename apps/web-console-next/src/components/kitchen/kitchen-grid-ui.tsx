@@ -36,7 +36,7 @@ export interface GridTile {
 
 export function KitchenGrid({ tiles, onPick }: { tiles: readonly GridTile[]; onPick: (row: PantryRow, el?: Element) => void }) {
   return (
-    <ul className="cv-rise grid grid-cols-3 gap-x-2.5 gap-y-3.5" aria-label="Items">
+    <ul className="cv-rise grid grid-cols-3 gap-x-2.5 gap-y-3.5 min-[1024px]:grid-cols-5 min-[1440px]:grid-cols-6" aria-label="Items">
       {tiles.map((t) => (
         <li key={t.row.id} data-row-id={t.row.id} className="min-w-0">
           <TileBody tile={t} onPick={onPick} />

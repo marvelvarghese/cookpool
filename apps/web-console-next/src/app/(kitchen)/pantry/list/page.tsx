@@ -1,5 +1,6 @@
 "use client";
 
+import { DeskPage } from "@/components/kitchen/desk-page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNewFrameOnly } from "@/components/kitchen/frame-ui";
 import { ShoppingListPage } from "@/components/kitchen/shopping-list-ui";
@@ -12,5 +13,9 @@ import { ShoppingListPage } from "@/components/kitchen/shopping-list-ui";
 export default function ShoppingListRoute() {
   const shows = useNewFrameOnly("/pantry/list");
   if (!shows) return <Skeleton className="h-8 w-32" aria-hidden />;
-  return <ShoppingListPage />;
+  return (
+    <DeskPage>
+      <ShoppingListPage />
+    </DeskPage>
+  );
 }

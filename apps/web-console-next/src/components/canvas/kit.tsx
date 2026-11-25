@@ -796,3 +796,6 @@ export function CanvasRailItem({ href, label, icon, active }: { href: string; la
     </Link>
   );
 }
+
+/** A single page at desktop (cookpool-desktop design §5–6): from 1024px capped at 720px and centred; nothing below. */
+export const CV_DESK_PAGE = "min-[1024px]:mx-auto min-[1024px]:w-full min-[1024px]:max-w-[720px]";

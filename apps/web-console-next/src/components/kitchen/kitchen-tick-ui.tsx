@@ -4,6 +4,9 @@ import { measureInputs, measuresOf } from "./measures";
 import { useSetMeasures } from "./measures-data";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
+import { useMinWidth } from "./use-min-width";
+import { RAIL_DOCK_ID } from "./rail-dock";
 import { Lock } from "lucide-react";
 import { FoodIcon } from "./food-icon-ui";
 import type { KitchenUsual, ReachableItem } from "@saas/contracts/kitchen";
@@ -253,7 +256,30 @@ export function useLogPicks(ticks: KitchenTicks, ctx: { meId: string | null; nam
  */
 export function KitchenLogBar({ lines, onLog, onShow, onCook, aboveSessionBar = false }: { lines: readonly PickLine[]; onLog: () => void; onShow: () => void; onCook: () => void; aboveSessionBar?: boolean }) {
   const bar = logBar(lines);
+  const desk = useMinWidth(1024);
+  const [dock, setDock] = React.useState<HTMLElement | null>(null);
+  React.useEffect(() => setDock(desk ? document.getElementById(RAIL_DOCK_ID) : null), [desk]);
   if (!bar) return null;
+  // From 1024px the tray docks at the rail's foot (cookpool-desktop DK-6): the
+  // same pieces, the count on its own line and Log and Cook beneath it.
+  if (desk && dock) {
+    return createPortal(
+      <div data-pick-tray="" data-docked="" className="flex flex-wrap items-center gap-2 rounded-[22px] bg-[hsl(var(--cp-tray))] p-2 text-[hsl(var(--cp-on-tray))] shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
+        <button type="button" onClick={onShow} aria-label="Show selected" title={bar.sub} className="cv-press cv-num flex h-12 min-w-0 basis-full items-center gap-2.5 rounded-2xl px-2.5 text-left">
+          <span key={lines.length} className="cv-bump flex h-8 min-w-8 items-center justify-center rounded-full bg-[hsl(var(--cp-on-tray)/0.16)] px-2 text-[15px] font-extrabold tabular-nums">{lines.length}</span>
+          <span className="truncate text-[15px] font-bold">picked</span>
+        </button>
+        <button type="button" onClick={onLog} aria-label={bar.label} className="cv-press h-12 flex-1 rounded-2xl bg-[hsl(var(--cp-on-tray)/0.12)] px-4 text-[15px] font-extrabold">
+          Log
+        </button>
+        <button type="button" onClick={onCook} className="cv-press flex h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[hsl(var(--cp-on-tray))] px-4 text-[15px] font-extrabold text-[hsl(var(--cp-tray))]">
+          <FoodIcon name="pot" size={20} />
+          Cook
+        </button>
+      </div>,
+      dock,
+    );
+  }
   return (
     <div
       data-toast-above=""

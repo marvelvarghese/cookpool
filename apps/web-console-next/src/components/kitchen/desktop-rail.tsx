@@ -13,6 +13,7 @@ import { SessionBar } from "./session-bar";
 import { useProfile } from "./data";
 import { useMyBalances } from "./people-data";
 import { shownName } from "./you";
+import { RAIL_DOCK_ID } from "./rail-dock";
 
 /** The desktop breakpoint (cookpool-desktop design §1): the rail replaces the floating tab bar from here. */
 export const DESKTOP_MIN = 1024;
@@ -140,6 +141,7 @@ export function DesktopRail({ onPickBill }: { onPickBill: (action: AddAction) =>
       </div>
 
       <div className="mt-auto flex flex-col gap-2">
+        <div id={RAIL_DOCK_ID} data-rail-dock="" />
         <SessionBar rail />
         {owner ? (
           <Link

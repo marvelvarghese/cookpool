@@ -5,7 +5,7 @@
 | DK0 — the spec | 🟡 in review | DK-1 |
 | DK1 — the desktop frame | 🟡 in progress | DK-2 (#270), DK-3 (dialogs, #269) |
 | DK2 — two panes | 🟡 in progress | DK-4 (CanvasSplit, Money) |
-| DK3 — Home and Kitchen | 🟡 in progress | DK-5 (Home) |
+| DK3 — Home and Kitchen | 🟡 in progress | DK-5 (Home), DK-6 (Kitchen, #276) |
 | DK4 — cooking and dishes | ⬜ |  |
 | DK5 — money | 🟡 in progress | DK-8 (Money) |
 | DK6 — groups and You | ⬜ |  |
@@ -29,3 +29,6 @@ DK-8.1: Paid a bill is a centred 720px page, not a dialog: it has its own addres
 DK-8.2: Settle up and Record a payment stay in the pane (DK-4's departure 7); the pane's content is capped at 640px, its buttons at 440px.
 DK-8.3: The split detail stays the kit's CanvasPanel, which is a centred dialog from 1024px (DK-3); no new piece.
 DK-8.4: `/money/group` and `/money/add-group` are wrapped in a 720px cap at desktop; at 375px the wrapper has no classes that apply.
+DK-6.1. DK-6: docked in the 248px rail, the tray keeps its pieces and words but stacks them: "n picked" on its own line, Log and Cook side by side beneath, since the three in one row do not fit 216px. It sits above the cooking session's bar in the rail's foot, through a `rail-dock` slot the rail adds (the rail is not restyled).
+DK-6.2. DK-6: To buy and the cook list were already `CanvasPanel`s, so DK-3 made them centred dialogs; DK-6 changes neither.
+DK-6.3. DK-6: the 720px cap wraps the item's route only (`/pantry/<item>`); its stock check (`/pantry/<item>/check`) is left to the Stock check task. Held bars (`CV_HELD_BAR`, fixed and 480px) on Add item stay centred on the window, not on the capped page.

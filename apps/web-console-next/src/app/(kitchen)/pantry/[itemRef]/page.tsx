@@ -1,5 +1,6 @@
 "use client";
 
+import { DeskPage } from "@/components/kitchen/desk-page";
 import * as React from "react";
 import Link from "@/components/kitchen/link";
 import { useRouter } from "next/navigation";
@@ -84,7 +85,15 @@ import { RowTagPill } from "@/components/kitchen/pantry-row-ui";
  * Viewers see it all and change nothing. In the new frame (RC-3) its note
  * sits under the stock, changed in place with the same ten-second Undo.
  */
-export default function ItemPage() {
+export default function ItemRoute() {
+  return (
+    <DeskPage>
+      <ItemPage />
+    </DeskPage>
+  );
+}
+
+function ItemPage() {
   const ref = parseItemRef(usePathParam("/pantry/:itemRef", "itemRef"));
   if (!ref) return <ItemNotFound />;
   return <ItemLoader key={itemRefParam(ref)} itemRef={ref} />;

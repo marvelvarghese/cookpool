@@ -1,5 +1,6 @@
 "use client";
 
+import { DeskPage } from "@/components/kitchen/desk-page";
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { addFormName } from "@/components/kitchen/say-it";
@@ -86,7 +87,15 @@ import { addFormFrom, historyEntryOfItem } from "@/components/kitchen/restock";
  * again's Change — opens the form filled from that item, as a pick from
  * before would fill it ("Filled from last time"), with you as the payer.
  */
-export default function AddItemPage() {
+export default function AddItemRoute() {
+  return (
+    <DeskPage>
+      <AddItemPage />
+    </DeskPage>
+  );
+}
+
+function AddItemPage() {
   const searchParams = useSearchParams();
   const profile = useProfile();
   const pantries = usePantries();
