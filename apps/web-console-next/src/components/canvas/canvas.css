@@ -63,3 +63,7 @@ body.cookpool-new .toast-viewport button { color: inherit; }
 body.cookpool-new [data-offline-banner] { position: fixed; top: calc(env(safe-area-inset-top) + 12px); left: 16px; right: 16px;
   max-width: 448px; margin: 0 auto; border-radius: 18px; min-height: 48px; padding: 10px 16px; z-index: 90;
   background: hsl(var(--foreground)); color: hsl(var(--background)); }
+
+/* CV-4: Cook tonight's dish floats (the board's `float`). */
+@keyframes cv-float { 50% { transform: translateY(-6px) rotate(-3deg); } }
+.cv-float { animation: cv-float 4s ease-in-out infinite; }

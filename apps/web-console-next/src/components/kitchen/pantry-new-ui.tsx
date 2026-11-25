@@ -15,6 +15,7 @@ import { RING } from "./new-home-parts-ui";
 import { FromYourGroups } from "./groups-cooked-ui";
 import { useMemberNames, useMyRoles } from "./people-data";
 import { usePantries, usePantryItems, useUsuals } from "./pantry-data";
+import { useKitchenView } from "./kitchen-view";
 import { usualFor } from "./quick-use";
 import { pantryChips, pantryKey } from "./pantry";
 import { addItemHref, kitchenSplit, parseKitchenChip, parseOpenParam, parseShow, pantryRow, showParams, type KitchenChip, type PantryRow, type PantryShow } from "./pantry-list";
@@ -28,7 +29,7 @@ import { useRestock } from "./restock-data";
 import { finishedRows, nameKeyOf, type FinishedRow } from "./restock";
 import { useSayItShows } from "./say-it-data";
 // The title switcher, Say it in the search, Always have per pantry and the shopping list (RV-21).
-import { ALL_VIEW, KITCHEN_VIEW_KEY, kitchenTitle, parseView, shoppingCount, staplePantryOf, switcherOptions, viewShow } from "./kitchen-staples";
+import { ALL_VIEW, kitchenTitle, parseView, shoppingCount, staplePantryOf, switcherOptions, viewShow } from "./kitchen-staples";
 import { useStapleActions, useStaples } from "./kitchen-staples-data";
 import { FinishedToList, PantrySwitcher, ShoppingListLink, StaplesCard } from "./kitchen-staples-ui";
 import { useSayIntoTicks } from "./kitchen-say-ui";
@@ -387,27 +388,6 @@ function Sparkle({ on }: { on: boolean }) {
   );
 }
 
-/** The device's kept choice of pantry (RV-21), "all" until one is picked. */
-function useKitchenView(): [string, (next: string) => void] {
-  const [value, setValue] = React.useState<string>(ALL_VIEW);
-  React.useEffect(() => {
-    try {
-      const kept = window.localStorage.getItem(KITCHEN_VIEW_KEY);
-      if (kept) setValue(kept);
-    } catch {
-      // Storage blocked: All.
-    }
-  }, []);
-  const keep = React.useCallback((next: string) => {
-    setValue(next);
-    try {
-      window.localStorage.setItem(KITCHEN_VIEW_KEY, next);
-    } catch {
-      // Storage blocked: kept for this visit only.
-    }
-  }, []);
-  return [value, keep];
-}
 
 function NothingShown({ show, query, where = null }: { show: PantryShow; query: string; where?: string | null }) {
   const q = query.trim();

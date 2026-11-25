@@ -2,24 +2,24 @@ import { readFileSync } from "node:fs";
 import { cwd } from "node:process";
 import { homeQuickActions } from "@web-console-next/components/kitchen/home-actions";
 import { RECEIPT_SCAN_HREF } from "@web-console-next/components/kitchen/receipt-run";
-import { boughtHref, quickUseFieldHref } from "@web-console-next/components/kitchen/pantry-list";
+import { boughtHref } from "@web-console-next/components/kitchen/pantry-list";
 
 // cookpool-home HM-2: the calm Home (the canvas's Main, AllClear and Cooking boards).
 
 const kitchen = (f: string) => readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/${f}`, "utf8");
 
 describe("the quick actions", () => {
-  it("are Scan bill, Log use, Cook and Groceries, each where its own flow starts", () => {
+  it("are Scan bill, Cook, Groceries and Split (the canvas's Home, CV-4), each where its own flow starts", () => {
     expect(homeQuickActions(true)).toEqual([
       { key: "scan", label: "Scan bill", href: RECEIPT_SCAN_HREF },
-      { key: "use", label: "Log use", href: quickUseFieldHref(true) },
       { key: "cook", label: "Cook", href: "/cook" },
       { key: "groceries", label: "Groceries", href: boughtHref() },
+      { key: "split", label: "Split", href: "/money" },
     ]);
   });
 
   it("drop Scan bill while receipt scan does not show, never offering a refusal", () => {
-    expect(homeQuickActions(false).map((a) => a.label)).toEqual(["Log use", "Cook", "Groceries"]);
+    expect(homeQuickActions(false).map((a) => a.label)).toEqual(["Cook", "Groceries", "Split"]);
   });
 });
 
