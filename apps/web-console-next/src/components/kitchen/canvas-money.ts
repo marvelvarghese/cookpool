@@ -1,7 +1,7 @@
-import type { SplitecoGroupResponse, SplitecoGroupSummary, SplitecoPersonBalance } from "@saas/contracts/spliteco";
+import type { SplitecoExpenseSummary, SplitecoGroupResponse, SplitecoSplitMethod, SplitecoGroupSummary, SplitecoPersonBalance } from "@saas/contracts/spliteco";
 import { formatShort, parseMoney } from "@saas/spliteco-ui/money";
 import { allocate, receivedRequest, requestsOf, settleGroups, sumOwed, type PaymentRequest, type SettleMethod } from "@saas/spliteco-ui/settle-box";
-import { groupIconFor, type FoodIconName } from "./food-icons";
+import { billIconFor, groupIconFor, type FoodIconName } from "./food-icons";
 
 /**
  * Money as the Main board draws it (cookpool-canvas CV-10): the words and the
@@ -262,4 +262,49 @@ export function personPayment(person: SplitecoPersonBalance, meId: string, fromI
   }
   const any = person.groups.find((g) => g.currency === currency);
   return any ? [{ groupId: any.groupId, fromSubjectId: meId, toSubjectId: person.subjectId, amountMinor, method, note: n }] : [];
+}
+
+// ── A person's shared splits (after CV-17: the owner asked to see every split two people share) ──
+
+type SharedExpense = Pick<SplitecoExpenseSummary, "id" | "title" | "groupName" | "kind" | "category" | "method" | "totalMinor" | "currency" | "occurredAt" | "payers" | "splits" | "myNetMinor">;
+
+/** "12 Nov". */
+export function shortDay(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+/** One shared split's row: its title, the group and day, and where it leaves you: "you lent ₹120" / "you borrowed ₹80". */
+export function sharedSplitRows(expenses: readonly SharedExpense[]): { id: string; title: string; sub: string; amount: string; word: string; tone: MoneyTone; icon: FoodIconName }[] {
+  return expenses.map((e) => {
+    const payment = e.kind === "settlement";
+    const net = e.myNetMinor;
+    return {
+      id: e.id,
+      title: payment ? "Payment" : e.title || "Expense",
+      sub: `${e.groupName} · ${shortDay(e.occurredAt)}`,
+      amount: net === 0 ? formatShort(e.totalMinor, e.currency) : formatShort(Math.abs(net), e.currency),
+      word: payment ? (net > 0 ? "you paid" : "you got") : net > 0 ? "you lent" : net < 0 ? "you borrowed" : "not in your share",
+      tone: payment || net === 0 ? "plain" : net > 0 ? "get" : "owe",
+      icon: payment ? "coins" : billIconFor(e.category ?? e.title),
+    };
+  });
+}
+
+const METHOD_WORD: Record<SplitecoSplitMethod, string> = { equal: "Split equally", exact: "Exact amounts", pct: "By percent", shares: "By shares", adjust: "Adjusted", items: "By items" };
+
+/** One split in full: what, how much, how it was split, who paid and everyone's share. */
+export function splitDetail(e: SharedExpense, names: ReadonlyMap<string, string | null>, meId: string | null): {
+  title: string; total: string; sub: string; how: string | null;
+  paid: { id: string; name: string; amount: string }[];
+  shares: { id: string; name: string; amount: string; me: boolean }[];
+} {
+  return {
+    title: e.kind === "settlement" ? "Payment" : e.title || "Expense",
+    total: formatShort(e.totalMinor, e.currency),
+    sub: `${e.groupName} · ${shortDay(e.occurredAt)}`,
+    how: e.method ? METHOD_WORD[e.method] : null,
+    paid: e.payers.filter((p) => p.paidMinor !== 0).map((p) => ({ id: p.subjectId, name: nameIn(names, p.subjectId, meId), amount: formatShort(p.paidMinor, e.currency) })),
+    shares: e.splits.filter((s) => s.owedMinor !== 0).map((s) => ({ id: s.subjectId, name: nameIn(names, s.subjectId, meId), amount: formatShort(s.owedMinor, e.currency), me: s.subjectId === meId })),
+  };
 }

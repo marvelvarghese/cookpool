@@ -251,3 +251,33 @@ export function PaySave({ label, ready, busy, onSave }: { label: string; ready: 
     </div>
   );
 }
+
+/** A shared split on a person's page: its icon, title, group and day, and where it leaves you. Opens it in full. */
+export function SplitLine({ title, sub, amount, word, tone, icon, onOpen }: { title: string; sub: string; amount: string; word: string; tone: MoneyTone; icon: FoodIconName; onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} data-split-line="" className="cv-press flex w-full items-center gap-3 py-2 text-left">
+      <FoodIcon name={icon} tile={44} size={28} />
+      <div className="min-w-0 flex-1"><div className="truncate text-[15px] font-bold">{title}</div><div className="truncate text-[12px] font-semibold text-muted-foreground">{sub}</div></div>
+      <div className="text-right"><div className={cx("cv-num text-[15px] font-extrabold", tone !== "plain" ? TONE_INK[tone] : undefined)}>{amount}</div><div className={cx("text-[11px] font-bold", tone !== "plain" ? TONE_INK[tone] : "text-muted-foreground")}>{word}</div></div>
+    </button>
+  );
+}
+
+/** A section's caps label inside a layer. */
+export function DetailLabel({ children }: { children: React.ReactNode }) {
+  return <div className="cv-num mt-3 text-[12px] font-extrabold uppercase tracking-[.04em] text-muted-foreground">{children}</div>;
+}
+
+/** One split in full, inside its sheet: the total, how it was split, who paid, and everyone's share. */
+export function SplitDetailBody({ total, sub, how, paid, shares }: { total: string; sub: string; how: string | null; paid: { id: string; name: string; amount: string }[]; shares: { id: string; name: string; amount: string; me: boolean }[] }) {
+  return (
+    <div className="flex flex-col gap-1 pb-4">
+      <div className="cv-num text-[34px] font-extrabold tracking-[-0.03em]">{total}</div>
+      <div className="text-[13px] font-semibold text-muted-foreground">{sub}{how ? ` · ${how}` : ""}</div>
+      <DetailLabel>Paid by</DetailLabel>
+      {paid.map((p) => <DetailLine key={`p-${p.id}`} name={p.name} face={p.name} when="paid" amount={p.amount} />)}
+      <DetailLabel>Each one&apos;s share</DetailLabel>
+      {shares.map((s) => <DetailLine key={`s-${s.id}`} name={s.name} face={s.name} when={s.me ? "your share" : "their share"} amount={s.amount} />)}
+    </div>
+  );
+}

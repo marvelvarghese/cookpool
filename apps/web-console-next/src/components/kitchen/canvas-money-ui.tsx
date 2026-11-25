@@ -8,7 +8,7 @@ import { canRemind, upiLink } from "@saas/spliteco-ui/settle";
 import { recordPayments, type SettleMethod } from "@saas/spliteco-ui/settle-box";
 import { qk } from "@/lib/query";
 import { useSession } from "@/lib/session";
-import { CanvasMorph, CanvasRadioRows, CanvasSegmented, CanvasSheet, CanvasToast, CanvasToggle, CanvasFace, morphFromElement, type MorphFrom } from "../canvas/kit";
+import { CanvasMorph, CanvasPanel, CanvasRadioRows, CanvasSegmented, CanvasSheet, CanvasToast, CanvasToggle, CanvasFace, morphFromElement, type MorphFrom } from "../canvas/kit";
 import { useGroups, useProfile } from "./data";
 import { isKitchenGroup, manageRights } from "./money-manage";
 import { idempotencyKeys, moneyGroupHref, settleApiFor } from "./money-native";
@@ -39,8 +39,10 @@ import {
   settleSubtitle,
   type MoneyList,
   type PairRow,
+  sharedSplitRows,
+  splitDetail,
 } from "./canvas-money";
-import { BalanceCard, DetailButtons, DetailHead, DetailLine, MoneyRow, MoneyTitle, PayForm, PaySave, SettleHead, SettlePick } from "./canvas-money-views";
+import { BalanceCard, DetailButtons, DetailHead, DetailLabel, DetailLine, MoneyRow, MoneyTitle, PayForm, PaySave, SettleHead, SettlePick, SplitDetailBody, SplitLine } from "./canvas-money-views";
 
 /**
  * Money, the Main board's (cookpool-canvas CV-10): the balance card, People |
@@ -111,6 +113,19 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
   const groupId = st.on && st.groupId ? st.groupId : detail?.kind === "group" ? detail.id : null;
   const group = useQuery({ queryKey: qk.moneyGroup(groupId ?? ""), queryFn: () => client.spliteco.group(groupId ?? ""), enabled: !!groupId });
   const g: SplitecoGroupResponse | null = group.data && group.data.group.id === groupId ? group.data : null;
+
+  // A person's page lists every split the two share (the owner's ask after CV-17); one opens in full.
+  const friendId = detail?.kind === "person" ? detail.id : null;
+  const friend = useQuery({ queryKey: ["money", "friend", friendId ?? ""], queryFn: () => client.spliteco.friend(friendId ?? ""), enabled: !!friendId });
+  const shared = friend.data && friend.data.friend.subjectId === friendId ? friend.data.expenses : [];
+  const [openSplit, setOpenSplit] = React.useState<string | null>(null);
+  const splitNames = React.useMemo(() => {
+    const m = new Map<string, string | null>(people.map((p) => [p.subjectId, p.name]));
+    if (friend.data) m.set(friend.data.friend.subjectId, friend.data.friend.name);
+    return m;
+  }, [people, friend.data]);
+  const openExpense = shared.find((e) => e.id === openSplit) ?? null;
+  const openView = openExpense ? splitDetail(openExpense, splitNames, meId) : null;
 
   // A settle link (`/money/settle?group=&to=`) opens Record a payment once the group is read.
   const opened = React.useRef(false);
@@ -230,6 +245,11 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
             <DetailHead name={personHead(person).name} icon={null} amount={personHead(person).amount} word={personHead(person).word} tone={personHead(person).tone} onBack={() => setDetail(null)} />
             <div className="flex flex-col gap-1.5 px-5 pb-6 pt-[18px]">
               {personLines(person).map((l) => <DetailLine key={l.id} name={l.name} when={l.when} amount={l.amount} icon={l.icon} />)}
+              <DetailLabel>Shared splits{shared.length ? ` · ${shared.length}` : ""}</DetailLabel>
+              {friend.isLoading ? <div className="py-3 text-[13px] font-semibold text-muted-foreground">Reading your splits…</div> : null}
+              {friend.isError ? <button type="button" onClick={() => void friend.refetch()} className="py-3 text-left text-[13px] font-bold text-primary">Couldn&apos;t read them · Try again</button> : null}
+              {friend.data && shared.length === 0 ? <div className="py-3 text-[13px] font-semibold text-muted-foreground">No splits together yet</div> : null}
+              {sharedSplitRows(shared).map((r) => <SplitLine key={r.id} {...r} onOpen={() => setOpenSplit(r.id)} />)}
             </div>
             <DetailButtons second={personHead(person).second} onSecond={() => (personHead(person).second === "Remind" ? void remind() : setDetail(null))} onSettle={settleFromDetail} />
           </>
@@ -246,9 +266,15 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
                   }} />
                 </div>
               ) : null}
-              {(g?.balances ?? []).filter((b) => b.balanceMinor !== 0).map((b) => (
-                <DetailLine key={b.subjectId} name={who(b.subjectId)} face={who(b.subjectId)} when={b.balanceMinor > 0 ? "gets back" : "owes"} amount={formatShort(Math.abs(b.balanceMinor), groupSummary.currency)} ink={b.balanceMinor > 0 ? "get" : "owe"} />
-              ))}
+              {(g?.balances ?? []).filter((b) => b.balanceMinor !== 0).map((b) =>
+                b.subjectId !== meId && people.some((p) => p.subjectId === b.subjectId) ? (
+                  <button key={b.subjectId} type="button" className="cv-press block w-full text-left" onClick={() => setDetail({ kind: "person", id: b.subjectId, from: null })}>
+                    <DetailLine name={who(b.subjectId)} face={who(b.subjectId)} when={b.balanceMinor > 0 ? "gets back" : "owes"} amount={formatShort(Math.abs(b.balanceMinor), groupSummary.currency)} ink={b.balanceMinor > 0 ? "get" : "owe"} />
+                  </button>
+                ) : (
+                  <DetailLine key={b.subjectId} name={who(b.subjectId)} face={who(b.subjectId)} when={b.balanceMinor > 0 ? "gets back" : "owes"} amount={formatShort(Math.abs(b.balanceMinor), groupSummary.currency)} ink={b.balanceMinor > 0 ? "get" : "owe"} />
+                ),
+              )}
             </div>
             {/* CV-12: a Cookpool group opens its full page (members, invite, rules, its pantry); others keep Manage. */}
             {(() => {
@@ -308,6 +334,9 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
           }}
         />
       </CanvasSheet>
+      <CanvasPanel open={!!openView} onClose={() => setOpenSplit(null)} title={openView?.title ?? "Split"} height="78%">
+        {openView ? <SplitDetailBody total={openView.total} sub={openView.sub} how={openView.how} paid={openView.paid} shares={openView.shares} /> : null}
+      </CanvasPanel>
       <NewGroupPanel open={groupSheet === "new"} onClose={() => setGroupSheet(null)} />
       <JoinGroupPanel open={groupSheet === "join"} onClose={() => setGroupSheet(null)} />
       <CanvasToast message={toast} />
