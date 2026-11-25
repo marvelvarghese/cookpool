@@ -19,7 +19,6 @@ import {
   stapleSub,
   statusToast,
   stockBar,
-  switcherOptions,
   viewShow,
 } from "@web-console-next/components/kitchen/kitchen-staples";
 
@@ -61,36 +60,6 @@ const MINE: StaplePantry = {
   items: [line({ name: "Lemons" })],
 };
 const RES: StaplesResponse = { pantries: [MINE, FLAT_PANTRY] };
-
-describe("the title switcher (RV-21)", () => {
-  const pantries = [personalPantry(), groupPantry(FLAT)];
-  const rows = [
-    { item: makeItem({ name: "Milk" }), status: { soon: false, expired: false } },
-    { item: makeItem({ name: "Paneer" }), status: { soon: true, expired: false } },
-    { item: makeItem({ name: "Yogurt", pantry: PERSONAL_REF }), status: { soon: false, expired: true } },
-  ];
-
-  it("lists All kitchens, then Mine, then each group, with counts, people and use soon; the current one on", () => {
-    const options = switcherOptions({ pantries, rows, staples: RES, view: FLAT.orgId });
-    expect(options.map((o) => [o.key, o.name, o.count, o.soon, o.on])).toEqual([
-      [ALL_VIEW, "All kitchens", "3 items", 2, false],
-      ["personal", "Mine", "1 item", 1, false],
-      [FLAT.orgId, "Flat 4B", "2 items · 3 people", 1, true],
-    ]);
-    expect(options[0]!.soonText).toBe("2 use soon");
-  });
-
-  it("titles the page, and keeps a choice only while it is still a pantry of yours", () => {
-    expect(kitchenTitle(ALL_VIEW, pantries)).toBe("Kitchen");
-    expect(kitchenTitle("personal", pantries)).toBe("Mine");
-    expect(kitchenTitle(FLAT.orgId, pantries)).toBe("Flat 4B");
-    expect(parseView(FLAT.orgId, pantries)).toBe(FLAT.orgId);
-    expect(parseView("org_gone", pantries)).toBe(ALL_VIEW);
-    expect(parseView(null, pantries)).toBe(ALL_VIEW);
-    expect(viewShow(ALL_VIEW)).toEqual({ kind: "all" });
-    expect(viewShow(FLAT.orgId)).toEqual({ kind: "pantry", key: FLAT.orgId });
-  });
-});
 
 describe("rows: use soon and the stock bar (RV-21)", () => {
   it("says Use by tomorrow in amber, Expired in red, and leaves a logged line alone", () => {
@@ -213,8 +182,8 @@ describe("Say it ticks the rows it names (RV-21)", () => {
 
   it("is inside the search, hidden without AI, and the separate Say it box is gone", () => {
     const ui = read("pantry-new-ui.tsx");
-    expect(ui).toContain('aria-label="Say what you used"');
-    expect(ui).toContain("{sayShows ? (");
+    expect(read("canvas-kitchen-ui.tsx")).toContain('aria-label="Say what you used"');
+    expect(ui).toContain("shows: sayShows");
     expect(ui).not.toContain("SayItBox");
     expect(ui).not.toContain("UseSoonStrip");
     expect(ui).toContain("Groceries");
