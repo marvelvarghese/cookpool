@@ -168,6 +168,58 @@ export function CanvasRadioRows<T extends string>({ label, options, value, onCha
   );
 }
 
+/**
+ * The kitchen sheet's choice rows (CV-11, the Main board's How to split, Which
+ * group?, Who paid?, Goes to): white rows, radius 18, a 42px tile (a glyph, a
+ * face or an icon), the label (15, 800) and its line, and the ring with its dot.
+ */
+export function CanvasChoiceRows<T extends string>({ label, options, value, onChange }: {
+  label: string; options: ReadonlyArray<{ value: T; label: string; caption?: string | undefined; leading?: React.ReactNode }>; value: T | null; onChange: (v: T) => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} data-cv="choice-rows" className="flex flex-col gap-1.5">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <button key={o.value} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.value)} className="cv-press flex min-h-[66px] items-center gap-3 rounded-[18px] bg-card px-3.5 py-3 text-left">
+            {o.leading}
+            <span className="min-w-0 flex-1"><span className="block text-[15px] font-extrabold">{o.label}</span>{o.caption ? <span className="cv-num block text-[12px] font-semibold text-muted-foreground">{o.caption}</span> : null}</span>
+            <span aria-hidden="true" className={cx("flex h-6 w-6 shrink-0 items-center justify-center rounded-full shadow-[inset_0_0_0_2px]", on ? "shadow-[hsl(var(--primary))]" : "shadow-[hsl(var(--cp-line))]")}>
+              <span className={cx("h-3 w-3 rounded-full bg-primary transition-transform duration-300 ease-[cubic-bezier(.3,1.4,.5,1)]", on ? "scale-100" : "scale-0")} />
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A choice row's tile: a glyph ("=", "₹") or an initial on the tint, 42px, radius 14. */
+export function CanvasGlyph({ children }: { children: React.ReactNode }) {
+  return <span aria-hidden="true" className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[14px] bg-[hsl(var(--cp-accent-tint))] text-[17px] font-extrabold text-primary">{children}</span>;
+}
+
+/**
+ * The bill's rows card (CV-11, the board's In / Paid by / Split, Goes to / Paid
+ * by): white, radius 22, rows 58px with a small caps label (12, 800), the value
+ * (16, 800), an optional status and the chevron; a hairline between rows.
+ */
+export function CanvasPickRow({ label, value, status, statusTone = "plain", onClick, tall = false }: {
+  label: string; value: React.ReactNode; status?: React.ReactNode | undefined; statusTone?: Tone; onClick?: (() => void) | undefined; tall?: boolean;
+}) {
+  const body = (
+    <>
+      <span className="min-w-0 flex-1"><span className="block text-[12px] font-extrabold uppercase text-muted-foreground">{label}</span><span className="cv-num block truncate text-[16px] font-extrabold">{value}</span></span>
+      {status ? <span className={cx("cv-num max-w-[150px] text-right text-[12px] font-bold", statusTone === "plain" ? "text-muted-foreground" : TONE[statusTone])}>{status}</span> : null}
+      {onClick ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted-foreground"><path d="M9 6l6 6-6 6" /></svg> : null}
+    </>
+  );
+  const cls = cx("flex w-full items-center gap-3 text-left [&+&]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]", tall ? "h-[62px]" : "h-[58px]");
+  return onClick
+    ? <button type="button" data-cv="pick-row" onClick={onClick} className={cx("cv-press", cls)}>{body}</button>
+    : <div data-cv="pick-row" className={cls}>{body}</div>;
+}
+
 /** The bottom sheet: veil, drag handle, title, and a close on the veil or Escape. */
 export function CanvasSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children?: React.ReactNode }) {
   React.useEffect(() => {

@@ -356,7 +356,7 @@ describe("the shopping run from the list (RV-22, RvShoppingRun)", () => {
     expect(page).toContain("list ? <ListRun /> : <ShoppingRun />");
     expect(page).toContain('useNewFrameOnly("/pantry/run")');
     const ui = read("components/kitchen/list-run-ui.tsx");
-    expect(ui).toContain("bottom-[var(--cp-bottom-bar,");
+    expect(ui).toContain('data-toast-above=""');
     expect(ui).toContain("Scan the receipt");
     expect(ui).toContain("Include in item costs?");
     expect(ui).toContain(") : scan.shows ? (");

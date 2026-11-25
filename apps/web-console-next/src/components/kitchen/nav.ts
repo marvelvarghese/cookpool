@@ -141,6 +141,8 @@ const TAB_BAR_HIDDEN: readonly RegExp[] = [
   /^\/recipes\/(?!new$)[^/]+$/,
   /^\/cook\/session$/,
   /^\/groups$/,
+  // CV-11: Paid a bill covers the bar, as the Main board's morph does; its Save sits at the bottom.
+  /^\/groups\/[^/]+\/expense$/,
 ];
 
 /**
@@ -258,6 +260,14 @@ export const ADD_TILES: readonly AddAction[] = [
   { id: "buy", label: "Bought", href: "/pantry/new", icon: "ShoppingBasket" },
   { id: "bill", label: "Paid a bill", href: "/groups/[slug]/expense", icon: "Receipt", pickGroup: true },
 ];
+
+/**
+ * cookpool-canvas CV-11: the new frame's + Paid a bill opens the bill at once
+ * (the Main board's), its group picked on the bill's In row: this slug stands
+ * for "the last group you were in".
+ */
+export const BILL_ANY = "_";
+export const NEW_FRAME_BILL_HREF = `/groups/${BILL_ANY}/expense`;
 
 /** What did you buy? (cookpool-masala TM-11): the shopping run with nothing ticked, Scan the receipt first. */
 export const BOUGHT_HREF = "/pantry/run?from=list";

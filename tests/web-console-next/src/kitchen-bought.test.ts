@@ -11,14 +11,15 @@ describe("What did you buy? (TM-11)", () => {
     expect(PLUS_MENU.find((a) => a.id === "buy")!.href).toBe(BOUGHT_HREF);
   });
 
-  it("is titled What did you buy? until lines are ticked, then the run with its count", () => {
-    expect(ui).toContain('"What did you buy?"');
-    expect(ui).toMatch(/view\.count > 0 \?[\s\S]*?Shopping run/);
+  it("is always titled What did you buy? (CV-11, the Main board)", () => {
+    expect(ui).toContain(">What did you buy?</h1>");
+    expect(ui).not.toContain("Shopping run");
   });
 
-  it("draws each line with its food icon, in calm filled fields without borders", () => {
-    expect(ui).toContain("<FoodIcon name={foodIconFor(row.name)} size={22} />");
-    expect(ui).toContain('const BOX = "flex min-h-11 items-center rounded-xl border border-transparent bg-muted');
+  it("draws each line on the board's card: its food tile, − amount + and the ₹ price", () => {
+    expect(ui).toContain("<CanvasFoodTile name={foodIconFor(row.name)} size={44} />");
+    expect(ui).toContain('aria-label="Less"');
+    expect(ui).toContain('aria-label="More"');
     expect(ui).not.toContain('"border-border"');
   });
 

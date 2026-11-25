@@ -20,7 +20,7 @@ import { PageTransitions } from "@/components/kitchen/transition-ui";
 import { EdgeSwipeBack, PullToRefresh, TabSwipe } from "@/components/kitchen/gestures-ui";
 import { KITCHEN_NEW_LOOK_CLASS, KITCHEN_THEME_CLASSES } from "@/components/kitchen/theme";
 import { useKitchenBodyTheme } from "@/components/kitchen/theme-scope";
-import { isWideKitchenPage, moneyFlush, tabBarHidden } from "@/components/kitchen/nav";
+import { NEW_FRAME_BILL_HREF, isWideKitchenPage, moneyFlush, tabBarHidden } from "@/components/kitchen/nav";
 import { useProfile } from "@/components/kitchen/data";
 import { firstRunRedirect } from "@/components/kitchen/sign-in";
 
@@ -91,10 +91,19 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   const openAdd = React.useCallback(() => setAddOpen(true), []);
   // TM-4: the + menu's Paid a bill opens the sheet straight at its group picker.
   const [addPick, setAddPick] = React.useState<AddAction | null>(null);
-  const pickBill = React.useCallback((action: AddAction) => {
-    setAddPick(action);
-    setAddOpen(true);
-  }, []);
+  // CV-11: in the new frame it opens the bill itself, whose In row picks the group (the Main board's).
+  const router = useRouter();
+  const pickBill = React.useCallback(
+    (action: AddAction) => {
+      if (frameNew) {
+        router.push(NEW_FRAME_BILL_HREF);
+        return;
+      }
+      setAddPick(action);
+      setAddOpen(true);
+    },
+    [frameNew, router],
+  );
   const onAddOpenChange = React.useCallback((next: boolean) => {
     setAddOpen(next);
     if (!next) setAddPick(null);

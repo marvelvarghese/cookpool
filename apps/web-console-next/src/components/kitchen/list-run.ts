@@ -547,3 +547,91 @@ export function savePlan(
     gotKeys: rows.filter(isList).map((r) => r.key),
   };
 }
+
+// ── The whole run's Goes to and How to split (cookpool-canvas CV-11) ──
+
+/** The Main board's How to split for what you bought: by who uses it, equally now, or just you. */
+export type RunSplit = "use" | "eq" | "me";
+
+/** Where the run goes when it opens: the pantry most of its rows go to, else your first group's, else Mine. */
+export function defaultGoesTo(rows: readonly Pick<RunRow, "origin" | "dest">[], pantries: readonly StaplePantry[]): string {
+  const count = new Map<string, number>();
+  for (const r of rows) {
+    const k = destPantry(r, r.dest);
+    count.set(k, (count.get(k) ?? 0) + 1);
+  }
+  const top = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (top && pantries.some((p) => stapleKey(p.owner) === top)) return top;
+  const group = pantries.find((p) => p.owner.kind === "group");
+  return group ? stapleKey(group.owner) : PERSONAL_PANTRY;
+}
+
+/**
+ * Each row's destination for the whole run's choice: Just me puts it all in
+ * Mine; by who uses it, items in the Goes to pantry; equally now keeps that
+ * pantry's Always have lines as its staples (Bought, split equally) and the
+ * rest by use (an item's only split is by use).
+ */
+export function runDests(rows: readonly Pick<RunRow, "key" | "origin">[], goesTo: string, split: RunSplit): Record<string, RowEdit> {
+  const out: Record<string, RowEdit> = {};
+  for (const r of rows) {
+    const staple = r.origin.kind === "staple" && r.origin.home === goesTo;
+    out[r.key] = { dest: split === "me" || goesTo === PERSONAL_PANTRY ? { kind: "item", pantry: PERSONAL_PANTRY } : split === "eq" && staple ? { kind: "staple" } : { kind: "item", pantry: goesTo } };
+  }
+  return out;
+}
+
+export interface SplitChoice {
+  value: RunSplit;
+  label: string;
+  caption: string;
+}
+
+/** The How to split rows for a pantry (Mine has only Just me; Equally now only with its Always have lines in the run). */
+export function splitChoices(input: { goesTo: string; pantries: readonly StaplePantry[]; rows: readonly Pick<RunRow, "origin">[]; totalMinor: number; currency: string }): SplitChoice[] {
+  const me: SplitChoice = { value: "me", label: "Just me", caption: "Nobody owes you for this" };
+  const p = pantryOf(input.pantries, input.goesTo);
+  if (!p || p.owner.kind === "personal") return [me];
+  const staples = input.rows.filter((r) => r.origin.kind === "staple" && r.origin.home === input.goesTo).length;
+  const n = Math.max(1, p.splitAmong.length);
+  const out: SplitChoice[] = [{ value: "use", label: "By who uses it", caption: "Each pays for what they log or cook with" }];
+  if (staples > 0) {
+    out.push({
+      value: "eq",
+      label: "Equally now",
+      caption: staples === input.rows.length ? `${n} people · ${shortMoney(Math.round(input.totalMinor / n), input.currency)} each` : "Always have lines now · the rest by use",
+    });
+  }
+  out.push(me);
+  return out;
+}
+
+/** The Goes to row's line: "Split by who uses it", "Only you". */
+export function goesToHow(goesTo: string, split: RunSplit): string {
+  if (goesTo === PERSONAL_PANTRY || split === "me") return "Only you";
+  return split === "eq" ? "Split equally now" : "Split by who uses it";
+}
+
+/** A row's − / + step in its unit: 100 g or ml, half a kg or L, one of anything else. */
+export function stepOf(unit: ListUnit): number {
+  return unit === "g" || unit === "ml" ? 100 : unit === "kg" || unit === "L" ? 0.5 : 1;
+}
+
+/** The amount after one step, as the row's typed text (never below one step). */
+export function steppedQty(qtyMilli: number, unit: ListUnit, dir: 1 | -1): string {
+  const step = stepOf(unit);
+  const now = Number(amountNumber(qtyMilli, unit)) || 0;
+  const next = Math.max(step, Math.round((now + dir * step) * 1000) / 1000);
+  return String(next);
+}
+
+/** The bill's tag under a row's name: on your list, from the receipt, or added by you. */
+export function rowTag(row: Pick<RunRowView, "removable" | "matched">, fromReceipt: boolean): { text: string; listed: boolean } {
+  if (!row.removable) return { text: row.matched ? "✓ On your To buy list · on the receipt" : "✓ On your To buy list", listed: true };
+  return { text: fromReceipt ? "From the receipt" : "Added by you", listed: false };
+}
+
+/** The save: "Add 5 items · ₹412", or "Scan or add what you bought" with nothing yet. */
+export function boughtSaveLabel(count: number, total: string): string {
+  return count > 0 ? `Add ${count} ${count === 1 ? "item" : "items"} · ${total}` : "Scan or add what you bought";
+}
