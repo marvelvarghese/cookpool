@@ -6,7 +6,10 @@ import { ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { KCard } from "./kit";
-import { CV_LABEL, CV_TEXT_ACTION } from "../canvas/kit";
+import { CV_LABEL, CV_TEXT_ACTION, CanvasSplit } from "../canvas/kit";
+import { splitOpenValue } from "../canvas/split";
+import { DeskTarget, useDeskClick, useDeskOpen } from "./desk-pane-ui";
+import type { DeskKind } from "./desk-pane";
 import { useSettled } from "./recipe-ui";
 import {
   COMMUNITY_HREF,
@@ -61,7 +64,12 @@ function markOffered(): void {
 }
 
 /** `/community`: the header with the bell's count, search, and the feed (CM-6). */
+const FEED_PANE: readonly DeskKind[] = ["post"];
+
 export function CommunityScreen() {
+  // DK-10: from 1024px the feed beside the open post (`?open=post:<id>`); below, nothing changes.
+  const [open, setOpen] = useDeskOpen(FEED_PANE);
+  const onClickCapture = useDeskClick(FEED_PANE, setOpen);
   const mine = useMyCommunityProfile();
   const [offered] = React.useState(readOffered);
   const [dismissed, setDismissed] = React.useState(false);
@@ -89,7 +97,8 @@ export function CommunityScreen() {
     );
   }
   return (
-    <div data-cv="community" className="flex w-full max-w-xl flex-col gap-3.5">
+    <CanvasSplit open={splitOpenValue(open)} label="Post" empty="Pick a post">
+    <div data-cv="community" onClickCapture={onClickCapture} className="flex w-full max-w-xl flex-col gap-3.5 min-[1024px]:max-w-none min-[1024px]:px-5 min-[1024px]:py-6">
       <CommunityCanvasHeader />
       <CommunityPanes pane="feed" unread={unread} />
       {top === "loading" ? <Skeleton className="h-16 w-full rounded-[24px]" /> : top === "card" ? <SetupCard /> : null}
@@ -98,6 +107,8 @@ export function CommunityScreen() {
       {/* RV-18: the board's one main button, sticky above the tab bar. */}
       <ShareCookButton />
     </div>
+    <DeskTarget open={open} onClose={() => setOpen(null)} />
+    </CanvasSplit>
   );
 }
 
@@ -131,7 +142,7 @@ export function PeopleSearchScreen() {
   const groups = React.useMemo(() => (suggestions.data ? suggestionGroups(suggestions.data) : null), [suggestions.data]);
 
   return (
-    <div data-people-search="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4">
+    <div data-people-search="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px] min-[1024px]:pt-6">
       <div className="flex items-center gap-2">
         {/* CV-17: Explore's search (54px, radius 18); the ring shows while typing. */}
         <label className="flex h-[54px] min-w-0 flex-1 items-center gap-2.5 rounded-[18px] bg-card px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">

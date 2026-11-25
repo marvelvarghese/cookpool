@@ -1,3 +1,4 @@
+import { createContext, useContext } from "react";
 import { useParams, usePathname } from "next/navigation";
 import { pathParam } from "./static-pages.mjs";
 
@@ -9,10 +10,20 @@ import { pathParam } from "./static-pages.mjs";
  * Worker rendered gives the same answer either way.
  */
 export function usePathParam(pattern: string, name: string): string {
-  const pathname = usePathname();
+  const override = useContext(PathOverride);
+  const real = usePathname();
+  const pathname = override ?? real;
   const params = useParams<Record<string, string | string[]>>();
+  if (override !== null) return pathParam(pattern, name, override) ?? "";
   const fromPath = pathParam(pattern, name, pathname);
   if (fromPath !== undefined) return fromPath;
   const value = params?.[name];
   return typeof value === "string" ? value : "";
 }
+
+/**
+ * cookpool-desktop DK-10: a page shown in a two-pane screen's pane reads its
+ * dynamic segment from the address it stands for, not the list's address.
+ * Below 1024px nothing provides it, so every page reads the real address.
+ */
+export const PathOverride = createContext<string | null>(null);

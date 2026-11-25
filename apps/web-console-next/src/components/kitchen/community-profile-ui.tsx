@@ -65,7 +65,7 @@ export function PersonProfileScreen() {
 
   if (blocked) return <BlockedHere person={blocked} onUnblocked={() => setBlocked(null)} />;
   return (
-    <div data-profile="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4">
+    <div data-profile="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px] min-[1024px]:pt-6">
       {read.loading ? (
         <ProfileSkeleton />
       ) : !handle || read.error?.code === "not_found" ? (
@@ -366,7 +366,7 @@ function BlockedHere({ person, onUnblocked }: { person: { userId: string; handle
   const block = useBlock();
   const back = useBack();
   return (
-    <div className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4">
+    <div className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px] min-[1024px]:pt-6">
       <CanvasPushedHeader onBack={back} title={atHandle(person.handle)} />
       <section className="flex flex-col items-center gap-2 rounded-[22px] bg-card px-6 py-10 text-center">
         <h2 className={CV_HEADING}>You blocked {atHandle(person.handle)}</h2>

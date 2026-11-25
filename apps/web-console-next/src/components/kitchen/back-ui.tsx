@@ -41,11 +41,13 @@ export function useBack(known?: BackKnown): () => void {
   // (down, out of the cooking session); elsewhere it is the router's.
   const router = useKitchenRouter();
   const pathname = usePathname();
+  const pane = React.useContext(PaneBack);
   const parent = backParent(pathname, known, { newFrame: newFrame() }) ?? DEFAULT_PARENT;
   return React.useCallback(() => {
+    if (pane) return pane();
     if (trail?.canGoBack()) router.back();
     else router.replace(parent, { direction: "back" });
-  }, [router, parent]);
+  }, [router, parent, pane]);
 }
 
 // The back control on screen, so the edge swipe (PW-7) does exactly what it
@@ -90,3 +92,6 @@ export function BackTrailRecorder() {
   }, []);
   return null;
 }
+
+/** cookpool-desktop DK-10: inside a two-pane screen's pane, Back closes the pane (never set below 1024px). */
+export const PaneBack = React.createContext<(() => void) | null>(null);

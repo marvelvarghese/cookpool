@@ -45,7 +45,10 @@ import { useToast } from "@/components/ui/toast";
 import { IosInstallSheet } from "./install-ui";
 import { WORKER_ON, useBadgeSwitch } from "./notify-device";
 import { K_BUTTON, K_BUTTON_QUIET, K_CARD } from "./kit";
-import { CV_LABEL, CV_ROW_SUB, CV_ROW_TITLE, CV_SCREEN_TITLE, CV_TEXT_ACTION, CanvasSheet, cvRowButton } from "@/components/canvas/kit";
+import { CV_LABEL, CV_ROW_SUB, CV_ROW_TITLE, CV_SCREEN_TITLE, CV_TEXT_ACTION, CanvasSheet, CanvasSplit, cvRowButton } from "@/components/canvas/kit";
+import { splitOpenValue } from "@/components/canvas/split";
+import { DeskTarget, useDeskClick, useDeskOpen } from "./desk-pane-ui";
+import type { DeskKind } from "./desk-pane";
 import { useInstall } from "./install-ui";
 import { useBack } from "./back-ui";
 import { useProfile } from "./data";
@@ -360,7 +363,12 @@ function BadgeSwitchRow({ env, onBlocked }: { env: NotifyEnv; onBlocked: () => v
  * Cookpool and Turn on notifications, which the quiet frame took off Home
  * (CV-3). The gear opens the push settings that were this page.
  */
+const NOTIFY_PANE: readonly DeskKind[] = ["dish", "person", "post"];
+
 export function NotificationsScreen() {
+  // DK-10: from 1024px the list beside the row's target where it is an in-app screen (a dish, a person, a post); other rows navigate as today.
+  const [open, setOpen] = useDeskOpen(NOTIFY_PANE);
+  const onClickCapture = useDeskClick(NOTIFY_PANE, setOpen);
   const profile = useProfile();
   const meId = profile.data?.id ?? null;
   const names = useMemberNames();
@@ -435,7 +443,8 @@ export function NotificationsScreen() {
   ));
 
   return (
-    <div data-notify="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-2.5">
+    <CanvasSplit open={splitOpenValue(open)} label="Notification" empty="Pick a notification">
+    <div data-notify="canvas" onClickCapture={onClickCapture} className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-2.5 min-[1024px]:max-w-none min-[1024px]:px-5 min-[1024px]:py-6">
       <header className="mb-1 flex items-center gap-3">
         <button type="button" onClick={back} aria-label="Back" className="cv-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
@@ -480,6 +489,8 @@ export function NotificationsScreen() {
         <div className="flex max-h-[70dvh] flex-col gap-[18px] overflow-y-auto pb-4">{settings ? <NotificationsSettings /> : null}</div>
       </CanvasSheet>
     </div>
+    <DeskTarget open={open} onClose={() => setOpen(null)} />
+    </CanvasSplit>
   );
 }
 
