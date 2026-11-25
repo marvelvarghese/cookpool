@@ -38,7 +38,8 @@
       "^@saas/kitchen-engine/(.*)$": "<rootDir>/../../packages/kitchen-engine/src/$1.ts",
       "^@/(.*)$": "<rootDir>/../../apps/web-console-next/src/$1",
       "^@web-console-next/(.*)$": "<rootDir>/../../apps/web-console-next/src/$1",
-      "^@tanstack/react-query$": "<rootDir>/../../apps/web-console-next/node_modules/@tanstack/react-query/build/modern/index.js"
+      "^@tanstack/react-query$": "<rootDir>/../../apps/web-console-next/node_modules/@tanstack/react-query/build/modern/index.js",
+      "^web-vitals$": "<rootDir>/../../apps/web-console-next/node_modules/web-vitals/dist/web-vitals.js"
     },
     "transform": {
       "^.+\\.tsx?$": ["ts-jest", { "useESM": true, "tsconfig": { "jsx": "react-jsx" } }]

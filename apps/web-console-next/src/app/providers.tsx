@@ -9,6 +9,7 @@ import { SessionProvider, useSession } from "@/lib/session";
 import { ToastProvider } from "@/components/ui/toast";
 import { CommandPaletteProvider } from "@/components/shell/command-palette";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Vitals } from "@/components/shell/vitals";
 
 function makeQueryClient(): QueryClient {
   return new QueryClient({
@@ -79,6 +80,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <QueryClientCtx.Provider value={queryClient}>
           <SessionProvider>
             <CacheResetOnAuthChange />
+            <Vitals />
             <ToastProvider>
               <TooltipProvider delayDuration={200}>
                 <CommandPaletteProvider>{children}</CommandPaletteProvider>

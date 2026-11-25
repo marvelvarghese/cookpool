@@ -3,7 +3,7 @@
 | Milestone | State | PRs |
 |---|---|---|
 | NV0 — the spec | ✅ done | NV-1 (#268) |
-| NV1 — measured on a phone | 🟡 in progress | NV-2 (this PR): the phone harness |
+| NV1 — measured on a phone | ✅ done | NV-2 (#271): the phone harness; NV-3 (this PR): field vitals |
 | NV2 — instant | ⏳ planned | |
 | NV3 — follows the finger | ⏳ planned | |
 | NV4 — you can feel it | ⏳ planned | |
@@ -21,6 +21,7 @@
 | CLS | ≤ 0.05 | | | | |
 | Tap → response | ≤ 16 ms | | | | |
 | Longest frame in a drag/transition | ≤ 32 ms | | | | |
+| Tab switch → painted | ≤ 300 ms | | | | |
 | Tab-route JS (gzip) | baseline −25% | | | | |
 
 ## Departures from design.md
@@ -31,9 +32,15 @@
 4. **The iPhone runs unthrottled.** Playwright can slow only Chromium (CPU and network over CDP), so the Pixel is the mid-phone number and the iPhone is WebKit's engine on a fast machine.
 5. **Signed out until the owner adds `PHONE_TOKEN`** (risk 1): without the stage test account's token only the /login launch runs; the four signed-in journeys skip and say why.
 
+6. **NV-3's readout is `apps/web-console-next/docs/vitals.md`,** beside the component's other docs, not a root `docs/` (Cookpool has none).
+7. **NV-3's baseline row waits for data.** The endpoint and the datasets go live with this merge on stage; the Baseline column is filled once stage has a week of phones (and needs an Analytics Read token to query, docs/vitals.md). Until then NV-2's harness numbers are the only ones.
+8. **NV-3 adds `tab-switch` with a 300 ms budget** to the design's table; the design named the mark but no number.
+
 ## First harness run (2026-11-26, local, signed out, stage)
 
 | Phone | Journey | Painted ms | Longest frame ms | LCP ms |
 |---|---|---|---|---|
 | iPhone 15 (WebKit) | cold open /login | 1129 | 21 | — |
 | Pixel 7 (4× CPU, 4G) | cold open /login | 1124 | 83 | 815 |
+
+CI's first run (ubuntu-24.04, after #271): iPhone 761 ms, longest frame 6 ms; Pixel 1079 ms, longest frame 183 ms (2 of 13 frames dropped), LCP 638 ms.
