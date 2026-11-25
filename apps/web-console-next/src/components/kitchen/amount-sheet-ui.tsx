@@ -1,6 +1,6 @@
 "use client";
 
-import { CanvasPortal } from "@/components/canvas/kit";
+import { CanvasPortal, popoverStyle, useDesk, useDialogFocus, type CvAnchor } from "@/components/canvas/kit";
 import * as React from "react";
 import type { KitchenItem } from "@saas/contracts/kitchen";
 import { FoodIcon } from "./food-icon-ui";
@@ -17,7 +17,8 @@ import { amountAddLabel, amountBar } from "./kitchen-sheets";
  * one switch (its own measures first), one big − number + that steps the way
  * Cookpool steps, and Remove (once picked) beside Add to used / Update. The
  * amount lives in the row's tick box, so the tile's chip and the tray read
- * the same thing.
+ * the same thing. From 1024px (cookpool-desktop DK-3) it is a popover anchored to the tapped
+ * tile (`anchor`), or a centred dialog without one, and it holds the focus while open.
  */
 export type AmountItem = PickItem & Pick<KitchenItem, "qtyLeftMilli" | "qtyBoughtMilli" | "dimension">;
 
@@ -31,6 +32,8 @@ export interface AmountSheetProps {
   onBox: (next: TickState) => void;
   onPick: () => void;
   onRemove: () => void;
+  /** The tapped tile (desktop only): the popover sits beside it. */
+  anchor?: CvAnchor | null;
 }
 
 /** A count as the box takes it: "2", "0.5", "1.5". */
@@ -40,7 +43,14 @@ export function countText(count: number): string {
 
 const KEY = "cv-press h-16 w-16 rounded-[22px] bg-background text-[28px] font-bold disabled:opacity-40";
 
-export function AmountSheet({ open, onClose, name, item, amount, picked, onBox, onPick, onRemove }: AmountSheetProps) {
+export function AmountSheet({ open, onClose, name, item, amount, picked, onBox, onPick, onRemove, anchor = null }: AmountSheetProps) {
+  const desk = useDesk();
+  const ref = React.useRef<HTMLDivElement>(null);
+  useDialogFocus(open && desk, ref);
+  const pop = desk && anchor !== null && typeof window !== "undefined";
+  const style: React.CSSProperties | undefined = !desk
+    ? { borderRadius: "30px 30px 0 0", padding: "10px 20px calc(26px + env(safe-area-inset-bottom))" }
+    : pop ? popoverStyle(anchor, 360, { w: window.innerWidth, h: window.innerHeight }) : undefined;
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -57,8 +67,8 @@ export function AmountSheet({ open, onClose, name, item, amount, picked, onBox, 
     <CanvasPortal>
     <>
       <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label="How much did you use" aria-hidden={!open} data-cv="amount-sheet" data-open={open} className="cv-sheet text-foreground" style={{ borderRadius: "30px 30px 0 0", padding: "10px 20px calc(26px + env(safe-area-inset-bottom))" }}>
-        <span aria-hidden="true" className="mx-auto mb-3.5 block h-[5px] w-10 rounded-[3px] bg-[hsl(var(--cp-line))]" />
+      <div ref={ref} tabIndex={desk ? -1 : undefined} role="dialog" aria-modal="true" aria-label="How much did you use" aria-hidden={!open} data-cv="amount-sheet" data-open={open} className={pop ? "cv-sheet cv-pop text-foreground" : "cv-sheet text-foreground"} style={style}>
+        <span aria-hidden="true" className="cv-handle mx-auto mb-3.5 block h-[5px] w-10 rounded-[3px] bg-[hsl(var(--cp-line))]" />
         <div className="flex items-center gap-3.5">
           <FoodIcon name={foodIconFor(name)} size={40} tile={60} />
           <div className="min-w-0 flex-1">

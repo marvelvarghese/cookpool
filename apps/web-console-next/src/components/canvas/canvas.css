@@ -50,6 +50,25 @@
 .cv-panel[data-open="true"] { transform: none; }
 @media (min-width: 640px) { .cv-panel { margin: 0 auto; max-width: 576px; } }
 
+/* cookpool-desktop DK-3: from 1024px a sheet or a panel is a centred dialog on the veil (480, panels
+   560), radius 28, capped in height with its own scroll; it fades and settles instead of rising.
+   The amount sheet and the + menu, given what was clicked, are popovers beside it (.cv-pop, placed
+   inline). Below 1024px none of this applies. */
+@media (min-width: 1024px) {
+  .cv-sheet, .cv-panel { left: 50%; right: auto; top: 50%; bottom: auto; margin: 0; max-width: none; border-radius: 28px;
+    opacity: 0; transform: translate(-50%, -48%) scale(.97);
+    transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .25s ease, visibility 0s linear .35s; }
+  .cv-sheet[data-open="true"], .cv-panel[data-open="true"] { opacity: 1; transform: translate(-50%, -50%);
+    transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .25s ease, visibility 0s; }
+  .cv-sheet { width: 480px; max-height: min(86dvh, 760px); padding: 20px 24px 24px; }
+  .cv-panel { width: 560px; height: auto !important; max-height: min(86dvh, 820px); }
+  .cv-sheet .cv-handle, .cv-panel .cv-handle { display: none; }
+  .cv-sheet[data-cv="plus-menu"] { bottom: auto !important; margin: 0 !important; }
+  .cv-sheet.cv-pop { top: auto; bottom: auto; left: auto; width: 360px; border-radius: 28px !important; padding: 16px !important;
+    box-shadow: var(--cp-shadow-nav); transform: scale(.97); }
+  .cv-sheet.cv-pop[data-open="true"] { transform: none; }
+}
+
 .cv-tray { transform: translateY(140%); transition: transform .55s cubic-bezier(.3,1.25,.5,1); }
 .cv-tray[data-open="true"] { transform: none; }
 @keyframes cv-bump { 50% { transform: scale(1.18); } }
