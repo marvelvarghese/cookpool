@@ -11,6 +11,8 @@ spec:
     - apps/web-console-next/**
     - tests/web-console-next/**
     - .github/workflows/**
+    - tests/phone/**
+    - pnpm-workspace.yaml
     - package.json
     - pnpm-lock.yaml
     - specs/epics/cookpool-native/**

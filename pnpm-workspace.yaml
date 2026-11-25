@@ -2,6 +2,9 @@ packages:
   - "apps/*"
   - "packages/*"
   - "tests/*"
+  # cookpool-native NV-2: the phone harness has its own npm lockfile, so
+  # Playwright never joins the apps' peer resolution (next peers on it).
+  - "!tests/phone"
   - "tooling/*"
 
 # @hookform/resolvers imports `zod` without declaring it. With zod 3 (console)

@@ -1,0 +1,71 @@
+name: Phone
+
+# cookpool-native NV-2: the phone harness (tests/phone). It drives the
+# DEPLOYED app, so it runs where a deployed build is worth measuring: after CI
+# finishes on main (stage has the merge), every morning, and by hand against
+# any environment. Pull requests that change the harness itself run it too,
+# against stage. Advisory: nothing requires it until NV-16.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "30 2 * * *" # 08:00 IST
+  pull_request:
+    paths:
+      - "tests/phone/**"
+      - ".github/workflows/phone.yml"
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "The app to drive"
+        required: false
+        type: string
+        default: "https://stage.cookpool.store"
+
+concurrency:
+  group: phone-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  phone:
+    # After CI on main only when it succeeded (a failed deploy has nothing new to measure).
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Pinned: Playwright 1.49 installs browser libraries for 24.04; ubuntu-latest moved on.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PHONE_BASE_URL: ${{ inputs.base_url || 'https://stage.cookpool.store' }}
+      PHONE_TOKEN: ${{ secrets.PHONE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/phone/package-lock.json
+      # Its own npm lockfile: tests/phone is outside the pnpm workspace.
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests/phone
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: tests/phone
+      - name: Drive the phones
+        run: npm run phone
+        working-directory: tests/phone
+      - name: Report
+        if: always()
+        run: npm run phone:report
+        working-directory: tests/phone
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phone-traces
+          path: |
+            tests/phone/playwright-report
+            tests/phone/test-results
+            tests/phone/results
+          retention-days: 14
