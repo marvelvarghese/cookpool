@@ -267,7 +267,7 @@ describe("the item page (RvItem)", () => {
 });
 
 describe("tokens and weights", () => {
-  const files = ["inbox-needs-ui.tsx", "inbox-needs-rows-ui.tsx", "inbox-row-ui.tsx", "ask-card-ui.tsx", "ask-ui.tsx", "amount-picker-ui.tsx", "item-actions-ui.tsx", "item-page-ui.tsx", "new-home-ui.tsx", "new-home-parts-ui.tsx"];
+  const files = ["inbox-needs-ui.tsx", "inbox-needs-rows-ui.tsx", "inbox-row-ui.tsx", "ask-card-ui.tsx", "ask-ui.tsx", "amount-picker-ui.tsx", "item-actions-ui.tsx", "new-home-ui.tsx", "new-home-parts-ui.tsx"];
   it.each(files)("%s has no raw hex and no weight over 500", (f) => {
     const src = kitchen(f);
     expect(src).not.toMatch(/#[0-9A-Fa-f]{6}\b/);

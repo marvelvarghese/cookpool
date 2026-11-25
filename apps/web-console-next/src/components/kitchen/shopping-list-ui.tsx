@@ -2,12 +2,11 @@
 
 import * as React from "react";
 import Link from "./link";
-import { ChevronLeft, ChevronRight, Plus, ShoppingCart, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "./data";
-import { KCard, K_ROWS, K_SECTION, K_TITLE } from "./kit";
-import { RING } from "./new-home-parts-ui";
+import { CV_ADD_FIELD, CV_ADD_FIELD_INPUT, CV_HEADING, CV_HELD_BAR, CV_PUSHED, CV_ROW_SUB, CV_ROW_TITLE, CanvasFoodTile, CanvasPushedHeader, cvHeldButton, cvRowButton } from "../canvas/kit";
+import { foodIconFor } from "./food-icons";
 import { useBack } from "./back-ui";
 import { useMemberNames, useMyRoles } from "./people-data";
 import { useStaples } from "./kitchen-staples-data";
@@ -40,7 +39,9 @@ import { useGot, useNeedActions } from "./shopping-list-data";
 
 /**
  * The shopping list, `/pantry/list` (cookpool-revamp RV-22, the board
- * RvShopping): "Shopping list · 5", then **Add what we need…** — names bought
+ * RvShopping; on the canvas kit since cookpool-canvas CV-17, in the Main
+ * board's BOUGHT look: the round Back, the white Add field, rows cards and
+ * the button held at the foot): "Shopping list · 5", then **Add what we need…** — names bought
  * before and foods as you type, a new name to Mine or each group — then
  * each pantry's list: its Always have running low or out (the tag and its
  * dot) and what people added (who), each with the amount box (TickRow's, the
@@ -93,20 +94,17 @@ export function ShoppingListPage() {
   };
 
   return (
-    <div className="space-y-5 pb-4 min-[900px]:max-w-[640px]">
-      <header className="-ml-2 flex items-center gap-1.5">
-        <button type="button" onClick={close} aria-label="Back to Kitchen" className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-foreground", RING)}>
-          <ChevronLeft className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
-        </button>
-        <h1 className={cn(K_TITLE, "min-w-0 flex-1")}>
-          Shopping list <span className="font-normal text-muted-foreground">{needCountText(groups)}</span>
-        </h1>
-      </header>
+    <div data-cv="shopping-list" className={CV_PUSHED}>
+      <CanvasPushedHeader
+        onBack={close}
+        backLabel="Back to Kitchen"
+        title={<>Shopping list <span className="text-muted-foreground">{needCountText(groups)}</span></>}
+      />
 
       {writable.length > 0 ? (
-        <div className="-mt-1.5 flex flex-col gap-2">
-          <div className="flex min-h-[52px] items-center gap-2.5 rounded-[18px] bg-card pl-3.5 pr-1 shadow-cp-card focus-within:ring-2 focus-within:ring-ring">
-            <Plus className="h-5 w-5 shrink-0 text-cp-accent-text" strokeWidth={2.4} aria-hidden />
+        <div className="flex flex-col gap-2">
+          <div className={CV_ADD_FIELD}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted-foreground"><path d="M12 5v14M5 12h14" /></svg>
             <label htmlFor="list-add" className="sr-only">
               Add what we need to the list
             </label>
@@ -126,31 +124,25 @@ export function ShoppingListPage() {
                 }
                 if (e.key === "Escape") setQ("");
               }}
-              className="min-h-11 min-w-0 flex-1 bg-transparent text-base font-normal text-foreground outline-none placeholder:text-muted-foreground"
+              className={CV_ADD_FIELD_INPUT}
             />
             {q.trim() ? (
-              <button type="button" aria-label="Clear" onClick={() => setQ("")} className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-muted-foreground", RING)}>
-                <X className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
+              <button type="button" aria-label="Clear" onClick={() => setQ("")} className="cv-press -mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             ) : null}
           </div>
           {q.trim() && suggestions.length > 0 ? (
-            <ul aria-label="Suggestions" className={K_ROWS}>
+            <ul aria-label="Suggestions" data-cv="rows-card" className="-mt-0.5 rounded-[20px] bg-card px-3 py-1">
               {suggestions.map((s) => (
                 <li key={s.key}>
-                  <button
-                    type="button"
-                    aria-label={s.label}
-                    onClick={() => add(s)}
-                    className={cn("flex min-h-[60px] w-full items-center gap-2.5 py-2 pl-3.5 pr-3 text-left", RING, "focus-visible:ring-inset")}
-                  >
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-base font-medium">{s.key.startsWith("n:") ? `“${s.name}”` : s.name}</span>
-                      <span className="truncate text-[13px] font-normal text-muted-foreground">{s.fact}</span>
+                  <button type="button" aria-label={s.label} onClick={() => add(s)} className="cv-press flex h-14 w-full items-center gap-3 text-left">
+                    <CanvasFoodTile name={foodIconFor(s.name)} size={38} />
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("block truncate font-extrabold", "text-[15px]")}>{s.key.startsWith("n:") ? `“${s.name}”` : s.name}</span>
+                      <span className={cn("cv-num block truncate text-muted-foreground", CV_ROW_SUB)}>{s.fact}</span>
                     </span>
-                    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cp-accent-tint text-cp-accent-text">
-                      <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />
-                    </span>
+                    <span aria-hidden className="text-[20px] font-bold text-primary">+</span>
                   </button>
                 </li>
               ))}
@@ -161,17 +153,17 @@ export function ShoppingListPage() {
 
       {staples.loading && !staples.data ? (
         <div className="space-y-3" aria-hidden>
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-[136px] w-full rounded-cp-card" />
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-[136px] w-full rounded-[22px]" />
         </div>
       ) : staples.error && !staples.data ? (
-        <KCard className="p-5">
-          <p className="text-sm font-normal text-muted-foreground">Couldn&apos;t load the list. {staples.error.message}</p>
-        </KCard>
+        <div className="rounded-[22px] bg-card p-4">
+          <p className={cn(CV_ROW_SUB, "text-muted-foreground")}>Couldn&apos;t load the list. {staples.error.message}</p>
+        </div>
       ) : groups.length === 0 ? (
-        <KCard className="p-4">
-          <p className="text-[15px] font-normal text-muted-foreground">Nothing on the list</p>
-        </KCard>
+        <div className="rounded-[22px] bg-card p-4">
+          <p className={cn(CV_ROW_TITLE, "text-muted-foreground")}>Nothing on the list</p>
+        </div>
       ) : (
         groups.map((g) => (
           <NeedSection
@@ -192,18 +184,12 @@ export function ShoppingListPage() {
         ))
       )}
 
+      {/* The one button at the bottom, as the board's (no tab bar here): Done shopping opens the run. */}
       {bar && !q.trim() ? (
-        <div data-toast-above="" className="sticky bottom-[max(24px,var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem)))] z-30 min-[900px]:static min-[900px]:max-w-sm">
-          <Link
-            href={LIST_RUN_HREF}
-            className={cn("flex min-h-[60px] w-full items-center gap-3 rounded-[18px] bg-primary px-[18px] text-primary-foreground shadow-cp-nav min-[900px]:shadow-none", RING)}
-          >
-            <ShoppingCart className="h-[22px] w-[22px] shrink-0" strokeWidth={2} aria-hidden />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-[17px] font-medium">{bar.title}</span>
-              <span className="truncate text-[13px] font-normal opacity-85">{bar.sub}</span>
-            </span>
-            <ChevronRight className="h-5 w-5 shrink-0" strokeWidth={2.2} aria-hidden />
+        <div data-toast-above="" className={CV_HELD_BAR}>
+          <p className={cn("truncate text-center text-muted-foreground", CV_ROW_SUB)}>{bar.sub}</p>
+          <Link href={LIST_RUN_HREF} className={cvHeldButton(true)}>
+            {bar.title}
           </Link>
         </div>
       ) : null}
@@ -228,13 +214,13 @@ function NeedSection({
 }) {
   return (
     <section aria-label={`${group.title} shopping list`} className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className={K_SECTION}>
-          {group.title} {group.sub ? <span className="font-normal text-muted-foreground">{group.sub}</span> : null}
+      <div className="mx-1 flex items-baseline justify-between gap-2">
+        <h2 className={CV_HEADING}>
+          {group.title} {group.sub ? <span className="text-muted-foreground">{group.sub}</span> : null}
         </h2>
-        <span className="text-[13px] font-normal text-muted-foreground">{group.done}</span>
+        <span className={cn("text-muted-foreground", CV_ROW_SUB)}>{group.done}</span>
       </div>
-      <div className={K_ROWS}>
+      <div data-cv="rows-card" className="overflow-hidden rounded-[22px] bg-card [&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
         {group.rows.map((r) => {
           const state = boxes[r.key] ?? TICK_EMPTY;
           const box = listBox(r, state);
@@ -263,16 +249,15 @@ function NeedSection({
                   <button
                     type="button"
                     onClick={() => onRemove(r)}
-                    className={cn("flex min-h-10 items-center gap-1 rounded-full px-3.5 text-sm font-medium text-muted-foreground hover:bg-cp-line", RING)}
+                    className={cvRowButton(false)}
                   >
-                    <X className="h-4 w-4" strokeWidth={2.4} aria-hidden />
                     Take off the list
                   </button>
                 ) : null
               }
             >
-              <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] font-normal text-muted-foreground">
-                {r.always ? <span className="shrink-0 rounded-full bg-cp-accent-tint px-[7px] py-px text-xs font-medium text-cp-accent-text">Always have</span> : null}
+              <span className={cn("flex min-w-0 items-center gap-1.5 whitespace-nowrap text-muted-foreground", CV_ROW_SUB)}>
+                {r.always ? <span className="shrink-0 rounded-[8px] bg-cp-accent-tint px-[7px] py-px text-[11px] font-extrabold text-cp-accent-text">Always have</span> : null}
                 {r.dot ? <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", r.dot === "out" ? "bg-cp-expired" : "bg-cp-soon")} /> : null}
                 <span className="truncate">{r.fact}</span>
               </span>

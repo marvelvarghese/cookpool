@@ -17,7 +17,9 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "@/components/kitchen/data";
 import { KCard, K_BUTTON_QUIET, K_INPUT, K_TITLE } from "@/components/kitchen/kit";
-import { BackButton } from "@/components/kitchen/back-ui";
+import { BackButton, useBack } from "@/components/kitchen/back-ui";
+import { CV_HELD_BAR, CV_PUSHED, CV_ROW_SUB, CV_TEXT_ACTION, CanvasChoiceRows, CanvasFoodTile, CanvasPanel, CanvasPickRow, CanvasPushedHeader, cvChip, cvHeldButton } from "@/components/canvas/kit";
+import { groupIconFor } from "@/components/kitchen/food-icons";
 import { Chip } from "@/components/kitchen/ledger-ui";
 import { currencyPrefix } from "@/components/kitchen/money";
 import { canManageGroup, roleFromKitchen } from "@/components/kitchen/groups";
@@ -141,6 +143,7 @@ function AddItemForm({
   name?: string | null;
 }) {
   const router = useKitchenRouter();
+  const back = useBack();
   const recentSlugs = useRecentGroupSlugs();
   const today = React.useMemo(() => localIsoDay(new Date()), []);
   // The new frame's Note (RC-3); the page is read in the browser, so the host decides once.
@@ -162,6 +165,7 @@ function AddItemForm({
   const [filled, setFilled] = React.useState(startFill !== null);
   const [dateOpen, setDateOpen] = React.useState(false);
   const [boughtOpen, setBoughtOpen] = React.useState(false);
+  const [pantryOpen, setPantryOpen] = React.useState(false);
   // One key per item being added: a retry after a lost answer adds it once.
   const idemKey = React.useRef(crypto.randomUUID());
   const nameFieldRef = React.useRef<HTMLDivElement>(null);
@@ -268,16 +272,33 @@ function AddItemForm({
   const useBy = useByChoice(form);
   const main = addMainLabel({ name: form.name, priceMinor: preview.priceMinor, currency, pantryName: group ? group.name : null });
 
+  const legend = notes ? CV_LEGEND : LEGEND;
+  const input = notes ? CV_INPUT : K_INPUT;
   const sections: Record<BoughtSection, React.ReactNode> = {
-    pantry: (
+    pantry: notes ? (
+      <div key="pantry" data-cv="rows-card" className="rounded-[22px] bg-card px-3.5 py-1">
+        <CanvasPickRow label="Put it in" value={chosen ? pantryChipLabel(chosen) : "Mine"} status={viewerOf && viewerOf.kind === "group" ? `You only view ${viewerOf.name}` : undefined} onClick={ordered.length > 1 ? () => setPantryOpen(true) : undefined} />
+        <CanvasPanel open={pantryOpen} onClose={() => setPantryOpen(false)} title="Put it in">
+          <CanvasChoiceRows
+            label="Put it in"
+            value={chosen ? pantryKey(chosen) : PERSONAL_PANTRY}
+            options={ordered.map((p) => ({ value: pantryKey(p), label: pantryChipLabel(p), leading: <CanvasFoodTile name={p.kind === "personal" ? "pot" : groupIconFor(p.name)} size={42} /> }))}
+            onChange={(key) => {
+              update({ pantry: key });
+              setPantryOpen(false);
+            }}
+          />
+        </CanvasPanel>
+      </div>
+    ) : (
       <fieldset key="pantry">
-        <legend className={LEGEND}>Put it in</legend>
+        <legend className={legend}>Put it in</legend>
         <div className="flex flex-wrap gap-2">
           {ordered.map((p) => {
             const key = pantryKey(p);
             const on = chosen ? pantryKey(chosen) === key : key === PERSONAL_PANTRY;
             return (
-              <Chip
+              <PickChip cv={notes}
                 key={key}
                 aria-pressed={on}
                 selected={on}
@@ -286,7 +307,7 @@ function AddItemForm({
                 }}
               >
                 {pantryChipLabel(p)}
-              </Chip>
+              </PickChip>
             );
           })}
         </div>
@@ -296,7 +317,7 @@ function AddItemForm({
     name: (
       <div key="name" className="space-y-2" data-field="name">
         <div ref={nameFieldRef} className="space-y-2">
-          <Label htmlFor="item-name" className={LEGEND}>
+          <Label htmlFor="item-name" className={legend}>
             What?
           </Label>
           <Input
@@ -316,7 +337,7 @@ function AddItemForm({
             autoFocus={startFill === null}
             aria-invalid={!!err("name")}
             aria-describedby={err("name") ? "item-name-error" : undefined}
-            className={cn(K_INPUT, "h-[52px] text-[17px] font-medium sm:h-[52px]")}
+            className={cn(input, "h-[52px] text-[17px] font-medium sm:h-[52px]")}
           />
         </div>
         <FieldError id="item-name-error" message={err("name")} />
@@ -341,7 +362,7 @@ function AddItemForm({
       <div key="amount" className="space-y-2">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2" data-field="quantity">
-            <Label htmlFor="item-qty" className={LEGEND}>
+            <Label htmlFor="item-qty" className={legend}>
               How much
             </Label>
             <Input
@@ -353,11 +374,11 @@ function AddItemForm({
               autoComplete="off"
               aria-invalid={!!err("quantity")}
               aria-describedby={err("quantity") ? "item-qty-error" : preview.perUnit ? "item-unit-line" : undefined}
-              className={cn(K_INPUT, "h-12 tabular-nums sm:h-12")}
+              className={cn(input, "h-12 tabular-nums sm:h-12")}
             />
           </div>
           <div className="space-y-2" data-field="price">
-            <Label htmlFor="item-price" className={LEGEND}>
+            <Label htmlFor="item-price" className={legend}>
               Price
             </Label>
             <div className="relative">
@@ -373,7 +394,7 @@ function AddItemForm({
                 autoComplete="off"
                 aria-invalid={!!err("price")}
                 aria-describedby={err("price") ? "item-price-error" : preview.perUnit ? "item-unit-line" : undefined}
-                className={cn(K_INPUT, "h-12 tabular-nums sm:h-12", prefix.length > 1 ? "pl-14" : "pl-8")}
+                className={cn(input, "h-12 tabular-nums sm:h-12", prefix.length > 1 ? "pl-14" : "pl-8")}
               />
             </div>
           </div>
@@ -387,7 +408,7 @@ function AddItemForm({
             aria-haspopup="dialog"
             aria-label={`Unit: ${form.unit}, change`}
             onClick={() => setUnitsOpen(true)}
-            className="flex min-h-11 items-center gap-1.5 rounded-[14px] bg-cp-accent-tint px-4 text-[15px] font-medium text-cp-accent-text hover:bg-cp-accent-tint/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={notes ? cn(cvChip(true), "gap-1.5") : "flex min-h-11 items-center gap-1.5 rounded-[14px] bg-cp-accent-tint px-4 text-[15px] font-medium text-cp-accent-text hover:bg-cp-accent-tint/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"}
           >
             {form.unit}
             <ChevronDown className="h-4 w-4" strokeWidth={2.2} aria-hidden />
@@ -401,7 +422,7 @@ function AddItemForm({
             type="button"
             aria-haspopup="dialog"
             onClick={() => setUnitsOpen(true)}
-            className="flex min-h-11 items-center gap-1.5 rounded-[14px] px-2 text-[15px] font-medium text-cp-accent-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={notes ? cn(CV_TEXT_ACTION, "flex items-center gap-1.5 px-2") : "flex min-h-11 items-center gap-1.5 rounded-[14px] px-2 text-[15px] font-medium text-cp-accent-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"}
           >
             <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden />
             Measure
@@ -433,12 +454,12 @@ function AddItemForm({
     ),
     category: (
       <fieldset key="category" data-field="category" aria-describedby={err("category") ? "item-category-error" : undefined}>
-        <legend className={LEGEND}>Category</legend>
+        <legend className={legend}>Category</legend>
         <div className="flex flex-wrap gap-2">
           {ITEM_CATEGORIES.map((c) => (
-            <Chip key={c.id} aria-pressed={form.category === c.id} selected={form.category === c.id} onClick={() => update({ category: c.id })}>
+            <PickChip cv={notes} key={c.id} aria-pressed={form.category === c.id} selected={form.category === c.id} onClick={() => update({ category: c.id })}>
               {c.label}
-            </Chip>
+            </PickChip>
           ))}
         </div>
         <FieldError id="item-category-error" message={err("category")} />
@@ -446,7 +467,7 @@ function AddItemForm({
     ),
     paidBy: (
       <fieldset key="paidBy" data-field="paidBy">
-        <legend className={LEGEND}>Who paid?</legend>
+        <legend className={legend}>Who paid?</legend>
         {members.loading ? (
           <div className="flex gap-2" aria-hidden>
             <Skeleton className="h-11 w-20 rounded-full" />
@@ -460,10 +481,10 @@ function AddItemForm({
     ),
     waste: group ? (
       <fieldset key="waste">
-        <legend className={LEGEND}>If it goes to waste</legend>
+        <legend className={legend}>If it goes to waste</legend>
         <div className="grid grid-cols-2 gap-2">
           {wastes.map((w) => (
-            <Chip
+            <PickChip cv={notes}
               key={w.id}
               aria-pressed={wasteOn === w.id}
               selected={wasteOn === w.id}
@@ -471,19 +492,19 @@ function AddItemForm({
               className="justify-center px-3"
             >
               {w.label}
-            </Chip>
+            </PickChip>
           ))}
         </div>
       </fieldset>
     ) : null,
     useBy: (
       <fieldset key="useBy" data-field="expiresOn" className="space-y-2">
-        <legend className={cn(LEGEND, "mb-0")}>Use by</legend>
+        <legend className={cn(legend, "mb-0")}>Use by</legend>
         <div className="flex flex-wrap gap-2">
           {USE_BY_CHOICES.map((c) => {
             const on = c.id === "date" ? useBy === "date" || dateOpen : useBy === c.id && !dateOpen;
             return (
-              <Chip
+              <PickChip cv={notes}
                 key={c.id}
                 aria-pressed={on}
                 selected={on}
@@ -499,7 +520,7 @@ function AddItemForm({
                 }}
               >
                 {c.label}
-              </Chip>
+              </PickChip>
             );
           })}
         </div>
@@ -513,7 +534,7 @@ function AddItemForm({
             onChange={(e) => update({ expiresOn: e.target.value })}
             aria-invalid={!!err("expiresOn")}
             aria-describedby={err("expiresOn") ? "item-expires-error" : undefined}
-            className={cn(K_INPUT, "h-12 w-full max-w-60 pr-3 sm:h-12")}
+            className={cn(input, "h-12 w-full max-w-60 pr-3 sm:h-12")}
           />
         ) : null}
         <FieldError id="item-expires-error" message={err("expiresOn")} />
@@ -528,7 +549,7 @@ function AddItemForm({
               onChange={(e) => update({ boughtOn: e.target.value })}
               aria-invalid={!!err("boughtOn")}
               aria-describedby={err("boughtOn") ? "item-bought-error" : undefined}
-              className={cn(K_INPUT, "h-12 w-full max-w-60 pr-3 sm:h-12")}
+              className={cn(input, "h-12 w-full max-w-60 pr-3 sm:h-12")}
             />
           ) : (
             <>
@@ -560,6 +581,60 @@ function AddItemForm({
       />
     ) : null,
   };
+
+  const fields = boughtSections(group !== null, notes).map((id) =>
+    id === "waste" && showAsk && group ? (
+      <React.Fragment key="waste">
+        {sections[id]}
+        <AskSettingFields
+          idPrefix="add-item-ask"
+          groupName={group.name}
+          draft={askDraft}
+          onChange={setAskDraft}
+          roster={members.data ? members.data.filter((m) => m.role !== "viewer").map((m) => m.subjectId) : null}
+          answerer={meId}
+          meId={meId}
+          names={names}
+        />
+      </React.Fragment>
+    ) : (
+      sections[id]
+    ),
+  );
+  const problems = (
+    <>
+      {serverError ? (
+        <p role="alert" className="rounded-xl bg-cp-expired-tint p-3 text-sm font-medium text-cp-expired">
+          {serverError}
+        </p>
+      ) : null}
+      {showErrors && !preview.request && !serverError ? (
+        <p role="alert" className="sr-only">
+          {Object.values(preview.errors).join(". ")}
+        </p>
+      ) : null}
+    </>
+  );
+
+  // The canvas (cookpool-canvas CV-17): the Main board's pushed look — the round Back and "Add item", Put it in as
+  // a pick row opening its sheet, white fields and chips, and the one button held at the foot, named.
+  if (notes) {
+    return (
+      <div data-cv="add-item" className={CV_PUSHED}>
+        <CanvasPushedHeader onBack={back} title="Add item" />
+        <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+          {fields}
+          {problems}
+          <div data-toast-above="" className={CV_HELD_BAR}>
+            {main.who ? <p className={cn("truncate text-center text-muted-foreground", CV_ROW_SUB)}>{main.who}</p> : null}
+            <button ref={addRef} type="submit" disabled={busy} aria-busy={busy || undefined} className={cvHeldButton(true)}>
+              <span className="truncate">{main.title}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -612,6 +687,15 @@ function AddItemForm({
 }
 
 const LEGEND = "mb-2 block text-[15px] font-medium";
+/** The canvas's field label (the board's small caps, 12/800) and its white field (52 high, radius 18). */
+const CV_LEGEND = "mx-1 mb-2 block text-[12px] font-extrabold uppercase text-muted-foreground";
+const CV_INPUT = "h-[52px] rounded-[18px] border-0 bg-card text-[16px] font-semibold shadow-none sm:h-[52px]";
+
+/** A choice chip: today's `Chip`, or the canvas's. */
+function PickChip({ cv, selected, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { cv: boolean; selected?: boolean }) {
+  if (cv) return <button type="button" aria-pressed={props["aria-pressed"] ?? selected} {...props} className={cvChip(!!selected)} />;
+  return <Chip selected={!!selected} className={className} {...props} />;
+}
 
 function FieldError({ id, message }: { id: string; message: string | undefined }) {
   if (!message) return null;

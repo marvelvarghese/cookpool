@@ -26,9 +26,9 @@ describe("the calm item page", () => {
     expect(parts).toContain('"Finished"');
   });
 
+  // cookpool-canvas CV-17: on the canvas kit, so its weights are the board's; tokens only still.
   it.each(["components/kitchen/item-page-ui.tsx"])("%s uses tokens only", (f) => {
     const s = src(f);
     expect(s).not.toMatch(/#[0-9A-Fa-f]{6}\b/);
-    expect(s).not.toMatch(/font-(semibold|bold|extrabold)/);
   });
 });

@@ -2,16 +2,28 @@
 
 import * as React from "react";
 import Link from "./link";
-import { Camera, Check, ChevronLeft, ChevronRight, Lock, Plus } from "lucide-react";
 import type { Pantry } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { useProfile } from "./data";
-import { KCard, K_BUTTON_QUIET, K_ROWS, K_SECTION, K_TITLE } from "./kit";
-import { RING } from "./new-home-parts-ui";
-import { MAIN_BUTTON, MainButtonLabel } from "./faces-ui";
+import {
+  CV_ADD_FIELD,
+  CV_HEADING,
+  CV_HELD_BAR,
+  CV_LINE,
+  CV_PUSHED,
+  CV_ROW_SUB,
+  CV_ROW_TITLE,
+  CanvasBackButton,
+  CanvasLineBody,
+  CanvasLineTile,
+  CanvasPushedHeader,
+  CanvasScanCard,
+  cvHeldButton,
+  cvRowButton,
+} from "../canvas/kit";
+import { foodIconFor } from "./food-icons";
 import { useBack } from "./back-ui";
 import { useMyRoles } from "./people-data";
 import { usePantries } from "./pantry-data";
@@ -40,7 +52,10 @@ import { RECEIPT_ADJUST_DEFAULT, adjustCard, adjustedSummary, includedAdjustMino
 
 /**
  * The shopping run (cookpool-pantry PN-6, design §6.3, the canvas's
- * BuyAgain), `/pantry/run`: "Shopping run · 3" in the list run's look (RV-24:
+ * BuyAgain), `/pantry/run`. On the canvas kit since cookpool-canvas CV-17,
+ * in the Main board's BOUGHT look (the round Back and 22/800 title, Scan the
+ * receipt as its card, rows cards on food tiles, the button held at the
+ * foot). Before that: "Shopping run · 3" in the list run's look (RV-24:
  * the back chevron, 17 px section headings, + Add something else as a card,
  * no "Tick what you bought"), then Finished, Running low and You usually buy, each line
  * "Like last time: 2 L · ₹136 · Flat 4B" until ticked. Ticking (a 44 px
@@ -155,20 +170,19 @@ export function ShoppingRun() {
 
   const loading = restock.loading || (!restock.data && !restock.error);
   return (
-    <div className="space-y-5 pb-4 min-[900px]:max-w-[640px]">
-      <header className="-ml-2 flex items-center gap-1.5">
-        <button type="button" onClick={close} aria-label="Back" className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-foreground", RING)}>
-          <ChevronLeft className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
-        </button>
-        {showsReceipt ? (
+    <div data-cv="shopping-run" className={CV_PUSHED}>
+      {showsReceipt ? (
+        <header className="flex items-center gap-3">
+          <CanvasBackButton onBack={close} />
           <ReceiptHeading />
-        ) : (
-          // One helper line on the screen (RV-19): the footer's. The count is what is ticked, as on the list run.
-          <h1 className={cn(K_TITLE, "min-w-0 flex-1")}>
-            Shopping run {summary.count > 0 ? <span className="font-normal text-muted-foreground">· {summary.count}</span> : null}
-          </h1>
-        )}
-      </header>
+        </header>
+      ) : (
+        // One helper line on the screen (RV-19): the footer's. The count is what is ticked, as on the list run.
+        <CanvasPushedHeader
+          onBack={close}
+          title={<>Shopping run {summary.count > 0 ? <span className="text-muted-foreground">· {summary.count}</span> : null}</>}
+        />
+      )}
 
       {showsReceipt && receipt && scan.read ? (
         <ReceiptResult
@@ -184,48 +198,33 @@ export function ShoppingRun() {
         />
       ) : (
         <>
-          {scan.shows ? (
-            // The list run's Scan the receipt card (RV-24: the same look as RvShoppingRun).
-            <button
-              type="button"
-              onClick={scan.open}
-              className={cn("flex min-h-[76px] w-full items-center gap-3 rounded-cp-card bg-card px-3.5 py-3 text-left text-foreground shadow-cp-card", RING)}
-            >
-              <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-cp-accent-tint text-cp-accent-text">
-                <Camera className="h-6 w-6" strokeWidth={2} />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-base font-medium">Scan the receipt</span>
-                <span className="text-[13px] font-normal text-muted-foreground">Fills prices and adds anything else you got</span>
-              </span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.2} aria-hidden />
-            </button>
-          ) : null}
+          {/* The way in, first and biggest (the Main board's Scan the receipt). */}
+          {scan.shows ? <CanvasScanCard onClick={scan.open} sub="Fills prices and adds anything else you got" /> : null}
           {loading ? (
             <div className="space-y-3" aria-hidden>
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-[136px] w-full rounded-cp-card" />
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-[136px] w-full rounded-cp-card" />
+              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-[136px] w-full rounded-[22px]" />
+              <Skeleton className="h-5 w-28" />
+              <Skeleton className="h-[136px] w-full rounded-[22px]" />
             </div>
           ) : restock.error ? (
-            <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-              <p className="text-sm text-muted-foreground">Couldn&apos;t load what to restock. {restock.error.message}</p>
-              <Button variant="ghost" className={K_BUTTON_QUIET} onClick={restock.reload}>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] bg-card p-4">
+              <p className={cn(CV_ROW_SUB, "text-muted-foreground")}>Couldn&apos;t load what to restock. {restock.error.message}</p>
+              <button type="button" className={cvRowButton(false)} onClick={restock.reload}>
                 Try again
-              </Button>
-            </KCard>
+              </button>
+            </div>
           ) : groups.length === 0 ? (
-            <KCard className="p-4">
-              <p className="text-[15px] font-normal text-muted-foreground">Nothing finished or running low</p>
-            </KCard>
+            <div className="rounded-[22px] bg-card p-4">
+              <p className={cn(CV_ROW_TITLE, "text-muted-foreground")}>Nothing finished or running low</p>
+            </div>
           ) : (
             groups.map((g) => (
               <section key={g.id} aria-labelledby={`run-${g.id}`} className="flex flex-col gap-2">
-                <h2 id={`run-${g.id}`} className={K_SECTION}>
+                <h2 id={`run-${g.id}`} className={cn(CV_HEADING, "mx-1")}>
                   {g.title}
                 </h2>
-                <ul className={K_ROWS}>
+                <ul data-cv="rows-card" className="rounded-[22px] bg-card px-3.5 py-1">
                   {g.lines.map((l) => (
                     <RunLineView
                       key={l.key}
@@ -253,28 +252,17 @@ export function ShoppingRun() {
         </>
       )}
 
-      <Link
-        href="/pantry/new"
-        className={cn("flex min-h-[52px] items-center justify-center gap-1.5 rounded-cp-card bg-card text-[15px] font-medium text-cp-accent-text shadow-cp-card", RING)}
-      >
-        <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
+      <Link href="/pantry/new" className={cn(CV_ADD_FIELD, "cv-press text-[16px] font-semibold text-primary")}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0"><path d="M12 5v14M5 12h14" /></svg>
         Add something else
       </Link>
 
-      {/* The one main button, in thumb reach (SM-15), above the tab bar. */}
-      <div
-        data-toast-above=""
-        className="sticky bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem))] z-30 -mx-4 flex flex-col gap-2 bg-gradient-to-t from-background from-[78%] to-transparent px-4 pb-1 pt-3 min-[900px]:static min-[900px]:mx-0 min-[900px]:max-w-sm min-[900px]:bg-none min-[900px]:px-0"
-      >
-        <p className="text-center text-[13px] font-normal text-muted-foreground">{footer.problem ?? "Paid by you · each goes to its own pantry"}</p>
-        <Button
-          type="button"
-          onClick={add}
-          disabled={!footer.ready}
-          className={cn(MAIN_BUTTON, footer.count === 0 && "bg-muted text-muted-foreground disabled:opacity-100", "shadow-cp-nav min-[900px]:shadow-none")}
-        >
-          <MainButtonLabel title={footer.label} />
-        </Button>
+      {/* The one button at the bottom, as the board's (no tab bar here). */}
+      <div data-toast-above="" className={CV_HELD_BAR}>
+        <p className={cn("text-center text-muted-foreground", CV_ROW_SUB)}>{footer.problem ?? "Paid by you · each goes to its own pantry"}</p>
+        <button type="button" onClick={add} disabled={!footer.ready} className={cvHeldButton(footer.ready)}>
+          {footer.label}
+        </button>
       </div>
     </div>
   );
@@ -303,31 +291,32 @@ function RunLineView({
 }) {
   const on = ticked !== null;
   return (
-    <li className={cn(on && "bg-cp-accent-tint/50")}>
-      <div className="flex min-h-16 items-center gap-2.5 py-2 pl-2 pr-3">
+    <li className="[&+&]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
+      <div className={CV_LINE}>
         {line.tickable ? (
           <button
             type="button"
             aria-pressed={on}
             aria-label={`${on ? "Untick" : "Tick"} ${line.name}`}
             onClick={onTick}
-            className={cn(
-              "grid h-11 w-11 shrink-0 place-items-center rounded-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              on ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-cp-line text-muted-foreground hover:bg-muted",
-            )}
+            className={cn("cv-press relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]", on && "bg-primary text-primary-foreground")}
           >
-            <Check className="h-5 w-5" strokeWidth={2.6} aria-hidden />
+            {on ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6" /></svg>
+            ) : (
+              <CanvasLineTile icon={foodIconFor(line.name)} initial={line.name} />
+            )}
           </button>
         ) : (
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-muted text-muted-foreground" aria-hidden>
-            <Lock className="h-4 w-4" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-background text-muted-foreground" aria-hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>
           </span>
         )}
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className={cn("truncate text-base font-medium", !line.tickable && "text-muted-foreground")}>{line.name}</span>
-          <span className="truncate text-[13px] font-normal text-muted-foreground">{on ? line.why : (line.locked ?? line.like)}</span>
-        </span>
-        {ticked ? <span className="shrink-0 text-[15px] font-medium tabular-nums">{ticked.priceMinor !== null ? `${ticked.prefix}${ticked.priceText}` : ""}</span> : null}
+        <CanvasLineBody
+          title={<span className={cn(!line.tickable && "text-muted-foreground")}>{line.name}</span>}
+          sub={on ? line.why : (line.locked ?? line.like)}
+          amount={ticked && ticked.priceMinor !== null ? `${ticked.prefix}${ticked.priceText}` : undefined}
+        />
       </div>
       {ticked ? (
         <RunLineEditor

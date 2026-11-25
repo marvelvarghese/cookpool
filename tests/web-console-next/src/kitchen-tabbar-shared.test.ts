@@ -91,7 +91,8 @@ describe("the tab bar's room as CSS variables (RV-19)", () => {
 
   it("is what this task's sticky bars use, falling back to today's offset without it", () => {
     const fallback = "bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem))]";
-    for (const f of ["src/app/(kitchen)/pantry/new/page.tsx", "src/components/kitchen/shopping-run-ui.tsx", "src/components/kitchen/stock-check-canvas-ui.tsx"]) {
+    // cookpool-canvas CV-17: the shopping run's button is held at the foot (the canvas's), with no tab bar under it.
+    for (const f of ["src/app/(kitchen)/pantry/new/page.tsx", "src/components/kitchen/stock-check-canvas-ui.tsx"]) {
       expect([f, read(f).includes(fallback)]).toEqual([f, true]);
     }
     expect(read("src/app/(kitchen)/layout.tsx")).toContain("pb-[var(--cp-main-bottom,calc(env(safe-area-inset-bottom)+6.5rem))]");
@@ -190,7 +191,8 @@ describe("the shared parts follow the tokens (RV-19)", () => {
     ]) {
       const src = read(f);
       expect([f, src.match(/#[0-9A-Fa-f]{3,8}\b/g)]).toEqual([f, null]);
-      expect([f, src.match(/font-(semibold|bold|extrabold|black)/g)]).toEqual([f, null]);
+      // cookpool-canvas CV-17 moved add item and the run onto the canvas kit, whose weights are the board's (600–800).
+      if (f.endsWith("receipt-scan-ui.tsx")) expect([f, src.match(/font-(semibold|bold|extrabold|black)/g)]).toEqual([f, null]);
       expect([f, src.match(/rgba\(/g)]).toEqual([f, null]);
     }
   });
