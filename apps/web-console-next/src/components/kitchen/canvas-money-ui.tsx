@@ -9,9 +9,11 @@ import { recordPayments, type SettleMethod } from "@saas/spliteco-ui/settle-box"
 import { qk } from "@/lib/query";
 import { useSession } from "@/lib/session";
 import { CanvasMorph, CanvasRadioRows, CanvasSegmented, CanvasSheet, CanvasToast, CanvasToggle, CanvasFace, morphFromElement, type MorphFrom } from "../canvas/kit";
-import { useProfile } from "./data";
-import { manageRights } from "./money-manage";
-import { MONEY_ADD_GROUP_HREF, idempotencyKeys, moneyGroupHref, settleApiFor } from "./money-native";
+import { useGroups, useProfile } from "./data";
+import { isKitchenGroup, manageRights } from "./money-manage";
+import { idempotencyKeys, moneyGroupHref, settleApiFor } from "./money-native";
+import { groupPageHref } from "./canvas-group";
+import { JoinGroupPanel, NewGroupPanel } from "./canvas-group-ui";
 import { useKitchenRouter } from "./transition-ui";
 import {
   amountMinorOf,
@@ -74,9 +76,13 @@ export interface CanvasMoneyProps {
   personId?: string | null;
   /** Opens Record a payment in a group to one person (`/money/settle?group=&to=`). */
   settle?: { groupId: string; toId: string } | null;
+  /** CV-12: a group grown open (`/money?group=`), with its Settle up (`&settle=1`): the group page's balance button. */
+  group?: { id: string; settle: boolean } | null;
+  /** CV-12: the New group or Join sheet open (`?sheet=`). */
+  sheet?: "new" | "join" | null;
 }
 
-export function CanvasMoney({ list: firstList = "people", personId = null, settle: firstSettle = null }: CanvasMoneyProps) {
+export function CanvasMoney({ list: firstList = "people", personId = null, settle: firstSettle = null, group: firstGroup = null, sheet: firstSheet = null }: CanvasMoneyProps) {
   const { client } = useSession();
   const qc = useQueryClient();
   const router = useKitchenRouter();
@@ -89,8 +95,10 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
   const people = React.useMemo(() => balances.data?.people ?? [], [balances.data]);
 
   const [list, setList] = React.useState<MoneyList>(firstList);
-  const [detail, setDetail] = React.useState<Detail>(personId ? { kind: "person", id: personId, from: null } : null);
-  const [st, setSt] = React.useState<Settle>(CLOSED);
+  const [detail, setDetail] = React.useState<Detail>(personId ? { kind: "person", id: personId, from: null } : firstGroup ? { kind: "group", id: firstGroup.id, from: null } : null);
+  const [st, setSt] = React.useState<Settle>(firstGroup?.settle ? { ...CLOSED, on: true, groupId: firstGroup.id } : CLOSED);
+  const [groupSheet, setGroupSheet] = React.useState<"new" | "join" | null>(firstSheet);
+  const orgs = useGroups();
   const [picker, setPicker] = React.useState<"from" | "to" | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [toast, setToast] = React.useState<string | null>(null);
@@ -198,7 +206,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
   return (
     <main data-cv="screen" data-money="canvas" className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background pb-[110px] text-foreground">
       <div className="cv-rise flex flex-col gap-4 px-5 pt-5">
-        <MoneyTitle groups={list === "groups"} onJoin={() => router.push("/join")} onNew={() => router.push(MONEY_ADD_GROUP_HREF)} />
+        <MoneyTitle groups={list === "groups"} onJoin={() => setGroupSheet("join")} onNew={() => setGroupSheet("new")} />
         <BalanceCard view={card} />
         <CanvasSegmented label="Money" options={[{ value: "people", label: "People" }, { value: "groups", label: "Groups" }]} value={list} onChange={setList} />
       </div>
@@ -242,7 +250,13 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
                 <DetailLine key={b.subjectId} name={who(b.subjectId)} face={who(b.subjectId)} when={b.balanceMinor > 0 ? "gets back" : "owes"} amount={formatShort(Math.abs(b.balanceMinor), groupSummary.currency)} ink={b.balanceMinor > 0 ? "get" : "owe"} />
               ))}
             </div>
-            <DetailButtons second="Manage" onSecond={() => router.push(moneyGroupHref(groupSummary.id))} onSettle={settleFromDetail} />
+            {/* CV-12: a Cookpool group opens its full page (members, invite, rules, its pantry); others keep Manage. */}
+            {(() => {
+              const slug = isKitchenGroup(groupSummary) ? (orgs.data ?? []).find((o) => o.id === groupSummary.id)?.slug ?? null : null;
+              return slug
+                ? <DetailButtons second="Open group" onSecond={() => router.push(groupPageHref(slug))} onSettle={settleFromDetail} />
+                : <DetailButtons second="Manage" onSecond={() => router.push(moneyGroupHref(groupSummary.id))} onSettle={settleFromDetail} />;
+            })()}
           </>
         ) : null}
       </CanvasMorph>
@@ -294,6 +308,8 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
           }}
         />
       </CanvasSheet>
+      <NewGroupPanel open={groupSheet === "new"} onClose={() => setGroupSheet(null)} />
+      <JoinGroupPanel open={groupSheet === "join"} onClose={() => setGroupSheet(null)} />
       <CanvasToast message={toast} />
     </main>
   );

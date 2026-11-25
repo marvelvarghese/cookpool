@@ -18,9 +18,7 @@ import {
   GROUP_TABS,
   GROUP_TAB_ROWS,
   balanceFact,
-  groupAddChoices,
   groupFaces,
-  groupPill,
   groupTabFrom,
   groupTabHref,
 } from "@web-console-next/components/kitchen/group-page";
@@ -133,33 +131,16 @@ describe("a group's page", () => {
     expect(groupFaces([ANU, DEV, KIRAN, ME, "usr_x", "usr_y"], ME)).toEqual({ shown: [ME, ANU, DEV, KIRAN], more: 2 });
   });
 
-  it("shows your balance as a signed pill, Square at zero (RV-23)", () => {
-    const data = { currency: "INR", balances: [{ subjectId: ME, balanceMinor: 84_200 }, { subjectId: ANU, balanceMinor: -84_200 }] };
-    // RV-17: whole rupees where whole, as RvGroup writes it.
-    expect(groupPill(data, ME)).toEqual({ tone: "owed", text: "+₹842" });
-    expect(groupPill(data, ANU)).toEqual({ tone: "owe", text: "−₹842" });
-    expect(groupPill({ currency: "INR", balances: [{ subjectId: ME, balanceMinor: 2450 }] }, ME)).toEqual({ tone: "owed", text: "+₹24.50" });
-    expect(groupPill(data, DEV)).toEqual({ tone: "settled", text: "Square" });
-  });
-
   it("signs a balance by which way it goes for them", () => {
     expect(balanceFact({ tone: "owed", amount: "₹610.00" })).toBe("+₹610.00");
     expect(balanceFact({ tone: "owe", amount: "₹24.00" })).toBe("−₹24.00");
   });
 
-  it("adds an expense, a pantry item or a dish, for this group", () => {
-    expect(groupAddChoices({ slug: "flat-4b", id: "org_flat" })).toEqual([
-      { id: "expense", label: "Expense", href: "/groups/flat-4b/expense" },
-      { id: "item", label: "Pantry item", href: "/pantry/new?pantry=org_flat" },
-      { id: "cook", label: "Dish I cooked", href: "/cook" },
-    ]);
-  });
 });
 
 describe("the revamped screens' source", () => {
   const root = `${cwd()}/../../apps/web-console-next/src`;
   const files = [
-    "components/kitchen/group-detail-ui.tsx",
     "app/(kitchen)/groups/page.tsx",
     "app/(kitchen)/groups/[orgSlug]/page.tsx",
   ];

@@ -146,35 +146,12 @@ export function groupFaces(subjectIds: readonly string[], meId: string | null, m
   return { shown: ordered.slice(0, max), more: Math.max(0, ordered.length - max) };
 }
 
-/** The header's balance pill: "+₹842", "−₹24.50", "Square" at zero (the boards' word, RV-23). */
-export function groupPill(data: Pick<BalancesResponse, "currency" | "balances">, meId: string | null): { tone: "owed" | "owe" | "settled"; text: string } {
-  const minor = meId ? (data.balances.find((b) => b.subjectId === meId)?.balanceMinor ?? 0) : 0;
-  if (minor === 0) return { tone: "settled", text: "Square" };
-  // Whole rupees where whole, as RvGroup writes it (RV-17): "+₹842".
-  const amount = whole(minor, data.currency);
-  return minor > 0 ? { tone: "owed", text: `+${amount}` } : { tone: "owe", text: `−${amount}` };
-}
-
 /** A Balances row's amount, signed by which way it goes for them: "+₹610.00" gets back, "−₹24.00" owes. */
 export function balanceFact(row: Pick<GroupBalanceRow, "tone" | "amount">): string {
   return row.tone === "owed" ? `+${row.amount}` : `−${row.amount}`;
 }
 
-/** Add, the group's one main button: what it offers, each a link for this group. */
-export function groupAddChoices(group: { slug: string; id: string }): { id: string; label: string; href: string }[] {
-  return [
-    { id: "expense", label: "Expense", href: `/groups/${encodeURIComponent(group.slug)}/expense` },
-    { id: "item", label: "Pantry item", href: `/pantry/new?pantry=${encodeURIComponent(group.id)}` },
-    { id: "cook", label: "Dish I cooked", href: "/cook" },
-  ];
-}
-
 // ── The approved board (RV-17, RvGroup) ─────────────────────────────
-
-/** A group's balance and its why, on Money (the pill, the Money tab's See all). */
-export function groupMoneyHref(orgId: string): string {
-  return `/money?group=${encodeURIComponent(orgId)}`;
-}
 
 function firstWord(label: string): string {
   return label.split(" ")[0] || label;
@@ -247,15 +224,4 @@ export function latestFact(txn: Pick<KitchenTxn, "kind" | "splits" | "totalMinor
   if (mine === 0) return { text: whole(0, txn.currency), tone: "settled" };
   if (mine > 0) return { text: `+${whole(mine, txn.currency)}`, tone: "owed" };
   return { text: `${whole(mine, txn.currency)} you`, tone: txn.kind === "waste" ? "waste" : "owe" };
-}
-
-/** The Money tab's rows from your view (spliteco-worker's Kitchen plan): "+₹610" they owe you, "−₹24" you owe them, "Square" at zero. */
-export function balanceFromYou(minor: number, currency: string): { text: string; tone: "owed" | "owe" | "settled" } {
-  if (minor === 0) return { text: "Square", tone: "settled" };
-  return { text: `${minor > 0 ? "+" : "−"}${whole(minor, currency)}`, tone: minor > 0 ? "owed" : "owe" };
-}
-
-/** A Pantry tab fact: "1 L · Tomorrow"; the expired colour only for "Expired". */
-export function pantryFactTone(chip: { tone: string } | null): "expired" | "muted" {
-  return chip?.tone === "expired" ? "expired" : "muted";
 }

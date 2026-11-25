@@ -31,7 +31,7 @@ import {
   wholeMoney,
   SPLITECO_LINE,
 } from "@web-console-next/components/kitchen/money-page";
-import { balanceFromYou, groupMoneyHref, latestFact, latestTitle, pantryFactTone } from "@web-console-next/components/kitchen/group-page";
+import { latestFact, latestTitle } from "@web-console-next/components/kitchen/group-page";
 
 const ANU = "usr_00000000000000000000000000000a01";
 const DEV = "usr_00000000000000000000000000000d02";
@@ -91,7 +91,6 @@ describe("Money's People and Groups (RvMoney)", () => {
 
   it("open a group's balance and its why on Money", () => {
     expect(moneyGroupHref("org_flat")).toBe("/money?group=org_flat");
-    expect(groupMoneyHref("org_flat")).toBe("/money?group=org_flat");
   });
 
   it("keep Spliteco to one quiet line", () => {
@@ -212,16 +211,6 @@ describe("a group's page (RvGroup)", () => {
     expect(latestFact(txn({ kind: "dish", totalMinor: 9300, splits: [{ subjectId: ANU, paidMinor: 9300, owedMinor: 3100 }, { subjectId: DEV, paidMinor: 0, owedMinor: 6200 }] }), ME)).toEqual({ text: "₹31 a portion", tone: "settled" });
     expect(latestFact(txn({ totalMinor: 3100, splits: [{ subjectId: ANU, paidMinor: 3100, owedMinor: 3100 }] }), ME)).toEqual({ text: "₹31", tone: "settled" });
   });
-
-  it("Money-tab balances are from your view, Square at zero", () => {
-    expect(balanceFromYou(61000, "INR")).toEqual({ text: "+₹610", tone: "owed" });
-    expect(balanceFromYou(-2400, "INR")).toEqual({ text: "−₹24", tone: "owe" });
-    expect(balanceFromYou(0, "INR")).toEqual({ text: "Square", tone: "settled" });
-  });
-
-  it("colours a pantry fact only when expired", () => {
-    expect([pantryFactTone({ tone: "expired" }), pantryFactTone({ tone: "soon" }), pantryFactTone(null)]).toEqual(["expired", "muted", "muted"]);
-  });
 });
 
 describe("the screens' source", () => {
@@ -232,7 +221,6 @@ describe("the screens' source", () => {
     "components/kitchen/money-group-ui.tsx",
     "components/kitchen/kitchen-money-ui.tsx",
     "components/kitchen/profile-ui.tsx",
-    "components/kitchen/group-detail-ui.tsx",
     "components/kitchen/activity-feed.tsx",
     "components/kitchen/new-group-dialog.tsx",
     "components/kitchen/join-group-dialog.tsx",
@@ -247,7 +235,7 @@ describe("the screens' source", () => {
     expect(src).not.toMatch(/font-(semibold|bold|extrabold|black)\b/);
   });
 
-  it.each(["components/kitchen/money-group-ui.tsx", "components/kitchen/profile-ui.tsx", "components/kitchen/group-detail-ui.tsx"])(
+  it.each(["components/kitchen/money-group-ui.tsx", "components/kitchen/profile-ui.tsx", "components/kitchen/canvas-group-ui.tsx"])(
     "%s settles only through spliteco-worker's Settle up",
     (file) => {
       const src = read(file);
@@ -269,11 +257,11 @@ describe("the screens' source", () => {
     expect(people).toContain("moneyGroupHref(orgId)");
   });
 
-  it("a group's Latest is one line with See all in the heading, and its Add sits on the bottom-bar variable", () => {
-    const group = read("components/kitchen/group-detail-ui.tsx");
-    expect(group).toContain('variant="line"');
+  it("a group's Latest is the canvas rows card with See all in its foot (CV-12)", () => {
+    const group = read("components/kitchen/canvas-group-ui.tsx");
+    expect(group).toContain('variant="canvas"');
     expect(group).toContain("expanded={latestAll}");
-    expect(group).toContain("bottom-[var(--cp-bottom-bar,");
-    expect(group).toContain("href={groupMoneyHref(group.id)}");
+    expect(group).toContain("href={groupSettleLink(group.id)}");
   });
+
 });

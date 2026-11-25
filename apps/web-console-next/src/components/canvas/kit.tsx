@@ -220,6 +220,37 @@ export function CanvasPickRow({ label, value, status, statusTone = "plain", onCl
     : <div data-cv="pick-row" className={cls}>{body}</div>;
 }
 
+/**
+ * The group page's rows card (CV-12, the Main board's GROUP rows): white,
+ * radius 22, 4px 14px inside; its lines are 62px with a hairline between, a
+ * 40px tile (radius 13), the title (15, 800) and its line (12, 600), and an
+ * amount (14, 800). `CanvasLineBody` is a line's inside, for rows that wrap
+ * it in their own control (a menu trigger, a link).
+ */
+export function CanvasRowsCard({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+  return <div data-cv="rows-card" className="rounded-[22px] bg-card px-3.5 py-1">{children}{footer}</div>;
+}
+export const CV_LINE = "flex min-h-[62px] w-full items-center gap-3 text-left";
+/** A rows card's footer button ("See all", "+ Invite people"): 48px, 14/800, the primary colour, a hairline above. */
+export const CV_CARD_FOOT = "cv-press flex h-12 w-full items-center justify-center text-[14px] font-extrabold text-primary shadow-[inset_0_1px_0_hsl(var(--cp-line))]";
+export function CanvasLineBody({ leading, title, sub, amount, tone = "plain", struck = false }: {
+  leading?: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; amount?: React.ReactNode; tone?: Tone | "waste"; struck?: boolean;
+}) {
+  const ink = tone === "waste" ? "text-[hsl(var(--cp-expired))]" : TONE[tone];
+  return (
+    <>
+      {leading}
+      <span className="min-w-0 flex-1"><span className={cx("block truncate text-[15px] font-extrabold", struck && "text-muted-foreground line-through")}>{title}</span>{sub ? <span className="cv-num block truncate text-[12px] font-semibold text-muted-foreground">{sub}</span> : null}</span>
+      {amount ? <span className={cx("cv-num shrink-0 text-[14px] font-extrabold", struck ? "text-muted-foreground line-through" : ink)}>{amount}</span> : null}
+    </>
+  );
+}
+/** A line's 40px tile: a food icon, or an initial on its tint. */
+export function CanvasLineTile({ icon, initial }: { icon?: FoodIconName | null; initial?: string }) {
+  if (icon) return <FoodIcon name={icon} tile={40} size={26} />;
+  return <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[hsl(var(--cp-accent-tint))] text-[15px] font-extrabold text-[hsl(var(--cp-accent-text))]">{(initial ?? "?").charAt(0).toUpperCase()}</span>;
+}
+
 /** The bottom sheet: veil, drag handle, title, and a close on the veil or Escape. */
 export function CanvasSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children?: React.ReactNode }) {
   React.useEffect(() => {

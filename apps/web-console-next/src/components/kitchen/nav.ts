@@ -141,6 +141,8 @@ const TAB_BAR_HIDDEN: readonly RegExp[] = [
   /^\/recipes\/(?!new$)[^/]+$/,
   /^\/cook\/session$/,
   /^\/groups$/,
+  // CV-12: a group's page covers the bar, as the Main board's GROUP morph; its + Add sits at the bottom.
+  /^\/groups\/[^/]+$/,
   // CV-11: Paid a bill covers the bar, as the Main board's morph does; its Save sits at the bottom.
   /^\/groups\/[^/]+\/expense$/,
 ];
