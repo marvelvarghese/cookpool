@@ -5,7 +5,7 @@
 | NV0 — the spec | ✅ done | NV-1 (#268) |
 | NV1 — measured on a phone | ✅ done | NV-2 (#271): the phone harness; NV-3 (this PR): field vitals |
 | NV2 — instant | ⏳ planned | |
-| NV3 — follows the finger | ⏳ planned | |
+| NV3 — follows the finger | 🟡 in progress | NV-7 (this PR): canvas sheets, panels and the amount sheet drag down to close |
 | NV4 — you can feel it | ⏳ planned | |
 | NV5 — works with no network | ⏳ planned | |
 | NV6 — part of the phone | ⏳ planned | |
@@ -35,6 +35,10 @@
 6. **NV-3's readout is `apps/web-console-next/docs/vitals.md`,** beside the component's other docs, not a root `docs/` (Cookpool has none).
 7. **NV-3's baseline row waits for data.** The endpoint and the datasets go live with this merge on stage; the Baseline column is filled once stage has a week of phones (and needs an Analytics Read token to query, docs/vitals.md). Until then NV-2's harness numbers are the only ones.
 8. **NV-3 adds `tab-switch` with a 300 ms budget** to the design's table; the design named the mark but no number.
+
+9. **NV-7 came before NV2,** at the owner's request (2026-11-26: "the drawers should drag down to close; now I have to touch elsewhere"). The plan's order (NV2 before NV3) was so motion is judged on a fast app; NV-7 reuses PW-7's gesture rules, so it doesn't depend on NV2.
+10. **NV-7 has no detents yet** (half / full for the tall panels): a drag closes or springs back. Detents wait for a panel that needs them.
+11. **NV-7's frame budget is checked by NV-2's harness only once it has a session** (`PHONE_TOKEN`); until then the behaviour is covered by `canvas-drag-close.test.ts` (synthetic touches).
 
 ## First harness run (2026-11-26, local, signed out, stage)
 

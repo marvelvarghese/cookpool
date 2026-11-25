@@ -1,6 +1,7 @@
 "use client";
 
 import { CanvasPortal, popoverStyle, useDesk, useDialogFocus, type CvAnchor } from "@/components/canvas/kit";
+import { useDragToClose } from "@/components/canvas/drag-close";
 import * as React from "react";
 import type { KitchenItem } from "@saas/contracts/kitchen";
 import { FoodIcon } from "./food-icon-ui";
@@ -47,6 +48,9 @@ export function AmountSheet({ open, onClose, name, item, amount, picked, onBox, 
   const desk = useDesk();
   const ref = React.useRef<HTMLDivElement>(null);
   useDialogFocus(open && desk, ref);
+  // cookpool-native NV-7: on the phone it drags down to close, like every sheet.
+  const veil = React.useRef<HTMLDivElement>(null);
+  useDragToClose(ref, veil, !desk, onClose);
   const pop = desk && anchor !== null && typeof window !== "undefined";
   const style: React.CSSProperties | undefined = !desk
     ? { borderRadius: "30px 30px 0 0", padding: "10px 20px calc(26px + env(safe-area-inset-bottom))" }
@@ -66,7 +70,7 @@ export function AmountSheet({ open, onClose, name, item, amount, picked, onBox, 
   return (
     <CanvasPortal>
     <>
-      <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
+      <div ref={veil} aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
       <div ref={ref} tabIndex={desk ? -1 : undefined} role="dialog" aria-modal="true" aria-label="How much did you use" aria-hidden={!open} data-cv="amount-sheet" data-open={open} className={pop ? "cv-sheet cv-pop text-foreground" : "cv-sheet text-foreground"} style={style}>
         <span aria-hidden="true" className="cv-handle mx-auto mb-3.5 block h-[5px] w-10 rounded-[3px] bg-[hsl(var(--cp-line))]" />
         <div className="flex items-center gap-3.5">

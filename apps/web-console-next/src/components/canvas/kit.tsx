@@ -13,6 +13,7 @@ import { FoodIcon } from "../kitchen/food-icon-ui";
 import type { FoodIconName } from "../kitchen/food-icons";
 import { useMinWidth } from "../kitchen/use-min-width";
 import { withSplitOpen } from "./split";
+import { useDragToClose } from "./drag-close";
 
 const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
 
@@ -416,12 +417,14 @@ function CanvasCloseX({ onClose, className }: { onClose: () => void; className?:
   );
 }
 
-/** The bottom sheet: veil, drag handle, title, and a close on the veil or Escape. From 1024px a centred dialog (480) with its ×. */
+/** The bottom sheet: veil, drag handle, title, and a close on the veil, Escape, Back or a drag down (NV-7). From 1024px a centred dialog (480) with its ×. */
 export function CanvasSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children?: React.ReactNode }) {
   useLayerBack(open, onClose);
   const desk = useDesk();
   const ref = React.useRef<HTMLDivElement>(null);
   useDialogFocus(open && desk, ref);
+  const veil = React.useRef<HTMLDivElement>(null);
+  useDragToClose(ref, veil, !desk, onClose);
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -431,7 +434,7 @@ export function CanvasSheet({ open, onClose, title, children }: { open: boolean;
   return (
     <CanvasPortal>
     <>
-      <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
+      <div ref={veil} aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
       <div ref={ref} tabIndex={desk ? -1 : undefined} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="sheet" data-open={open} className="cv-sheet text-foreground">
         <span aria-hidden="true" className="cv-handle mx-auto mb-3 block h-1.5 w-10 rounded-full bg-[hsl(var(--cp-line))]" />
         {desk ? (
@@ -457,6 +460,8 @@ export function CanvasPanel({ open, onClose, title, height = "62%", children }: 
   const desk = useDesk();
   const ref = React.useRef<HTMLDivElement>(null);
   useDialogFocus(open && desk, ref);
+  const veil = React.useRef<HTMLDivElement>(null);
+  useDragToClose(ref, veil, !desk, onClose);
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -466,7 +471,7 @@ export function CanvasPanel({ open, onClose, title, height = "62%", children }: 
   return (
     <CanvasPortal>
     <>
-      <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
+      <div ref={veil} aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
       <div ref={ref} tabIndex={desk ? -1 : undefined} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="panel" data-open={open} className="cv-panel text-foreground" style={{ height: height.replace("%", "dvh") }}>
         <div className="px-5 pt-2.5">
           <span aria-hidden="true" className="cv-handle mx-auto mb-3 block h-[5px] w-10 rounded-[3px] bg-[hsl(var(--cp-line))]" />
