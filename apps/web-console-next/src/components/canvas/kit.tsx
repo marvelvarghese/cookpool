@@ -47,6 +47,9 @@ export function CanvasCard({ children, className, as: Tag = "section" }: { child
   return <Tag data-cv="card" className={cx("rounded-[24px] bg-card p-4 shadow-[var(--cp-shadow-card)]", className)}>{children}</Tag>;
 }
 
+/** A section heading as the boards draw it (18, extra bold): for screens that keep their own section markup. */
+export const CV_HEADING = "text-[18px] font-extrabold";
+
 /** A section's small heading inside a screen. */
 export function CanvasSection({ title, action, children }: { title: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { CV_HEADING } from "@/components/canvas/kit";
 import * as React from "react";
 import type { InboxResponse, KitchenAsk, SplitReminderInboxItem } from "@saas/contracts/kitchen";
 import type { AsyncState } from "@/lib/query";
@@ -51,6 +52,7 @@ export function NeedsYou({
   names,
   asks,
   caughtUp = false,
+  cards = false,
   className,
 }: {
   inbox: AsyncState<InboxResponse>;
@@ -59,6 +61,8 @@ export function NeedsYou({
   asks: HomeAsksState;
   /** The calm Home (cookpool-home HM-2): with no rows, say "All caught up" instead of hiding. */
   caughtUp?: boolean;
+  /** The canvas's Home (cookpool-canvas CV-4): a plain "Needs you" and one white card per row. */
+  cards?: boolean;
   className?: string;
 }) {
   const [now] = React.useState(() => new Date());
@@ -153,7 +157,11 @@ export function NeedsYou({
 
   return (
     <section aria-labelledby="home-todo" className={cn("space-y-2.5", className)}>
-      {caughtUp ? (
+      {cards ? (
+        <h2 id="home-todo" className={CV_HEADING}>
+          Needs you
+        </h2>
+      ) : caughtUp ? (
         <h2 id="home-todo" className={cn(K_SECTION, "flex items-center gap-2")}>
           Needs you
           {left > 0 ? (
@@ -169,10 +177,10 @@ export function NeedsYou({
           Needs you
         </SectionHeading>
       )}
-      <div className={K_ROWS}>
-        <ul className="divide-y divide-cp-line">
+      <div className={cards ? "flex flex-col gap-2.5" : K_ROWS}>
+        <ul className={cards ? "flex flex-col gap-2.5" : "divide-y divide-cp-line"}>
           {shown.rows.map((e) => (
-            <li key={e.key}>
+            <li key={e.key} className={cards ? "overflow-hidden rounded-[22px] bg-card" : undefined}>
               {e.type === "ask" ? (
                 <AskRow ask={e.ask} answered={e.answered} onAnswered={(a) => asks.setAnswered(e.ask.id, a)} meId={meId} names={names} highlight={asks.highlight === e.ask.id} />
               ) : e.type === "todo" ? (
