@@ -8,7 +8,7 @@
 | DK3 — Home and Kitchen | 🟡 in progress | DK-5 (Home) |
 | DK4 — cooking and dishes | ⬜ |  |
 | DK5 — money | 🟡 in progress | DK-8 (Money) |
-| DK6 — groups and You | ⬜ |  |
+| DK6 — groups and You | 🟡 in progress | DK-9 (groups, You) |
 | DK7 — the rest | ⬜ |  |
 | DK8 — keyboard and pointer, and done | ⬜ |  |
 
@@ -29,3 +29,7 @@ DK-8.1: Paid a bill is a centred 720px page, not a dialog: it has its own addres
 DK-8.2: Settle up and Record a payment stay in the pane (DK-4's departure 7); the pane's content is capped at 640px, its buttons at 440px.
 DK-8.3: The split detail stays the kit's CanvasPanel, which is a centred dialog from 1024px (DK-3); no new piece.
 DK-8.4: `/money/group` and `/money/add-group` are wrapped in a 720px cap at desktop; at 375px the wrapper has no classes that apply.
+DK-9.1: A group's pane holds a member (from a Money row or a member in Settings): their face, role and balance, then the member actions. Activity rows keep their links (ActivityFeed is shared), so nothing in Activity opens in the pane.
+DK-9.2: At desktop a member in Settings opens in the pane and the Settings dialog closes; the member's confirm stays the kit's dialog.
+DK-9.3: You's Sign out stays the kit's dialog at desktop (a confirm, not content); every other sheet opens in the pane, `?open=sheet:<id>`, with its title and a Close.
+DK-9.4: The group's "+ Add to" button is held (sticky) at the foot of the left column at desktop instead of fixed to the screen.

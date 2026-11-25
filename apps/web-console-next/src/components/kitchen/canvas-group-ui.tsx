@@ -12,7 +12,8 @@ import { useSession } from "@/lib/session";
 import { qk, useApiQuery } from "@/lib/query";
 import { forgetRecentGroup, recordRecentGroup } from "@/lib/recent-groups";
 import { useToast } from "@/components/ui/toast";
-import { CV_CARD_FOOT, CV_LINE, CV_SCREEN_TITLE, CanvasFace, CanvasLineBody, CanvasLineTile, CanvasPanel, CanvasRowsCard, CanvasToggle } from "../canvas/kit";
+import { CV_CARD_FOOT, CV_LINE, CV_SCREEN_TITLE, CanvasFace, CanvasLineBody, CanvasLineTile, CanvasMorph, CanvasPanel, CanvasRowsCard, CanvasSplit, CanvasToggle, useDesk } from "../canvas/kit";
+import { parseSplitOpen, withSplitOpen } from "../canvas/split";
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor, groupIconFor } from "./food-icons";
 import { useProfile } from "./data";
@@ -78,6 +79,9 @@ const CAPS = "text-[12px] font-extrabold text-muted-foreground";
  * sheet: Add to, Invite people, Settings (name, members, rules, Leave,
  * Delete), a member's actions, and the confirm. `?tab=` keeps the tab and
  * `?sheet=invite|settings` opens a sheet (the old settings page lands here).
+ * cookpool-desktop DK-9: from 1024px the head and tabs sit on the left and the open member on the
+ * right (CanvasSplit, `?open=member:<id>`): a Money row or a member in Settings opens there, with
+ * their balance and actions. The sheets stay the kit's dialogs (DK-3). Below 1024px nothing changes.
  */
 export function CanvasGroup({ group }: { group: PublicOrganization }) {
   const profile = useProfile();
@@ -95,11 +99,15 @@ export function CanvasGroup({ group }: { group: PublicOrganization }) {
   const [left, setLeft] = React.useState(false);
   const [latestAll, setLatestAll] = React.useState(false);
   const [latestMore, setLatestMore] = React.useState(false);
+  const desk = useDesk();
+  const [paneMember, setPaneMember] = React.useState<string | null>(() => parseSplitOpen(params?.get("open"), ["member"])?.id ?? null);
+  const paneOpen = desk && paneMember ? `member:${paneMember}` : null;
+  const paneSel = paneOpen ? members.data?.find((m) => m.subjectId === paneMember) ?? null : null;
 
   // A sheet named in the address opens once; the address then drops it, so Back or a reload does not open it again.
   React.useEffect(() => {
     if (!params?.get("sheet")) return;
-    window.history.replaceState(window.history.state, "", groupTabHref(group.slug, tab));
+    window.history.replaceState(window.history.state, "", withSplitOpen(groupTabHref(group.slug, tab), paneOpen));
   }, [params, group.slug, tab]);
 
   const ask = (c: Confirm, run: (() => Promise<void> | void) | null) => {
@@ -108,7 +116,7 @@ export function CanvasGroup({ group }: { group: PublicOrganization }) {
   };
   const close = () => setSheet(null);
   const pick = (next: GroupTab) => {
-    if (next !== tab) router.replace(groupTabHref(group.slug, next), { scroll: false });
+    if (next !== tab) router.replace(withSplitOpen(groupTabHref(group.slug, next), paneOpen), { scroll: false });
   };
 
   const myMinor = myId && balances.data ? balances.data.balances.find((b) => b.subjectId === myId)?.balanceMinor ?? 0 : null;
@@ -118,7 +126,8 @@ export function CanvasGroup({ group }: { group: PublicOrganization }) {
   if (left) return <div aria-hidden className="min-h-dvh bg-background" />;
 
   return (
-    <main data-cv="screen" data-group="canvas" className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background pb-[120px] text-foreground">
+    <CanvasSplit open={paneOpen} label="Member" empty="Pick someone in Money or Settings">
+    <main data-cv="screen" data-group="canvas" className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background pb-[120px] text-foreground min-[1024px]:min-h-full min-[1024px]:pb-6">
       <div className="rounded-b-[32px] bg-card px-5 pb-5 pt-4">
         <div className="cv-in flex items-center justify-between">
           <button type="button" onClick={back} aria-label="Back" className={cx(ROUND, "w-11")}>
@@ -176,13 +185,13 @@ export function CanvasGroup({ group }: { group: PublicOrganization }) {
           ) : tab === "pantry" ? (
             <PantryRows orgId={group.id} />
           ) : (
-            <MoneyRows group={group} myId={myId} />
+            <MoneyRows group={group} myId={myId} {...(desk ? { onOpen: setPaneMember } : {})} />
           )}
         </div>
       </div>
 
       {canWrite ? (
-        <button type="button" onClick={() => setSheet("add")} aria-haspopup="dialog" className="cv-press fixed inset-x-5 bottom-[calc(24px+env(safe-area-inset-bottom))] z-30 mx-auto h-[58px] max-w-[440px] rounded-[20px] bg-primary text-[17px] font-extrabold text-primary-foreground shadow-[var(--cp-shadow-nav)]">
+        <button type="button" onClick={() => setSheet("add")} aria-haspopup="dialog" className="cv-press fixed inset-x-5 bottom-[calc(24px+env(safe-area-inset-bottom))] z-30 mx-auto h-[58px] max-w-[440px] rounded-[20px] bg-primary text-[17px] font-extrabold text-primary-foreground shadow-[var(--cp-shadow-nav)] min-[1024px]:sticky min-[1024px]:bottom-6 min-[1024px]:mt-auto min-[1024px]:w-[calc(100%-40px)]">
           + Add to {group.name}
         </button>
       ) : null}
@@ -214,6 +223,12 @@ export function CanvasGroup({ group }: { group: PublicOrganization }) {
             settled={balances.data ? balances.data.balances.every((b) => b.balanceMinor === 0) : null}
             onInvite={() => setSheet("invite")}
             onMember={(m) => {
+              // DK-9: at desktop a member opens in the pane, beside the page.
+              if (desk) {
+                setPaneMember(m.subjectId);
+                setSheet(null);
+                return;
+              }
               setMemberSel(m);
               setSheet("member");
             }}
@@ -234,7 +249,45 @@ export function CanvasGroup({ group }: { group: PublicOrganization }) {
           </div>
         ) : null}
       </CanvasPanel>
+
+      {/* DK-9: the open member in the pane: their face, role and balance, then what you can do. */}
+      {desk ? (
+        <CanvasMorph open={!!paneSel} from={null} label={paneSel ? memberLabel(paneSel.subjectId, myId, names) : "Member"} onClose={() => setPaneMember(null)}>
+          {paneSel ? (
+            <MemberPane group={group} member={paneSel} myRole={role} myId={myId} names={names} ask={ask} onClose={() => setPaneMember(null)} />
+          ) : null}
+        </CanvasMorph>
+      ) : null}
     </main>
+    </CanvasSplit>
+  );
+}
+
+/** DK-9: a member at desktop, in the pane: the head (face, name, role), what is between you, then MemberSheet's actions. */
+function MemberPane({ group, member, myRole, myId, names, ask, onClose }: {
+  group: PublicOrganization; member: KitchenMember; myRole: GroupRole | null; myId: string | null; names: MemberNames; ask: (c: Confirm, run: () => Promise<void>) => void; onClose: () => void;
+}) {
+  const name = memberLabel(member.subjectId, myId, names);
+  const read = useKitchenGroup(group.id);
+  const kitchenNames = React.useMemo(() => namesOf(read.data ?? null), [read.data]);
+  const view = React.useMemo(() => (read.data ? balanceView(read.data, myId, kitchenNames) : null), [read.data, myId, kitchenNames]);
+  const row = view?.rows.find((r) => r.subjectId === member.subjectId) ?? null;
+  const w = row && view ? moneyRowWords(row.amountMinor, view.currency) : null;
+  return (
+    <div data-group-pane="member" className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-8 pb-8 pt-6">
+      <div className="flex items-center justify-between">
+        <button type="button" onClick={onClose} aria-label="Close" className={cx(ROUND, "w-11")}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div className="flex flex-col items-center gap-2 text-center">
+        <CanvasFace name={name} size={72} />
+        <h2 className="max-w-full truncate text-[22px] font-extrabold">{name}</h2>
+        <span className="text-[13px] font-bold text-muted-foreground">{memberRoleWord(roleFromKitchen(member.role))}</span>
+        {w ? <span className={cx("cv-num rounded-full px-3 py-1 text-[13px] font-extrabold", BAL[w.tone === "get" ? "get" : w.tone === "owe" ? "owe" : "plain"])}>{w.amount ? `${w.sub} · ${w.amount}` : w.sub}</span> : null}
+      </div>
+      <MemberSheet group={group} member={member} myRole={myRole} myId={myId} names={names} ask={ask} onDone={onClose} />
+    </div>
   );
 }
 
@@ -312,7 +365,7 @@ function PantryRows({ orgId }: { orgId: string }) {
 }
 
 /** Money: everyone with what is between you two in the Kitchen plan; three, then See all (Money, this group). */
-function MoneyRows({ group, myId }: { group: PublicOrganization; myId: string | null }) {
+function MoneyRows({ group, myId, onOpen }: { group: PublicOrganization; myId: string | null; onOpen?: (subjectId: string) => void }) {
   const read = useKitchenGroup(group.id);
   const kitchenNames = React.useMemo(() => namesOf(read.data ?? null), [read.data]);
   const view = React.useMemo(() => (read.data ? balanceView(read.data, myId, kitchenNames) : null), [read.data, myId, kitchenNames]);
@@ -331,9 +384,16 @@ function MoneyRows({ group, myId }: { group: PublicOrganization; myId: string | 
             const w = moneyRowWords(r.amountMinor, view.currency);
             return (
               <li key={r.subjectId}>
+                {onOpen ? (
+                  // DK-9: at desktop the row opens the member in the pane.
+                  <button type="button" onClick={() => onOpen(r.subjectId)} aria-label={`${r.name}: ${r.text}`} className={cx(CV_LINE, "cv-press w-full text-left")}>
+                    <CanvasLineBody leading={<CanvasFace name={r.name} size={40} />} title={r.name} sub={w.sub} amount={w.amount || undefined} tone={w.tone} />
+                  </button>
+                ) : (
                 <Link href={`/people/${encodeURIComponent(r.subjectId)}`} aria-label={`${r.name}: ${r.text}`} className={cx(CV_LINE, "cv-press")}>
                   <CanvasLineBody leading={<CanvasFace name={r.name} size={40} />} title={r.name} sub={w.sub} amount={w.amount || undefined} tone={w.tone} />
                 </Link>
+                )}
               </li>
             );
           })}
