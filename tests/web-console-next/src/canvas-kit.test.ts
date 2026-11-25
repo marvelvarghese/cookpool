@@ -57,7 +57,8 @@ describe("the canvas kit (CV-2)", () => {
 
   it("keeps a closed sheet, morph and tray off the page", () => {
     expect(r(h(Kit.CanvasSheet, { open: false, onClose: noop, title: "Who ate" }, "x"))).toContain('aria-hidden="true" data-cv="sheet" data-open="false"');
-    expect(r(h(Kit.CanvasMorph, { open: false, from: { x: 20, y: 300, w: 335, h: 64 }, label: "Anu" }, "x"))).toContain("inset(300px calc(100% - 355px) calc(100% - 364px) 20px round 24px)");
+    expect(r(h(Kit.CanvasMorph, { open: false, from: { x: 20, y: 300, w: 335, h: 64 }, label: "Anu" }, "x"))).toContain("transform-origin:188px 332px");
+    expect(Kit.morphClip({ x: 20, y: 300, w: 335, h: 64 })).toBe("inset(300px calc(100% - 355px) calc(100% - 364px) 20px round 24px)");
     expect(r(h(Kit.CanvasTray, { count: 0 }, "x"))).toContain('data-open="false"');
     expect(Kit.morphClip(null)).toBe("inset(0 0 0 0 round 0px)");
   });

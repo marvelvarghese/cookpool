@@ -220,19 +220,24 @@ function find(list: TouchListLike, id: number): TouchLike | null {
 
 /**
  * Follows one finger at a time on `el` for `gesture`, and returns how to
- * stop. `touchmove` is not passive, so a move of a drag the gesture takes is
- * cancelled (the page does not scroll or bounce under it). A second finger
+ * stop. `touchmove` is listened to without `passive` only while a drag the
+ * gesture claimed is live (added on its touchstart, removed when it ends), so a
+ * move it takes is cancelled — and every other scroll stays the browser's own,
+ * never waiting on script (a page-wide non-passive listener made scrolling janky). A second finger
  * ends the drag as cancelled. `now` is the clock (ms).
  */
 export function listenForDrags(el: EventTarget, gesture: DragGesture, now: () => number = () => performance.now()): () => void {
   let drag: Drag | null = null;
   let id = -1;
+  const passive = { passive: true } as AddEventListenerOptions;
+  const active = { passive: false } as AddEventListenerOptions;
 
   const point = (touch: TouchLike): DragPoint => ({ x: touch.clientX, y: touch.clientY, t: now() });
 
   const cancel = () => {
     const was = drag;
     drag = null;
+    el.removeEventListener("touchmove", onMove, active);
     if (!was) return;
     const end = was.end();
     if (end.phase === "dragging") gesture.end(end, true);
@@ -251,6 +256,7 @@ export function listenForDrags(el: EventTarget, gesture: DragGesture, now: () =>
     if (!claims) return;
     drag = createDrag(start, claims);
     id = touch.identifier;
+    el.addEventListener("touchmove", onMove, active);
   };
 
   const onMove = (event: Event) => {
@@ -265,7 +271,10 @@ export function listenForDrags(el: EventTarget, gesture: DragGesture, now: () =>
     const m = drag.move(point(touch));
     if (m.prevent && e.cancelable) e.preventDefault();
     if (m.phase === "dragging") gesture.move(m.dx, m.dy);
-    else if (m.phase === "ignored") drag = null;
+    else if (m.phase === "ignored") {
+      drag = null;
+      el.removeEventListener("touchmove", onMove, active);
+    }
   };
 
   const onEnd = (event: Event) => {
@@ -275,14 +284,12 @@ export function listenForDrags(el: EventTarget, gesture: DragGesture, now: () =>
     if (!touch) return;
     const was = drag;
     drag = null;
+    el.removeEventListener("touchmove", onMove, active);
     const end = was.end(point(touch));
     if (end.phase === "dragging") gesture.end(end, false);
   };
 
-  const passive = { passive: true } as AddEventListenerOptions;
-  const active = { passive: false } as AddEventListenerOptions;
   el.addEventListener("touchstart", onStart, passive);
-  el.addEventListener("touchmove", onMove, active);
   el.addEventListener("touchend", onEnd, passive);
   el.addEventListener("touchcancel", cancel, passive);
   return () => {
