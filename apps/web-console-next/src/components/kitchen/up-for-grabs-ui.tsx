@@ -17,6 +17,10 @@ import { memberLabel, type MemberNames } from "./members";
  * measure ("Meera · 3½ bowls left"), or what you had. A row opens the dish, where
  * you say how much you had. A vertical list (the owner: a strip was hard to use);
  * nothing shows when nothing is open.
+ *
+ * cookpool-canvas CV-5: the Main board's list on Home and Kitchen alike —
+ * "UP FOR GRABS · n" 13/800, one white card radius 22, rows 68px, the name
+ * 15/800 and its line 12/700.
  */
 export function UpForGrabs({ meId, names, className }: { meId: string | null; names: MemberNames; className?: string }) {
   const dishes = useMyDishes(HOME_DISH_DAYS);
@@ -24,21 +28,21 @@ export function UpForGrabs({ meId, names, className }: { meId: string | null; na
   if (open.length === 0) return null;
   return (
     <section aria-labelledby="up-for-grabs" className={cn("space-y-2", className)}>
-      <h2 id="up-for-grabs" className="px-1 text-[13px] font-bold uppercase tracking-wide text-muted-foreground">
+      <h2 id="up-for-grabs" className="cv-num text-[13px] font-extrabold uppercase text-muted-foreground">
         Up for grabs · {open.length}
       </h2>
-      <ul className="divide-y divide-cp-line rounded-[22px] bg-card px-3 shadow-cp-card">
+      <ul className="divide-y divide-cp-line rounded-[22px] bg-card px-3 py-1">
         {open.map((d) => {
           const s = servingOf(d);
           const mine = d.myClaimHalf > 0;
           const sub = mine ? `You had ${servingText(d.myClaimHalf, s)}` : `${d.cook === meId ? "Yours" : memberLabel(d.cook, meId, names)} · ${servingText(d.unclaimedHalf, s)} left`;
           return (
             <li key={d.id}>
-              <Link href={dishHref(d.id)} className="flex min-h-[68px] items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Link href={dishHref(d.id)} className="cv-press flex min-h-[68px] items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <FoodIcon name={foodIconFor(d.name)} size={30} tile={46} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-bold">{d.name}</span>
-                  <span className={cn("block truncate text-xs font-semibold tabular-nums", mine ? "text-cp-owed" : "text-muted-foreground")}>{sub}</span>
+                  <span className="block truncate text-[15px] font-extrabold">{d.name}</span>
+                  <span className={cn("block truncate text-xs font-bold tabular-nums", mine ? "text-cp-owed" : "text-muted-foreground")}>{sub}</span>
                 </span>
                 <ChevronRight className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden />
               </Link>

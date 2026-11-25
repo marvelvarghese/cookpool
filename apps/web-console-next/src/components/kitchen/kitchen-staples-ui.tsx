@@ -1,22 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, List as ListIcon, Plus, X } from "lucide-react";
-import Link from "./link";
+import { Plus, X } from "lucide-react";
 import type { KitchenStaple, StaplePantry } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { CLOSE_44, K_TITLE } from "./kit";
+import { CLOSE_44 } from "./kit";
 import { RING } from "./new-home-parts-ui";
 import { parseMinor } from "./money";
 import type { MemberNames } from "./members";
-import { SHOPPING_LIST_HREF, boughtToast, nextStatus, shoppingLabel, stapleChips, stapleSheet, stapleSub, type StockTone, type SwitcherOption } from "./kitchen-staples";
+import { boughtToast, nextStatus, stapleChips, stapleSheet, stapleSub, type StockTone } from "./kitchen-staples";
 import type { FinishedRow } from "./restock";
 import { useStapleActions } from "./kitchen-staples-data";
 
 /**
- * The Kitchen's RV-21 parts (the canvas's RvKitchenB): the title that
- * switches pantries and its sheet, each pantry's Always have chips with
+ * The Kitchen's RV-21 parts (the canvas's RvKitchenB): each pantry's Always have chips with
  * their sheet (Running low · Out · Got more, then the price and the equal
  * split), and the stock bar under a row's name.
  */
@@ -40,64 +38,6 @@ function InlineClose() {
 
 function Grabber() {
   return <div aria-hidden className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-border min-[900px]:hidden" />;
-}
-
-// ── The title switcher ────────────────────────────────────────────
-
-export function PantrySwitcher({ title, options, onPick }: { title: string; options: readonly SwitcherOption[]; onPick: (key: string) => void }) {
-  const [open, setOpen] = React.useState(false);
-  const current = options.find((o) => o.on);
-  return (
-    <>
-      <h1 className={cn(K_TITLE, "min-w-0 flex-1")}>
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-label={`${current && current.key !== "all" ? current.name : "Kitchen, all pantries"}, change pantry`}
-          onClick={() => setOpen(true)}
-          className={cn("flex min-h-11 max-w-full items-center gap-1 rounded-lg pr-1 text-left", RING)}
-        >
-          <span className="truncate">{title}</span>
-          <ChevronDown className="mt-[3px] h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} aria-hidden />
-        </button>
-      </h1>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" aria-describedby={undefined} className={cn(SHEET_CLASS, "px-2.5 pb-8")}>
-          <Grabber />
-          <SheetTitle className="mx-2 mb-1 mt-1.5 text-[17px] font-medium">Show</SheetTitle>
-          <div className="flex flex-col gap-1.5">
-            {options.map((o) => (
-              <button
-                key={o.key}
-                type="button"
-                aria-pressed={o.on}
-                onClick={() => {
-                  setOpen(false);
-                  onPick(o.key);
-                }}
-                className={cn("flex min-h-[60px] w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left", o.on ? "bg-cp-accent-tint" : "hover:bg-muted/50", RING)}
-              >
-                <span className="flex min-w-0 flex-1 flex-col gap-px">
-                  <span className="truncate text-base font-medium">{o.key === "all" ? o.name : o.name}</span>
-                  <span className="text-[13px] font-normal text-muted-foreground">{o.count}</span>
-                </span>
-                {o.soon > 0 ? (
-                  <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-normal text-cp-soon">
-                    <span aria-hidden className="h-2 w-2 rounded-full bg-cp-soon" />
-                    {o.soonText}
-                  </span>
-                ) : null}
-                <span aria-hidden className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full", o.on ? "bg-primary text-primary-foreground" : "text-transparent")}>
-                  <Check className="h-[18px] w-[18px]" strokeWidth={2.6} />
-                </span>
-              </button>
-            ))}
-          </div>
-        </SheetContent>
-      </Sheet>
-    </>
-  );
 }
 
 // ── The stock bar ─────────────────────────────────────────────────
@@ -414,25 +354,5 @@ export function FinishedToList({
         ) : null}
       </div>
     </section>
-  );
-}
-
-// ── The header's shopping list ────────────────────────────────────
-
-export function ShoppingListLink({ count }: { count: number }) {
-  return (
-    <Link
-      href={SHOPPING_LIST_HREF}
-      aria-label={shoppingLabel(count)}
-      className={cn("relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card text-foreground shadow-cp-card", RING)}
-    >
-      <ListIcon className="h-5 w-5" strokeWidth={2} aria-hidden />
-      {/* KC-7 (the canvas's Kitchen): the list as a round button, its count a badge on it. */}
-      {count > 0 ? (
-        <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-medium text-primary-foreground">
-          {count}
-        </span>
-      ) : null}
-    </Link>
   );
 }

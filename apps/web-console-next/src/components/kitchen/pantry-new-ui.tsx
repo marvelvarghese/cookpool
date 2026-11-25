@@ -3,21 +3,19 @@
 import * as React from "react";
 import Link from "./link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Plus, Refrigerator, Search } from "lucide-react";
+import { Plus, Refrigerator } from "lucide-react";
 import type { PantryRef, ReachableItem } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { useProfile } from "./data";
 import { IconBubble, KCard, K_BUTTON, K_BUTTON_QUIET, K_SECTION } from "./kit";
-import { RING } from "./new-home-parts-ui";
 import { FromYourGroups } from "./groups-cooked-ui";
 import { useMemberNames, useMyRoles } from "./people-data";
 import { usePantries, usePantryItems, useUsuals } from "./pantry-data";
 import { useKitchenView } from "./kitchen-view";
 import { usualFor } from "./quick-use";
-import { pantryChips, pantryKey } from "./pantry";
+import { pantryChipLabel, pantryKey } from "./pantry";
 import { addItemHref, kitchenSplit, parseKitchenChip, parseOpenParam, parseShow, pantryRow, showParams, type KitchenChip, type PantryRow, type PantryShow } from "./pantry-list";
 import { KitchenLogBar, kitchenTickAmount, pickable, useKitchenTicks, useLogPicks } from "./kitchen-tick-ui";
 import type { PickLine } from "./kitchen-picks";
@@ -29,9 +27,10 @@ import { useRestock } from "./restock-data";
 import { finishedRows, nameKeyOf, type FinishedRow } from "./restock";
 import { useSayItShows } from "./say-it-data";
 // The title switcher, Say it in the search, Always have per pantry and the shopping list (RV-21).
-import { ALL_VIEW, kitchenTitle, parseView, shoppingCount, staplePantryOf, switcherOptions, viewShow } from "./kitchen-staples";
+import { ALL_VIEW, parseView, shoppingCount, staplePantryOf, viewShow } from "./kitchen-staples";
 import { useStapleActions, useStaples } from "./kitchen-staples-data";
-import { FinishedToList, PantrySwitcher, ShoppingListLink, StaplesCard } from "./kitchen-staples-ui";
+import { FinishedToList, StaplesCard } from "./kitchen-staples-ui";
+import { KitchenHeader, KitchenSearch } from "./canvas-kitchen-ui";
 import { useSayIntoTicks } from "./kitchen-say-ui";
 import { CookStrip, KitchenGrid, type GridTile } from "./kitchen-grid-ui";
 import { AmountSheet } from "./amount-sheet-ui";
@@ -79,6 +78,13 @@ type Row = PantryRow & { item: ReachableItem };
  * sections: Use first (due soon or past its date) and Shelf (the rest). Usual
  * now and the per-pantry sections are gone; one pantry keeps its Always have
  * under its rows.
+ *
+ * Since CV-5 (cookpool-canvas, the Main board's Kitchen): "Kitchen" over
+ * "<pantry> ▾", which opens the Cook from sheet (the kept choice Home shares),
+ * and the basket with its To buy count; one search with a round clear; the
+ * cook strip; Up for grabs; then the three-across tiles, each with its dot,
+ * its picked chip and, on All, its pantry. Nothing found reads "Nothing like
+ * that in the kitchen".
  */
 export function NewPantry() {
   const pathname = usePathname();
@@ -91,7 +97,6 @@ export function NewPantry() {
   const sayShows = useSayItShows();
   const items = usePantryItems("all");
   const usuals = useUsuals();
-  const recentSlugs = useRecentGroupSlugs();
   const ticks = useKitchenTicks();
   const logPicks = useLogPicks(ticks, { meId, names });
   // The cooking bar (RC-6) sits where the Log button would: the button goes above it while it shows.
@@ -151,19 +156,17 @@ export function NewPantry() {
 
   const loaded = items.data?.items ?? null;
   const usualList = usuals.data;
-  const showPantry = (list?.length ?? 0) > 1 && show.kind !== "pantry";
+  // CV-5: the board puts the pantry on its own line under each tile (on All), so the amount stays plain.
+  const showFrom = (list?.length ?? 0) > 1 && show.kind !== "pantry";
   const rows: Row[] = React.useMemo(
-    () => (loaded ?? []).map((item) => ({ ...pantryRow(item, { usual: usualFor(item.id, usualList), showPantry, meId, names, askName: askName(item, { names }) }), item })),
-    [loaded, usualList, showPantry, meId, names],
+    () => (loaded ?? []).map((item) => ({ ...pantryRow(item, { usual: usualFor(item.id, usualList), showPantry: false, meId, names, askName: askName(item, { names }) }), item })),
+    [loaded, usualList, meId, names],
   );
   const searching = !sayMode && query.trim() !== "";
   const q = sayMode ? "" : query;
   const byId = React.useMemo(() => new Map(rows.map((r) => [r.id, r] as const)), [rows]);
-  const order = React.useMemo(() => (list ? pantryChips(list, recentSlugs).map((p) => p.key) : []), [list, recentSlugs]);
   // Use first and Shelf (KC-10): one pantry or all, the chip, the search.
   const split = kitchenSplit(rows, { chip, pantry: view === ALL_VIEW ? null : view, query: q });
-  const options = list ? switcherOptions({ pantries: list, rows, staples: staples.data, view, order }) : [];
-  const title = kitchenTitle(view, list);
   // What the Log button logs: the picked rows, in the order they were picked.
   const pickedRows = [...ticks.picked].flatMap((id) => {
     const r = byId.get(id);
@@ -232,68 +235,51 @@ export function NewPantry() {
   const tiles: GridTile[] = gridRows.map((r) => {
     const a = kitchenTickAmount(r, ticks);
     const canPick = pickable(r, a);
-    return { row: r, low: lowIds.has(r.id), pickable: canPick, chip: canPick && ticks.picked.has(r.id) ? `${a.number} ${a.word}` : null };
+    const from = showFrom ? (r.item.pantry.kind === "personal" ? "Mine" : pantryChipLabel(r.item.pantry)) : null;
+    return { row: r, low: lowIds.has(r.id), pickable: canPick, chip: canPick && ticks.picked.has(r.id) ? `${a.number} ${a.word}` : null, from };
   });
   const canMake = cookNow.data ? cookNowCounts(cookNow.data).can : null;
   const sheetRow = sheetId ? byId.get(sheetId) ?? null : null;
 
   return (
-    <div className="space-y-4 min-[900px]:max-w-[760px]">
-      <header className="flex items-center gap-2.5">
-        <div className="min-w-0 flex-1">
-          <PantrySwitcher title={title} options={options} onPick={choose} />
-        </div>
-        <ShoppingListLink count={listCount} />
-      </header>
+    <div data-kitchen="screen" className="flex flex-col gap-4 min-[900px]:max-w-[760px]">
+      <KitchenHeader view={view} pantries={list ?? null} staples={staples.data} buyCount={listCount} onPick={choose} />
 
-      <div className={cn("flex min-h-[52px] items-center gap-2.5 rounded-[18px] pr-1 shadow-cp-card focus-within:ring-2 focus-within:ring-ring", sayMode ? "bg-cp-accent-tint pl-4" : "bg-card pl-3.5")}>
-        {sayMode ? null : <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />}
-        <label htmlFor="kitchen-field" className="sr-only">
-          {sayMode ? "Say what you used, Cookpool AI" : "Find in your kitchen"}
-        </label>
-        <input
-          id="kitchen-field"
-          ref={searchRef}
-          type={sayMode ? "text" : "search"}
-          value={sayMode ? said : query}
-          onChange={(e) => {
-            if (sayMode) setSaid(e.target.value);
-            else {
-              setQuery(e.target.value);
-              setOpenId(null);
-            }
-          }}
-          onKeyDown={(e) => {
-            if (!sayMode) return;
-            if (e.key === "Enter" && !say.reading) void say.go(said).then((ok) => ok && setSaid(""));
-            if (e.key === "Escape") {
-              setSayMode(false);
-              setSaid("");
-            }
-          }}
-          placeholder={sayMode ? "Say what you used" : "Find in the kitchen"}
-          aria-busy={say.reading || undefined}
-          autoComplete="off"
-          enterKeyHint={sayMode ? "go" : "search"}
-          className={cn("h-11 min-w-0 flex-1 bg-transparent text-base font-normal text-foreground outline-none", sayMode ? "placeholder:text-cp-accent-text" : "placeholder:text-muted-foreground")}
-        />
-        {sayShows ? (
-          <button
-            type="button"
-            aria-pressed={sayMode}
-            aria-label="Say what you used"
-            onClick={() => {
-              setSayMode((m) => !m);
-              setSaid("");
-              setQuery("");
-              window.setTimeout(() => searchRef.current?.focus(), 0);
-            }}
-            className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[14px]", sayMode ? "bg-primary text-primary-foreground" : "text-cp-accent-text", RING)}
-          >
-            <Sparkle on={sayMode} />
-          </button>
-        ) : null}
-      </div>
+      <KitchenSearch
+        inputRef={searchRef}
+        value={sayMode ? said : query}
+        busy={say.reading}
+        onChange={(v) => {
+          if (sayMode) setSaid(v);
+          else {
+            setQuery(v);
+            setOpenId(null);
+          }
+        }}
+        onClear={() => {
+          if (sayMode) setSaid("");
+          else setQuery("");
+          searchRef.current?.focus();
+        }}
+        onKeyDown={(e) => {
+          if (!sayMode) return;
+          if (e.key === "Enter" && !say.reading) void say.go(said).then((ok) => ok && setSaid(""));
+          if (e.key === "Escape") {
+            setSayMode(false);
+            setSaid("");
+          }
+        }}
+        say={{
+          shows: sayShows,
+          on: sayMode,
+          toggle: () => {
+            setSayMode((m) => !m);
+            setSaid("");
+            setQuery("");
+            window.setTimeout(() => searchRef.current?.focus(), 0);
+          },
+        }}
+      />
 
       {searching ? null : <CookStrip can={canMake} onOpen={() => setCookOpen(true)} />}
       <CookListSheet open={cookOpen} onOpenChange={setCookOpen} />
@@ -323,7 +309,7 @@ export function NewPantry() {
       ) : (
         <>
           {tiles.length === 0 ? (
-            <NothingShown show={{ kind: "all" }} query={q} where={view === ALL_VIEW ? null : title} />
+            <NothingShown show={{ kind: "all" }} query={q} />
           ) : (
             <section aria-label="In your kitchen" className="pt-1">
               <KitchenGrid tiles={tiles} onPick={(r) => setSheetId(r.id)} />
@@ -379,20 +365,10 @@ export function NewPantry() {
   );
 }
 
-/** The board's sparkle, filled while Say what you used is on. */
-function Sparkle({ on }: { on: boolean }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
-      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
-    </svg>
-  );
-}
-
-
-function NothingShown({ show, query, where = null }: { show: PantryShow; query: string; where?: string | null }) {
+function NothingShown({ show, query }: { show: PantryShow; query: string }) {
   const q = query.trim();
   const text = q
-    ? `Nothing called “${q}”${where ? ` in ${where}` : ""}`
+    ? "Nothing like that in the kitchen"
     : show.kind === "soon"
       ? "Nothing to use soon"
       : show.kind === "low"
@@ -401,7 +377,7 @@ function NothingShown({ show, query, where = null }: { show: PantryShow; query: 
   // The board's no match: one centred muted line. An empty pantry keeps a quiet way to fill it.
   if (q) {
     return (
-      <p role="status" className="px-1 py-[18px] text-center text-[15px] font-normal text-muted-foreground">
+      <p role="status" className="p-[30px] text-center text-sm font-semibold text-muted-foreground">
         {text}
       </p>
     );

@@ -64,55 +64,9 @@ export function kitchenTitle(view: KitchenView, pantries: readonly Pantry[] | nu
   return p ? pantryName(p) : "Kitchen";
 }
 
-export interface SwitcherOption {
-  key: KitchenView;
-  name: string;
-  /** "13 items", "6 items · 3 people". */
-  count: string;
-  soon: number;
-  /** "2 use soon". */
-  soonText: string;
-  on: boolean;
-}
-
 /** "1 item", "6 items". */
 export function itemsText(n: number): string {
   return `${n} ${n === 1 ? "item" : "items"}`;
-}
-
-/** The sheet's rows: All kitchens, then each pantry (yours first, then the groups in `order`). */
-export function switcherOptions(input: {
-  pantries: readonly Pantry[];
-  rows: readonly { item: Pick<KitchenItem, "pantry">; status: Pick<ItemStatus, "soon" | "expired"> }[];
-  staples: StaplesResponse | null | undefined;
-  view: KitchenView;
-  order?: readonly string[];
-}): SwitcherOption[] {
-  const count = (key: string | null) => {
-    const its = key === null ? input.rows : input.rows.filter((r) => pantryKey(r.item.pantry) === key);
-    return { n: its.length, soon: its.filter((r) => r.status.soon || r.status.expired).length };
-  };
-  const people = (key: string) => input.staples?.pantries.find((p) => stapleKey(p.owner) === key)?.splitAmong.length ?? 0;
-  const order = input.order ?? [];
-  const place = (p: Pantry) => (p.kind === "personal" ? -1 : order.indexOf(p.orgId) === -1 ? order.length : order.indexOf(p.orgId));
-  const pantries = [...input.pantries].sort((a, b) => place(a) - place(b) || pantryName(a).localeCompare(pantryName(b)));
-  const option = (key: string, name: string, n: number, soon: number, folks: number): SwitcherOption => ({
-    key,
-    name,
-    count: itemsText(n) + (folks > 0 ? ` · ${folks} ${folks === 1 ? "person" : "people"}` : ""),
-    soon,
-    soonText: `${soon} use soon`,
-    on: input.view === key,
-  });
-  const all = count(null);
-  return [
-    option(ALL_VIEW, "All kitchens", all.n, all.soon, 0),
-    ...pantries.map((p) => {
-      const key = pantryKey(p);
-      const c = count(key);
-      return option(key, pantryName(p), c.n, c.soon, p.kind === "group" ? people(key) : 0);
-    }),
-  ];
 }
 
 // ── Rows ──────────────────────────────────────────────────────────
