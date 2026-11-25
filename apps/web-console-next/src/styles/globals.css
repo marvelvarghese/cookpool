@@ -421,7 +421,8 @@
    */
   :root {
     --cp-bar-h: 68px;
-    --cp-bar-bottom: 14px;
+    /* Less `--cp-launch-gap`: an installed iPhone's launch can measure the window short (launch-viewport.ts). */
+    --cp-bar-bottom: calc(14px - var(--cp-launch-gap, 0px));
     --cp-bar-top: calc(var(--cp-bar-bottom) + var(--cp-bar-h));
     --cp-fab-h: 52px;
     --cp-fab-gap: 14px;

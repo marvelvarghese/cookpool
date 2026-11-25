@@ -413,7 +413,7 @@ export function CanvasMorph({ open, from, label, children }: { open: boolean; fr
 export function CanvasTray({ count, noun = "picked", children }: { count: number; noun?: string; children?: React.ReactNode }) {
   return (
     <CanvasPortal>
-    <div data-cv="tray" data-open={count > 0} aria-hidden={count === 0} className="cv-tray fixed inset-x-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[448px] items-center gap-3 rounded-[22px] bg-foreground px-4 py-3 text-background">
+    <div data-cv="tray" data-open={count > 0} aria-hidden={count === 0} className="cv-tray fixed inset-x-4 bottom-[calc(88px+env(safe-area-inset-bottom)-var(--cp-launch-gap,0px))] z-40 mx-auto flex max-w-[448px] items-center gap-3 rounded-[22px] bg-foreground px-4 py-3 text-background">
       <span className="flex-1"><span key={count} className="cv-bump cv-num inline-block font-bold">{count}</span> <span>{noun}</span></span>
       {children}
     </div>
@@ -437,7 +437,7 @@ export interface CanvasTabItem { href: string; label: string; icon: React.ReactN
 /** The floating tab bar (the Main board: 66px, radius 24, the + a rounded square beside it): four tabs whose active one stretches into a labelled pill. */
 export function CanvasTabBar({ tabs, active, plusOpen, onPlus }: { tabs: readonly CanvasTabItem[]; active: string; plusOpen: boolean; onPlus: () => void }) {
   return (
-    <nav aria-label="Main" data-cv="tab-bar" className="fixed inset-x-4 bottom-[calc(18px+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-[448px] items-center gap-2">
+    <nav aria-label="Main" data-cv="tab-bar" className="fixed inset-x-4 bottom-[calc(18px+env(safe-area-inset-bottom)-var(--cp-launch-gap,0px))] z-50 mx-auto flex max-w-[448px] items-center gap-2">
       <div className="flex h-[66px] flex-1 items-center gap-0.5 rounded-[24px] bg-[hsl(var(--cp-nav-bg))] px-2 shadow-[var(--cp-shadow-nav)]">
         {tabs.map((t) => (
           <Link key={t.href} href={t.href} aria-current={t.href === active ? "page" : undefined} aria-label={t.label} className="cv-tab">
@@ -460,7 +460,7 @@ export function CanvasPlusMenu({ open, items, onClose }: { open: boolean; items:
     <CanvasPortal>
     <>
       <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
-      <div role="menu" aria-label="Add" aria-hidden={!open} data-cv="plus-menu" data-open={open} className="cv-sheet !bottom-[calc(88px+env(safe-area-inset-bottom))] !mx-4 !rounded-[28px] !pb-4">
+      <div role="menu" aria-label="Add" aria-hidden={!open} data-cv="plus-menu" data-open={open} className="cv-sheet !bottom-[calc(88px+env(safe-area-inset-bottom)-var(--cp-launch-gap,0px))] !mx-4 !rounded-[28px] !pb-4">
         <div className="grid grid-cols-2 gap-2">
           {items.map((it) => {
             const body = <><CanvasFoodTile name={it.icon} /><span className="font-semibold">{it.label}</span></>;
