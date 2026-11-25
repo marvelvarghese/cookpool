@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { cookSessions, useCookSession } from "@/lib/cook-session-store";
 import { newFrame } from "@/lib/features";
-import { afterFinishHref } from "./community-share";
+import { dishHref } from "./dish";
 import { rememberStepSeed } from "./community-share-ui";
 import { readLongPrep } from "@/lib/long-prep-store";
 import { Button } from "@/components/ui/button";
@@ -166,7 +166,7 @@ function SessionSkeleton() {
 
 const SHEET = SESSION_SHEET;
 
-/** The session itself: the dish page (cookpool-canvas CV-7). Posting lands on Cooked!. */
+/** The session itself: the dish page (cookpool-canvas CV-7). Posting lands on the dish's page (CV-8). */
 function LiveCook({ meId, session, onLeave }: { meId: string; session: CookSession; onLeave: () => void }) {
   const router = useKitchenRouter();
   // Server timers guided mode left to cancel (GC-5: Just tick what I use stops them), and any on leaving.
@@ -185,10 +185,10 @@ function LiveCook({ meId, session, onLeave }: { meId: string; session: CookSessi
         onLeave();
         cancelTimers(session);
         cookSessions.clear(meId);
-        // Cooked!, with Post to Community and Split with a group (cookpool-community CM-9).
+        // The posted dish's page, as the board lands it (cookpool-canvas CV-8); Post and Split are on it.
         rememberStepSeed(out.dish.id, session.guide);
         rememberCookedSeed(out.dish.id, cookedSeedOf(session, new Date()));
-        router.push(afterFinishHref(out.dish, newFrame()));
+        router.push(dishHref(out.dish.id));
       }}
     />
   );

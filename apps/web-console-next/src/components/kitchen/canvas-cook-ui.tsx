@@ -51,6 +51,7 @@ import {
 } from "./cook-session";
 import { SERVED_BY, SPLIT_CHOICES, cookPostLabel, eachText, everyone, pickServing, servingFor, sessionDish, stepMakes, whoAteDone, whoAteText, withDish } from "./canvas-cook";
 import { servingAmount, servingText } from "./dish";
+import { postedText } from "./canvas-dish";
 
 /**
  * The dish page (cookpool-canvas CV-7, exactly the Main board's cook morph)
@@ -60,7 +61,7 @@ import { servingAmount, servingText } from "./dish";
  * with a stepper per line and + From pantry, then Share with, How to split
  * and Who ate how much, and the sticky Cook & post. Every change is the
  * draft's (`cook-session.ts`, kept on the device); the dish page's own
- * choices are `canvas-cook.ts`'s. Posting is the session's Finish.
+ * choices are `canvas-cook.ts`'s. Posting is the session's Finish, and lands on the posted dish's page (CV-8).
  */
 export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: string; session: CookSession; onLeave: () => void; onFinished: (out: FinishOutcome & { ok: true }) => void }) {
   const router = useKitchenRouter();
@@ -144,7 +145,9 @@ export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: strin
       return;
     }
     setBusy(true);
-    const out = await finish(planned.plan, group?.name ?? null);
+    const saving = d.save && sw !== null;
+    // Posting lands on the dish page with the board's toast (CV-8).
+    const out = await finish(planned.plan, group?.name ?? null, (dish, r) => postedText({ name: dish.name, groupName: group?.name ?? null, shared: dish.orgId !== null, recipeSaved: saving && r.recipeError === null }));
     setBusy(false);
     if (out.ok) return onFinished(out);
     setAlert(out.message);
