@@ -7,11 +7,23 @@
  * spacing 4·8·12·16·20·28; targets ≥ 44px; amounts tabular, colour + word.
  */
 import * as React from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { FoodIcon } from "../kitchen/food-icon-ui";
 import type { FoodIconName } from "../kitchen/food-icons";
 
 const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
+
+/**
+ * Puts what floats over the page (sheets, panels, morphs, the tray, the toast, the + menu) on
+ * <body> once mounted, so no transformed or clipped ancestor can trap a `position: fixed`.
+ * The server and the first client render draw it in place (closed, hidden), so hydration matches.
+ */
+export function CanvasPortal({ children }: { children?: React.ReactNode }) {
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+  return mounted ? createPortal(children, document.body) : <>{children}</>;
+}
 
 /** The screen: cream ground, 20px gutters, its children rising in a stagger. */
 export function CanvasScreen({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -329,6 +341,7 @@ export function CanvasSheet({ open, onClose, title, children }: { open: boolean;
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
   return (
+    <CanvasPortal>
     <>
       <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="sheet" data-open={open} className="cv-sheet text-foreground">
@@ -337,6 +350,7 @@ export function CanvasSheet({ open, onClose, title, children }: { open: boolean;
         {children}
       </div>
     </>
+    </CanvasPortal>
   );
 }
 
@@ -354,6 +368,7 @@ export function CanvasPanel({ open, onClose, title, height = "62%", children }: 
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
   return (
+    <CanvasPortal>
     <>
       <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="panel" data-open={open} className="cv-panel text-foreground" style={{ height: height.replace("%", "dvh") }}>
@@ -369,6 +384,7 @@ export function CanvasPanel({ open, onClose, title, height = "62%", children }: 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3.5">{children}</div>
       </div>
     </>
+    </CanvasPortal>
   );
 }
 
@@ -385,28 +401,34 @@ export function morphClip(from: MorphFrom | null): string {
 /** The morph: a full screen that grows out of what was tapped (a row, the +). */
 export function CanvasMorph({ open, from, label, children }: { open: boolean; from: MorphFrom | null; label: string; children?: React.ReactNode }) {
   return (
+    <CanvasPortal>
     <div role="dialog" aria-modal="true" aria-label={label} aria-hidden={!open} data-cv="morph" data-open={open} className="cv-morph overflow-y-auto" style={{ clipPath: open ? "inset(0 0 0 0 round 0px)" : morphClip(from) }}>
       <div className="cv-in">{children}</div>
     </div>
+    </CanvasPortal>
   );
 }
 
 /** The dark tray above the tab bar: "n picked" and its actions. */
 export function CanvasTray({ count, noun = "picked", children }: { count: number; noun?: string; children?: React.ReactNode }) {
   return (
+    <CanvasPortal>
     <div data-cv="tray" data-open={count > 0} aria-hidden={count === 0} className="cv-tray fixed inset-x-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[448px] items-center gap-3 rounded-[22px] bg-foreground px-4 py-3 text-background">
       <span className="flex-1"><span key={count} className="cv-bump cv-num inline-block font-bold">{count}</span> <span>{noun}</span></span>
       {children}
     </div>
+    </CanvasPortal>
   );
 }
 
 /** The one toast line, at the top. */
 export function CanvasToast({ message }: { message: string | null }) {
   return (
+    <CanvasPortal>
     <div role="status" aria-live="polite" data-cv="toast" data-open={message !== null} className="cv-toast fixed inset-x-4 top-[calc(12px+env(safe-area-inset-top))] z-[80] mx-auto max-w-[448px] truncate rounded-[18px] bg-foreground px-4 py-3 text-center text-[14px] font-semibold text-background">
       {message ?? ""}
     </div>
+    </CanvasPortal>
   );
 }
 
@@ -435,6 +457,7 @@ export interface CanvasPlusItem { label: string; icon: FoodIconName; href?: stri
 /** The + menu: food-icon choices that rise above the +. */
 export function CanvasPlusMenu({ open, items, onClose }: { open: boolean; items: readonly CanvasPlusItem[]; onClose: () => void }) {
   return (
+    <CanvasPortal>
     <>
       <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
       <div role="menu" aria-label="Add" aria-hidden={!open} data-cv="plus-menu" data-open={open} className="cv-sheet !bottom-[calc(88px+env(safe-area-inset-bottom))] !mx-4 !rounded-[28px] !pb-4">
@@ -449,6 +472,7 @@ export function CanvasPlusMenu({ open, items, onClose }: { open: boolean; items:
         </div>
       </div>
     </>
+    </CanvasPortal>
   );
 }
 

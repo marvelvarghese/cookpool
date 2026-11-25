@@ -126,7 +126,7 @@ describe("one font (MY-24)", () => {
     expect(font).toContain('variable: "--font-jakarta"');
     expect(font).toContain('display: "swap"');
     expect(font).toContain('adjustFontFallback: "Arial"');
-    expect(font).toContain('weight: "400 600"');
+    expect(font).toContain('weight: "200 800"');
     expect(readFileSync(`${APP}/src/app/layout.tsx`, "utf8")).toContain("className={plusJakartaSans.variable}");
     const css = readFileSync(`${APP}/src/styles/globals.css`, "utf8");
     // The root and the kitchen share the one `--font-sans`; the kitchen no longer sets its own.
