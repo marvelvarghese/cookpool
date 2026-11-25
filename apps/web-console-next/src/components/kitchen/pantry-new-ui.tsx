@@ -31,6 +31,7 @@ import { ALL_VIEW, parseView, shoppingCount, staplePantryOf, viewShow } from "./
 import { useStapleActions, useStaples } from "./kitchen-staples-data";
 import { FinishedToList, StaplesCard } from "./kitchen-staples-ui";
 import { KitchenHeader, KitchenSearch } from "./canvas-kitchen-ui";
+import { anchorOf, type CvAnchor } from "@/components/canvas/kit";
 import { useSayIntoTicks } from "./kitchen-say-ui";
 import { CookStrip, KitchenGrid, type GridTile } from "./kitchen-grid-ui";
 import { AmountSheet } from "./amount-sheet-ui";
@@ -113,6 +114,8 @@ export function NewPantry() {
   const [now] = React.useState(() => new Date());
   const cookNow = useCookNow();
   const [sheetId, setSheetId] = React.useState<string | null>(null);
+  // DK-3: the tapped tile, so the desktop amount popover sits beside it.
+  const [sheetAnchor, setSheetAnchor] = React.useState<CvAnchor | null>(null);
   const [cookOpen, setCookOpen] = React.useState(false);
   // CV-6: the basket's To buy sheet, and the tray's "n picked", which shows only the picks.
   const [buyOpen, setBuyOpen] = React.useState(false);
@@ -346,7 +349,7 @@ export function NewPantry() {
             <NothingShown show={{ kind: "all" }} query={q} />
           ) : (
             <section aria-label="In your kitchen" className="pt-1">
-              <KitchenGrid tiles={tiles} onPick={(r) => setSheetId(r.id)} />
+              <KitchenGrid tiles={tiles} onPick={(r, el) => { setSheetAnchor(el ? anchorOf(el) : null); setSheetId(r.id); }} />
             </section>
           )}
 
@@ -378,6 +381,7 @@ export function NewPantry() {
       <AmountSheet
         open={sheetRow !== null}
         onClose={closeAmount}
+        anchor={sheetAnchor}
         name={sheetRow?.name ?? ""}
         item={sheetRow?.item ?? null}
         amount={sheetRow ? kitchenTickAmount(sheetRow, ticks) : null}

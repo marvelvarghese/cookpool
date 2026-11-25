@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { FoodIcon } from "../kitchen/food-icon-ui";
 import type { FoodIconName } from "../kitchen/food-icons";
+import { useMinWidth } from "../kitchen/use-min-width";
 
 const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
 
@@ -359,9 +360,67 @@ export function CanvasSwitchRow({ label, sub, checked, onChange, disabled = fals
   );
 }
 
-/** The bottom sheet: veil, drag handle, title, and a close on the veil or Escape. */
+/**
+ * cookpool-desktop DK-3: the desktop width (1024px and wider), where a sheet or a panel is a
+ * centred dialog (canvas.css) and the amount sheet and the + menu are popovers. Below it nothing
+ * changes: the markup is the phone's, and these hooks do nothing.
+ */
+export const CV_DESK = 1024;
+export function useDesk(): boolean { return useMinWidth(CV_DESK); }
+
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+/**
+ * A dialog holds the focus while it is open: it moves in on open (the first control, else the
+ * dialog itself), Tab and Shift+Tab go round inside it, and closing hands it back to the opener.
+ */
+export function useDialogFocus(active: boolean, ref: React.RefObject<HTMLElement | null>): void {
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!active || !el) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const items = () => Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE));
+    (items()[0] ?? el).focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const f = items();
+      if (f.length === 0) { e.preventDefault(); el.focus(); return; }
+      const first = f[0]!, last = f[f.length - 1]!, now = document.activeElement;
+      if (!el.contains(now)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && now === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && now === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); opener?.focus({ preventScroll: true }); };
+  }, [active, ref]);
+}
+
+/** Where a desktop popover sits: under what was clicked (above it when there is no room below), kept 16px inside the window. */
+export type CvAnchor = { left: number; top: number; width: number; height: number };
+export const anchorOf = (el: Element): CvAnchor => { const b = el.getBoundingClientRect(); return { left: b.left, top: b.top, width: b.width, height: b.height }; };
+export function popoverStyle(a: CvAnchor, width: number, view: { w: number; h: number }): React.CSSProperties {
+  const left = Math.max(16, Math.min(a.left + a.width / 2 - width / 2, view.w - width - 16));
+  const below = a.top + a.height + 8;
+  return below < view.h * 0.55
+    ? { left, top: below, width, maxHeight: view.h - below - 16 }
+    : { left, bottom: view.h - a.top + 8, width, maxHeight: a.top - 24 };
+}
+
+/** The dialog's round × (desktop only: the phone closes with the handle, the veil or Back). */
+function CanvasCloseX({ onClose, className }: { onClose: () => void; className?: string }) {
+  return (
+    <button type="button" aria-label="Close" onClick={onClose} data-cv="close" className={cx("cv-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background", className)}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  );
+}
+
+/** The bottom sheet: veil, drag handle, title, and a close on the veil or Escape. From 1024px a centred dialog (480) with its ×. */
 export function CanvasSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children?: React.ReactNode }) {
   useLayerBack(open, onClose);
+  const desk = useDesk();
+  const ref = React.useRef<HTMLDivElement>(null);
+  useDialogFocus(open && desk, ref);
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -372,9 +431,13 @@ export function CanvasSheet({ open, onClose, title, children }: { open: boolean;
     <CanvasPortal>
     <>
       <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="sheet" data-open={open} className="cv-sheet text-foreground">
-        <span aria-hidden="true" className="mx-auto mb-3 block h-1.5 w-10 rounded-full bg-[hsl(var(--cp-line))]" />
-        <h2 className="mb-3 text-[18px] font-semibold">{title}</h2>
+      <div ref={ref} tabIndex={desk ? -1 : undefined} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="sheet" data-open={open} className="cv-sheet text-foreground">
+        <span aria-hidden="true" className="cv-handle mx-auto mb-3 block h-1.5 w-10 rounded-full bg-[hsl(var(--cp-line))]" />
+        {desk ? (
+          <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-[18px] font-semibold">{title}</h2><CanvasCloseX onClose={onClose} /></div>
+        ) : (
+          <h2 className="mb-3 text-[18px] font-semibold">{title}</h2>
+        )}
         {children}
       </div>
     </>
@@ -386,10 +449,13 @@ export function CanvasSheet({ open, onClose, title, children }: { open: boolean;
  * The kitchen's tall sheet (CV-6, the Main board's "KITCHEN SHEET": To buy,
  * What can I cook?): the cream ground, radius 30, the handle, its title (20,
  * 800) with a round close, and a body that scrolls; `height` is the board's
- * share of the screen ("62%", "86%").
+ * share of the screen ("62%", "86%"). From 1024px a centred dialog (560), as tall as it needs up to its cap.
  */
 export function CanvasPanel({ open, onClose, title, height = "62%", children }: { open: boolean; onClose: () => void; title: string; height?: string; children?: React.ReactNode }) {
   useLayerBack(open, onClose);
+  const desk = useDesk();
+  const ref = React.useRef<HTMLDivElement>(null);
+  useDialogFocus(open && desk, ref);
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -400,9 +466,9 @@ export function CanvasPanel({ open, onClose, title, height = "62%", children }: 
     <CanvasPortal>
     <>
       <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="panel" data-open={open} className="cv-panel text-foreground" style={{ height: height.replace("%", "dvh") }}>
+      <div ref={ref} tabIndex={desk ? -1 : undefined} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="panel" data-open={open} className="cv-panel text-foreground" style={{ height: height.replace("%", "dvh") }}>
         <div className="px-5 pt-2.5">
-          <span aria-hidden="true" className="mx-auto mb-3 block h-[5px] w-10 rounded-[3px] bg-[hsl(var(--cp-line))]" />
+          <span aria-hidden="true" className="cv-handle mx-auto mb-3 block h-[5px] w-10 rounded-[3px] bg-[hsl(var(--cp-line))]" />
           <div className="flex items-center justify-between">
             <h2 className="text-[20px] font-extrabold">{title}</h2>
             <button type="button" aria-label="Close" onClick={onClose} className="cv-press flex h-10 w-10 items-center justify-center rounded-full bg-card">
@@ -491,13 +557,27 @@ export function CanvasTabBar({ tabs, active, plusOpen, onPlus }: { tabs: readonl
 
 export interface CanvasPlusItem { label: string; icon: FoodIconName; href?: string; onPick?: () => void }
 
-/** The + menu: food-icon choices that rise above the +. */
-export function CanvasPlusMenu({ open, items, onClose }: { open: boolean; items: readonly CanvasPlusItem[]; onClose: () => void }) {
+/**
+ * The + menu: food-icon choices that rise above the +. From 1024px, given `anchor` (the + that
+ * opened it, e.g. the rail's button), a popover beside it that holds the focus; without one, as on the phone.
+ */
+export function CanvasPlusMenu({ open, items, onClose, anchor = null }: { open: boolean; items: readonly CanvasPlusItem[]; onClose: () => void; anchor?: CvAnchor | null }) {
+  const desk = useDesk();
+  const pop = desk && anchor !== null;
+  const ref = React.useRef<HTMLDivElement>(null);
+  useDialogFocus(open && desk, ref);
+  React.useEffect(() => {
+    if (!open || !desk) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, desk, onClose]);
+  const style = pop && typeof window !== "undefined" ? popoverStyle(anchor, Math.max(anchor.width, 340), { w: window.innerWidth, h: window.innerHeight }) : undefined;
   return (
     <CanvasPortal>
     <>
       <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
-      <div role="menu" aria-label="Add" aria-hidden={!open} data-cv="plus-menu" data-open={open} className="cv-sheet !bottom-[calc(88px+env(safe-area-inset-bottom))] !mx-4 !rounded-[28px] !pb-4">
+      <div ref={ref} tabIndex={desk ? -1 : undefined} role="menu" aria-label="Add" aria-hidden={!open} data-cv="plus-menu" data-open={open} className={pop ? "cv-sheet cv-pop" : "cv-sheet !bottom-[calc(88px+env(safe-area-inset-bottom))] !mx-4 !rounded-[28px] !pb-4"} style={style}>
         <div className="grid grid-cols-2 gap-2">
           {items.map((it) => {
             const body = <><CanvasFoodTile name={it.icon} /><span className="font-semibold">{it.label}</span></>;

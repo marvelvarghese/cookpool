@@ -34,7 +34,7 @@ export interface GridTile {
   from?: string | null;
 }
 
-export function KitchenGrid({ tiles, onPick }: { tiles: readonly GridTile[]; onPick: (row: PantryRow) => void }) {
+export function KitchenGrid({ tiles, onPick }: { tiles: readonly GridTile[]; onPick: (row: PantryRow, el?: Element) => void }) {
   return (
     <ul className="cv-rise grid grid-cols-3 gap-x-2.5 gap-y-3.5" aria-label="Items">
       {tiles.map((t) => (
@@ -46,7 +46,7 @@ export function KitchenGrid({ tiles, onPick }: { tiles: readonly GridTile[]; onP
   );
 }
 
-function TileBody({ tile, onPick }: { tile: GridTile; onPick: (row: PantryRow) => void }) {
+function TileBody({ tile, onPick }: { tile: GridTile; onPick: (row: PantryRow, el?: Element) => void }) {
   const { row, low, chip, from } = tile;
   const face = (
     <>
@@ -79,7 +79,7 @@ function TileBody({ tile, onPick }: { tile: GridTile; onPick: (row: PantryRow) =
         type="button"
         aria-pressed={!!chip}
         aria-label={`${row.name}, ${row.levelText}${from ? `, ${from}` : ""}${chip ? `, picked ${chip}` : ""}`}
-        onClick={() => onPick(row)}
+        onClick={(e) => onPick(row, e.currentTarget)}
         className={cls}
       >
         {face}

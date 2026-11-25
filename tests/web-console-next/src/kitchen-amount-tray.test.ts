@@ -39,7 +39,7 @@ describe("the amount sheet (TM-6)", () => {
 
   it("opens from a tile, and a picked tile shows its amount chip", () => {
     const page = readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/pantry-new-ui.tsx`, "utf8");
-    expect(page).toContain("onPick={(r) => setSheetId(r.id)}");
+    expect(page).toContain("onPick={(r, el) => { setSheetAnchor(el ? anchorOf(el) : null); setSheetId(r.id); }}");
     expect(page).toContain("<AmountSheet");
     expect(page).toContain("chip: canPick && ticks.picked.has(r.id)");
   });
