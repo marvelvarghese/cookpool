@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "./link";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { MAX_RECIPE_LINES, type KitchenRecipe, type RecipeKind } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { usePathParam } from "@/lib/page-param";
@@ -11,11 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { KCard, K_BUTTON_QUIET, K_INPUT } from "./kit";
-import { BackButton, BackControl, useBack } from "./back-ui";
+import { CV_CARD_FOOT, CV_CARD_LABEL, CV_FIELD, CV_PAGE_BODY, CanvasBackButton, CanvasCard, CanvasFootBar, CanvasHead, CanvasPage, cvBarButton, cvRowButton } from "../canvas/kit";
+import { FoodIcon } from "./food-icon-ui";
+import { foodIconFor } from "./food-icons";
+import { useBack } from "./back-ui";
 import { AiChip } from "./receipt-scan-ui";
 import { markCount, noMarks, settleMarks, stepMarksByIndex, type DraftMarks } from "./recipe-photo";
-import { MAIN_BUTTON, MainButtonLabel } from "./faces-ui";
 import { SuggestionList, useTypeahead } from "./from-before-ui";
 import { halvesText, parseRecipeRef, recipeHref, canEditRecipe } from "./recipes";
 import {
@@ -78,33 +79,33 @@ export function EditRecipeScreen() {
   if (recipe.error?.code === "not_found") return <RecipeNotFound />;
   if (recipe.error || !recipe.data) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-muted-foreground">Couldn&apos;t load this recipe. {recipe.error?.message ?? ""}</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={recipe.reload}>
+      <CanvasCard className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[13px] font-semibold text-muted-foreground">Couldn&apos;t load this recipe. {recipe.error?.message ?? ""}</p>
+        <button type="button" className={cvRowButton(false)} onClick={recipe.reload}>
           Try again
-        </Button>
-      </KCard>
+        </button>
+      </CanvasCard>
     );
   }
   if (!canEditRecipe(recipe.data.recipe)) {
     return (
-      <KCard className="flex flex-col gap-3 p-5">
-        <h1 className="text-lg font-medium">Only its owner can change {recipe.data.recipe.name}</h1>
-        <Button asChild variant="ghost" className={cn(K_BUTTON_QUIET, "self-start")}>
-          <Link href={recipeHref(recipeId)}>Open it</Link>
-        </Button>
-      </KCard>
+      <CanvasCard className="flex flex-col gap-3">
+        <h1 className="text-[18px] font-extrabold">Only its owner can change {recipe.data.recipe.name}</h1>
+        <Link href={recipeHref(recipeId)} className={cn(cvRowButton(false), "self-start")}>
+          Open it
+        </Link>
+      </CanvasCard>
     );
   }
   return <RecipeFormScreen key={recipe.data.recipe.id} recipe={recipe.data.recipe} />;
 }
 
-const LEGEND = "mb-2 block text-sm font-medium";
+const LEGEND = "mb-1.5 block text-[12px] font-extrabold text-muted-foreground";
 
 function FieldError({ id, message }: { id: string; message: string | undefined }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-1 text-sm font-medium text-destructive">
+    <p id={id} className="mt-1 text-[12px] font-bold text-destructive">
       {message}
     </p>
   );
@@ -128,7 +129,7 @@ export interface RecipeFormStart {
 
 function CheckNote({ message }: { message: string | undefined }) {
   if (!message) return null;
-  return <p className="mt-1 text-[13px] font-medium text-cp-soon">⚠ {message}</p>;
+  return <p className="mt-1 text-[12px] font-bold text-cp-soon">⚠ {message}</p>;
 }
 
 /** The form itself: a new recipe (`recipe` null) or yours to change; `start` fills a new one, `top` sits under its header. */
@@ -188,189 +189,196 @@ export function RecipeFormScreen({ recipe, start, top }: { recipe: KitchenRecipe
     window.requestAnimationFrame(() => focusFirstError(formRef.current));
   };
 
+  const title = recipe ? "Edit recipe" : "New recipe";
+  const named = form.name.trim();
   return (
-    <div className="flex w-full max-w-xl flex-col gap-4">
-      <header className="flex items-center gap-1">
-        {start ? <BackControl onClick={start.onBack} /> : <BackButton />}
-        <h1 className="min-w-0 flex-1 text-[26px] font-medium leading-tight tracking-tight">{recipe ? "Edit recipe" : "New recipe"}</h1>
-        {start ? <AiChip /> : null}
-      </header>
-      {top ?? null}
-      {start && markCount(marks) > 0 ? (
-        <div role="note" className="rounded-2xl bg-cp-soon-tint px-4 py-3 text-sm font-normal text-cp-soon">
-          ⚠ {markCount(marks)} {markCount(marks) === 1 ? "thing" : "things"} to check · marked below
-          {marks.other.map((m) => (
-            <span key={m} className="mt-1 block font-medium">
-              {m}
-            </span>
-          ))}
-        </div>
-      ) : null}
-
-      <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-6">
-        <div data-field="name">
-          <Label htmlFor="recipe-name" className={LEGEND}>
-            Name
-          </Label>
-          <Input
-            id="recipe-name"
-            value={form.name}
-            maxLength={120}
-            autoComplete="off"
-            placeholder="Chicken curry"
-            onChange={(e) => {
-              const name = e.target.value;
-              setForm((f) => ({ ...f, name }));
-            }}
-            aria-invalid={!!errors.name}
-            aria-describedby={errors.name ? "recipe-name-error" : undefined}
-            className={cn(K_INPUT, "h-12 sm:h-12")}
-          />
-          <FieldError id="recipe-name-error" message={errors.name} />
-          {!errors.name ? <CheckNote message={marks.name} /> : null}
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div data-field="servesHalf">
-            <span id="recipe-serves-label" className={LEGEND}>
-              Serves
-            </span>
-            <div role="group" aria-labelledby="recipe-serves-label" className="flex items-center gap-2">
-              <button type="button" aria-label="Serves fewer" disabled={form.servesHalf <= 1} onClick={() => setForm((f) => stepServes(f, -1))} className={STEP_BUTTON}>
-                −
-              </button>
-              <span aria-live="polite" className="min-w-10 text-center text-lg font-medium tabular-nums">
-                {halvesText(form.servesHalf)}
-              </span>
-              <button type="button" aria-label="Serves more" onClick={() => setForm((f) => stepServes(f, 1))} className={STEP_BUTTON}>
-                +
-              </button>
+    <CanvasPage label={title}>
+      <CanvasHead
+        back={<CanvasBackButton onBack={start ? start.onBack : back} />}
+        trailing={start ? <AiChip /> : undefined}
+        tile={<FoodIcon name={foodIconFor(form.lines.find((l) => l.key === mainKey)?.name || named || "pot")} size={46} />}
+        eyebrow={named ? title : undefined}
+        title={named || title}
+        meta={`Serves ${halvesText(form.servesHalf)}${form.minutes.trim() ? ` · ${form.minutes.trim()} min` : ""}`}
+      />
+      <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col">
+        <div data-cv="recipe-form" className={CV_PAGE_BODY}>
+          {top ?? null}
+          {start && markCount(marks) > 0 ? (
+            <div role="note" className="rounded-[22px] bg-cp-soon-tint px-4 py-3 text-[13px] font-bold text-cp-soon">
+              ⚠ {markCount(marks)} {markCount(marks) === 1 ? "thing" : "things"} to check · marked below
+              {marks.other.map((m) => (
+                <span key={m} className="mt-1 block font-extrabold">
+                  {m}
+                </span>
+              ))}
             </div>
-            <FieldError id="recipe-serves-error" message={errors.servesHalf} />
-            {!errors.servesHalf ? <CheckNote message={marks.servesHalf} /> : null}
-          </div>
-          <div data-field="minutes">
-            <Label htmlFor="recipe-minutes" className={LEGEND}>
-              Minutes <span className="font-medium text-muted-foreground">· optional</span>
-            </Label>
-            <Input
-              id="recipe-minutes"
-              inputMode="numeric"
-              value={form.minutes}
-              placeholder="45"
-              autoComplete="off"
-              onChange={(e) => {
-                const minutes = e.target.value;
-                setForm((f) => ({ ...f, minutes }));
-              }}
-              aria-invalid={!!errors.minutes}
-              aria-describedby={errors.minutes ? "recipe-minutes-error" : undefined}
-              className={cn(K_INPUT, "h-11 tabular-nums")}
-            />
-            <FieldError id="recipe-minutes-error" message={errors.minutes} />
-            {!errors.minutes ? <CheckNote message={marks.minutes} /> : null}
-          </div>
-        </div>
-
-        <ToolsEditor
-          tools={form.tools}
-          errors={errors.tool}
-          error={errors.tools}
-          onAdd={(name) => setForm((f) => addTool(f, name))}
-          onRemove={(i) => setForm((f) => removeTool(f, i))}
-        />
-
-        <section aria-labelledby="recipe-lines-h" className="flex flex-col gap-2.5" data-field="lines">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="recipe-lines-h" className="text-lg font-medium tracking-tight">
-              Ingredients
-            </h2>
-            <span className="text-[13px] font-normal text-muted-foreground">Main scales the rest</span>
-          </div>
-          <ol className="flex flex-col gap-2.5">
-            {form.lines.map((line, i) => (
-              <li key={line.key}>
-                <LineEditor
-                  line={line}
-                  index={i}
-                  count={form.lines.length}
-                  isMain={line.key === mainKey}
-                  errors={errors.line[line.key]}
-                  check={marks.line[line.key]}
-                  onName={(name) => setForm((f) => typeLineName(f, line.key, name))}
-                  onPick={(food) => setForm((f) => pickFood(f, line.key, food))}
-                  onChange={(patch) => setForm((f) => setLine(f, line.key, patch))}
-                  onMain={() => setForm((f) => chooseMain(f, line.key))}
-                  onMove={(d) => setForm((f) => moveLine(f, line.key, d))}
-                  onRemove={() => setForm((f) => removeLine(f, line.key, newKey))}
-                />
-              </li>
-            ))}
-          </ol>
-          <FieldError id="recipe-lines-error" message={errors.lines} />
-          {!errors.lines ? <CheckNote message={marks.lines} /> : null}
-          {form.lines.length < MAX_RECIPE_LINES ? (
-            <Button
-              type="button"
-              variant="ghost"
-              className={cn(K_BUTTON_QUIET, "h-12 gap-2 self-start")}
-              onClick={() => {
-                const key = newKey();
-                setForm((f) => addLine(f, key));
-                window.requestAnimationFrame(() => document.getElementById(`${key}-name`)?.focus());
-              }}
-            >
-              <Plus className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />
-              Add an ingredient
-            </Button>
           ) : null}
-        </section>
 
-        {marks.steps || marks.tools ? <CheckNote message={[marks.steps, marks.tools].filter(Boolean).join(" · ")} /> : null}
-        <StepsEditor
-          steps={form.steps}
-          choices={stepLineChoices(form)}
-          servesHalf={form.servesHalf}
-          errors={errors}
-          checks={start ? stepMarksByIndex(marks, form.steps) : undefined}
-          onAdd={() => {
-            const id = newKey();
-            const next = addStep(form, id);
-            if (next === form) return null;
-            setForm((f) => addStep(f, id));
-            return id;
-          }}
-          onText={(i, text) => setForm((f) => setStep(f, i, text))}
-          onChange={(id, change) => setForm((f) => updateStep(f, id, change))}
-          onRemove={(i) => setForm((f) => removeStep(f, i))}
-        />
+          <section aria-label="About it" className="flex flex-col gap-3.5 rounded-[24px] bg-card px-4 py-3.5">
+            <div data-field="name">
+              <Label htmlFor="recipe-name" className={LEGEND}>
+                NAME
+              </Label>
+              <Input
+                id="recipe-name"
+                value={form.name}
+                maxLength={120}
+                autoComplete="off"
+                placeholder="Chicken curry"
+                onChange={(e) => {
+                  const name = e.target.value;
+                  setForm((f) => ({ ...f, name }));
+                }}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? "recipe-name-error" : undefined}
+                className={CV_FIELD}
+              />
+              <FieldError id="recipe-name-error" message={errors.name} />
+              {!errors.name ? <CheckNote message={marks.name} /> : null}
+            </div>
 
-        {errors.other ? (
-          <p role="alert" className="rounded-xl bg-cp-expired-tint p-3 text-sm font-medium text-cp-expired">
-            {errors.other}
-          </p>
-        ) : null}
+            <div className="grid grid-cols-2 gap-3">
+              <div data-field="servesHalf">
+                <span id="recipe-serves-label" className={LEGEND}>
+                  SERVES
+                </span>
+                <div role="group" aria-labelledby="recipe-serves-label" className="flex h-12 items-center justify-between gap-1 rounded-[14px] bg-background">
+                  <button type="button" aria-label="Serves fewer" disabled={form.servesHalf <= 1} onClick={() => setForm((f) => stepServes(f, -1))} className={STEP_BUTTON}>
+                    −
+                  </button>
+                  <span aria-live="polite" className="cv-num min-w-6 text-center text-[18px] font-extrabold">
+                    {halvesText(form.servesHalf)}
+                  </span>
+                  <button type="button" aria-label="Serves more" onClick={() => setForm((f) => stepServes(f, 1))} className={STEP_BUTTON}>
+                    +
+                  </button>
+                </div>
+                <FieldError id="recipe-serves-error" message={errors.servesHalf} />
+                {!errors.servesHalf ? <CheckNote message={marks.servesHalf} /> : null}
+              </div>
+              <div data-field="minutes">
+                <Label htmlFor="recipe-minutes" className={LEGEND}>
+                  MINUTES <span className="font-semibold normal-case">· optional</span>
+                </Label>
+                <Input
+                  id="recipe-minutes"
+                  inputMode="numeric"
+                  value={form.minutes}
+                  placeholder="45"
+                  autoComplete="off"
+                  onChange={(e) => {
+                    const minutes = e.target.value;
+                    setForm((f) => ({ ...f, minutes }));
+                  }}
+                  aria-invalid={!!errors.minutes}
+                  aria-describedby={errors.minutes ? "recipe-minutes-error" : undefined}
+                  className={cn(CV_FIELD, "cv-num")}
+                />
+                <FieldError id="recipe-minutes-error" message={errors.minutes} />
+                {!errors.minutes ? <CheckNote message={marks.minutes} /> : null}
+              </div>
+            </div>
 
-        <div data-toast-above="" className="sticky bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem))] z-30 min-[900px]:static min-[900px]:max-w-sm">
-          <Button type="submit" className={cn(MAIN_BUTTON, "shadow-cp-nav min-[900px]:shadow-none")} loading={busy}>
-            <MainButtonLabel title={recipe ? "Save changes" : "Save recipe"} who={form.name.trim() || null} />
-          </Button>
+            <ToolsEditor
+              tools={form.tools}
+              errors={errors.tool}
+              error={errors.tools}
+              onAdd={(name) => setForm((f) => addTool(f, name))}
+              onRemove={(i) => setForm((f) => removeTool(f, i))}
+            />
+          </section>
+
+          <section aria-labelledby="recipe-lines-h" className="flex flex-col gap-1 rounded-[24px] bg-card px-3.5 py-3.5" data-field="lines">
+            <div className="flex items-baseline justify-between gap-3 px-0.5">
+              <h2 id="recipe-lines-h" className={CV_CARD_LABEL}>
+                INGREDIENTS · {form.lines.length}
+              </h2>
+              <span className="text-[12px] font-semibold text-muted-foreground">Main scales the rest</span>
+            </div>
+            <ol className="flex flex-col">
+              {form.lines.map((line, i) => (
+                <li key={line.key} className={cn(i > 0 && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
+                  <LineEditor
+                    line={line}
+                    index={i}
+                    count={form.lines.length}
+                    isMain={line.key === mainKey}
+                    errors={errors.line[line.key]}
+                    check={marks.line[line.key]}
+                    onName={(name) => setForm((f) => typeLineName(f, line.key, name))}
+                    onPick={(food) => setForm((f) => pickFood(f, line.key, food))}
+                    onChange={(patch) => setForm((f) => setLine(f, line.key, patch))}
+                    onMain={() => setForm((f) => chooseMain(f, line.key))}
+                    onMove={(d) => setForm((f) => moveLine(f, line.key, d))}
+                    onRemove={() => setForm((f) => removeLine(f, line.key, newKey))}
+                  />
+                </li>
+              ))}
+            </ol>
+            <FieldError id="recipe-lines-error" message={errors.lines} />
+            {!errors.lines ? <CheckNote message={marks.lines} /> : null}
+            {form.lines.length < MAX_RECIPE_LINES ? (
+              <button
+                type="button"
+                className={CV_CARD_FOOT}
+                onClick={() => {
+                  const key = newKey();
+                  setForm((f) => addLine(f, key));
+                  window.requestAnimationFrame(() => document.getElementById(`${key}-name`)?.focus());
+                }}
+              >
+                + Add an ingredient
+              </button>
+            ) : null}
+          </section>
+
+          {marks.steps || marks.tools ? <CheckNote message={[marks.steps, marks.tools].filter(Boolean).join(" · ")} /> : null}
+          <StepsEditor
+            steps={form.steps}
+            choices={stepLineChoices(form)}
+            servesHalf={form.servesHalf}
+            errors={errors}
+            checks={start ? stepMarksByIndex(marks, form.steps) : undefined}
+            onAdd={() => {
+              const id = newKey();
+              const next = addStep(form, id);
+              if (next === form) return null;
+              setForm((f) => addStep(f, id));
+              return id;
+            }}
+            onText={(i, text) => setForm((f) => setStep(f, i, text))}
+            onChange={(id, change) => setForm((f) => updateStep(f, id, change))}
+            onRemove={(i) => setForm((f) => removeStep(f, i))}
+          />
+
+          {errors.other ? (
+            <p role="alert" className="rounded-[22px] bg-cp-expired-tint px-4 py-3 text-[13px] font-bold text-cp-expired">
+              {errors.other}
+            </p>
+          ) : null}
+
+          {recipe ? (
+            <button
+              type="button"
+              onClick={() => {
+                if (remove(recipe)) router.replace("/cook");
+              }}
+              className="cv-press flex min-h-11 items-center gap-2 self-center px-2 text-[14px] font-extrabold text-cp-expired"
+            >
+              <Trash2 className="h-[18px] w-[18px]" aria-hidden />
+              Delete recipe
+            </button>
+          ) : null}
         </div>
 
-        {recipe ? (
-          <button
-            type="button"
-            onClick={() => {
-              if (remove(recipe)) router.replace("/cook");
-            }}
-            className="flex min-h-11 items-center gap-2 self-start rounded-xl px-2 text-[15px] font-medium text-cp-expired hover:bg-cp-expired-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Trash2 className="h-[18px] w-[18px]" aria-hidden />
-            Delete recipe
-          </button>
-        ) : null}
+        <CanvasFootBar>
+          <Button type="submit" className={cvBarButton(true)} loading={busy}>
+            {recipe ? "Save changes" : "Save recipe"}
+          </Button>
+        </CanvasFootBar>
       </form>
-    </div>
+    </CanvasPage>
   );
 }
 
@@ -384,11 +392,10 @@ function focusFirstError(form: HTMLFormElement | null) {
   form?.querySelector<HTMLElement>("p.text-destructive")?.scrollIntoView({ block: "center" });
 }
 
-const STEP_BUTTON =
-  "grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cp-accent-tint text-xl font-medium text-cp-accent-text transition-colors hover:bg-cp-accent-tint/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
+const STEP_BUTTON = "cv-press h-11 w-10 text-[20px] font-extrabold disabled:opacity-40";
 
 const ICON_BUTTON =
-  "grid h-11 w-11 shrink-0 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-30";
+  "cv-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground disabled:opacity-30";
 
 /**
  * One ingredient: its words (the food list under them as they are typed),
@@ -440,12 +447,14 @@ function LineEditor({
 
   return (
     <div
-      className={cn("flex flex-col gap-2.5 rounded-[18px] bg-card shadow-cp-card p-3", check && "border-[1.5px] border-transparent")}
+      className={cn("flex flex-col gap-2 py-3", check && "rounded-[18px] bg-cp-soon-tint px-2.5")}
       role="group"
       aria-label={line.name.trim() || position}
     >
-      {check ? <p className="text-[13px] font-medium text-cp-soon">⚠ {check}</p> : null}
-      <div ref={fieldRef}>
+      {check ? <p className="text-[12px] font-bold text-cp-soon">⚠ {check}</p> : null}
+      <div ref={fieldRef} className="flex items-start gap-3">
+        <FoodIcon name={foodIconFor(line.name || "pot")} tile={42} size={26} />
+        <div className="min-w-0 flex-1">
         <Label htmlFor={`${id}-name`} className="sr-only">
           {position}
         </Label>
@@ -457,7 +466,7 @@ function LineEditor({
           placeholder={index === 0 ? "Chicken" : "Onions"}
           aria-invalid={!!errors?.name}
           aria-describedby={errors?.name ? `${id}-name-error` : link ? `${id}-link` : undefined}
-          className={cn(K_INPUT, "font-medium")}
+          className={CV_FIELD}
           {...typeahead.inputProps({
             count: views.length,
             onPick: pick,
@@ -466,7 +475,7 @@ function LineEditor({
         />
         <FieldError id={`${id}-name-error`} message={errors?.name} />
         {link && !errors?.name ? (
-          <p id={`${id}-link`} className={cn("mt-1 px-1 text-xs font-normal", link.linked ? "text-cp-accent-text" : "text-muted-foreground")}>
+          <p id={`${id}-link`} className={cn("mt-1 px-1 text-[12px] font-semibold", link.linked ? "text-cp-accent-text" : "text-muted-foreground")}>
             {link.text}
           </p>
         ) : null}
@@ -480,11 +489,12 @@ function LineEditor({
           fieldRef={fieldRef}
           className="mt-2"
         />
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 pl-[54px]">
         {line.toTaste ? (
-          <span className="flex min-h-11 flex-1 items-center px-1 text-[15px] font-medium text-muted-foreground">To taste</span>
+          <span className="flex min-h-11 flex-1 items-center px-1 text-[14px] font-extrabold text-muted-foreground">To taste</span>
         ) : (
           <>
             <Label htmlFor={`${id}-qty`} className="sr-only">
@@ -499,7 +509,7 @@ function LineEditor({
               onChange={(e) => onChange({ quantity: e.target.value })}
               aria-invalid={!!errors?.quantity}
               aria-describedby={errors?.quantity ? `${id}-qty-error` : undefined}
-              className={cn(K_INPUT, "w-24 tabular-nums")}
+              className={cn(CV_FIELD, "cv-num w-24")}
             />
             <Label htmlFor={`${id}-unit`} className="sr-only">
               Unit
@@ -509,7 +519,7 @@ function LineEditor({
               value={line.unit}
               onChange={(e) => onChange({ unit: e.target.value })}
               aria-invalid={!!errors?.unit}
-              className="h-11 min-w-20 rounded-xl border border-input bg-background px-3 text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-12 min-w-20 rounded-[14px] border-0 bg-background px-3 text-[15px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {unitOptions(line).map((u) => (
                 <option key={u} value={u}>
@@ -519,15 +529,15 @@ function LineEditor({
             </select>
           </>
         )}
-        <label className="ml-auto flex min-h-11 items-center gap-2 text-sm font-normal">
+        <label className="ml-auto flex min-h-11 items-center gap-2 text-[13px] font-bold">
           <Switch checked={line.toTaste} onCheckedChange={(toTaste) => onChange({ toTaste })} aria-label={`${line.name.trim() || position}: to taste`} />
           <span aria-hidden>To taste</span>
         </label>
       </div>
       <FieldError id={`${id}-qty-error`} message={errors?.quantity ?? errors?.unit} />
 
-      <div className="flex items-center gap-1 border-t border-cp-line pt-1.5">
-        <label className={cn("flex min-h-11 flex-1 items-center gap-2 text-sm font-medium", line.toTaste ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer")}>
+      <div className="flex items-center gap-1 pl-[54px]">
+        <label className={cn("flex min-h-11 flex-1 items-center gap-2 text-[13px] font-extrabold", line.toTaste ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer")}>
           <input
             type="radio"
             name="recipe-main"
@@ -556,12 +566,12 @@ function LineEditor({
 
 function FormSkeleton() {
   return (
-    <div className="flex max-w-xl flex-col gap-4" aria-hidden>
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-12 w-full rounded-xl" />
-      <Skeleton className="h-11 w-full rounded-xl" />
-      <Skeleton className="h-40 w-full rounded-[18px]" />
-      <Skeleton className="h-40 w-full rounded-[18px]" />
+    <div className="-mx-4 -mt-3 flex flex-col gap-3.5 sm:-mx-6" aria-hidden>
+      <Skeleton className="h-40 w-full rounded-none rounded-b-[32px]" />
+      <div className="flex flex-col gap-3.5 px-5">
+        <Skeleton className="h-40 w-full rounded-[24px]" />
+        <Skeleton className="h-40 w-full rounded-[24px]" />
+      </div>
     </div>
   );
 }

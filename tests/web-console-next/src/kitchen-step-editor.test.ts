@@ -365,7 +365,7 @@ describe("the step editor as it draws", () => {
 
   it("folds each step to its words and what is set", () => {
     const html = renderToStaticMarkup(React.createElement(StepsEditor, { ...props, errors: noErrors() }));
-    expect(html).toContain("Steps · 8");
+    expect(html).toContain("STEPS · 8");
     expect(html).toContain("Medium flame · 10–12 min · Until it looks golden brown");
     expect(html).toContain('aria-expanded="false"');
     expect(html).not.toContain("GOES IN NOW");
@@ -410,11 +410,11 @@ describe("tools", () => {
 
   it("draws the list, each with its ×, and Add", () => {
     const html = renderToStaticMarkup(React.createElement(ToolsEditor, { tools: ["Kadai with a lid"], errors: {}, error: undefined, onAdd: () => undefined, onRemove: () => undefined }));
-    expect(html).toContain("Tools");
+    expect(html).toContain("TOOLS");
     expect(html).toContain("1 of 10");
     expect(html).toContain("Kadai with a lid");
     expect(html).toContain('aria-label="Remove Kadai with a lid"');
-    expect(html).toContain(">Add<");
+    expect(html).toContain(">+ Add<");
     const wrong = renderToStaticMarkup(React.createElement(ToolsEditor, { tools: ["Kadai"], errors: { 0: "Name each tool once" }, error: undefined, onAdd: () => undefined, onRemove: () => undefined }));
     expect(wrong).toContain("Kadai: Name each tool once");
   });
