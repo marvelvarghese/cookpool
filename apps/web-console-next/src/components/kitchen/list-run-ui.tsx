@@ -27,6 +27,7 @@ import {
   steppedQty,
   type RowEdit,
   type RunRow,
+  type RunDest,
   type RunRowView,
   type RunSplit,
 } from "./list-run";
@@ -69,6 +70,9 @@ export function ListRun() {
   const [goesTo, setGoesTo] = React.useState<string | null>(null);
   const [split, setSplit] = React.useState<RunSplit>("use");
   const [sheet, setSheet] = React.useState<"dest" | "payer" | null>(null);
+  // A line's own destination, over the run's Goes to (a run can still go to several pantries).
+  const [lineDest, setLineDest] = React.useState<Readonly<Record<string, RunDest>>>({});
+  const [destFor, setDestFor] = React.useState<string | null>(null);
   const [draft, setDraft] = React.useState("");
   const idemKey = React.useRef(crypto.randomUUID());
   // The rows are taken once from the first read, so saving (which clears the list) doesn't empty the screen.
@@ -90,7 +94,7 @@ export function ListRun() {
   const eqOffered = all.some((r) => r.origin.kind === "staple" && r.origin.home === goes);
   const how: RunSplit = goes === PERSONAL_PANTRY ? "me" : split === "eq" && !eqOffered ? "use" : split;
   const dests = runDests(all, goes, how);
-  const merged = Object.fromEntries(all.map((r) => [r.key, { ...dests[r.key], ...edits[r.key] }]));
+  const merged = Object.fromEntries(all.map((r) => [r.key, { ...dests[r.key], ...edits[r.key], ...(lineDest[r.key] ? { dest: lineDest[r.key] } : {}) }]));
   const view = runView({ rows, extras, receipt, edits: merged, removed, adjustIn, pantries, meId, names, payer });
   const edit = (key: string, e: RowEdit) => setEdits((x) => ({ ...x, [key]: { ...x[key], ...e } }));
 
@@ -202,6 +206,8 @@ export function ListRun() {
               key={r.key}
               row={r}
               tag={rowTag(r, fromReceipt.has(r.key))}
+              away={lineDest[r.key] ? r.chip : null}
+              onDest={() => setDestFor(r.key)}
               unitsOpen={unitsFor === r.key}
               onUnits={() => setUnitsFor((k) => (k === r.key ? null : r.key))}
               onEdit={(e) => {
@@ -268,6 +274,30 @@ export function ListRun() {
           }}
         />
       </CanvasPanel>
+      <CanvasPanel open={destFor !== null} onClose={() => setDestFor(null)} title="This one goes to">
+        {(() => {
+          const row = listed.find((x) => x.key === destFor);
+          if (!row) return null;
+          const cur = row.choices.find((c) => c.on)?.id ?? null;
+          return (
+            <CanvasChoiceRows
+              label={`Where ${row.name} goes`}
+              value={cur}
+              options={row.choices.map((c) => ({ value: c.id, label: c.label }))}
+              onChange={(id) => {
+                const c = row.choices.find((x) => x.id === id);
+                if (c) setLineDest((x) => ({ ...x, [row.key]: c.dest }));
+                setDestFor(null);
+              }}
+            />
+          );
+        })()}
+        {destFor && lineDest[destFor] ? (
+          <button type="button" onClick={() => { setLineDest((x) => { const n = { ...x }; delete n[destFor]; return n; }); setDestFor(null); }} className="cv-press mt-3 h-11 w-full text-[14px] font-extrabold text-primary">
+            Same as the run ({pantryLabel(pantries, goes)})
+          </button>
+        ) : null}
+      </CanvasPanel>
       <CanvasPanel open={sheet === "payer"} onClose={() => setSheet(null)} title="Who paid?">
         <CanvasChoiceRows
           label="Who paid?"
@@ -292,6 +322,8 @@ function pantryLabel(pantries: readonly StaplePantry[], key: string): string {
 function BoughtLine({
   row,
   tag,
+  away,
+  onDest,
   unitsOpen,
   onUnits,
   onEdit,
@@ -299,6 +331,9 @@ function BoughtLine({
 }: {
   row: RunRowView;
   tag: { text: string; listed: boolean };
+  /** Where this line goes when it is not the run's Goes to. */
+  away: string | null;
+  onDest: () => void;
   unitsOpen: boolean;
   onUnits: () => void;
   onEdit: (e: RowEdit) => void;
@@ -311,10 +346,11 @@ function BoughtLine({
         <CanvasFoodTile name={foodIconFor(row.name)} size={44} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-extrabold">{row.name}</span>
-          <span className={`block truncate text-[12px] font-bold ${tag.listed ? "text-[hsl(var(--cp-owed))]" : "text-muted-foreground"}`}>
+          <button type="button" onClick={onDest} aria-label={`${tag.text}, where ${row.name} goes: change`} className={`block max-w-full truncate text-left text-[12px] font-bold ${tag.listed ? "text-[hsl(var(--cp-owed))]" : "text-muted-foreground"}`}>
             {tag.text}
             {row.note ? ` · ${row.note}` : ""}
-          </span>
+            {away ? <span className="text-primary">{` → ${away}`}</span> : null}
+          </button>
         </span>
         <label className="flex h-10 w-[92px] shrink-0 items-center gap-0.5 rounded-[13px] bg-background px-2.5">
           <span aria-hidden="true" className="text-[14px] font-extrabold text-muted-foreground">₹</span>

@@ -107,4 +107,12 @@ describe("What did you buy (CV-11)", () => {
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
+
+  it("keeps a line's own destination over the run's Goes to", () => {
+    const ui = read("components/kitchen/list-run-ui.tsx");
+    expect(ui).toContain('title="This one goes to"');
+    expect(ui).toContain("...(lineDest[r.key] ? { dest: lineDest[r.key] } : {})");
+    expect(ui).toContain("` → ${away}`");
+    expect(ui).toContain("Same as the run");
+  });
 });
