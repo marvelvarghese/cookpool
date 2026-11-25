@@ -5,12 +5,12 @@ import Link from "./link";
 import { Link2Off } from "lucide-react";
 import type { KitchenRecipe } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KCard, K_BUTTON_QUIET } from "./kit";
+import { CV_LINE, CV_ROW_SUB, CV_ROW_TITLE, CanvasLineTile, cvRowButton } from "../canvas/kit";
 import { Face } from "./faces-ui";
+import { foodIconFor } from "./food-icons";
 import { recipeHref } from "./recipes";
-import { StepsSection } from "./recipe-views";
+import { RecipeHead, RecipeSteps } from "./canvas-recipe-views";
 import { LINK_GONE_TEXT, linkSaveNote, linkSavedNote, sharedByText, servesLine, type LinkLine, type LinkSave } from "./recipe-share";
 
 /**
@@ -20,10 +20,17 @@ import { LINK_GONE_TEXT, linkSaveNote, linkSavedNote, sharedByText, servesLine, 
  * together over the data.
  */
 
-const DOT: Record<NonNullable<LinkLine["tone"]>, string> = { have: "bg-primary", short: "bg-cp-soon", missing: "bg-destructive" };
+const TONE_INK: Record<NonNullable<LinkLine["tone"]>, string> = { have: "text-cp-owed", short: "text-cp-soon", missing: "text-cp-owe" };
 const TONE_WORD: Record<NonNullable<LinkLine["tone"]>, string> = { have: "Have", short: "Short", missing: "Missing" };
 
-/** The page as it draws, from what was read (no reads or writes, so tests render it). */
+/**
+ * The page as it draws, from what was read (no reads or writes, so tests
+ * render it). On the canvas kit since cookpool-canvas CV-17, in the Recipe
+ * board's look: its white head (back, the dish's food tile, name, "Serves 2
+ * · 20 min"), who shared it as a row, the ingredients card (each line on its
+ * food tile, Have / Short / Missing in its colour, and the amount), the sum,
+ * STEPS, and the one button held at the foot.
+ */
 export function RecipeLinkView({
   recipe,
   meId,
@@ -46,48 +53,46 @@ export function RecipeLinkView({
 }) {
   const by = sharedByText(recipe);
   const names = new Map([[recipe.ownerId, recipe.isSystem ? "Cookpool" : recipe.ownerName]]);
+  const steps = recipe.steps.map((text, i) => ({ number: i + 1, text, sub: null }));
   return (
-    <div className="flex w-full max-w-xl flex-col gap-4 pb-2">
-      <div className="flex items-center gap-2.5">
-        {back ?? null}
-        <Face subjectId={recipe.ownerId} meId={meId} names={names} className="h-10 w-10 text-sm" />
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate text-[15px] font-medium">{by.title}</span>
-          <span className="truncate text-[13px] font-normal text-muted-foreground">{by.sub}</span>
-        </span>
+    <div data-cv="recipe-link" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
+      <RecipeHead name={recipe.name} meta={servesLine(recipe)} icon={lines[0]?.name ?? recipe.name} back={back ?? <span />} />
+      <div className="flex flex-col gap-3.5 px-5 py-4">
+        <div className={cn("rounded-[24px] bg-card px-3.5", CV_LINE)}>
+          <Face subjectId={recipe.ownerId} meId={meId} names={names} className="h-10 w-10 text-sm" />
+          <span className="min-w-0 flex-1">
+            <span className={cn("block truncate", CV_ROW_TITLE)}>{by.title}</span>
+            <span className={cn("block truncate text-muted-foreground", CV_ROW_SUB)}>{by.sub}</span>
+          </span>
+        </div>
+
+        <section aria-label="Ingredients" className="flex flex-col gap-2">
+          <ul data-cv="rows-card" className="rounded-[24px] bg-card px-3.5 py-1">
+            {lines.map((l, i) => (
+              <li key={l.position} className={cn(CV_LINE, i > 0 && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
+                <CanvasLineTile icon={foodIconFor(l.name)} />
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block truncate", CV_ROW_TITLE)}>{l.name}</span>
+                  {l.tone ? <span className={cn("block", CV_ROW_SUB, TONE_INK[l.tone])}>{TONE_WORD[l.tone]}</span> : null}
+                </span>
+                <span className="cv-num shrink-0 text-[14px] font-extrabold">{l.amount}</span>
+              </li>
+            ))}
+          </ul>
+          {have ? <p className={cn("mx-1 cv-num", CV_ROW_SUB, have.complete ? "text-cp-owed" : "text-cp-soon")}>{have.text}</p> : null}
+        </section>
+
+        {steps.length > 0 ? <RecipeSteps steps={steps} /> : null}
       </div>
-
-      <header className="flex min-w-0 flex-col gap-1">
-        <h1 className="break-words text-[28px] font-medium leading-tight tracking-[-0.02em]">{recipe.name}</h1>
-        <p className="text-sm font-normal tabular-nums text-muted-foreground">{servesLine(recipe)}</p>
-      </header>
-
-      <section aria-label="Ingredients" className="flex flex-col gap-2">
-        <ul className="divide-y divide-cp-line overflow-hidden rounded-[22px] border bg-card">
-          {lines.map((l) => (
-            <li key={l.position} className="flex min-h-[52px] items-center gap-3 px-4 py-2.5">
-              <span aria-hidden className={cn("h-2.5 w-2.5 shrink-0 rounded-full", l.tone ? DOT[l.tone] : "border border-border")} />
-              <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
-                {l.tone ? <span className="sr-only">{TONE_WORD[l.tone]}: </span> : null}
-                {l.name}
-              </span>
-              <span className="shrink-0 text-[15px] font-medium tabular-nums text-muted-foreground">{l.amount}</span>
-            </li>
-          ))}
-        </ul>
-        {have ? <p className={cn("text-[13px] font-medium tabular-nums", have.complete ? "text-cp-accent-text" : "text-cp-soon")}>{have.text}</p> : null}
-      </section>
-
-      {recipe.steps.length > 0 ? <StepsSection steps={recipe.steps} /> : null}
 
       <LinkSaveBar recipe={recipe} save={save} onSave={onSave} onUndo={onUndo} />
     </div>
   );
 }
 
-const MAIN = "flex min-h-[60px] w-full items-center justify-center rounded-[18px] px-4 text-[17px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+const MAIN = "cv-press flex h-14 w-full items-center justify-center rounded-[18px] px-4 text-[16px] font-extrabold";
 
-/** The one main button, held above the tab bar, and the line under it. */
+/** The one main button, held at the foot (the Recipe board's bar), and the line under it. */
 function LinkSaveBar({
   recipe,
   save,
@@ -100,29 +105,26 @@ function LinkSaveBar({
   onUndo: () => void;
 }) {
   return (
-    <div
-      data-toast-above=""
-      className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-30 -mx-4 flex flex-col gap-2 bg-background px-4 pb-2 pt-3 min-[900px]:bottom-6 min-[900px]:mx-0 min-[900px]:bg-transparent min-[900px]:px-0"
-    >
+    <div data-toast-above="" data-cv="recipe-bar" className="sticky bottom-0 z-30 mt-auto flex flex-col gap-1 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
       {save.kind === "save" ? (
-        <button type="button" onClick={onSave} className={cn(MAIN, "bg-primary text-primary-foreground hover:bg-primary/90")}>
+        <button type="button" onClick={onSave} className={cn(MAIN, "bg-primary text-primary-foreground")}>
           Save to my recipes
         </button>
       ) : save.kind === "saved" ? (
-        <button type="button" onClick={onUndo} className={cn(MAIN, "border border-border bg-card text-muted-foreground hover:bg-accent")}>
+        <button type="button" onClick={onUndo} className={cn(MAIN, "bg-card text-muted-foreground")}>
           Saved · Undo
         </button>
       ) : (
-        <Link href={recipeHref(save.kind === "had" ? save.copyId : save.recipeId)} className={cn(MAIN, "bg-cp-herb-tint text-cp-accent-text hover:bg-cp-accent-tint/80")}>
+        <Link href={recipeHref(save.kind === "had" ? save.copyId : save.recipeId)} className={cn(MAIN, "bg-cp-herb-tint text-cp-accent-text")}>
           {save.kind === "had" ? "Open your copy" : "Open your recipe"}
         </Link>
       )}
-      <p className="text-center text-[13px] font-normal text-muted-foreground">
+      <p className={cn("text-center text-muted-foreground", CV_ROW_SUB)}>
         {save.kind === "save" ? (
           linkSaveNote(recipe)
         ) : save.kind === "saved" ? (
           save.copyId ? (
-            <Link href={recipeHref(save.copyId)} className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+            <Link href={recipeHref(save.copyId)} className="inline-flex min-h-11 items-center font-extrabold text-primary">
               {linkSavedNote(recipe)}
             </Link>
           ) : (
@@ -138,33 +140,30 @@ function LinkSaveBar({
   );
 }
 
-/** A dead, rotated or mistyped link: what happened, and the way back to Cook. */
+/** A dead, rotated or mistyped link: what happened, and the way back to Cook (a canvas card). */
 export function LinkGone() {
   return (
-    <KCard className="flex gap-4 p-5">
+    <div data-cv="card" className="flex gap-3.5 rounded-[24px] bg-card p-4">
       <Link2Off className="mt-0.5 h-6 w-6 shrink-0 text-muted-foreground" aria-hidden />
-      <div className="min-w-0 space-y-3">
-        <h1 className="text-lg font-medium">{LINK_GONE_TEXT}</h1>
-        <p className="text-sm text-muted-foreground">Ask for a new one.</p>
-        <Button asChild variant="ghost" className={K_BUTTON_QUIET}>
-          <Link href="/cook">Cook</Link>
-        </Button>
+      <div className="min-w-0 flex-1">
+        <h1 className="text-[18px] font-extrabold">{LINK_GONE_TEXT}</h1>
+        <p className={cn("mt-0.5 text-muted-foreground", CV_ROW_SUB)}>Ask for a new one.</p>
+        <Link href="/cook" className={cn(cvRowButton(false), "mt-3")}>
+          Cook
+        </Link>
       </div>
-    </KCard>
+    </div>
   );
 }
 
 export function LinkSkeleton() {
   return (
-    <div className="flex max-w-xl flex-col gap-4" aria-hidden>
-      <div className="flex items-center gap-2.5">
-        <Skeleton className="h-11 w-11 rounded-xl" />
-        <Skeleton className="h-10 w-10 rounded-full" />
-        <Skeleton className="h-4 w-40" />
+    <div className="-mx-4 -mt-3 flex flex-col gap-3.5 sm:-mx-6" aria-hidden>
+      <Skeleton className="h-44 w-full rounded-none rounded-b-[32px]" />
+      <div className="flex flex-col gap-3.5 px-5">
+        <Skeleton className="h-[62px] w-full rounded-[24px]" />
+        <Skeleton className="h-72 w-full rounded-[24px]" />
       </div>
-      <Skeleton className="h-8 w-56" />
-      <Skeleton className="h-4 w-32" />
-      <Skeleton className="h-72 w-full rounded-[22px]" />
     </div>
   );
 }

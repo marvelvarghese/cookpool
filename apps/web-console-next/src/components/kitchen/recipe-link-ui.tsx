@@ -3,9 +3,10 @@
 import * as React from "react";
 import type { KitchenRecipe } from "@saas/contracts/kitchen";
 import { usePathParam } from "@/lib/page-param";
-import { Button } from "@/components/ui/button";
-import { KCard, K_BUTTON_QUIET } from "./kit";
-import { BackButton } from "./back-ui";
+import { cn } from "@/lib/cn";
+import { CV_ROW_SUB, cvRowButton } from "../canvas/kit";
+import { useBack } from "./back-ui";
+import { CanvasBackButton } from "./canvas-recipe-views";
 import { useProfile } from "./data";
 import { savedCopyOf } from "./cook-hub";
 import { useMyRecipes, useRecipeMatch } from "./recipes-data";
@@ -32,9 +33,9 @@ export function RecipeLinkScreen() {
 /** A dead link, under the back control. */
 function Gone() {
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
-      <header className="flex min-h-11 items-center">
-        <BackButton />
+    <div className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-3">
+      <header className="flex min-h-[52px] items-center">
+        <Back />
       </header>
       <LinkGone />
     </div>
@@ -48,12 +49,12 @@ function LinkLoader({ code }: { code: string }) {
   if (failure === "gone") return <Gone />;
   if (failure === "error" || !read.data) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-muted-foreground">Couldn&apos;t open this link. {read.error?.message ?? ""}</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={read.reload}>
+      <div role="alert" className="flex items-center justify-between gap-3 rounded-[22px] bg-card p-4">
+        <p className={cn("text-muted-foreground", CV_ROW_SUB)}>Couldn&apos;t open this link. {read.error?.message ?? ""}</p>
+        <button type="button" onClick={read.reload} className={cvRowButton(false)}>
           Try again
-        </Button>
-      </KCard>
+        </button>
+      </div>
     );
   }
   return <LinkedRecipe code={code} recipe={read.data.recipe} />;
@@ -74,7 +75,13 @@ function LinkedRecipe({ code, recipe }: { code: string; recipe: KitchenRecipe })
       save={save}
       onSave={copy.save}
       onUndo={copy.undo}
-      back={<BackButton />}
+      back={<Back />}
     />
   );
+}
+
+/** The canvas's round Back (the Recipe board's). */
+function Back() {
+  const back = useBack();
+  return <CanvasBackButton onBack={back} />;
 }

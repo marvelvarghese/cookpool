@@ -10,14 +10,15 @@
 | CV5 — money | ✅ done | CV-10 (#247), CV-11 (#248) |
 | CV6 — groups and You | ✅ done | CV-12 (#249), CV-13 (#250) |
 | CV7 — community, stock check, notifications | ✅ done | CV-14 (#251), CV-15 (#252), CV-16 (#253) |
-| CV8 — one UI, then prod | 🟡 in progress | CV-17 (#254, first part), CV-18 (owner-gated prod switch, not started) |
+| CV8 — one UI, then prod | 🟡 in progress | CV-17 (#254, first part; this PR, second part: Cook tab and recipe links), CV-18 (owner-gated prod switch, not started) |
 
 ## CV-17: what is still pre-canvas in the new frame
 
-CV-17's first PR moved the most visible pieces (the sidebar from 900px, a join link's page, Explore). These new-frame routes still render pre-canvas markup and are left for CV-17's next PRs:
+CV-17's first PR moved the most visible pieces (the sidebar from 900px, a join link's page, Explore); its second moved the Cook tab (`/cook`, `CookHub`) and a recipe's link (`/r/<code>`). These new-frame routes still render pre-canvas markup and are left for CV-17's next PRs:
 
 - `/pantry/<item>` (the item page, `NewItemView`), `/pantry/new` (Add item), `/pantry/list` (`ShoppingListPage`, kept by departure 10), `/pantry/run` without a list (`ShoppingRun`)
-- `/cook` (the Cook hub, `CookHub`, and its `ExploreButton`), `/recipes/new`, `/recipes/<id>/edit`, `/recipes/<id>/plan`, `/r/<code>`, Cooked! (`/dishes/<ref>?cooked=1`)
+- `/recipes/new` (`NewRecipe`, `RecipeFormScreen`, the photo flow), `/recipes/<id>/edit`, `/recipes/<id>/plan` (`PlanScreen`), Cooked! (`/dishes/<ref>?cooked=1`), and the unused `ExploreButton`
+- No canvas screen does these routes' whole job, so none became a redirect: Kitchen's To buy sheet lacks the list page's amounts (departure 10), Groceries/Bought (`ListRun`) lacks `ShoppingRun`'s finished / usual picks and the receipt scan, and Kitchen's cook list lacks New recipe, Explore, From a photo and Community
 - `/people/<id>` (`NewPerson`, profile-ui.tsx: their balance and recipes), `/u/<handle>` and `/community/search` (kept by departure 54)
 - `/connect`, `/you/security` (departure 50 keeps it a page), `/money/group` (Manage, departure 42) and `/money/add-group` (departure 46)
 
@@ -88,3 +89,5 @@ Already canvas or a redirect to the canvas screen that replaced them: `/people` 
 60. **CV-17: the new frame has no sidebar.** From 900px it is the boards' one column (the tab bar's 512px, centred) with the floating tab bar, the + menu and the cooking session's bar above it, as on a phone; prod keeps the sidebar. The sidebar's Recent groups are Money's Groups; its gear to the admin console (`/account`) has no place on the boards, so the new frame has no link to it (the console's own address still works).
 61. **CV-17: a join link's page is the Main board's Join** as a pushed screen (round Back, "Join a group", the group card with Join or Open, or the red card), with "Enter a code" opening Money's Join sheet. Arriving from sign-in it joins at once and opens the group, as before (SI-5). "You're in. Your own kitchen comes with you." is gone: joining opens the group with the toast "You joined Flat 4B", as Money's Join does.
 62. **CV-17: Explore takes the canvas kit where no board draws it**: the Inbox board's pushed header, Money's segmented switch for Cookpool | Your groups | Public, You's switch row for Only what I can make, chips at 40px, and the rows in one rows card with the recipe's food icon (not its initial) and its match in the get / owe colours. Screenshots beside the boards were not taken (no signed-in preview here).
+63. **CV-17: the Cook tab takes the canvas kit where no board draws it** (the Main board's Cook is Kitchen's cook-list sheet, which has no place for New recipe, Explore, From a photo or Community, so `/cook` is not a redirect): Money's tab title (26/800), New dish as the Inbox board's main row button, Explore's search, Cook now and Saved recipes as rows cards with the recipe's food icon (not its initial) and the tag in the get / owe colour instead of a pill, See all as the card's foot, and New recipe, Explore, From a photo (with its AI chip) and Community as You's menu rows in one card.
+64. **CV-17: a recipe's link (`/r/<code>`) is the Recipe board's recipe page**: the white head (round Back, the food tile, name, "Serves 2 · 20 min"), who shared it as a row under it, the ingredients card with each line's food tile and Have / Short / Missing as a word in its colour (in place of a dot), the sum, STEPS (always open; the old fold is gone) and Save to my recipes held at the foot. A dead link is a canvas card. Screenshots beside the boards were not taken (no signed-in preview here).

@@ -98,7 +98,7 @@ describe("/cook in each frame", () => {
     expect(out).toContain('href="/recipes/new"');
     expect(out.indexOf("New dish")).toBeLessThan(out.indexOf("Find a recipe"));
     expect(out.indexOf("Cook now")).toBeLessThan(out.indexOf("Saved recipes"));
-    expect(out).not.toContain("font-extrabold");
+    expect(out).toContain('data-cook-hub="canvas"');
     expect(out).not.toMatch(/class="[^"]*#[0-9A-Fa-f]{6}/);
   });
 

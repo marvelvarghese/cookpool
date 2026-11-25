@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import Link from "./link";
 import type { AiRecipeCheck, AiRecipeDraft } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { K_BUTTON, K_BUTTON_QUIET, K_QUIET } from "./kit";
+import { CanvasMenuRow } from "../canvas/kit";
 import { BackControl, useBack } from "./back-ui";
 import { AI_EDGE, AiChip } from "./receipt-scan-ui";
 import { shrinkReceiptPhoto } from "./receipt-photo";
@@ -54,14 +54,12 @@ function EntryInside() {
   );
 }
 
-/** My recipes' entry: a link to New recipe's photo step; nothing unless it shows. */
+/** The Cook tab's entry (a canvas menu row, CV-17): a link to New recipe's photo step; nothing unless it shows. */
 export function RecipePhotoEntry() {
   const { shows } = useRecipePhotoShows();
   if (!shows) return null;
   return (
-    <Link href={RECIPE_PHOTO_HREF} className={cn(ENTRY, "min-h-[52px] rounded-[18px] bg-card shadow-cp-card")}>
-      <EntryInside />
-    </Link>
+    <CanvasMenuRow href={RECIPE_PHOTO_HREF} label="From a photo" value={<AiChip />} icon={<span aria-hidden>📷</span>} />
   );
 }
 

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "./link";
-import { Bookmark, Compass, Search } from "lucide-react";
+import { Bookmark, Search } from "lucide-react";
 import type { ExploreSource } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { shareKey, sharePart } from "@/lib/transitions";
@@ -10,26 +10,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CV_LINE, CV_ROW_SUB, CV_ROW_TITLE, CV_SCREEN_TITLE, CanvasLineTile, CanvasSegmented, CanvasSwitchRow, cvRowButton } from "../canvas/kit";
 import { foodIconFor } from "./food-icons";
 import { recipeHref } from "./recipes";
-import { EXPLORE_EMPTY_TEXT, EXPLORE_HREF, EXPLORE_KINDS, EXPLORE_SOURCES, type ExploreKind, type ExploreRow } from "./explore";
+import { EXPLORE_EMPTY_TEXT, EXPLORE_KINDS, EXPLORE_SOURCES, type ExploreKind, type ExploreRow } from "./explore";
 
 /**
  * Explore's parts as they draw (cookpool-recipes RC-8, the canvas's
  * `Explore`), from what was read: no reads or writes, so each is rendered in
  * tests. `explore-ui.tsx` puts them together over the data.
  */
-
-/** Explore, beside New recipe in the Cook hub's My recipes. */
-export function ExploreButton() {
-  return (
-    <Link
-      href={EXPLORE_HREF}
-      className="flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-cp-accent-tint text-[15px] font-medium text-cp-accent-text transition-colors hover:bg-cp-accent-tint/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <Compass className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />
-      Explore
-    </Link>
-  );
-}
 
 /** The 44 px bookmark: Save (outline), or filled once you have your copy — then it opens it. */
 export function BookmarkButton({ name, savedId, saving, onSave }: { name: string; savedId: string | null; saving: boolean; onSave: () => void }) {
