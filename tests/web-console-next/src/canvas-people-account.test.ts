@@ -18,11 +18,10 @@ const g = (id: string, name: string, over: Partial<SplitecoGroupSummary> = {}): 
 });
 
 describe("the kit's new pieces", () => {
-  it("the pushed header: round Back, the 24/800 title, its line, one action", () => {
-    const html = renderToStaticMarkup(createElement(CanvasPushedHeader, { title: "@kabir", sub: "In Flat 4B with you", onBack: () => undefined, trailing: createElement("span", null, "⋯") }));
+  it("the pushed header (the pantry routes'): round Back, the title, one action", () => {
+    const html = renderToStaticMarkup(createElement(CanvasPushedHeader, { title: "@kabir", onBack: () => undefined, trailing: createElement("span", null, "⋯") }));
     expect(html).toContain('aria-label="Back"');
-    expect(html).toContain("text-[24px] font-extrabold");
-    expect(html).toContain("In Flat 4B with you");
+    expect(html).toContain("@kabir");
     expect(html).toContain("⋯");
   });
   it("the rows list and the note", () => {
