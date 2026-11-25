@@ -14,7 +14,7 @@ import { useGroupRole } from "@/components/kitchen/ledger-data";
 import { useMemberNames } from "@/components/kitchen/people-data";
 import { useKitchenItem } from "@/components/kitchen/pantry-data";
 import { itemRefParam, parseItemRef, type ItemRef } from "@/components/kitchen/pantry";
-import { StockCheckScreen } from "@/components/kitchen/stock-check-ui";
+import { StockCheckCanvas } from "@/components/kitchen/stock-check-canvas-ui";
 
 /**
  * Fix how much is left (cookpool-pantry PN-7, design §7): the stock check
@@ -59,12 +59,12 @@ function GroupCheck({ itemRef, item, meId }: { itemRef: ItemRef & { kind: "group
   const names = useMemberNames(members.data);
   const roster = React.useMemo(() => (members.data ? members.data.map((m) => m.subjectId) : null), [members.data]);
   if (!roleKnown) return <CheckSkeleton />;
-  return <StockCheckScreen itemRef={itemRef} item={item} meId={meId} names={names} roster={roster} canWrite={canWrite} />;
+  return <StockCheckCanvas itemRef={itemRef} item={item} meId={meId} names={names} roster={roster} canWrite={canWrite} />;
 }
 
 function PersonalCheck({ itemRef, item, meId }: { itemRef: ItemRef; item: KitchenItem; meId: string | null }) {
   const names = useMemberNames();
-  return <StockCheckScreen itemRef={itemRef} item={item} meId={meId} names={names} roster={null} canWrite />;
+  return <StockCheckCanvas itemRef={itemRef} item={item} meId={meId} names={names} roster={null} canWrite />;
 }
 
 function CheckNotFound() {
