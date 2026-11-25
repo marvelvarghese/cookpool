@@ -39,7 +39,8 @@ describe("You (RvYou), as the Main board keeps it (CV-13)", () => {
 
   it("titles the shared notifications page as You's row reads", () => {
     expect(read("components/kitchen/canvas-you-ui.tsx")).toContain('label={PUSH_TITLE} value="On this phone" href="/you/notifications"');
-    expect(read("app/(kitchen)/you/notifications/page.tsx")).toContain("newFrame() ? PUSH_TITLE : NOTIFY_TITLE");
+    // CV-16: the page is the Inbox board in the new frame; its settings sheet carries You's row's title.
+    expect(read("components/kitchen/notify-ui.tsx")).toContain("title={PUSH_TITLE}");
     expect(NOTIFY_TITLE).toBe("Notifications");
   });
 });

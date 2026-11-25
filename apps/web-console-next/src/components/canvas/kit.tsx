@@ -47,6 +47,19 @@ export function CanvasCard({ children, className, as: Tag = "section" }: { child
   return <Tag data-cv="card" className={cx("rounded-[24px] bg-card p-4 shadow-[var(--cp-shadow-card)]", className)}>{children}</Tag>;
 }
 
+/** A row's title and its line under it, as the boards draw them (15/700 over 12/600). */
+export const CV_ROW_TITLE = "text-[15px] font-bold";
+export const CV_ROW_SUB = "text-[12px] font-semibold";
+/** A pushed screen's title beside its round Back (the Inbox board: 24/800), and its quiet text action (13/800). */
+export const CV_SCREEN_TITLE = "min-w-0 flex-1 truncate text-[24px] font-extrabold";
+export const CV_TEXT_ACTION = "cv-press min-h-11 shrink-0 text-[13px] font-extrabold text-primary disabled:opacity-40";
+/** A row's one button (the Inbox board: 38 high, radius 13, 13/800): the main one brown, a quiet one on the cream. */
+export function cvRowButton(main: boolean): string {
+  return cx("cv-press inline-flex h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-[13px] px-3.5 text-[13px] font-extrabold", main ? "bg-primary text-primary-foreground" : "bg-background text-foreground");
+}
+/** A small caps-written group label over a card ("TODAY", "EARLIER"): 12/800, muted. */
+export const CV_LABEL = "mx-1 mt-1 text-[12px] font-extrabold text-muted-foreground";
+
 /** A section heading as the boards draw it (18, extra bold): for screens that keep their own section markup. */
 export const CV_HEADING = "text-[18px] font-extrabold";
 
