@@ -25,6 +25,33 @@ export function CanvasPortal({ children }: { children?: React.ReactNode }) {
   return mounted ? createPortal(children, document.body) : <>{children}</>;
 }
 
+/**
+ * A layer (a morph, a sheet, a panel) is one step of Back: opening it adds a history entry, so
+ * the phone's back gesture or the browser's Back closes it instead of leaving the screen; closing
+ * it any other way takes that entry off again. Next's own state is kept on the entry, so the
+ * router sees the same page. Nested layers close one at a time.
+ */
+export function useLayerBack(open: boolean, close: (() => void) | undefined): void {
+  const closeRef = React.useRef(close);
+  closeRef.current = close;
+  React.useEffect(() => {
+    if (!open || !closeRef.current || typeof window === "undefined") return;
+    const id = Math.random().toString(36).slice(2);
+    window.history.pushState({ ...(window.history.state ?? {}), cvLayer: id }, "");
+    let popped = false;
+    const onPop = () => {
+      if ((window.history.state as { cvLayer?: string } | null)?.cvLayer === id) return;
+      popped = true;
+      closeRef.current?.();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      if (!popped && (window.history.state as { cvLayer?: string } | null)?.cvLayer === id) window.history.back();
+    };
+  }, [open]);
+}
+
 /** The screen: cream ground, 20px gutters, its children rising in a stagger. */
 export function CanvasScreen({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -334,6 +361,7 @@ export function CanvasSwitchRow({ label, sub, checked, onChange, disabled = fals
 
 /** The bottom sheet: veil, drag handle, title, and a close on the veil or Escape. */
 export function CanvasSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children?: React.ReactNode }) {
+  useLayerBack(open, onClose);
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -361,6 +389,7 @@ export function CanvasSheet({ open, onClose, title, children }: { open: boolean;
  * share of the screen ("62%", "86%").
  */
 export function CanvasPanel({ open, onClose, title, height = "62%", children }: { open: boolean; onClose: () => void; title: string; height?: string; children?: React.ReactNode }) {
+  useLayerBack(open, onClose);
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -398,11 +427,18 @@ export function morphClip(from: MorphFrom | null): string {
   return `inset(${from.y}px calc(100% - ${from.x + w}px) calc(100% - ${from.y + h}px) ${from.x}px round ${from.r ?? (w ? 24 : 28)}px)`;
 }
 
+/** Where a morph grows from, as a transform origin: the tapped row's middle, or the screen's. */
+export function morphOrigin(from: MorphFrom | null): string {
+  if (!from) return "50% 50%";
+  return `${Math.round(from.x + (from.w ?? 0) / 2)}px ${Math.round(from.y + (from.h ?? 0) / 2)}px`;
+}
+
 /** The morph: a full screen that grows out of what was tapped (a row, the +). */
-export function CanvasMorph({ open, from, label, children }: { open: boolean; from: MorphFrom | null; label: string; children?: React.ReactNode }) {
+export function CanvasMorph({ open, from, label, onClose, children }: { open: boolean; from: MorphFrom | null; label: string; onClose?: () => void; children?: React.ReactNode }) {
+  useLayerBack(open, onClose);
   return (
     <CanvasPortal>
-    <div role="dialog" aria-modal="true" aria-label={label} aria-hidden={!open} data-cv="morph" data-open={open} className="cv-morph overflow-y-auto" style={{ clipPath: open ? "inset(0 0 0 0 round 0px)" : morphClip(from) }}>
+    <div role="dialog" aria-modal="true" aria-label={label} aria-hidden={!open} data-cv="morph" data-open={open} className="cv-morph overflow-y-auto" style={{ transformOrigin: morphOrigin(from) }}>
       <div className="cv-in">{children}</div>
     </div>
     </CanvasPortal>

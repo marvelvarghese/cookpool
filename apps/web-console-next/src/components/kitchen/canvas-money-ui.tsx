@@ -224,7 +224,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
       </div>
 
       {/* A person or a group grows out of its row. */}
-      <CanvasMorph open={!!detail} from={detail?.from ?? null} label="Details">
+      <CanvasMorph open={!!detail} from={detail?.from ?? null} label="Details" onClose={() => setDetail(null)}>
         {detail?.kind === "person" && person ? (
           <>
             <DetailHead name={personHead(person).name} icon={null} amount={personHead(person).amount} word={personHead(person).word} tone={personHead(person).tone} onBack={() => setDetail(null)} />
@@ -262,7 +262,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
       </CanvasMorph>
 
       {/* Settle up: suggested payments, then Record a payment. */}
-      <CanvasMorph open={st.on} from={detail?.from ?? null} label="Settle up">
+      <CanvasMorph open={st.on} from={detail?.from ?? null} label="Settle up" onClose={() => setSt((cur) => ({ ...cur, on: false }))}>
         <div className="min-h-dvh bg-background">
           <div className="flex flex-col gap-3.5 px-5 pb-32 pt-4">
             <SettleHead title={st.step === "pay" ? "Record a payment" : "Settle up"} sub={g ? (st.step === "pay" ? g.group.name : settleSubtitle(g.group.name, simplify)) : settlePerson ? personHead(settlePerson).name : ""} onBack={back} />

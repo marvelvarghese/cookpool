@@ -27,8 +27,12 @@
 .cv-seg-pill { transition: transform .55s cubic-bezier(.3,1.25,.5,1); }
 
 .cv-morph { position: fixed; inset: 0; z-index: 60; background: hsl(var(--cp-card)); opacity: 0; visibility: hidden;
-  transition: clip-path .62s cubic-bezier(.22,1,.36,1), opacity .18s ease .46s, visibility 0s linear .64s; }
-.cv-morph[data-open="true"] { opacity: 1; visibility: visible; transition: clip-path .62s cubic-bezier(.22,1,.36,1), opacity .12s ease, visibility 0s; }
+  /* The installed app draws under the status bar: a layer's header starts below it, so Back can be tapped. */
+  padding-top: env(safe-area-inset-top);
+  /* Grows from the tapped row with transform and opacity only, which the GPU runs; clip-path repainted the screen every frame. */
+  transform: scale(.94); will-change: transform, opacity;
+  transition: transform .42s cubic-bezier(.22,1,.36,1), opacity .2s ease, visibility 0s linear .42s; }
+.cv-morph[data-open="true"] { opacity: 1; visibility: visible; transform: none; transition: transform .5s cubic-bezier(.22,1,.36,1), opacity .18s ease, visibility 0s; }
 .cv-morph .cv-in { opacity: 0; transform: translateY(14px); transition: opacity .3s ease, transform .5s cubic-bezier(.22,1,.36,1); }
 .cv-morph[data-open="true"] .cv-in { opacity: 1; transform: none; transition-delay: .18s; }
 
@@ -82,3 +86,8 @@ body.cookpool-new [data-offline-banner] { position: fixed; top: calc(env(safe-ar
 .cv-sheet, .cv-panel { bottom: calc(0px - var(--cp-launch-gap, 0px)); }
 .cv-sheet { padding-bottom: calc(20px + env(safe-area-inset-bottom) + var(--cp-launch-gap, 0px)); }
 .cv-panel { padding-bottom: var(--cp-launch-gap, 0px); }
+
+/* Performance (after CV-17). A page transition already moves the whole screen: the sections don't also rise. */
+html[data-vt] .cv-rise > * { animation: none; }
+/* Full-screen blur is costly on phones; the new frame's surfaces are solid. */
+.cookpool-new [class*="backdrop-blur"] { -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -125,7 +125,7 @@ describe("a person or a group grows out of its row", () => {
   it("opens a CanvasMorph from the tapped row", () => {
     const ui = read("components/kitchen/canvas-money-ui.tsx");
     expect(ui).toContain("from: morphFromElement(el)");
-    expect(ui).toContain('<CanvasMorph open={!!detail} from={detail?.from ?? null} label="Details">');
+    expect(ui).toContain('<CanvasMorph open={!!detail} from={detail?.from ?? null} label="Details" onClose={() => setDetail(null)}>');
   });
 
   it("heads the page with the 72 tile, the 40/800 amount, and Remind or Later beside Settle up", () => {
