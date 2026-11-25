@@ -10,7 +10,6 @@ import {
   factorChip,
   floorToGrid,
   haveLine,
-  haveShort,
   ingredientRows,
   lineAmountText,
   mainAmountMilli,
@@ -23,13 +22,12 @@ import {
   recipeEditHref,
   recipeHref,
   sessionHref,
-  recipeMetaLine,
   startLine,
   stepMain,
   stepPortions,
   useAllFor,
 } from "@web-console-next/components/kitchen/recipes";
-import { IngredientsSection, RecipeHeader, SaveCopyView, ServingsStepper, StartCookingBar, StepsSection, UseAllChip } from "@web-console-next/components/kitchen/recipe-views";
+import { SaveCopyView, StepsSection, UseAllChip } from "@web-console-next/components/kitchen/recipe-views";
 import { ANU, CURRY_LINES, curryMatch, line, recipe } from "./kitchen-recipe-fixtures";
 
 // cookpool-recipes RC-5 (design §3.2, §3.3, the canvas's `Recipe`): the
@@ -275,27 +273,6 @@ describe("the header and its one action", () => {
     expect(canEditRecipe(recipe({ isSystem: true, mine: true }))).toBe(false);
   });
 
-  it("draws the face and the minutes", () => {
-    const html = renderToStaticMarkup(
-      React.createElement(RecipeHeader, { recipe: recipe({ source: { recipeId: "rcp_0", ownerId: ANU, ownerName: "Anu Thomas" } }), meId: null }),
-    );
-    expect(html).toContain("Chicken curry");
-    expect(html).toContain("from Anu");
-    expect(html).toContain(">AT<");
-    expect(html).toContain("45 min");
-  });
-
-  // RV-4 (the canvas's `RvRecipe`): one line under the name.
-  it("says Serves 4 · 35 min · Have 7 of 9 under the name", () => {
-    expect(haveShort(curryMatch(1000).summary)).toBe("Have 6 of 8");
-    expect(haveShort({ lines: 8, have: 7, always: 1, short: 0, missing: 0 })).toBe("Have all 8");
-    expect(recipeMetaLine("4", 35, "Have 7 of 9")).toBe("Serves 4 · 35 min · Have 7 of 9");
-    expect(recipeMetaLine("about 2", null, null)).toBe("Serves about 2");
-    const html = renderToStaticMarkup(React.createElement(RecipeHeader, { recipe: recipe(), meId: null, servesLabel: "about 2", have: "Have 6 of 8" }));
-    expect(html).toContain("Serves about 2 · 45 min · Have 6 of 8");
-    expect(renderToStaticMarkup(React.createElement(RecipeHeader, { recipe: recipe(), meId: null }))).toContain("Serves 4 · 45 min");
-  });
-
   it("reads Save, then Saved — opening your copy once it is written", () => {
     expect(renderToStaticMarkup(React.createElement(SaveCopyView, { savedId: null, saving: false, onSave: () => undefined }))).toContain(">Save<");
     const saving = renderToStaticMarkup(React.createElement(SaveCopyView, { savedId: null, saving: true, onSave: () => undefined }));
@@ -306,46 +283,19 @@ describe("the header and its one action", () => {
 });
 
 describe("the page as it draws", () => {
-  // RV-4: the servings − 4 + beside Ingredients, and Use all as a quiet chip (the main item's own − + is gone).
-  it("has the servings stepper and Use all", () => {
-    const html = renderToStaticMarkup(React.createElement(ServingsStepper, { recipe: CURRY, factorMilli: 1000, onFactor: () => undefined }));
-    expect(html).toContain('aria-label="Servings"');
-    expect(html).toContain('aria-label="Fewer servings"');
-    expect(html).toContain('aria-label="More servings"');
-    expect(html).toContain(">4<");
-    expect(renderToStaticMarkup(React.createElement(ServingsStepper, { recipe: CURRY, factorMilli: 450, onFactor: () => undefined }))).toContain("about 2");
+  // CV-9: How much is the board's (canvas-recipe.test.ts); Use all stays, as a quiet chip under it.
+  it("has Use all", () => {
     expect(renderToStaticMarkup(React.createElement(UseAllChip, { recipe: CURRY, factorMilli: 1000, match: curryMatch(1000), onFactor: () => undefined }))).toContain("Use all 450 g you have");
     expect(renderToStaticMarkup(React.createElement(UseAllChip, { recipe: CURRY, factorMilli: 450, match: curryMatch(450), onFactor: () => undefined }))).toBe("");
   });
 
-  it("lists the ingredients with their statuses and the main line marked", () => {
-    const html = renderToStaticMarkup(
-      React.createElement(IngredientsSection, { rows: ingredientRows(CURRY, 1000, curryMatch(1000)), match: curryMatch(1000) }),
-    );
-    // RV-4: one line per row — the dot, the name, the amount; the status is said to a screen reader.
-    // RV-16: the " · main" suffix is gone.
-    expect(html).not.toContain(" · main");
-    expect(html).toContain('class="sr-only"');
-    expect(html).toContain("border-2 border-cp-owe");
-    expect(html).toContain("Short · you have 450 g");
-    expect(html).toContain("Missing");
-  });
-
-  it("folds the steps under Steps · N, and opens numbered", () => {
+  it("folds the steps under Steps · N, and opens numbered (a recipe's link)", () => {
     const steps = ["One", "Two"];
     const folded = renderToStaticMarkup(React.createElement(StepsSection, { steps }));
     expect(folded).toContain('Steps <span class="font-normal text-muted-foreground">· 2</span>');
     expect(folded).toContain('aria-expanded="false"');
     expect(folded).not.toContain("One");
     expect(renderToStaticMarkup(React.createElement(StepsSection, { steps, initiallyOpen: true }))).toContain("One");
-  });
-
-  it("starts cooking at the factor on screen", () => {
-    const html = renderToStaticMarkup(React.createElement(StartCookingBar, { href: sessionHref("rcp_curry", 450), line: startLine(CURRY, 450) }));
-    expect(html).toContain('href="/cook/session?recipe=rcp_curry&amp;f=450"');
-    expect(html).toContain("Start cooking");
-    // RV-4: under the button no more; a screen reader still hears it.
-    expect(html).toContain('<span class="sr-only">, For about 2 · chicken 450 g</span>');
   });
 });
 

@@ -156,8 +156,5 @@ describe("the unit picker on the row", () => {
     const m = milk();
     expect(unitPickerOn(tickAmount(m, startOf(m, 250_000), TICK_EMPTY), true)).toBe(false);
     expect(unitPickerOn(null, false)).toBe(false);
-    // The cook session still passes `done`, never `picked`.
-    expect(read("cook-tick-ui.tsx")).toContain("done={done}");
-    expect(read("cook-tick-ui.tsx")).not.toContain("picked=");
   });
 });

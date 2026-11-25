@@ -1,5 +1,3 @@
-import * as React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import type { CreateKitchenTimerRequest, KitchenTimerResponse } from "@saas/contracts/kitchen";
 import { createCookSessionStore, type SessionStorageLike } from "@web-console-next/lib/cook-session-store";
 import type { CookSession, FinishAnswer } from "@web-console-next/components/kitchen/cook-session";
@@ -17,13 +15,11 @@ import {
   startAndGoOn,
   startCooking,
   startTimer,
-  timerState,
   timerWork,
 } from "@web-console-next/components/kitchen/cook-guided";
 import { stepScreen, timerCard } from "@web-console-next/components/kitchen/cook-guided-screens";
 import {
   BEEPS,
-  SCREEN_LOCK_REFUSED,
   VIBRATION,
   createScreenLock,
   primeBell,
@@ -38,8 +34,6 @@ import {
   type ScreenLockState,
   type WakeLockSentinelLike,
 } from "@web-console-next/components/kitchen/cook-guided-device";
-import { GuidePromptView, PingAndScreen, TimerChip } from "@web-console-next/components/kitchen/cook-guided-ui";
-import { promptView } from "@web-console-next/components/kitchen/cook-guided-screens";
 import { ME } from "./kitchen-pantry-fixtures";
 import { NOW, at, curry } from "./kitchen-cook-guided-fixtures";
 
@@ -52,7 +46,6 @@ import { NOW, at, curry } from "./kitchen-cook-guided-fixtures";
 
 const none = () => undefined;
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-const escaped = (text: string) => text.replace(/'/g, "&#x27;");
 
 /** The curry at the simmer (steps 1–4 ticked), Start and go on pressed at 240 s: it ends at 1440 s. */
 function simmering(): CookSession {
@@ -267,22 +260,6 @@ describe("too_many_timers (GC-3's limit of 10)", () => {
     error: { code: "validation_failed", message: "Too many timers", reason: "too_many_timers", details: { reason: "too_many_timers", max: 10 } },
   };
 
-  it("keeps the timer running here, says it won't reach a locked phone, and rings it in the page", async () => {
-    const h = harness(simmering());
-    h.createAnswer = () => refusal;
-    await h.run(at(241));
-    expect(h.timer()).toMatchObject({ serverId: null, push: "here", pushNote: "too_many" });
-    expect(timerState(h.timer(), at(600))).toBe("running");
-    await h.run(at(600));
-    expect(h.calls).toHaveLength(1);
-    const card = timerCard(h.read(), h.read().guide!.steps.find((s) => s.key === "c-simmer")!, at(600))!;
-    expect(card).toMatchObject({ state: "running", clock: "14:00", pushNote: "Rings here only: 10 timers are set already" });
-    const out = renderToStaticMarkup(React.createElement(TimerChip, { timer: card, pushHint: true, on: { onStart: none, onPause: none, onResume: none, onPlus: none } }));
-    expect(out).toContain("Rings here only: 10 timers are set already");
-    await h.run(at(1440));
-    expect(h.rings).toEqual([at(1440).getTime()]);
-    expect(h.calls).toHaveLength(1);
-  });
 
   it("reads the reason from the error, or its details", () => {
     expect(isTooManyTimers(refusal.ok ? {} : refusal.error)).toBe(true);
@@ -300,17 +277,6 @@ describe("too_many_timers (GC-3's limit of 10)", () => {
 });
 
 describe("no push on this device", () => {
-  it("says how to hear timers with the phone locked, once a timer runs: You → Notifications", () => {
-    const s = startTimer(markStepDone(startCooking(chooseMode(curry(), "guided", NOW), NOW), "c-oil", at(10)), "c-onions", at(20));
-    const card = stepScreen(s, at(30))!.timer!;
-    const on = { onStart: none, onPause: none, onResume: none, onPlus: none };
-    const out = renderToStaticMarkup(React.createElement(TimerChip, { timer: card, pushHint: true, on }));
-    expect(out).toContain('href="/you/notifications"');
-    expect(out).toContain("Turn on notifications to hear timers with the phone locked");
-    expect(renderToStaticMarkup(React.createElement(TimerChip, { timer: card, pushHint: false, on }))).not.toContain("/you/notifications");
-    const idle = stepScreen(markStepDone(startCooking(chooseMode(curry(), "guided", NOW), NOW), "c-oil", at(10)), at(30))!.timer!;
-    expect(renderToStaticMarkup(React.createElement(TimerChip, { timer: idle, pushHint: true, on }))).not.toContain("/you/notifications");
-  });
 });
 
 describe("screen on (design §3.7)", () => {
@@ -398,31 +364,6 @@ describe("screen on (design §3.7)", () => {
     lock.dispose();
   });
 
-  it("where it's refused or missing, says Your phone won't keep the screen on", async () => {
-    const refused = createScreenLock(fakeLock({ refuse: true }).env);
-    refused.want(true);
-    await flush();
-    expect(refused.state()).toBe("refused");
-    const missing = createScreenLock(fakeLock({ none: true }).env);
-    missing.want(true);
-    await flush();
-    expect(missing.state()).toBe("unsupported");
-    expect(SCREEN_LOCK_REFUSED).toBe("Your phone won't keep the screen on");
-    const card = (lockState: ScreenLockState, screenOn = true) =>
-      renderToStaticMarkup(React.createElement(PingAndScreen, { pingLine: "We'll ping you when it's done", screenOn, lockState, onScreenOn: none }));
-    expect(card("refused")).toContain(escaped(SCREEN_LOCK_REFUSED));
-    expect(card("on")).not.toContain(escaped(SCREEN_LOCK_REFUSED));
-    expect(card("refused", false)).toMatch(/role="switch" aria-checked="false"/);
-    const prompt = renderToStaticMarkup(
-      React.createElement(GuidePromptView, {
-        view: promptView(curry(), NOW)!,
-        lockState: "unsupported",
-        pushHint: false,
-        on: { onMinimize: none, onGuided: none, onTick: none, onSoak: none, onLongPrepDone: none, onDiscard: none },
-      }),
-    );
-    expect(prompt).toContain(escaped(SCREEN_LOCK_REFUSED));
-  });
 });
 
 describe("read aloud (design §3.7)", () => {

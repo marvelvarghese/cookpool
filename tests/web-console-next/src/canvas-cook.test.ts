@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { cwd } from "node:process";
 import type { MyGroupBalance } from "@saas/contracts/kitchen";
 import { addItemLine, blankSession, finishPlan, setName } from "@web-console-next/components/kitchen/cook-session";
@@ -123,6 +123,6 @@ describe("the page is the board's (CV-7)", () => {
     expect(parts).not.toContain("export function SessionHeader");
     expect(parts).not.toContain("export function SessionTopBar");
     expect(parts).not.toContain("AddItemButton");
-    expect(read("components/kitchen/cook-tick-ui.tsx")).not.toContain("CookTickBar");
+    expect(existsSync(`${src}/components/kitchen/cook-tick-ui.tsx`)).toBe(false);
   });
 });

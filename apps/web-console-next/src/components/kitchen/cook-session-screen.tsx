@@ -89,7 +89,7 @@ function SessionGate({ meId, wanted }: { meId: string; wanted: { recipeId: strin
   if (choice === "start" && wanted) return <StartFromRecipe meId={meId} recipeId={wanted.recipeId} f={wanted.f} />;
   if (!session || choice === "start") return <SessionSkeleton />;
   // A recipe with steps cooks step by step (cookpool-guided GC-5), until Just tick what I use.
-  if (guidedScreen(session, newFrame())) return <GuidedCook meId={meId} session={session} onLeave={() => setLeaving(true)} />;
+  if (guidedScreen(session, newFrame())) return <GuidedCook meId={meId} session={session} />;
   return <LiveCook meId={meId} session={session} onLeave={() => setLeaving(true)} />;
 }
 

@@ -8,7 +8,7 @@ import { formatMinor } from "./money";
 import { Face } from "./faces-ui";
 import { RepeatButton } from "./row-gestures-ui";
 import type { MemberNames } from "./members";
-import { UNTICKED_CHOICES, type FinishEaterRow, type SessionBarView, type SessionLineView, type SessionStep, type UntickedChoice } from "./cook-session";
+import { type FinishEaterRow, type SessionBarView, type SessionLineView, type SessionStep } from "./cook-session";
 
 /**
  * The cooking session's pieces (cookpool-recipes RC-6, the canvas's
@@ -236,37 +236,6 @@ export function StepsCard({
 
 // ── The Finish sheet's parts ──────────────────────────────────────
 
-/** "3 not ticked · Took them all / Leave them out" (Took them all is the default). */
-export function UntickedChoiceBox({ text, value, onChange }: { text: string; value: UntickedChoice; onChange: (v: UntickedChoice) => void }) {
-  return (
-    <div className="space-y-2 rounded-2xl bg-cp-soon-tint p-3">
-      <p id="session-unticked" className="text-sm font-medium text-cp-soon">
-        {text}
-      </p>
-      <div role="radiogroup" aria-labelledby="session-unticked" className="grid grid-cols-2 gap-[3px] rounded-xl bg-cp-soon-tint p-[3px]">
-        {UNTICKED_CHOICES.map((c) => {
-          const on = c.id === value;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => onChange(c.id)}
-              className={cn(
-                "min-h-11 rounded-[10px] text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                on ? "bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12)]" : "bg-transparent text-cp-soon",
-              )}
-            >
-              {c.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 /** Who ate: the post-to group's faces, each with ½ steppers and their share. */
 export function WhoAteList({
   rows,
@@ -314,25 +283,6 @@ export function WhoAteList({
         </li>
       ))}
     </ul>
-  );
-}
-
-/** A switch row: "Save today's amounts to my recipe", "Save as a recipe". */
-export function SaveSwitch({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className="flex min-h-[52px] w-full items-center gap-3 rounded-xl text-left text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <span className="flex-1">{label}</span>
-      <span aria-hidden className={cn("relative h-8 w-[52px] shrink-0 rounded-full transition-colors", on ? "bg-primary" : "bg-input")}>
-        <span className={cn("absolute top-[3px] h-[26px] w-[26px] rounded-full bg-white shadow-cp-card transition-[left]", on ? "left-[23px]" : "left-[3px]")} />
-      </span>
-    </button>
   );
 }
 

@@ -1,142 +1,82 @@
 "use client";
 
 import * as React from "react";
-import type { MyGroupBalance } from "@saas/contracts/kitchen";
-import { isOffline } from "@/lib/connection";
-import { newFrame } from "@/lib/features";
-import { afterFinishHref } from "./community-share";
-import { rememberStepSeed } from "./community-share-ui";
 import { SETTLE_EASE, SETTLE_MS, listenForDrags, prefersReducedMotion, type ElementLike } from "@/lib/gestures";
-import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { cookSessions } from "@/lib/cook-session-store";
 import { readLongPrep, writeLongPrep } from "@/lib/long-prep-store";
 import { useToast } from "@/components/ui/toast";
 import { useBack } from "./back-ui";
-import { useMemberNames, useMyBalances } from "./people-data";
-import { JUST_ME } from "./dish-maker";
-import { formatMinor } from "./money";
 import { useFreshTakes } from "./cook-session-data";
-import { useCancelAsk, useCookAsk, useSessionAsks } from "./ask-data";
-import { FinishSheet } from "./cook-finish-sheet";
-import { CookFinishSheet } from "./cooked-finish-sheet";
-import { rememberCookedSeed } from "./cooked-data";
-import { FINISH_TITLE, cookedSeedOf } from "./cooked";
-import { useNow } from "./cook-session-ui";
-import { CookTickList } from "./cook-tick-ui";
-import {
-  FINISH_OFFLINE_TEXT,
-  SESSION_PARENT,
-  postToOf,
-  sessionCurrency,
-  sessionLineView,
-  setPostTo,
-  stepLine,
-  tickLine,
-  withLineAsk,
-  type CookSession,
-  type FinishOutcome,
-} from "./cook-session";
+import { useSessionAsks } from "./ask-data";
+import type { CookSession } from "./cook-session";
 import {
   addMinute,
-  backToSteps,
   chooseMode,
   countWhistle,
   goToStep,
   guidedScreen,
-  longPrepDone,
   longPrepMarks,
   markStepDone,
   pauseTimer,
   resumeTimer,
   seeTimer,
-  setScreenOn,
   setTimesSaved,
-  showPrep,
   startAndGoOn,
   startCooking,
   startTimer,
   stepBy,
   tickPrep,
-  tickTool,
   todaysStepTimes,
   writtenStepTimes,
 } from "./cook-guided";
-import {
-  backToPrompt,
-  doneScreen,
-  prepScreen,
-  promptView,
-  sessionCostMinor,
-  stepScreen,
-  timerBanner,
-  timerStrip,
-  waitScreen,
-  type MeanwhileItem,
-  type StripItem,
-} from "./cook-guided-screens";
-import { primeBell, readAloud, stepSwipeGoes, stepSwipeRule, stopReading, type ScreenLockState } from "./cook-guided-device";
-import { useCancelServerTimers, useGuideTimers, usePageVisible, usePushReady, useSaveStepTimes, useScreenLock } from "./cook-guided-data";
-import {
-  GuideDoneView,
-  GuidePrepView,
-  GuidePromptView,
-  GuideStepView,
-  GuideWaitView,
-  TimerBannerCard,
-  type StepHandlers,
-  type WaitHandlers,
-} from "./cook-guided-ui";
-import { useKitchenRouter } from "./transition-ui";
+import { stepScreen, timerBanner, timerStrip, waitScreen, type StripItem } from "./cook-guided-screens";
+import { primeBell, readAloud, stepSwipeGoes, stepSwipeRule, stopReading } from "./cook-guided-device";
+import { useGuideTimers, usePageVisible, useSaveStepTimes, useScreenLock } from "./cook-guided-data";
+import { meanwhileNow, nextMove, stepIcons, timerPanel } from "./canvas-guided";
+import { CanvasStep, QuietLine, TimerBannerCard, TimerStrip } from "./canvas-guided-ui";
+import { useNow } from "./cook-session-ui";
 
 /**
- * Guided mode (cookpool-guided GC-5, design §3) at `/cook/session`: the same
- * session as RC-6's, from a recipe with steps — the prompt, Before you start,
- * one step at a time, waiting with Meanwhile, Done, then RC-6's own Finish
- * sheet (Who ate?), which posts the dish with its step log.
+ * Step by step (cookpool-guided GC-5), exactly the Guided board since
+ * cookpool-canvas CV-9, at `/cook/session` for a recipe with steps: one
+ * step at a time — the progress, the step with the food it uses, the timer
+ * with its one button, Meanwhile, Back and Next step.
+ *
+ * Start step by step goes straight to the first step (the board has no
+ * prompt or Before you start: long prep is the recipe page's, and prep
+ * waits in Meanwhile). Finish on the last step hands the session to the
+ * dish page (CV-7's `CanvasCook`), where posting lands on the dish with
+ * the board's toast (CV-8); "Cook without the steps" goes there at once.
  *
  * Every change is the pure draft's (`cook-guided.ts`), written back at once,
  * so it survives a reload and follows the cook across tabs. The clock ticks
- * each second; the server timers follow the session's own
- * (`useGuideTimers`); the screen stays on while a guided screen is visible
- * (`useScreenLock`). It shows only in the new frame, as the session does.
+ * each second; the server timers follow the session's own; the screen stays
+ * on while it shows. It is the new frame's, as the session is.
  */
-export function GuidedCook({ meId, session, onLeave }: { meId: string; session: CookSession; onLeave: () => void }) {
-  const router = useKitchenRouter();
+export function GuidedCook({ meId, session }: { meId: string; session: CookSession }) {
   const minimize = useBack();
   const now = useNow(1000);
   const visible = usePageVisible();
   const { toast } = useToast();
   const save = React.useCallback((change: (s: CookSession) => CookSession) => cookSessions.update(meId, change), [meId]);
   const at = () => new Date();
-  const screen = guidedScreen(session, newFrame()) ?? "prompt";
+  const screen = guidedScreen(session, true) ?? "prompt";
   const g = session.guide!;
 
   useFreshTakes(session, save);
-  // Ask before use (cookpool-pantry PN-9): Gather's lines the cook must ask for ask, as RC-6's do.
+  // Ask before use (cookpool-pantry PN-9): lines the cook must ask for ask, as RC-6's do.
   useSessionAsks(session, save);
-  const cookAsk = useCookAsk(meId, save);
-  const cancelAsk = useCancelAsk();
   useGuideTimers(meId, session, now, visible);
-  const lockState = useScreenLock(screen !== "prompt" && g.screenOn && visible);
-  const [canLock, setCanLock] = React.useState(true);
-  React.useEffect(() => setCanLock(typeof navigator !== "undefined" && "wakeLock" in navigator), []);
-  const shownLock: ScreenLockState = canLock ? lockState : "unsupported";
-  const pushHint = usePushReady() === false;
-  const cancelTimers = useCancelServerTimers();
+  useScreenLock(screen === "step" && g.screenOn && visible);
   const saveTimes = useSaveStepTimes();
-
-  const balances = useMyBalances();
-  const groups = balances.data?.groups ?? NO_GROUPS;
-  const recentSlugs = useRecentGroupSlugs();
-  const names = useMemberNames();
-  const postTo = postToOf(session, groups, recentSlugs);
-  // The new frame (cookpool-community CM-9): the dish is the cook's own, split with a group later if at all.
-  const group = newFrame() || postTo === JUST_ME ? null : (groups.find((x) => x.orgId === postTo) ?? null);
-
-  const [openKey, setOpenKey] = React.useState<string | null>(null);
-  const [finishOpen, setFinishOpen] = React.useState(false);
-  const [alert, setAlert] = React.useState<string | null>(null);
   const [savingTimes, setSavingTimes] = React.useState(false);
+
+  // The board has no prompt, Before you start or Done: the first step at once, and the dish page at the end.
+  React.useEffect(() => {
+    if (screen === "prompt") save((s) => startCooking(chooseMode(s, "guided", new Date()), new Date()));
+    else if (screen === "prep") save((s) => startCooking(s, new Date()));
+    else if (screen === "done") save((s) => chooseMode(s, "tick", new Date()));
+  }, [screen, save]);
 
   // The recipe page's long prep (GC-6) agrees with this session's: done, or the soak and its timer.
   const marks = longPrepMarks(session);
@@ -174,59 +114,55 @@ export function GuidedCook({ meId, session, onLeave }: { meId: string; session: 
     });
   }, [screen, save]);
 
-  /** Discard and Finish: every server timer cancelled, the draft cleared, then away. */
-  const leave = (path: string, how: "push" | "replace") => {
-    onLeave();
-    cancelTimers(cookSessions.read(meId) ?? session);
+  const view = screen === "step" ? stepScreen(session, now) : null;
+  if (!view) return <div ref={surface} aria-busy className="min-h-dvh" />;
+
+  const key = view.key;
+  const wait = waitScreen(session, view, now);
+  const panel = timerPanel(view, wait);
+  const doing = meanwhileNow(session, view, wait);
+  const move = nextMove(view, wait);
+
+  // A prep timer has no step of its own here: it rings, and Meanwhile ticks it.
+  const openStrip = (item: Pick<StripItem, "phase" | "stepKey">) => save((s) => (item.phase === "prep" ? s : goToStep(s, item.stepKey, at(), "go")));
+  const banner = timerBanner(session, now, key);
+  const strip = timerStrip(session, now, key);
+
+  const onTimer = () => {
+    if (!panel) return;
+    const id = panel.timerId;
+    switch (panel.button.action) {
+      case "start":
+        primeBell();
+        return save((s) => (view.timer?.handsOff ? startAndGoOn(s, key, at()) : startTimer(s, key, at())));
+      case "pause":
+        return id ? save((s) => pauseTimer(s, id, at())) : undefined;
+      case "resume":
+        primeBell();
+        return id ? save((s) => resumeTimer(s, id, at())) : undefined;
+      case "plus":
+        return id ? save((s) => addMinute(s, id, at())) : undefined;
+      case "whistle":
+        primeBell();
+        return save((s) => countWhistle(s, key, at()));
+    }
+  };
+
+  const onNext = () => {
+    const go = move.go;
+    if (go.kind === "goOn") return save((s) => goToStep(s, go.key, at(), "go"));
+    if (go.kind === "done") return save((s) => markStepDone(s, key, at()));
+    // Finish: the dish page, to say how much and post (CV-7, CV-8).
     stopReading();
-    cookSessions.clear(meId);
-    if (how === "push") router.push(path);
-    else router.replace(path);
-  };
-  const discard = () => leave(SESSION_PARENT, "replace");
-  const finished = (out: FinishOutcome) => {
-    setFinishOpen(false);
-    if (out.ok) {
-      // The new frame (cookpool-community CM-9): Cooked!, with Post to Community and Split with a group.
-      const last = cookSessions.read(meId) ?? session;
-      rememberStepSeed(out.dish.id, last.guide);
-      rememberCookedSeed(out.dish.id, cookedSeedOf(last, new Date()));
-      leave(afterFinishHref(out.dish, newFrame()), "push");
-      return;
-    }
-    setAlert(out.message);
-  };
-  const openFinish = () => {
-    // Finish needs signal (RC-6, design §4.1): offline it says so, and the session stays.
-    if (isOffline()) {
-      setAlert(FINISH_OFFLINE_TEXT);
-      return;
-    }
-    setAlert(null);
-    setFinishOpen(true);
+    save((s) => chooseMode(markStepDone(s, key, at()), "tick", at()));
   };
 
-  const openStrip = (item: Pick<StripItem, "phase" | "stepKey">) =>
-    save((s) => (item.phase === "prep" ? showPrep(s, at()) : goToStep(s, item.stepKey, at(), "go")));
-
-  const shownStep = screen === "step" ? g.current : null;
-  const banner = timerBanner(session, now, shownStep);
-  const bannerCard = banner ? (
-    <TimerBannerCard
-      banner={banner}
-      onOpen={() => {
-        save((s) => seeTimer(s, banner.timerId));
-        openStrip(banner);
-      }}
-      onDismiss={() => save((s) => seeTimer(s, banner.timerId))}
-    />
-  ) : null;
-  const strip = timerStrip(session, now, shownStep);
-
+  const last = view.mainLabel === "Finish" && session.recipeId !== null;
+  const today = last && !g.timesSaved ? todaysStepTimes(session) : null;
   const useTimes = async (on: boolean) => {
     if (!session.recipeId || savingTimes) return;
-    const today = todaysStepTimes(session);
-    const body = on ? today : today ? writtenStepTimes(session, today.steps.map((st) => st.key)) : null;
+    const t = todaysStepTimes(session);
+    const body = on ? t : t ? writtenStepTimes(session, t.steps.map((st) => st.key)) : null;
     if (!body) return;
     setSavingTimes(true);
     const r = await saveTimes(session.recipeId, body);
@@ -239,186 +175,60 @@ export function GuidedCook({ meId, session, onLeave }: { meId: string; session: 
     }
   };
 
-  let body: React.ReactNode = null;
-  if (screen === "prompt") {
-    const view = promptView(session, now);
-    if (view) {
-      body = (
-        <GuidePromptView
-          view={view}
-          lockState={shownLock}
-          pushHint={pushHint}
-          on={{
-            onMinimize: minimize,
-            onGuided: () => {
-              primeBell();
-              save((s) => chooseMode(s, "guided", at()));
-            },
-            onTick: () => save((s) => chooseMode(s, "tick", at())),
-            onSoak: (key) => {
-              primeBell();
-              save((s) => startTimer(s, key, at()));
-            },
-            onLongPrepDone: (key) => save((s) => longPrepDone(s, key, at())),
-            onDiscard: discard,
-          }}
-        />
-      );
-    }
-  } else if (screen === "prep") {
-    const view = prepScreen(session, now);
-    if (view) {
-      body = (
-        <GuidePrepView
-          view={view}
-          gather={session.lines.map((l) => sessionLineView(l, { meId, names, now }))}
-          {...(newFrame()
-            ? {
-                // The new frame (cookpool-revamp RV-11): RV-10's tick rows, as the session's own list.
-                gatherList: (
-                  <CookTickList
-                    session={session}
-                    meId={meId}
-                    names={names}
-                    now={now}
-                    save={save}
-                    first={3}
-                    header={false}
-                    onAsk={(key, who) => cookAsk(session, key, who)}
-                    onCancelAsk={(key) => {
-                      const a = session.lines.find((l) => l.key === key)?.ask;
-                      if (!a) return;
-                      save((s) => withLineAsk(s, key, null));
-                      void cancelAsk({ id: a.id, orgId: a.orgId });
-                    }}
-                  />
-                ),
-              }
-            : {})}
-          openKey={openKey}
-          strip={strip}
-          banner={bannerCard}
-          on={{
-            onMinimize: minimize,
-            onBack: backToPrompt(session) ? () => save((s) => backToPrompt(s) ?? s) : null,
-            onTickLine: (key) => save((s) => tickLine(s, key)),
-            onAskLine: (key, who) => cookAsk(session, key, who),
-            onCancelAskLine: (key) => {
-              const a = session.lines.find((l) => l.key === key)?.ask;
-              if (!a) return;
-              save((s) => withLineAsk(s, key, null));
-              void cancelAsk({ id: a.id, orgId: a.orgId });
-            },
-            onToggleLine: (key) => setOpenKey((k) => (k === key ? null : key)),
-            onStepLine: (key, d) => save((s) => stepLine(s, key, d)),
-            onTickTool: (i) => save((s) => tickTool(s, i)),
-            onTickPrep: (key) => save((s) => tickPrep(s, key, at())),
-            onStartPrep: (key) => {
-              primeBell();
-              save((s) => startTimer(s, key, at()));
-            },
-            onStrip: openStrip,
-            onStart: () => {
-              primeBell();
-              save((s) => startCooking(s, at()));
-            },
-            onDiscard: discard,
-          }}
-        />
-      );
-    }
-  } else if (screen === "step") {
-    const view = stepScreen(session, now);
-    if (view) {
-      const key = view.key;
-      const stepOn: StepHandlers = {
-        onMinimize: minimize,
-        onReadAloud: () => void readAloud(view.speech),
-        onTickChip: (line) => save((s) => tickLine(s, line)),
-        onStart: () => {
-          primeBell();
-          save((s) => (view.timer?.handsOff ? startAndGoOn(s, key, at()) : startTimer(s, key, at())));
-        },
-        onPause: (id) => save((s) => pauseTimer(s, id, at())),
-        onResume: (id) => {
-          primeBell();
-          save((s) => resumeTimer(s, id, at()));
-        },
-        onPlus: (id) => save((s) => addMinute(s, id, at())),
-        onBack: () => save((s) => stepBy(s, -1, at())),
-        onDone: () => save((s) => markStepDone(s, key, at())),
-        onStrip: openStrip,
-        // RV-4: "Add amounts" opens Before you start, where the lines take their amounts.
-        onAddAmounts: () => save((s) => showPrep(s, at())),
-      };
-      const wait = waitScreen(session, view, now);
-      if (wait) {
-        const waitOn: WaitHandlers = {
-          ...stepOn,
-          onCountWhistle: () => {
-            primeBell();
-            save((s) => countWhistle(s, key, at()));
-          },
-          onWhistleHelp: (seconds) => {
-            primeBell();
-            save((s) => startTimer(s, key, at(), seconds));
-          },
-          onScreenOn: (on) => save((s) => setScreenOn(s, on)),
-          onMeanwhile: (item: MeanwhileItem) => save((s) => (item.kind === "prep" ? tickPrep(s, item.key, at()) : goToStep(s, item.key, at(), "go"))),
-          onGoOn: (next) => save((s) => goToStep(s, next, at(), "go")),
-        };
-        body = <GuideWaitView view={view} wait={wait} strip={strip} screenOn={g.screenOn} lockState={shownLock} pushHint={pushHint} on={waitOn} banner={bannerCard} />;
-      } else {
-        body = <GuideStepView view={view} strip={strip} pushHint={pushHint} on={stepOn} banner={bannerCard} />;
-      }
-    }
-  } else {
-    const view = doneScreen(session, now);
-    if (view) {
-      const cost = formatMinor(sessionCostMinor(session), sessionCurrency(session, group?.currency ?? null));
-      body = (
-        <GuideDoneView
-          view={view}
-          whoAteSub={newFrame() ? `${cost} · yours` : `${cost} · ${group ? `post to ${group.name}` : "just for you"}`}
-          {...(newFrame() ? { mainTitle: FINISH_TITLE } : {})}
-          strip={strip}
-          savingTimes={savingTimes}
-          alert={alert}
-          on={{
-            onMinimize: minimize,
-            onBackToSteps: () => save((s) => backToSteps(s, at())),
-            onUseTimes: (on) => void useTimes(on),
-            onWhoAte: openFinish,
-            onStrip: openStrip,
-            onDiscard: discard,
-          }}
-        />
-      );
-    }
-  }
-
+  const help = view.whistles?.help ?? null;
   return (
-    <>
-      <div ref={surface} className="touch-pan-y">
-        {body}
-      </div>
-      {finishOpen && newFrame() ? (
-        <CookFinishSheet session={session} meId={meId} onClose={() => setFinishOpen(false)} onPoint={() => undefined} onDone={finished} />
-      ) : finishOpen ? (
-        <FinishSheet
-          session={session}
-          meId={meId}
-          groups={groups}
-          groupsLoading={balances.loading}
-          postTo={postTo}
-          onPostTo={(to) => save((s) => setPostTo(s, to))}
-          onClose={() => setFinishOpen(false)}
-          onPoint={() => undefined}
-          onDone={finished}
-        />
-      ) : null}
-    </>
+    <div ref={surface} className="touch-pan-y">
+      <CanvasStep
+        title={view.title}
+        number={view.number}
+        of={view.of}
+        segments={view.segments}
+        text={view.text}
+        icons={stepIcons(session, view)}
+        flame={view.flame?.label ?? null}
+        tip={view.tip}
+        timer={panel}
+        meanwhile={
+          doing
+            ? { text: doing.text, onDo: () => save((s) => (doing.kind === "prep" ? tickPrep(s, doing.key, at()) : goToStep(s, doing.key, at(), "go"))) }
+            : null
+        }
+        nextLabel={move.label}
+        onBack={() => (view.number <= 1 ? minimize() : save((s) => stepBy(s, -1, at())))}
+        onNext={onNext}
+        onTimer={onTimer}
+        onReadAloud={() => void readAloud(view.speech)}
+        banner={
+          banner ? (
+            <TimerBannerCard
+              banner={banner}
+              onOpen={() => {
+                save((s) => seeTimer(s, banner.timerId));
+                openStrip(banner);
+              }}
+              onDismiss={() => save((s) => seeTimer(s, banner.timerId))}
+            />
+          ) : null
+        }
+        strip={<TimerStrip items={strip} onOpen={openStrip} />}
+        quiet={
+          <div className="flex flex-col items-center">
+            {help ? (
+              <QuietLine
+                onClick={() => {
+                  primeBell();
+                  save((s) => startTimer(s, key, at(), help.seconds));
+                }}
+              >
+                {help.label}
+              </QuietLine>
+            ) : null}
+            {today ? <QuietLine onClick={() => void useTimes(true)}>Next time, use today&apos;s times</QuietLine> : null}
+            {last && g.timesSaved ? <QuietLine onClick={() => void useTimes(false)}>Keep the recipe&apos;s own times</QuietLine> : null}
+            <QuietLine onClick={() => save((s) => chooseMode(s, "tick", at()))}>Cook without the steps</QuietLine>
+          </div>
+        }
+      />
+    </div>
   );
 }
-
-const NO_GROUPS: readonly MyGroupBalance[] = [];

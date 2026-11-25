@@ -6,7 +6,7 @@
 | CV1 — the canvas kit and a quiet frame | ✅ done | CV-2 (#239), CV-3 |
 | CV2 — Home | ✅ done | CV-4 (#241) |
 | CV3 — Kitchen | ✅ done | CV-5 (#242), CV-6 |
-| CV4 — cooking and dishes | 🟡 in progress | CV-7 (#244), CV-8 |
+| CV4 — cooking and dishes | ✅ done | CV-7 (#244), CV-8 (#245), CV-9 |
 | CV5 — money | ⬜ |  |
 | CV6 — groups and You | ⬜ |  |
 | CV7 — community, stock check, notifications | ⬜ |  |
@@ -38,3 +38,9 @@
 22. **CV-8: the "…" menu sits beside the status pill**: the cook's Cancel dish and Correct it, an owner's or admin's Set portions, Finalize for the cook and Correct it. Set portions and Correct it put −/+ on the rows, and the bar's two buttons (Cancel, Save portions / Post correction; the cook's draft has Save for later and Finalize).
 23. **CV-8: counting someone else in** (SM-7, anyone steps anyone's portion) is a quiet "Count someone else in" under the rows: it shows the whole group, each row with −/+. The board shows only who had some.
 24. **CV-8: a finalized dish's button** is the board's "Finalized · in Money" for the cook (it opens the group's Money) and Settle up for a member, which the board does not draw. A member's Done goes Back; the claim itself saves as it is stepped, with its own Undo toast. Screenshots beside the board were not taken (no signed-in preview here).
+25. **CV-9: the recipe page keeps what the Recipe board has no place for**, under How much: Use all (the main item's stock), long prep, and "Is Kanda onion onion?". Its owner has Edit beside Share in the head (the board draws only Share); anyone else has Save there. The meta line is "25 min · by you": the board's "cooked 6 times" has no count to read, so it is left out. A step's time and "hands off" stay as a quiet line under it.
+26. **CV-9: "Missing · add to To buy" is a tap** that puts the line on your own To buy, as Kitchen's "+ yogurt"; a short line reads "Short · you have 450 g" in the same colour. Your own pantry is "Mine" ("✓ In Mine"), as CV-5's.
+27. **CV-9: Plan shows only for a recipe with timed steps** (the plan page reads times), and a recipe with no steps has Start cooking alone, which opens the dish page.
+28. **CV-9: step by step has no prompt, Before you start or Done.** Start step by step opens the first step; long prep is the recipe page's card, and prep not done waits in Meanwhile (a tap does it). The tools list and the gather ticks are gone: every line goes in on the dish page (CV-7's departure 15).
+29. **CV-9: Finish lands as the dish page's does.** Finish on the last step (and "Cook without the steps", under the cards) hands the session to the dish page, where Cook & post lands on the posted dish with the board's toast (CV-8). Cooked! and the tick list's Finish sheets are no longer reached from cooking; `?cooked=1` still opens Cooked!.
+30. **CV-9: the step screen keeps, quietly**: Read aloud (a round button opposite Back), the flame and tip under the icons, other steps' timers as pills under the progress and the ended-timer banner, Can't hear it? for a cooker, and "Next time, use today's times" on the last step. The Keep the screen on switch and the push hint are gone: the screen stays on while a step shows. Next step on a step cooking on its own goes on with its timer running; Back on the first step leaves for where you came from. Screenshots beside the boards were not taken (no signed-in preview here).
