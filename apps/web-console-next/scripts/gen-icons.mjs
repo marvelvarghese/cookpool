@@ -1,38 +1,30 @@
 #!/usr/bin/env node
-// Cookpool's app icons (CP-23): the pot mark — the sidebar wordmark's
-// CookingPot in white on herb green — drawn as SVG and rasterised to the PNGs
-// the web app manifest names, with no dependencies (node's zlib and a CRC).
+// Cookpool's small glyph icons: the pot mark's line drawing, rasterised with no
+// dependencies (node's zlib and a CRC).
 //
-//   node scripts/gen-icons.mjs        writes public/icons/* and public/splash/*
+//   node scripts/gen-icons.mjs        writes the files below to public/icons
 //
-// The PNGs are committed; run this again only when the mark changes.
+// The PNGs are committed; run this again only when a glyph changes.
 //
-//   icon.svg               the mark, any size (favicon)
-//   icon-192.png, -512     "any": a rounded green square, pot at 56%
-//   icon-maskable-512.png  "maskable": full-bleed green, pot inside the
-//                          safe zone (the centre circle, 80% across)
-//   apple-touch-icon.png   180px, full-bleed (iOS rounds it itself)
 //   shortcut-*-96.png      PW-2: the manifest's shortcuts (Log a use, Bought
 //                          food, Cook), each its + Add tile's icon and colours
 //   badge-96.png           PW-6: a notification's small icon (Android's status
 //                          bar): the pot alone, white on transparent
-//   ../splash/iphone-*.png PW-2: iPhone splash screens, the "any" icon on
-//                          the kitchen background, one per screen in
-//                          src/lib/splash-screens.mjs
+//
+// The app icon itself (icon.svg, icon-192/512, the maskable icon, the Apple
+// touch icon) and the iPhone splash screens are scripts/gen-brand.mjs's: the
+// canvas-style icon in src/lib/brand-icon.mjs.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
-import { IPHONE_SCREENS, SPLASH_ICON_CSS, splashFile } from "../src/lib/splash-screens.mjs";
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const OUT = join(PUBLIC, "icons");
-const SPLASH_OUT = join(PUBLIC, "splash");
 
 const GREEN = [0x1f, 0x7a, 0x4d]; // --primary in the kitchen palette (#1F7A4D)
 const WHITE = [0xff, 0xff, 0xff];
-const BACKGROUND = [0xf6, 0xf7, 0xf4]; // the kitchen page (#F6F7F4), the manifest's background_color
 
 // lucide's cooking-pot (v0.460, ISC), on its 24-unit grid, stroked 2 wide with round caps and joins.
 const POT_PATHS = [
@@ -287,68 +279,8 @@ function png(size, rgba) {
   ]);
 }
 
-/**
- * An opaque image, `width` × `height`, from a function giving each row's RGB
- * pixels, stored with a palette (a splash screen has under 256 colours: the
- * background, the icon and its anti-aliased edges). A row the same as the one
- * above is stored as "up" (all zeros), so a flat background costs almost
- * nothing: a splash screen is a few kilobytes.
- */
-function pngIndexed(width, height, rowAt) {
-  const rows = Array.from({ length: height }, (_, y) => rowAt(y));
-  const palette = new Map(); // 0xRRGGBB → index
-  for (const row of new Set(rows)) {
-    for (let i = 0; i < row.length; i += 3) {
-      const rgb = row.readUIntBE(i, 3);
-      if (!palette.has(rgb)) palette.set(rgb, palette.size);
-    }
-  }
-  if (palette.size > 256) throw new Error(`${palette.size} colours: too many for a palette`);
-  const plte = Buffer.alloc(palette.size * 3);
-  for (const [rgb, i] of palette) plte.writeUIntBE(rgb, i * 3, 3);
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 3; // indexed colour
-  const stride = width + 1;
-  const data = Buffer.alloc(height * stride);
-  for (let y = 0; y < height; y++) {
-    const o = y * stride;
-    if (y > 0 && rows[y].equals(rows[y - 1])) {
-      data[o] = 2; // up: every byte is 0
-      continue;
-    }
-    data[o] = 0; // none
-    for (let x = 0; x < width; x++) data[o + 1 + x] = palette.get(rows[y].readUIntBE(x * 3, 3));
-  }
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk("IHDR", ihdr),
-    chunk("PLTE", plte),
-    chunk("IDAT", deflateSync(data, { level: 9 })),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
-}
-
 // ── The files ────────────────────────────────────────────────────────
 
-const ANY = { radius: 0.22, pot: 0.56 };
-const MASKABLE = { radius: 0, pot: 0.44 };
-const APPLE = { radius: 0, pot: 0.56 };
-
-function svg({ radius, pot }) {
-  const s = 24 / pot; // the square, in pot units
-  const off = (s - 24) / 2;
-  const r = radius * s;
-  const paths = POT_PATHS.map((d) => `<path d="${d}"/>`).join("");
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-off} ${-off} ${s} ${s}">` +
-    `<rect x="${-off}" y="${-off}" width="${s}" height="${s}" rx="${r}" fill="#1F7A4D"/>` +
-    `<g fill="none" stroke="#FFFFFF" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round">${paths}</g>` +
-    `</svg>\n`
-  );
-}
 
 // PW-2: the shortcut icons (long-press the app icon), each its + Add tile's
 // lucide icon in the tile's colours (add-sheet.tsx TILE_TONES). Full bleed
@@ -374,38 +306,10 @@ const SHORTCUTS = [
   ["cook", POT_PATHS, [0xfc, 0xeb, 0xe0], [0xc2, 0x41, 0x0c]], // tomato tint, #C2410C
 ];
 
-/**
- * PW-2: an iPhone splash screen — the "any" icon, `SPLASH_ICON_CSS` across
- * at the screen's ratio, centred on the kitchen background.
- */
-function splash(screen) {
-  const { width, height } = splashFile(screen);
-  const size = Math.round(SPLASH_ICON_CSS * screen.ratio);
-  const icon = draw(size, ANY);
-  const left = Math.round((width - size) / 2);
-  const top = Math.round((height - size) / 2);
-  const plain = Buffer.alloc(width * 3);
-  for (let x = 0; x < width; x++) plain.set(BACKGROUND, x * 3);
-  return pngIndexed(width, height, (y) => {
-    if (y < top || y >= top + size) return plain;
-    const row = Buffer.from(plain);
-    for (let x = 0; x < size; x++) {
-      const o = ((y - top) * size + x) * 4;
-      const a = icon[o + 3] / 255;
-      for (let c = 0; c < 3; c++) row[(left + x) * 3 + c] = Math.round(icon[o + c] * a + BACKGROUND[c] * (1 - a));
-    }
-    return row;
-  });
-}
+// The app icon and the splash screens are scripts/gen-brand.mjs's (the canvas-style icon).
 
 mkdirSync(OUT, { recursive: true });
-mkdirSync(SPLASH_OUT, { recursive: true });
 const files = [
-  ["icon-192.png", png(192, draw(192, ANY))],
-  ["icon-512.png", png(512, draw(512, ANY))],
-  ["icon-maskable-512.png", png(512, draw(512, MASKABLE))],
-  ["apple-touch-icon.png", png(180, draw(180, APPLE))],
-  ["icon.svg", Buffer.from(svg(ANY))],
   ["badge-96.png", png(96, drawBadge(96, 0.8))],
   ...SHORTCUTS.map(([name, paths, bg, ink]) => [
     `shortcut-${name}-96.png`,
@@ -416,12 +320,3 @@ for (const [name, data] of files) {
   writeFileSync(join(OUT, name), data);
   console.log(`wrote public/icons/${name} (${data.length} bytes)`);
 }
-let splashBytes = 0;
-for (const screen of IPHONE_SCREENS) {
-  const data = splash(screen);
-  const name = splashFile(screen).src.slice("/splash/".length);
-  writeFileSync(join(SPLASH_OUT, name), data);
-  splashBytes += data.length;
-  console.log(`wrote public/splash/${name} (${data.length} bytes) for ${screen.phones}`);
-}
-console.log(`splash screens: ${IPHONE_SCREENS.length} files, ${splashBytes} bytes in all`);
