@@ -9,7 +9,8 @@ import { qk, useApiQuery } from "@/lib/query";
 import { cannotInstallLine, ROW_TITLE } from "@/lib/install";
 import { LOOKS, LOOK_KEY, applyLook, parseLook, type Look } from "@/lib/look";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CV_LINE, CanvasGroupCard, CanvasLineBody, CanvasLineIcon, CanvasLineTile, CanvasMenuRow, CanvasPanel, CanvasSegmented } from "../canvas/kit";
+import { CV_LINE, CanvasGroupCard, CanvasLineBody, CanvasLineIcon, CanvasLineTile, CanvasMenuRow, CanvasMorph, CanvasPanel, CanvasSegmented, CanvasSplit, useDesk } from "../canvas/kit";
+import { parseSplitOpen, withSplitOpen } from "../canvas/split";
 import { useGroups, useProfile } from "./data";
 import { usePasskeysHere } from "./passkey-ui";
 import { SecurityBody } from "./passkey-security-ui";
@@ -54,6 +55,9 @@ const ICON = {
  * (Blocked people, Help, Privacy and terms) and Sign out, which asks first.
  * Every sheet is the kitchen sheet; `?sheet=` opens one (the old You pages
  * land here).
+ * cookpool-desktop DK-9: from 1024px the profile and menu sit on the left and the chosen sheet's
+ * content opens in the right pane (CanvasSplit), named in the address as `?open=sheet:<id>`;
+ * Sign out stays the kit's dialog (a confirm, not content). Below 1024px nothing changes.
  */
 export function CanvasYou() {
   const profile = useProfile();
@@ -63,18 +67,24 @@ export function CanvasYou() {
   const read = usePersonProfile(pub?.handle ?? null);
   const counts = read.data?.counts ?? null;
   const params = useSearchParams();
-  const [sheet, setSheet] = React.useState<YouSheet | null>(() => youSheetFrom(params?.get("sheet")));
+  const desk = useDesk();
+  const [sheet, setSheet] = React.useState<YouSheet | null>(() => youSheetFrom(params?.get("sheet")) ?? youSheetFrom(parseSplitOpen(params?.get("open"), ["sheet"])?.id));
   const close = React.useCallback(() => setSheet(null), []);
+  // DK-9: at desktop every sheet but Sign out is the pane's content.
+  const inPane = desk && sheet !== null && sheet !== "signout";
+  const paneOpen = inPane ? `sheet:${sheet}` : null;
 
   // A sheet named in the address opens once; the address then drops it, so Back or a reload does not open it again.
+  // At desktop the pane's `?open=` stays, so a refresh lands on the same sheet.
   React.useEffect(() => {
-    if (params?.get("sheet")) window.history.replaceState(window.history.state, "", "/you");
+    if (params?.get("sheet")) window.history.replaceState(window.history.state, "", withSplitOpen("/you", desk ? paneOpen : null));
   }, [params]);
 
   const name = user ? shownName(user) : "You";
 
   return (
-    <main data-cv="screen" data-you="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-4 pb-[120px] pt-5 text-foreground">
+    <CanvasSplit open={paneOpen} label="Settings" empty="Pick a setting">
+    <main data-cv="screen" data-you="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-4 pb-[120px] pt-5 text-foreground min-[1024px]:px-5 min-[1024px]:pb-8">
       <div className="cv-rise">
         <header className="flex flex-col items-center pt-2.5 text-center">
           <button type="button" onClick={() => setSheet("edit")} aria-label="Edit profile" className="cv-press relative flex h-24 w-24 items-center justify-center rounded-full bg-[hsl(var(--cp-accent-tint))] text-[38px] font-extrabold text-primary">
@@ -136,11 +146,44 @@ export function CanvasYou() {
         </button>
       </div>
 
+      {desk ? (
+        <>
+          {/* DK-9: the sheet's content in the pane; Back and Escape close it. */}
+          <CanvasMorph open={inPane} from={null} label={sheet ? YOU_SHEET_TITLE[sheet] : ""} onClose={close}>
+            {sheet && inPane ? (
+              <div data-you-pane={sheet} className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-8 pb-8 pt-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[20px] font-extrabold">{YOU_SHEET_TITLE[sheet]}</h2>
+                  <button type="button" aria-label="Close" onClick={close} className="cv-press flex h-10 w-10 items-center justify-center rounded-full bg-background">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  </button>
+                </div>
+                <YouSheetBody sheet={sheet} meId={user?.id ?? null} close={close} />
+              </div>
+            ) : null}
+          </CanvasMorph>
+          <CanvasPanel open={sheet === "signout"} onClose={close} title={YOU_SHEET_TITLE.signout} height={YOU_SHEET_HEIGHT.signout}>
+            <SignOutSheet onCancel={close} />
+          </CanvasPanel>
+        </>
+      ) : (
       <CanvasPanel open={sheet !== null} onClose={close} title={sheet ? YOU_SHEET_TITLE[sheet] : ""} height={sheet ? YOU_SHEET_HEIGHT[sheet] : "62%"}>
+        {sheet ? <YouSheetBody sheet={sheet} meId={user?.id ?? null} close={close} /> : null}
+      </CanvasPanel>
+      )}
+    </main>
+    </CanvasSplit>
+  );
+}
+
+/** One You sheet's content: the phone's sheet body, or (DK-9) the desktop pane's. */
+function YouSheetBody({ sheet, meId, close }: { sheet: YouSheet; meId: string | null; close: () => void }) {
+  return (
+    <>
         {sheet === "edit" ? (
           <EditSheet onSaved={close} />
-        ) : sheet === "cooking" && user ? (
-          <CookingSheet meId={user.id} />
+        ) : sheet === "cooking" && meId ? (
+          <CookingSheet meId={meId} />
         ) : sheet === "security" ? (
           <div className="flex flex-col gap-4"><SecurityBody /></div>
         ) : sheet === "appearance" ? (
@@ -154,8 +197,7 @@ export function CanvasYou() {
         ) : sheet === "signout" ? (
           <SignOutSheet onCancel={close} />
         ) : null}
-      </CanvasPanel>
-    </main>
+    </>
   );
 }
 
