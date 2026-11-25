@@ -4,18 +4,17 @@
  * cookpool-canvas CV-5: Kitchen's own pieces, exactly the Main board's
  * Kitchen, on the canvas kit. Top to bottom the board draws: "Kitchen" (26,
  * 800) over "<pantry> ▾", which opens the Cook from sheet, with the basket
- * and its count; one search (52px, radius 18); the cook strip; Up for grabs;
+ * and its count (CV-6: it opens the To buy sheet); one search (52px, radius 18); the cook strip; Up for grabs;
  * then the three-across tiles. The kept choice is `useKitchenView`, the one
  * Home's switcher keeps too.
  */
 import * as React from "react";
-import Link from "./link";
 import { CanvasRadioRows, CanvasSheet } from "@/components/canvas/kit";
 import type { Pantry, StaplesResponse } from "@saas/contracts/kitchen";
 import { FoodIcon } from "./food-icon-ui";
 import { groupIconFor } from "./food-icons";
 import { pantryKey } from "./pantry";
-import { ALL_VIEW, SHOPPING_LIST_HREF, kitchenTitle, stapleKey } from "./kitchen-staples";
+import { ALL_VIEW, kitchenTitle, stapleKey } from "./kitchen-staples";
 
 /** The board's names under the title: "All pantries", "Mine", or the group's. */
 export function cookFromName(view: string, pantries: readonly Pantry[] | null | undefined): string {
@@ -40,12 +39,14 @@ export function cookFromOptions(pantries: readonly Pantry[], staples: StaplesRes
 }
 
 /** The board's header: the title that opens Cook from, and the basket (To buy) with its count. */
-export function KitchenHeader({ view, pantries, staples, buyCount, onPick }: {
+export function KitchenHeader({ view, pantries, staples, buyCount, onPick, onBuy }: {
   view: string;
   pantries: readonly Pantry[] | null;
   staples: StaplesResponse | null | undefined;
   buyCount: number;
   onPick: (key: string) => void;
+  /** CV-6: the basket opens the To buy sheet. */
+  onBuy: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const options = cookFromOptions(pantries ?? [], staples).map((o) => ({ value: o.value, label: o.label, caption: o.caption, leading: <FoodIcon name={o.icon} size={26} tile={42} /> }));
@@ -57,14 +58,14 @@ export function KitchenHeader({ view, pantries, staples, buyCount, onPick }: {
           <span className="truncate text-[13px] font-bold text-muted-foreground">{cookFromName(view, pantries)} ▾</span>
         </button>
       </h1>
-      <Link href={SHOPPING_LIST_HREF} aria-label={buyCount > 0 ? `To buy, ${buyCount}` : "To buy"} className="cv-press relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card">
+      <button type="button" onClick={onBuy} aria-haspopup="dialog" aria-label={buyCount > 0 ? `To buy, ${buyCount}` : "To buy"} className="cv-press relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card">
         <FoodIcon name="basket" size={26} />
         {buyCount > 0 ? (
           <span aria-hidden className="cv-num cv-bump absolute -right-1 -top-1 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-cp-owe px-1.5 text-xs font-extrabold text-primary-foreground shadow-[0_0_0_3px_hsl(var(--background))]">
             {buyCount}
           </span>
         ) : null}
-      </Link>
+      </button>
       <CanvasSheet open={open} onClose={() => setOpen(false)} title="Cook from">
         <CanvasRadioRows label="Cook from" options={options} value={view} onChange={(v) => { setOpen(false); onPick(v); }} />
         <p className="mt-1.5 text-center text-xs font-semibold text-muted-foreground">Cook with items from any of them — each one is charged to its own pantry.</p>

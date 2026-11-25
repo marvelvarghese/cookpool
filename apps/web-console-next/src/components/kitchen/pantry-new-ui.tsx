@@ -15,7 +15,8 @@ import { useMemberNames, useMyRoles } from "./people-data";
 import { usePantries, usePantryItems, useUsuals } from "./pantry-data";
 import { useKitchenView } from "./kitchen-view";
 import { usualFor } from "./quick-use";
-import { pantryChipLabel, pantryKey } from "./pantry";
+import { PERSONAL_PANTRY, pantryChipLabel, pantryKey } from "./pantry";
+import { useKitchenRouter } from "./transition-ui";
 import { addItemHref, kitchenSplit, parseKitchenChip, parseOpenParam, parseShow, pantryRow, showParams, type KitchenChip, type PantryRow, type PantryShow } from "./pantry-list";
 import { KitchenLogBar, kitchenTickAmount, pickable, useKitchenTicks, useLogPicks } from "./kitchen-tick-ui";
 import type { PickLine } from "./kitchen-picks";
@@ -35,8 +36,12 @@ import { useSayIntoTicks } from "./kitchen-say-ui";
 import { CookStrip, KitchenGrid, type GridTile } from "./kitchen-grid-ui";
 import { AmountSheet } from "./amount-sheet-ui";
 import { CookListSheet } from "./cook-list-sheet-ui";
+import { ToBuySheet } from "./to-buy-sheet-ui";
+import { sessionWithPicks, type CarriedPick } from "./kitchen-sheets";
+import { cookSessions } from "@/lib/cook-session-store";
+import { SESSION_PATH } from "./cook-session";
 import { UpForGrabs } from "./up-for-grabs-ui";
-import { TICK_EMPTY } from "./tick-row";
+import { TICK_EMPTY, tickWrite } from "./tick-row";
 import { useCookNow } from "./recipes-data";
 import { cookNowCounts } from "./cook-hub";
 
@@ -111,6 +116,10 @@ export function NewPantry() {
   const cookNow = useCookNow();
   const [sheetId, setSheetId] = React.useState<string | null>(null);
   const [cookOpen, setCookOpen] = React.useState(false);
+  // CV-6: the basket's To buy sheet, and the tray's "n picked", which shows only the picks.
+  const [buyOpen, setBuyOpen] = React.useState(false);
+  const [onlyPicked, setOnlyPicked] = React.useState(false);
+  const router = useKitchenRouter();
 
   const list = pantries.data;
   // The title's choice (RV-21): `?pantry=` on arrival, else what this device kept; `?filter=` still narrows All.
@@ -230,7 +239,8 @@ export function NewPantry() {
   const listCount = shoppingCount(staples.data);
 
   // cookpool-masala TM-5: one grid, what to use first leading, then the rest.
-  const gridRows = [...split.useFirst, ...split.shelf];
+  const showingPicked = onlyPicked && pickedRows.length > 0;
+  const gridRows = [...split.useFirst, ...split.shelf].filter((r) => !showingPicked || ticks.picked.has(r.id));
   const lowIds = new Set(split.useFirst.map((r) => r.id));
   const tiles: GridTile[] = gridRows.map((r) => {
     const a = kitchenTickAmount(r, ticks);
@@ -240,10 +250,31 @@ export function NewPantry() {
   });
   const canMake = cookNow.data ? cookNowCounts(cookNow.data).can : null;
   const sheetRow = sheetId ? byId.get(sheetId) ?? null : null;
+  const closeBuy = React.useCallback(() => setBuyOpen(false), []);
+  const closeCook = React.useCallback(() => setCookOpen(false), []);
+  const closeAmount = React.useCallback(() => setSheetId(null), []);
+  // "+ yogurt" on the cook list: onto your own To buy.
+  const addNeed = (name: string) => {
+    const p = staplePantryOf(staples.data, PERSONAL_PANTRY);
+    if (p) void stapleActions.addToList(p, name);
+  };
+  // The tray's Cook (the board's): the picks go into a cooking session at their amounts.
+  const cookPicks = () => {
+    if (!meId) return;
+    const picks: CarriedPick[] = pickedRows.map((r) => {
+      const w = tickWrite(r.item, kitchenTickAmount(r, ticks)!);
+      return { item: r.item, qtyMilli: w.qtyMilli, measure: w.measure ? { one: w.measure.measure.one, quantity: w.measure.quantity } : null };
+    });
+    cookSessions.write(meId, sessionWithPicks(cookSessions.read(meId), picks, new Date()));
+    ticks.setPicked(() => new Set());
+    setOnlyPicked(false);
+    router.push(SESSION_PATH);
+  };
 
   return (
     <div data-kitchen="screen" className="flex flex-col gap-4 min-[900px]:max-w-[760px]">
-      <KitchenHeader view={view} pantries={list ?? null} staples={staples.data} buyCount={listCount} onPick={choose} />
+      <KitchenHeader view={view} pantries={list ?? null} staples={staples.data} buyCount={listCount} onPick={choose} onBuy={() => setBuyOpen(true)} />
+      <ToBuySheet open={buyOpen} onClose={closeBuy} />
 
       <KitchenSearch
         inputRef={searchRef}
@@ -282,7 +313,7 @@ export function NewPantry() {
       />
 
       {searching ? null : <CookStrip can={canMake} onOpen={() => setCookOpen(true)} />}
-      <CookListSheet open={cookOpen} onOpenChange={setCookOpen} />
+      <CookListSheet open={cookOpen} onClose={closeCook} onNeed={addNeed} />
       {searching ? null : <UpForGrabs meId={meId} names={names} />}
 
       {loading ? (
@@ -308,6 +339,11 @@ export function NewPantry() {
         </>
       ) : (
         <>
+          {showingPicked ? (
+            <button type="button" onClick={() => setOnlyPicked(false)} className="cv-press cv-num h-[34px] self-start rounded-[17px] bg-foreground px-3 text-[13px] font-bold text-background">
+              Showing {pickedRows.length} picked {"\u00a0"}✕
+            </button>
+          ) : null}
           {tiles.length === 0 ? (
             <NothingShown show={{ kind: "all" }} query={q} />
           ) : (
@@ -329,16 +365,22 @@ export function NewPantry() {
         </>
       )}
 
-      <KitchenLogBar lines={pickLines} onLog={() => logPicks(pickedRows)} aboveSessionBar={sessionUp} />
+      <KitchenLogBar
+        lines={pickLines}
+        onLog={() => {
+          setOnlyPicked(false);
+          logPicks(pickedRows);
+        }}
+        onShow={() => setOnlyPicked(true)}
+        onCook={cookPicks}
+        aboveSessionBar={sessionUp}
+      />
 
       {/* TM-6: how much, in the item's own units; the box is the row's tick box, so the chip and Log agree. */}
       <AmountSheet
         open={sheetRow !== null}
-        onOpenChange={(o) => {
-          if (!o) setSheetId(null);
-        }}
+        onClose={closeAmount}
         name={sheetRow?.name ?? ""}
-        left={sheetRow?.levelText ?? ""}
         item={sheetRow?.item ?? null}
         amount={sheetRow ? kitchenTickAmount(sheetRow, ticks) : null}
         picked={sheetRow ? ticks.picked.has(sheetRow.id) : false}

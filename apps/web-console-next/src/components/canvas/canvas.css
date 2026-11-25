@@ -36,6 +36,11 @@
   background: hsl(var(--cp-card)); padding: 8px 20px calc(20px + env(safe-area-inset-bottom)); transform: translateY(105%);
   transition: transform .55s cubic-bezier(.22,1,.36,1); }
 .cv-sheet[data-open="true"] { transform: none; }
+/* CV-6: the kitchen's tall sheet (the Main board's KITCHEN SHEET): cream, radius 30, its height the board's share. */
+.cv-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; display: flex; flex-direction: column; border-radius: 30px 30px 0 0;
+  background: hsl(var(--background)); transform: translateY(105%); transition: transform .55s cubic-bezier(.22,1,.36,1); }
+.cv-panel[data-open="true"] { transform: none; }
+@media (min-width: 640px) { .cv-panel { margin: 0 auto; max-width: 576px; } }
 
 .cv-tray { transform: translateY(140%); transition: transform .55s cubic-bezier(.3,1.25,.5,1); }
 .cv-tray[data-open="true"] { transform: none; }

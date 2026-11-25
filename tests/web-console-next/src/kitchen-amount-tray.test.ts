@@ -13,7 +13,9 @@ describe("the picked tray (TM-6)", () => {
     expect(tray).toContain("{lines.length}</span>");
     expect(tray).toContain(">picked</span>");
     expect(tray).toMatch(/aria-label=\{bar\.label\}[\s\S]*?>\s*Log\s*</);
-    expect(tray).toContain('href="/cook"');
+    // CV-6: Cook carries the picks (no link to /cook).
+    expect(tray).toContain("onClick={onCook}");
+    expect(tray).not.toContain('href="/cook"');
     expect(tray).toContain("if (!bar) return null;");
   });
 });
@@ -30,7 +32,7 @@ describe("the amount sheet (TM-6)", () => {
     expect(ui).toContain('role="radiogroup" aria-label="Unit"');
     expect(ui).toContain('aria-label="Less"');
     expect(ui).toContain('aria-label="More"');
-    expect(ui).toContain('{picked ? "Update" : "Add to used"}');
+    expect(ui).toContain("{amountAddLabel(picked)}");
     expect(ui).toMatch(/>\s*Remove\s*</);
     expect(ui).not.toMatch(/presets?\.map|PRESETS/);
   });

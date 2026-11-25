@@ -188,6 +188,38 @@ export function CanvasSheet({ open, onClose, title, children }: { open: boolean;
   );
 }
 
+/**
+ * The kitchen's tall sheet (CV-6, the Main board's "KITCHEN SHEET": To buy,
+ * What can I cook?): the cream ground, radius 30, the handle, its title (20,
+ * 800) with a round close, and a body that scrolls; `height` is the board's
+ * share of the screen ("62%", "86%").
+ */
+export function CanvasPanel({ open, onClose, title, height = "62%", children }: { open: boolean; onClose: () => void; title: string; height?: string; children?: React.ReactNode }) {
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  return (
+    <>
+      <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="panel" data-open={open} className="cv-panel text-foreground" style={{ height: height.replace("%", "dvh") }}>
+        <div className="px-5 pt-2.5">
+          <span aria-hidden="true" className="mx-auto mb-3 block h-[5px] w-10 rounded-[3px] bg-[hsl(var(--cp-line))]" />
+          <div className="flex items-center justify-between">
+            <h2 className="text-[20px] font-extrabold">{title}</h2>
+            <button type="button" aria-label="Close" onClick={onClose} className="cv-press flex h-10 w-10 items-center justify-center rounded-full bg-card">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3.5">{children}</div>
+      </div>
+    </>
+  );
+}
+
 /** Where a morph grows from: the tapped element's rect, or a point. */
 export type MorphFrom = { x: number; y: number; w?: number; h?: number; r?: number };
 export const morphFromElement = (el: Element): MorphFrom => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, r: 24 }; };
