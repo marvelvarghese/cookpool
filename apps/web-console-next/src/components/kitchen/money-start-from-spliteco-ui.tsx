@@ -1,17 +1,17 @@
 "use client";
 
 // Money-native MY-10: Start from Spliteco. One row on Add group opens a
-// searchable list of the person's Spliteco groups (boards Money_AddGroupFrom
-// and Money_PickSpliteco). Colours are the shared `look` tokens: render inside
-// a LookScope (the Add group sheet is). Flat, 10-12px corners.
+// searchable list of the person's Spliteco groups. On the canvas kit since
+// cookpool-canvas CV-17 (the boards draw no picker, so the nearest: Explore's
+// search, the rows card with its hairlines, the Inbox board's row button).
 
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { SplitecoGroupSummary } from "@saas/contracts/spliteco";
-import { look } from "@saas/spliteco-ui/look";
+import { cn } from "@/lib/cn";
 import { qk } from "@/lib/query";
 import { appConfig } from "@/lib/app-config";
-import { FOCUS, SHEET, Card, Section, SheetTitleRow, chevronRight, divider, fieldStyle } from "./money-sheet-kit";
+import { CV_LABEL, CV_LINE, CanvasLineTile, CanvasNote, CanvasRowsList, cvRowButton } from "../canvas/kit";
 import { useSession } from "@/lib/session";
 import {
   isAdded,
@@ -87,56 +87,50 @@ export function usePickSplitecoGroup(meId: string | null) {
 
 // ── the row on Add group ────────────────────────────────────
 
-/** The one row above Name (board Money_AddGroup / AddGroupFrom): 56px, surface, radius 16. Picked, it names the group and offers Change. */
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const CHEVRON = (
+  <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted-foreground">
+    <path d="M9 6l6 6-6 6" />
+  </svg>
+);
+
+/** The one row above Name: a white card (radius 22), a 12/800 muted label over the 15/800 value. Picked, it names the group and offers Change. */
 export function StartFromSplitecoRow({ picked, onOpen }: { picked: { name: string; people: number } | null; onOpen: () => void }) {
   return (
-    <button
-      type="button"
-      data-row="start-from-spliteco"
-      onClick={onOpen}
-      className={FOCUS}
-      style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", height: SHEET.startRow, flex: "none", padding: "0 16px", border: 0, borderRadius: 16, background: look.surface, color: look.ink, fontFamily: "inherit", textAlign: "left", cursor: "pointer", boxSizing: "border-box" }}
-    >
-      <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 1 }}>
-        <span style={{ fontSize: 12, color: look.muted }}>Start from Spliteco</span>
-        <span style={{ fontSize: 15, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{picked ? picked.name : "Pick a group"}</span>
+    <button type="button" data-row="start-from-spliteco" onClick={onOpen} className={cn("cv-press flex min-h-[62px] w-full items-center gap-3 rounded-[22px] bg-card px-4 text-left", FOCUS)}>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[12px] font-extrabold text-muted-foreground">Start from Spliteco</span>
+        <span className="truncate text-[15px] font-extrabold">{picked ? picked.name : "Pick a group"}</span>
       </span>
-      {picked ? (
-        <span style={{ fontSize: 14, fontWeight: 500, color: look.primary }}>Change</span>
-      ) : (
-        <svg aria-hidden width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={look.muted} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 5l7 7-7 7" />
-        </svg>
-      )}
+      {picked ? <span className="text-[13px] font-extrabold text-primary">Change</span> : CHEVRON}
     </button>
   );
 }
 
 // ── the list ────────────────────────────────────────────────
 
-function Row({ group, added, first, onPick }: { group: SplitecoGroupSummary; added: boolean; first: boolean; onPick: (g: SplitecoGroupSummary) => void }) {
+function Row({ group, added, onPick }: { group: SplitecoGroupSummary; added: boolean; onPick: (g: SplitecoGroupSummary) => void }) {
   return (
-    <button
-      type="button"
-      role="option"
-      aria-selected={false}
-      aria-disabled={added}
-      disabled={added}
-      data-group={group.id}
-      data-added={added ? "true" : "false"}
-      onClick={() => onPick(group)}
-      className={`${FOCUS} focus-visible:ring-inset`}
-      style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", height: SHEET.groupRow, padding: "0 16px", border: 0, background: "transparent", color: look.ink, fontFamily: "inherit", textAlign: "left", cursor: added ? "default" : "pointer", opacity: added ? 0.6 : 1, boxSizing: "border-box", ...divider(first ? 0 : 1) }}
-    >
-      <span aria-hidden style={{ width: SHEET.avatar, height: SHEET.avatar, borderRadius: "50%", background: look.soft, color: look.softInk, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 500, flex: "none" }}>
-        {group.name.slice(0, 1).toUpperCase()}
-      </span>
-      <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-        <span style={{ fontSize: 15, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{group.name}</span>
-        <span data-subtitle="" style={{ fontSize: 13, color: look.muted }}>{added ? peopleCount(group.memberCount) : pickerSubtitle(group)}</span>
-      </span>
-      {added ? <span data-added-tag="" style={{ fontSize: 14, color: look.muted }}>Added</span> : chevronRight}
-    </button>
+    <li>
+      <button
+        type="button"
+        role="option"
+        aria-selected={false}
+        aria-disabled={added}
+        disabled={added}
+        data-group={group.id}
+        data-added={added ? "true" : "false"}
+        onClick={() => onPick(group)}
+        className={cn("cv-press", CV_LINE, FOCUS, "focus-visible:ring-inset", added && "opacity-60")}
+      >
+        <CanvasLineTile initial={group.name} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-extrabold">{group.name}</span>
+          <span data-subtitle="" className="cv-num truncate text-[12px] font-semibold text-muted-foreground">{added ? peopleCount(group.memberCount) : pickerSubtitle(group)}</span>
+        </span>
+        {added ? <span data-added-tag="" className="text-[13px] font-bold text-muted-foreground">Added</span> : CHEVRON}
+      </button>
+    </li>
   );
 }
 
@@ -153,9 +147,9 @@ export interface SplitecoGroupPickerProps {
 }
 
 /**
- * The searchable list of the person's Spliteco groups (board Money_PickSpliteco),
- * inside the Add group sheet: Back, the title, a 48px search, Recent. Added ones
- * are shown, muted, and cannot be picked.
+ * The searchable list of the person's Spliteco groups, inside the Add group
+ * sheet: Back to the form, the search, Recent then All groups. Added ones are
+ * shown, muted, and cannot be picked.
  */
 export function SplitecoGroupPicker({ groups, recent, addedIds, loading, error, onRetry, onPick, onClose }: SplitecoGroupPickerProps) {
   const [query, setQuery] = React.useState("");
@@ -165,17 +159,21 @@ export function SplitecoGroupPicker({ groups, recent, addedIds, loading, error, 
   const recents = searching ? [] : shown.filter((g) => recentSet.has(g.id));
   const others = searching ? shown : shown.filter((g) => !recentSet.has(g.id));
   const list = (items: SplitecoGroupSummary[]) => (
-    <Card role="listbox" aria-label="Spliteco groups">
-      {items.map((g, i) => (
-        <Row key={g.id} group={g} added={isAdded(g, addedIds)} first={i === 0} onPick={onPick} />
-      ))}
-    </Card>
+    <div role="listbox" aria-label="Spliteco groups">
+      <CanvasRowsList>
+        {items.map((g) => (
+          <Row key={g.id} group={g} added={isAdded(g, addedIds)} onPick={onPick} />
+        ))}
+      </CanvasRowsList>
+    </div>
   );
   return (
-    <div data-picker="" style={{ display: "flex", flexDirection: "column", gap: SHEET.gap, minHeight: 0, flex: 1 }}>
-      <SheetTitleRow title="Spliteco groups" onBack={onClose} />
-      <label style={{ height: SHEET.search, flex: "none", borderRadius: 16, background: look.surface, display: "flex", alignItems: "center", gap: 10, padding: "0 14px", boxSizing: "border-box" }} className="has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
-        <svg aria-hidden width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={look.muted} strokeWidth={2} strokeLinecap="round">
+    <div data-picker="" className="flex min-h-0 flex-1 flex-col gap-3">
+      <button type="button" onClick={onClose} className={cn("cv-press self-start text-[13px] font-extrabold text-primary min-h-11", FOCUS)}>
+        ‹ Back to Add group
+      </button>
+      <label className="flex h-[54px] items-center gap-2.5 rounded-[18px] bg-card px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+        <svg aria-hidden="true" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-4-4" />
         </svg>
@@ -186,25 +184,24 @@ export function SplitecoGroupPicker({ groups, recent, addedIds, loading, error, 
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${groups.length} groups`}
           aria-label="Search groups"
-          style={{ ...fieldStyle, flex: 1, minWidth: 0, height: "100%", padding: 0, background: "transparent", outline: "none" }}
+          className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-foreground outline-none placeholder:text-muted-foreground"
         />
       </label>
-      <div style={{ display: "flex", flexDirection: "column", gap: SHEET.gap, overflowY: "auto", minHeight: 0 }}>
+      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
         {error ? (
-          <div role="alert" style={{ display: "flex", alignItems: "center", gap: 8, color: look.owe, fontSize: 14 }}>
-            <span style={{ flex: 1 }}>Couldn&apos;t load your Spliteco groups.</span>
-            {onRetry ? (
-              <button type="button" onClick={onRetry} className={FOCUS} style={{ minHeight: 44, padding: "0 14px", border: 0, borderRadius: 10, background: look.soft, color: look.softInk, fontFamily: "inherit", fontSize: 14, fontWeight: 500, cursor: "pointer" }}>Try again</button>
-            ) : null}
+          <div role="alert">
+            <CanvasNote action={onRetry ? <button type="button" onClick={onRetry} className={cvRowButton(false)}>Try again</button> : undefined}>Couldn&apos;t load your Spliteco groups.</CanvasNote>
           </div>
         ) : loading ? (
-          <div aria-busy="true" style={{ color: look.muted, fontSize: 14 }}>Loading…</div>
+          <div aria-busy="true" className="text-[13px] font-semibold text-muted-foreground">Loading…</div>
         ) : shown.length === 0 ? (
-          <div data-empty="" style={{ color: look.muted, fontSize: 14, padding: "8px 2px" }}>{searching ? "No group by that name." : "No Spliteco groups yet."}</div>
+          <div data-empty="">
+            <CanvasNote>{searching ? "No group by that name." : "No Spliteco groups yet."}</CanvasNote>
+          </div>
         ) : (
           <>
-            {recents.length > 0 ? <Section label="Recent">{list(recents)}</Section> : null}
-            {others.length > 0 ? <Section label={searching ? undefined : "All groups"}>{list(others)}</Section> : null}
+            {recents.length > 0 ? <section className="flex flex-col gap-2"><h3 className={cn(CV_LABEL, "uppercase")}>Recent</h3>{list(recents)}</section> : null}
+            {others.length > 0 ? <section className="flex flex-col gap-2">{searching ? null : <h3 className={cn(CV_LABEL, "uppercase")}>All groups</h3>}{list(others)}</section> : null}
           </>
         )}
       </div>

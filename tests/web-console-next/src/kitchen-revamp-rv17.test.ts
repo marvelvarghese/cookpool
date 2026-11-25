@@ -220,7 +220,7 @@ describe("the screens' source", () => {
   it.each([
     "components/kitchen/money-group-ui.tsx",
     "components/kitchen/kitchen-money-ui.tsx",
-    "components/kitchen/profile-ui.tsx",
+    // cookpool-canvas CV-17: a person's page (profile-ui.tsx) is on the canvas kit (800s), so it left this list.
     "components/kitchen/activity-feed.tsx",
     "components/kitchen/new-group-dialog.tsx",
     "components/kitchen/join-group-dialog.tsx",

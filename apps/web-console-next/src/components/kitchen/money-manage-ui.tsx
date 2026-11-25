@@ -16,6 +16,7 @@ import { joinUrl } from "./join-code";
 import { moneyHref } from "./money-native";
 import { currencyChange, isKitchenGroup, manageGroupIdFrom, manageRights } from "./money-manage";
 import { ManageGroupView } from "./money-manage-view";
+import { CanvasNote, cvRowButton } from "../canvas/kit";
 
 /** `/money/group?id=org_…`: reads the group and settings, and wires each row to its existing call. */
 export function MoneyManageGroup() {
@@ -139,11 +140,8 @@ export function MoneyManageGroup() {
 
 function Notice({ text, action, onAction }: { text: string; action: string; onAction: () => void }) {
   return (
-    <div data-money="error" className="p-5">
-      <p className="text-sm text-muted-foreground">{text}</p>
-      <button type="button" className="mt-3 h-11 rounded-[10px] bg-accent px-4 text-sm font-medium text-accent-foreground" onClick={onAction}>
-        {action}
-      </button>
+    <div data-money="error" className="mx-auto w-full max-w-[480px]">
+      <CanvasNote action={<button type="button" className={cvRowButton(false)} onClick={onAction}>{action}</button>}>{text}</CanvasNote>
     </div>
   );
 }

@@ -97,21 +97,24 @@ describe("the page", () => {
     expect(view(trip, { settings: null })).not.toContain("Food that goes off");
   });
 
-  it("holds no colour or caption of its own: tokens only, flat corners", () => {
+  it("holds no colour of its own and is the canvas kit (cookpool-canvas CV-17)", () => {
     const src = read("components/kitchen/money-manage-view.tsx");
     expect(src).not.toMatch(/#[0-9A-Fa-f]{6}/);
-    // Cards take the board's 20px from the one kit, not a number of their own.
-    expect(src).toContain("borderRadius: SHEET.cardRadius");
-    expect(src).toContain('theme="cookpool"');
+    expect(src).toContain("<CanvasPushedHeader");
+    expect(src).toContain('<CanvasGroupCard title="People">');
+    expect(src).toContain('<CanvasGroupCard title="Group">');
+    expect(src).toContain('<CanvasSwitchRow label="Simplify debts"');
+    expect(src).not.toContain("LookScope");
+    expect(src).not.toContain("money-sheet-kit");
   });
 
-  it("the food rule opens its own sheet, on the shared board sheet, with the two rules and Save", () => {
+  it("the food rule opens the canvas sheet, with the two rules and Save", () => {
     const src = read("components/kitchen/money-manage-view.tsx");
     const sheet = src.slice(src.indexOf("export function WasteSheet"));
-    expect(sheet).toContain("<BoardSheet");
+    expect(sheet).toContain("<CanvasSheet");
     expect(sheet).toContain("WASTE_RULES.map");
     expect(sheet).toContain('data-action="save-waste"');
-    expect(sheet).toContain("onBack={onClose}");
+    expect(sheet).toContain("<CanvasRadioRows");
   });
 });
 

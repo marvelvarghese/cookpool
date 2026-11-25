@@ -3,14 +3,12 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeftRight, Plug } from "lucide-react";
-import { cn } from "@/lib/cn";
 import { wrap } from "@/lib/api";
 import { mcpOrigin } from "@/lib/app-config";
 import { useSession } from "@/lib/session";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "./data";
-import { K_CARD, K_QUIET } from "./kit";
+import { CanvasButton, CanvasSwitchRow } from "../canvas/kit";
 import { shownName } from "./you";
 import {
   ALLOWED_TEXT,
@@ -35,13 +33,12 @@ import {
   type ScopeSwitches,
 } from "./assistants";
 
-const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
 type View = { kind: "loading" } | { kind: "ready"; info: ConnectRequestInfo } | ConnectOutcome;
 
 /**
  * `/connect?req=<id>` (cookpool-mcp MC-4, the canvas's `McpConsent`): who is
- * asking, the four switches, the never-moves-money note, Cancel · Allow. The
+ * asking, the four switches, the never-moves-money note, Cancel · Allow, on the canvas kit since cookpool-canvas CV-17 (You's switch
+ * rows, the Main board's buttons). The
  * kitchen frame has already signed the person in (and brought them back
  * here, `req` and all). mcp-worker is reached on its own origin with plain
  * `fetch` (`mcpConnectApi`); identity through the SDK.
@@ -107,69 +104,44 @@ export function ConnectScreen() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-4 pt-2">
+    <div data-connect="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 pt-2">
       <TwoIcons />
       <header className="flex flex-col gap-1 text-center">
-        <h1 className="text-[22px] font-medium leading-tight tracking-[-0.01em]">{CONSENT_TITLE}</h1>
-        <div className="text-sm font-normal text-muted-foreground [overflow-wrap:anywhere]">
+        <h1 className="text-[24px] font-extrabold leading-tight">{CONSENT_TITLE}</h1>
+        <div className="text-[13px] font-semibold text-muted-foreground [overflow-wrap:anywhere]">
           {you === null ? <Skeleton className="mx-auto h-4 w-56" /> : <RequestedBy name={name} you={you} />}
         </div>
-        <p className="text-[13px] font-normal text-muted-foreground [overflow-wrap:anywhere]">{returnsToLine(info)}</p>
+        <p className="text-[12px] font-semibold text-muted-foreground [overflow-wrap:anywhere]">{returnsToLine(info)}</p>
       </header>
 
-      <div className={cn(K_CARD, "overflow-hidden")}>
-        {SCOPE_ROWS.map((row, i) => {
-          const on = switches[row.scope];
-          return (
-            <button
-              key={row.scope}
-              type="button"
-              role="switch"
-              aria-checked={on}
-              disabled={busy !== null}
-              onClick={() => setSwitches((s) => flipScope(s, row.scope))}
-              className={cn("flex min-h-16 w-full items-center gap-3 px-3.5 py-2.5 text-left", i < SCOPE_ROWS.length - 1 && "border-b border-cp-line", FOCUS)}
-            >
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-base font-medium">{row.label}</span>
-                <span className="text-[13px] font-normal text-muted-foreground">{row.sub}</span>
-              </span>
-              <span aria-hidden className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors", on ? "bg-primary" : "bg-input")}>
-                <span className={cn("absolute top-[3px] h-[22px] w-[22px] rounded-full bg-cp-card shadow-cp-card transition-[left]", on ? "left-[23px]" : "left-[3px]")} />
-              </span>
-            </button>
-          );
-        })}
+      <div className="rounded-[22px] bg-card px-3.5 py-0.5 [&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
+        {SCOPE_ROWS.map((row) => (
+          <CanvasSwitchRow
+            key={row.scope}
+            label={row.label}
+            sub={row.sub}
+            checked={switches[row.scope]}
+            disabled={busy !== null}
+            onChange={() => setSwitches((s) => flipScope(s, row.scope))}
+          />
+        ))}
       </div>
 
-      <p className="rounded-2xl bg-cp-soon-tint px-3.5 py-3 text-[13px] font-medium text-cp-soon">{NEVER_MOVES_MONEY}</p>
-      <p className="text-center text-[13px] font-normal text-muted-foreground">{DISCONNECT_HINT}</p>
+      <p className="rounded-[18px] bg-cp-soon-tint px-4 py-3 text-[13px] font-bold text-cp-soon">{NEVER_MOVES_MONEY}</p>
+      <p className="text-center text-[12px] font-semibold text-muted-foreground">{DISCONNECT_HINT}</p>
       {problem ? (
-        <p role="alert" className="text-center text-sm font-medium text-destructive">
+        <p role="alert" className="text-center text-[13px] font-bold text-destructive">
           {problem}
         </p>
       ) : null}
 
       <div className="grid grid-cols-[1fr_2fr] gap-2 pt-1">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={busy !== null}
-          loading={busy === "cancel"}
-          onClick={() => void cancel()}
-          className={cn("h-14 rounded-[18px] text-base font-medium", K_QUIET)}
-        >
+        <CanvasButton kind="quiet" disabled={busy !== null} aria-busy={busy === "cancel" || undefined} onClick={() => void cancel()}>
           Cancel
-        </Button>
-        <Button
-          type="button"
-          disabled={busy !== null || !canAllow(switches)}
-          loading={busy === "allow"}
-          onClick={() => void allow()}
-          className="h-14 rounded-[18px] text-base font-medium"
-        >
+        </CanvasButton>
+        <CanvasButton disabled={busy !== null || !canAllow(switches)} aria-busy={busy === "allow" || undefined} onClick={() => void allow()}>
           Allow
-        </Button>
+        </CanvasButton>
       </div>
     </div>
   );
@@ -179,7 +151,7 @@ export function ConnectScreen() {
 function RequestedBy({ name, you }: { name: string; you: string }) {
   return (
     <>
-      Requested by <b className="font-medium text-foreground">{name}</b> · signed in as {you}
+      Requested by <b className="font-extrabold text-foreground">{name}</b> · signed in as {you}
     </>
   );
 }
@@ -188,11 +160,11 @@ function RequestedBy({ name, you }: { name: string; you: string }) {
 function TwoIcons() {
   return (
     <div aria-hidden className="flex items-center justify-center gap-3.5">
-      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-foreground">
-        <Plug className="h-7 w-7" strokeWidth={1.8} />
+      <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-card text-foreground">
+        <Plug className="h-7 w-7" strokeWidth={2} />
       </span>
       <ArrowLeftRight className="h-5 w-5 text-muted-foreground" strokeWidth={2} />
-      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary text-2xl font-medium text-primary-foreground">C</span>
+      <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-primary text-2xl font-extrabold text-primary-foreground">C</span>
     </div>
   );
 }
@@ -202,9 +174,9 @@ function ConnectEnd({ outcome }: { outcome: ConnectOutcome }) {
   const text =
     outcome.kind === "cancelled" ? CANCELLED_TEXT : outcome.kind === "expired" ? EXPIRED_TEXT : outcome.kind === "allowed" ? ALLOWED_TEXT : outcome.message;
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center gap-4 pt-10 text-center">
+    <div className="cv-rise mx-auto flex w-full max-w-[480px] flex-col items-center gap-4 pt-10 text-center">
       <TwoIcons />
-      <p role="status" className="text-lg font-medium [overflow-wrap:anywhere]">
+      <p role="status" className="text-[18px] font-extrabold [overflow-wrap:anywhere]">
         {text}
       </p>
     </div>
@@ -213,10 +185,10 @@ function ConnectEnd({ outcome }: { outcome: ConnectOutcome }) {
 
 function ConnectSkeleton() {
   return (
-    <div aria-hidden className="mx-auto flex w-full max-w-md flex-col gap-4 pt-2">
+    <div aria-hidden className="mx-auto flex w-full max-w-[480px] flex-col gap-4 pt-2">
       <Skeleton className="mx-auto h-14 w-40 rounded-2xl" />
       <Skeleton className="mx-auto h-7 w-72" />
-      <Skeleton className="h-64 w-full rounded-cp-card" />
+      <Skeleton className="h-64 w-full rounded-[22px]" />
       <Skeleton className="h-[58px] w-full rounded-[18px]" />
     </div>
   );

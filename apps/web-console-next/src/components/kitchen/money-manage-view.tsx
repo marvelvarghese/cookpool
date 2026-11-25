@@ -3,36 +3,27 @@
 import * as React from "react";
 import type { KitchenSettings, WastePolicy } from "@saas/contracts/kitchen";
 import type { SplitecoGroupResponse } from "@saas/contracts/spliteco";
-import { LookScope, look } from "@saas/spliteco-ui/look";
 import { signedShort } from "@saas/spliteco-ui/money-tab";
-import { transitionOf } from "@saas/spliteco-ui/motion";
-import { usePrefersReducedMotion } from "@saas/spliteco-ui/motion-ui";
+import { cn } from "@/lib/cn";
+import { CV_LINE, CanvasButton, CanvasFace, CanvasGroupCard, CanvasPushedHeader, CanvasRadioRows, CanvasSheet, CanvasSwitchRow, cvRowButton } from "../canvas/kit";
 import { GROUP_CURRENCIES, WASTE_RULES } from "./groups";
-import { FOCUS, HIT_44, SHEET, BoardSheet, Card as BoardCard, PrimaryAction, RadioRow, SheetTitleRow, chevronDown, chevronRight, divider, smallButtonStyle } from "./money-sheet-kit";
-import {
-  WASTE_ROW_WORDS,
-  isKitchenGroup,
-  managePeople,
-  manageRights,
-  type ManagePerson,
-  type ManageRights,
-} from "./money-manage";
+import { WASTE_ROW_WORDS, isKitchenGroup, managePeople, manageRights, type ManagePerson, type ManageRights } from "./money-manage";
 
-/** Cards are 20px (board Group_Manage); small buttons 10px. */
-const CARD = { background: look.surface, borderRadius: SHEET.cardRadius, overflow: "hidden" } as const;
-const ROW = { display: "flex", alignItems: "center", gap: 12, padding: "0 16px", width: "100%", border: 0, background: "transparent", color: look.ink, font: "inherit", fontSize: 15, fontWeight: 500, textAlign: "left" } as const;
-/** A card row: the board gives each a height with its 1px divider on top of it, so a divided row is one pixel taller. */
-const row = (height: number, i: number): React.CSSProperties => ({ ...ROW, minHeight: height + (i === 0 ? 0 : 1), ...divider(i) });
-const INSET = `${FOCUS} focus-visible:ring-inset`;
-const LABEL = { flex: 1, minWidth: 0 } as const;
-const VALUE = { fontSize: 14, fontWeight: 400, color: look.muted } as const;
-const SECTION = { margin: 0, padding: "0 2px", fontSize: 13, fontWeight: 500, color: look.muted } as const;
+/**
+ * Manage group (money-native MY-11; on the canvas kit since cookpool-canvas
+ * CV-17 — the boards draw no Manage, so the nearest: the Inbox board's pushed
+ * header and You's grouped cards with their switch and menu rows). Reached
+ * from Money's grown group for a group made in Spliteco (a Cookpool group
+ * opens its group page, CV-12).
+ */
 
-const Chevron = ({ down = false }: { down?: boolean }) => (down ? chevronDown : chevronRight);
-
-const BackIcon = () => (
-  <svg aria-hidden width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={look.muted} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M15 5l-7 7 7 7" />
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const ROW = cn(CV_LINE, "min-h-[58px]");
+const LABEL = "min-w-0 flex-1 truncate text-[15px] font-extrabold";
+const VALUE = "cv-num shrink-0 text-[13px] font-bold text-muted-foreground";
+const CHEVRON = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted-foreground">
+    <path d="M9 6l6 6-6 6" />
   </svg>
 );
 
@@ -57,7 +48,7 @@ export interface ManageGroupViewProps {
   onWasteOpen?: (open: boolean) => void;
 }
 
-/** The page: header, People, the Group card, and Leave group (boards Group_Manage and Group_Waste). */
+/** The page: the pushed header, PEOPLE, GROUP, and Leave group. */
 export function ManageGroupView(props: ManageGroupViewProps) {
   const { detail, meId, settings, joinLink, onBack, onSimplify, onCurrency, onCopyLink, onLeave } = props;
   const rights = props.rights ?? manageRights(detail);
@@ -67,107 +58,93 @@ export function ManageGroupView(props: ManageGroupViewProps) {
   const simplify = detail.settings.simplifyDebts;
 
   return (
-    <LookScope theme="cookpool" style={{ position: "relative", minHeight: "100%", fontFamily: "inherit", lineHeight: "normal", fontVariantNumeric: "tabular-nums" }}>
-      <div data-page="manage" style={{ padding: "20px 20px 120px", display: "flex", flexDirection: "column", gap: 14 }}>
-        <header style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 56 }}>
-          <button type="button" aria-label="Back" onClick={onBack} className={FOCUS} style={{ width: 44, height: 44, marginLeft: -10, border: 0, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", flex: "none", cursor: "pointer" }}>
-            <BackIcon />
-          </button>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: 24, fontWeight: 500, letterSpacing: "-0.02em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{detail.group.name}</h1>
-            {kitchen ? <span data-linked="kitchen" style={{ fontSize: 12, color: look.muted }}>Linked to Kitchen</span> : null}
-          </div>
-        </header>
-
-        <section aria-label="People" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <h2 style={SECTION}>People</h2>
-          <div data-people="" style={CARD}>
-            {people.map((p, i) => (
-              <PersonRow key={p.subjectId} person={p} currency={detail.group.currency} first={i === 0} />
-            ))}
-            {rights.rules && joinLink ? (
-              <button type="button" data-action="add-person" onClick={onCopyLink} className={`${FOCUS} focus-visible:ring-inset`} style={{ ...row(52, 1), color: look.primary, cursor: "pointer" }}>
-                <svg aria-hidden width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={look.primary} strokeWidth={2} strokeLinecap="round">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                <span style={LABEL}>Add person</span>
-              </button>
-            ) : null}
-          </div>
-        </section>
-
-        <section aria-label="Group" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <h2 style={SECTION}>Group</h2>
-          <div data-group-card="" style={CARD}>
-            <div style={{ ...row(50, 0), cursor: "default" }}>
-              <span id="simplify-label" style={LABEL}>Simplify debts</span>
-              <Switch labelledBy="simplify-label" on={simplify} disabled={!rights.simplify} onChange={onSimplify} />
-            </div>
-            <div data-row="split" style={{ ...row(50, 1), cursor: "default" }}>
-              <span style={LABEL}>Split by default</span>
-              <span style={VALUE}>Equal</span>
-            </div>
-            {kitchen && settings ? (
-              rights.rules ? (
-                <button type="button" data-row="waste" onClick={() => props.onWasteOpen?.(true)} className={INSET} style={{ ...row(50, 1), cursor: "pointer" }}>
-                  <span style={LABEL}>Food that goes off</span>
-                  <span style={VALUE}>{WASTE_ROW_WORDS[settings.wastePolicy]}</span>
-                  <Chevron />
-                </button>
-              ) : (
-                <div data-row="waste" style={{ ...row(50, 1), cursor: "default" }}>
-                  <span style={LABEL}>Food that goes off</span>
-                  <span style={VALUE}>{WASTE_ROW_WORDS[settings.wastePolicy]}</span>
-                </div>
-              )
-            ) : null}
-            <label data-row="currency" className="has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-ring" style={{ ...row(50, 1), position: "relative", cursor: rights.rules ? "pointer" : "default" }}>
-              <span style={LABEL}>Currency</span>
-              {rights.rules && settings ? (
-                <>
-                  <select
-                    aria-label="Currency"
-                    value={currency}
-                    onChange={(e) => onCurrency(e.target.value)}
-                    style={{ appearance: "none", border: 0, background: "transparent", color: look.muted, font: "inherit", fontSize: 14, textAlign: "right", cursor: "pointer", padding: "0 4px" }}
-                  >
-                    {withCurrency(currency).map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.code}
-                      </option>
-                    ))}
-                  </select>
-                  <Chevron down />
-                </>
-              ) : (
-                <span style={VALUE}>{currency}</span>
-              )}
-            </label>
-            {props.currencyWarning ? (
-              <p role="alert" data-currency-warning="" style={{ margin: 0, padding: "10px 16px", fontSize: 13, color: look.owe, borderTop: `1px solid ${look.line}` }}>
-                {props.currencyWarning}
-              </p>
-            ) : null}
-            {rights.rules && joinLink ? (
-              <div data-row="join-link" style={{ ...row(50, 1), cursor: "default" }}>
-                <span style={LABEL}>Join link</span>
-                <button type="button" onClick={onCopyLink} className={`${FOCUS} ${HIT_44}`} style={{ ...smallButtonStyle, cursor: "pointer" }}>
-                  Copy
-                </button>
-              </div>
-            ) : null}
-          </div>
-        </section>
-
-        <div style={CARD}>
-          <button type="button" data-action="leave" onClick={onLeave} className={INSET} style={{ ...row(52, 0), color: look.owe, cursor: "pointer" }}>
-            Leave group
-          </button>
-        </div>
+    <div data-page="manage" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 pb-32">
+      <div>
+        <CanvasPushedHeader onBack={onBack} title={detail.group.name} />
+        {kitchen ? <p data-linked="kitchen" className="ml-14 text-[12px] font-semibold text-muted-foreground">Linked to Kitchen</p> : null}
       </div>
 
-      {props.wasteOpen && settings ? <WasteSheet current={settings.wastePolicy} onClose={() => props.onWasteOpen?.(false)} onSave={props.onWaste} /> : null}
-    </LookScope>
+      <CanvasGroupCard title="People">
+        {people.map((p) => (
+          <PersonRow key={p.subjectId} person={p} currency={detail.group.currency} />
+        ))}
+        {rights.rules && joinLink ? (
+          <button type="button" data-action="add-person" onClick={onCopyLink} className={cn("cv-press", ROW, FOCUS, "text-primary")}>
+            <span aria-hidden="true" className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-background">
+              <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </span>
+            <span className={LABEL}>Add person</span>
+          </button>
+        ) : null}
+      </CanvasGroupCard>
+
+      <CanvasGroupCard title="Group">
+        <CanvasSwitchRow label="Simplify debts" checked={simplify} disabled={!rights.simplify} onChange={onSimplify} />
+        <div data-row="split" className={ROW}>
+          <span className={LABEL}>Split by default</span>
+          <span className={VALUE}>Equal</span>
+        </div>
+        {kitchen && settings ? (
+          rights.rules ? (
+            <button type="button" data-row="waste" onClick={() => props.onWasteOpen?.(true)} className={cn("cv-press", ROW, FOCUS)}>
+              <span className={LABEL}>Food that goes off</span>
+              <span className={VALUE}>{WASTE_ROW_WORDS[settings.wastePolicy]}</span>
+              {CHEVRON}
+            </button>
+          ) : (
+            <div data-row="waste" className={ROW}>
+              <span className={LABEL}>Food that goes off</span>
+              <span className={VALUE}>{WASTE_ROW_WORDS[settings.wastePolicy]}</span>
+            </div>
+          )
+        ) : null}
+        <label data-row="currency" className={cn(ROW, "relative has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-ring")}>
+          <span className={LABEL}>Currency</span>
+          {rights.rules && settings ? (
+            <>
+              <select
+                aria-label="Currency"
+                value={currency}
+                onChange={(e) => onCurrency(e.target.value)}
+                className="cv-num cursor-pointer appearance-none bg-transparent px-1 text-right text-[13px] font-bold text-muted-foreground outline-none"
+              >
+                {withCurrency(currency).map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code}
+                  </option>
+                ))}
+              </select>
+              {CHEVRON}
+            </>
+          ) : (
+            <span className={VALUE}>{currency}</span>
+          )}
+        </label>
+        {props.currencyWarning ? (
+          <p role="alert" data-currency-warning="" className="py-3 text-[13px] font-semibold text-[hsl(var(--cp-owe))]">
+            {props.currencyWarning}
+          </p>
+        ) : null}
+        {rights.rules && joinLink ? (
+          <div data-row="join-link" className={ROW}>
+            <span className={LABEL}>Join link</span>
+            <button type="button" onClick={onCopyLink} className={cn(cvRowButton(false), "min-h-11")}>
+              Copy
+            </button>
+          </div>
+        ) : null}
+      </CanvasGroupCard>
+
+      <div className="rounded-[22px] bg-card px-3.5 py-0.5">
+        <button type="button" data-action="leave" onClick={onLeave} className={cn("cv-press", ROW, FOCUS, "text-[15px] font-extrabold text-[hsl(var(--cp-owe))]")}>
+          Leave group
+        </button>
+      </div>
+
+      {settings ? <WasteSheet open={!!props.wasteOpen} current={settings.wastePolicy} onClose={() => props.onWasteOpen?.(false)} onSave={props.onWaste} /> : null}
+    </div>
   );
 }
 
@@ -176,57 +153,35 @@ function withCurrency(code: string) {
   return GROUP_CURRENCIES.some((c) => c.code === code) ? GROUP_CURRENCIES : [{ code, label: code }, ...GROUP_CURRENCIES];
 }
 
-function PersonRow({ person, currency, first }: { person: ManagePerson; currency: string; first: boolean }) {
-  const tone = person.balanceMinor > 0 ? look.get : person.balanceMinor < 0 ? look.owe : look.muted;
+function PersonRow({ person, currency }: { person: ManagePerson; currency: string }) {
+  const tone = person.balanceMinor > 0 ? "text-[hsl(var(--cp-owed))]" : person.balanceMinor < 0 ? "text-[hsl(var(--cp-owe))]" : "text-muted-foreground";
   return (
-    <div data-person={person.subjectId} style={{ ...row(56, first ? 0 : 1), cursor: "default" }}>
-      <span aria-hidden style={{ width: 34, height: 34, borderRadius: "50%", background: look.soft, color: look.softInk, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 500, flex: "none" }}>
-        {person.name.slice(0, 1).toUpperCase()}
+    <div data-person={person.subjectId} className={ROW}>
+      <CanvasFace name={person.name} size={40} me={person.you} />
+      <span className={LABEL}>
+        {person.name} {person.you ? <span className="text-[12px] font-semibold text-muted-foreground">you</span> : null}
       </span>
-      <span style={LABEL}>
-        {person.name} {person.you ? <span style={{ fontSize: 12, color: look.muted, fontWeight: 400 }}>you</span> : null}
-      </span>
-      <span data-balance="" style={{ fontSize: 15, fontWeight: 500, color: tone }}>
+      <span data-balance="" className={cn("cv-num shrink-0 text-[14px] font-extrabold", tone)}>
         {person.balanceMinor === 0 ? "Settled" : signedShort(person.balanceMinor, currency)}
       </span>
     </div>
   );
 }
 
-function Switch({ on, disabled, onChange, labelledBy }: { on: boolean; disabled: boolean; onChange: (on: boolean) => void; labelledBy: string }) {
-  const reduced = usePrefersReducedMotion();
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-labelledby={labelledBy}
-      disabled={disabled}
-      onClick={() => onChange(!on)}
-      className={`${FOCUS} relative after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']`}
-      style={{ width: 46, height: 28, borderRadius: 14, border: 0, padding: 0, position: "relative", flex: "none", background: on ? look.primary : look.grab, opacity: disabled ? 0.6 : 1, cursor: disabled ? "default" : "pointer", transition: transitionOf("small", ["background-color"], reduced) }}
-    >
-      <span aria-hidden style={{ position: "absolute", top: 3, left: 3, width: 22, height: 22, borderRadius: "50%", background: look.surface, boxShadow: "0 1px 3px rgba(0,0,0,.25)", transform: `translate3d(${on ? 18 : 0}px,0,0)`, transition: transitionOf("small", ["transform"], reduced) }} />
-    </button>
-  );
-}
-
-/** Food that goes off: its own sheet with the two rules and Save (board Group_Waste). */
-export function WasteSheet({ current, onClose, onSave }: { current: WastePolicy; onClose: () => void; onSave: (rule: WastePolicy) => void }) {
+/** Food that goes off: the canvas sheet with the two rules and Save. */
+export function WasteSheet({ open = true, current, onClose, onSave }: { open?: boolean; current: WastePolicy; onClose: () => void; onSave: (rule: WastePolicy) => void }) {
   const [rule, setRule] = React.useState<WastePolicy>(current);
+  React.useEffect(() => {
+    if (open) setRule(current);
+  }, [open, current]);
   return (
-    <BoardSheet open onOpenChange={(o) => (o ? undefined : onClose())} label="Food that goes off">
-      <div data-sheet="waste" style={{ display: "contents" }}>
-        <SheetTitleRow title="Food that goes off" onBack={onClose} />
-        <BoardCard role="radiogroup" aria-label="Food that goes off">
-          {WASTE_RULES.map((r, i) => (
-            <RadioRow key={r.id} name="waste-rule" value={r.id} label={r.label} hint={r.hint} first={i === 0} checked={r.id === rule} onSelect={() => setRule(r.id)} />
-          ))}
-        </BoardCard>
-        <PrimaryAction type="button" data-action="save-waste" onClick={() => onSave(rule)}>
+    <CanvasSheet open={open} onClose={onClose} title="Food that goes off">
+      <div data-sheet="waste" className="flex flex-col gap-4">
+        <CanvasRadioRows label="Food that goes off" value={rule} onChange={setRule} options={WASTE_RULES.map((r) => ({ value: r.id, label: r.label, caption: r.hint }))} />
+        <CanvasButton data-action="save-waste" onClick={() => onSave(rule)} className="w-full">
           Save
-        </PrimaryAction>
+        </CanvasButton>
       </div>
-    </BoardSheet>
+    </CanvasSheet>
   );
 }

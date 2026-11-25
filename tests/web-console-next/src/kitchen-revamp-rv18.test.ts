@@ -171,7 +171,6 @@ describe("Sign in (RvSignIn)", () => {
 describe("the new look's rules in RV-18's restyled screens", () => {
   const FILES = [
     "components/kitchen/notify-ui.tsx",
-    "components/kitchen/connect-ui.tsx",
     "components/kitchen/community-share-cook-ui.tsx",
     "components/kitchen/rv-look.ts",
     "app/(kitchen)/you/notifications/page.tsx",

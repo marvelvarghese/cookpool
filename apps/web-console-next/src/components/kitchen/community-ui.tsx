@@ -6,6 +6,7 @@ import { ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { KCard } from "./kit";
+import { CV_LABEL, CV_TEXT_ACTION } from "../canvas/kit";
 import { useSettled } from "./recipe-ui";
 import {
   COMMUNITY_HREF,
@@ -130,11 +131,11 @@ export function PeopleSearchScreen() {
   const groups = React.useMemo(() => (suggestions.data ? suggestionGroups(suggestions.data) : null), [suggestions.data]);
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3.5">
+    <div data-people-search="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4">
       <div className="flex items-center gap-2">
-        {/* RV-18: the card with its shadow, no ink border; the ring shows while typing. */}
-        <label className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-[14px] bg-card px-3.5 shadow-cp-card focus-within:ring-2 focus-within:ring-ring">
-          <Search className="h-[18px] w-[18px] shrink-0 text-muted-foreground" strokeWidth={2.2} aria-hidden />
+        {/* CV-17: Explore's search (54px, radius 18); the ring shows while typing. */}
+        <label className="flex h-[54px] min-w-0 flex-1 items-center gap-2.5 rounded-[18px] bg-card px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+          <Search className="h-5 w-5 shrink-0" strokeWidth={2.2} aria-hidden />
           <span className="sr-only">{SEARCH_LABEL}</span>
           <input
             type="search"
@@ -146,10 +147,10 @@ export function PeopleSearchScreen() {
             enterKeyHint="search"
             placeholder={PEOPLE_SEARCH_PLACEHOLDER}
             onChange={(e) => setTyped(e.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-[15px] outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-foreground outline-none placeholder:text-muted-foreground"
           />
         </label>
-        <Link href={COMMUNITY_HREF} className="flex min-h-11 items-center px-1.5 text-[15px] font-medium text-cp-accent-text hover:underline">
+        <Link href={COMMUNITY_HREF} className={cn(CV_TEXT_ACTION, "flex items-center px-1.5")}>
           Cancel
         </Link>
       </div>
@@ -161,8 +162,8 @@ export function PeopleSearchScreen() {
           <EmptyLine>{suggestions.error ? "Couldn't load suggestions." : "Search by name or @handle."}</EmptyLine>
         ) : (
           groups.map((g) => (
-            <section key={g.id} aria-labelledby={`sg-${g.id}`} className="flex flex-col gap-1.5">
-              <SectionLabel id={`sg-${g.id}`}>{g.title}</SectionLabel>
+            <section key={g.id} aria-labelledby={`sg-${g.id}`} className="flex flex-col gap-2">
+              <h2 id={`sg-${g.id}`} className={cn(CV_LABEL, "uppercase")}>{g.title}</h2>
               <PeopleList>
                 {g.rows.map((row) => (
                   <PersonRowView key={row.userId} row={row} onFollow={onFollow} />
@@ -174,10 +175,10 @@ export function PeopleSearchScreen() {
       ) : view.kind === "loading" ? (
         <PeopleListSkeleton />
       ) : view.kind === "empty" ? (
-        <p className="px-6 py-6 text-center text-[15px] font-normal text-muted-foreground">{view.text}</p>
+        <p className="rounded-[22px] bg-card px-4 py-6 text-center text-[14px] font-semibold text-muted-foreground">{view.text}</p>
       ) : (
-        <section aria-labelledby="sg-people" className="flex flex-col gap-1.5">
-          <SectionLabel id="sg-people">People</SectionLabel>
+        <section aria-labelledby="sg-people" className="flex flex-col gap-2">
+          <h2 id="sg-people" className={cn(CV_LABEL, "uppercase")}>People</h2>
           <PeopleList>
             {view.rows.map((row) => (
               <PersonRowView key={row.userId} row={row} onFollow={onFollow} />

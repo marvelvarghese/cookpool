@@ -569,3 +569,18 @@ export const CV_HELD_BAR = "fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[48
 export function cvHeldButton(ready: boolean): string {
   return cx("cv-press cv-num flex h-[58px] w-full items-center justify-center gap-2 rounded-[20px] px-4 text-[17px] font-extrabold transition-colors duration-300", ready ? "bg-primary text-primary-foreground" : "bg-muted-foreground/40 text-primary-foreground");
 }
+
+/** A rows card as a list (CV-17): the white card (radius 22), its `<li>` rows with a hairline between them. */
+export function CanvasRowsList({ label, children }: { label?: string; children: React.ReactNode }) {
+  return <ul aria-label={label} data-cv="rows-list" className="rounded-[22px] bg-card px-3.5 py-1 [&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">{children}</ul>;
+}
+
+/** A grey line in a white card (CV-17): an empty list, or what could not load, with its one quiet button. */
+export function CanvasNote({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div data-cv="note" className="flex min-h-14 items-center justify-between gap-3 rounded-[22px] bg-card px-4 py-3">
+      <p className="text-[13px] font-semibold text-muted-foreground">{children}</p>
+      {action ?? null}
+    </div>
+  );
+}
