@@ -43,3 +43,23 @@
 .cv-bump { animation: cv-bump .4s cubic-bezier(.3,1.5,.5,1); }
 .cv-toast { transform: translateY(-140%); opacity: 0; transition: transform .45s cubic-bezier(.3,1.25,.5,1), opacity .25s ease; }
 .cv-toast[data-open="true"] { transform: none; opacity: 1; }
+
+/*
+ * CV-3, the quiet frame: in the new frame nothing sits over the page but the
+ * tab bar, the + and one toast line at the top. The shared toaster's stack
+ * becomes the newest toast alone, title · description on one line; the
+ * offline strip becomes that same line.
+ */
+body.cookpool-new .toast-viewport { top: calc(env(safe-area-inset-top) + 12px); bottom: auto !important; left: 0; right: 0;
+  margin: 0 auto; max-width: 480px; padding: 0 16px; flex-direction: column; }
+body.cookpool-new .toast-viewport > li:not(:last-child) { display: none; }
+body.cookpool-new .toast-viewport > li { border: 0; border-radius: 18px; padding: 10px 36px 10px 16px; min-height: 48px;
+  background: hsl(var(--foreground)); color: hsl(var(--background)); }
+body.cookpool-new .toast-viewport [data-toast-body] { display: flex; gap: 0; white-space: nowrap; overflow: hidden; }
+body.cookpool-new .toast-viewport [data-toast-body] > * { overflow: hidden; text-overflow: ellipsis; }
+body.cookpool-new .toast-viewport [data-toast-desc] { font-size: 14px; color: inherit; opacity: .8; flex: 1 1 auto; min-width: 0; }
+body.cookpool-new .toast-viewport [data-toast-desc]::before { content: " · "; white-space: pre; }
+body.cookpool-new .toast-viewport button { color: inherit; }
+body.cookpool-new [data-offline-banner] { position: fixed; top: calc(env(safe-area-inset-top) + 12px); left: 16px; right: 16px;
+  max-width: 448px; margin: 0 auto; border-radius: 18px; min-height: 48px; padding: 10px 16px; z-index: 90;
+  background: hsl(var(--foreground)); color: hsl(var(--background)); }

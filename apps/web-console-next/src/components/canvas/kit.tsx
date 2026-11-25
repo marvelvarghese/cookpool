@@ -225,18 +225,18 @@ export function CanvasToast({ message }: { message: string | null }) {
 
 export interface CanvasTabItem { href: string; label: string; icon: React.ReactNode }
 
-/** The floating tab bar: four tabs whose active one stretches into a labelled pill, and the +. */
+/** The floating tab bar (the Main board: 66px, radius 24, the + a rounded square beside it): four tabs whose active one stretches into a labelled pill. */
 export function CanvasTabBar({ tabs, active, plusOpen, onPlus }: { tabs: readonly CanvasTabItem[]; active: string; plusOpen: boolean; onPlus: () => void }) {
   return (
-    <nav aria-label="Main" data-cv="tab-bar" className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-[448px] items-center gap-2">
-      <div className="flex h-[62px] flex-1 items-center gap-1 rounded-[31px] bg-[hsl(var(--cp-nav-bg))] px-1.5 shadow-[var(--cp-shadow-nav)]">
+    <nav aria-label="Main" data-cv="tab-bar" className="fixed inset-x-4 bottom-[calc(18px+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-[448px] items-center gap-2">
+      <div className="flex h-[66px] flex-1 items-center gap-0.5 rounded-[24px] bg-[hsl(var(--cp-nav-bg))] px-2 shadow-[var(--cp-shadow-nav)]">
         {tabs.map((t) => (
           <Link key={t.href} href={t.href} aria-current={t.href === active ? "page" : undefined} aria-label={t.label} className="cv-tab">
             {t.icon}<span className="cv-lbl">{t.label}</span>
           </Link>
         ))}
       </div>
-      <button type="button" aria-label={plusOpen ? "Close" : "Add"} aria-expanded={plusOpen} onClick={onPlus} data-cv="plus" className="cv-plus cv-press flex h-[62px] w-[62px] items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[var(--cp-shadow-nav)]">
+      <button type="button" aria-label={plusOpen ? "Close" : "Add"} aria-expanded={plusOpen} onClick={onPlus} data-cv="plus" className="cv-plus cv-press flex h-[66px] w-[66px] shrink-0 items-center justify-center rounded-[24px] bg-primary text-primary-foreground shadow-[var(--cp-shadow-nav)]">
         <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
       </button>
     </nav>

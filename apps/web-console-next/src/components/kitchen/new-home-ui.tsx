@@ -16,7 +16,6 @@ import { useMemberNames } from "./people-data";
 import { useInbox } from "./inbox-data";
 import { askArrival, askCardsShown, parseAskParam, type AnsweredAsk } from "./ask-card";
 import { NeedsYou } from "./inbox-needs-ui";
-import { InstallCard } from "./install-ui";
 import { homeSections } from "./new-home";
 import { BalancePillLink, HomeCookTonight, HomeQuickActions, RING, ResumeStrip } from "./new-home-parts-ui";
 
@@ -25,8 +24,7 @@ import { BalancePillLink, HomeCookTonight, HomeQuickActions, RING, ResumeStrip }
  * RV-15; since cookpool-home HM-2 the calm boards `Main`, `AllClear` and
  * `Cooking`), top to bottom: your avatar, "Hi, Rahul" and the balance pill
  * (opening Money) — no date, no summary; the cooking session you left, with
- * Resume; the quick actions (Scan bill, Log use, Cook, Groceries); Install
- * Cookpool (from the device's second day, never once installed); Needs you —
+ * Resume; the quick actions (Scan bill, Log use, Cook, Groceries); Needs you (no Install card since CV-3: installing is You's row) —
  * every kind of row, three then See all, and "All caught up" when there are
  * none; Cook tonight, one card. No money card (the pill is the one number)
  * and no groups feed (HM-3 puts it on Kitchen).
@@ -75,7 +73,6 @@ export function NewHome() {
           {shows.has("cook-tonight") ? <HomeCookTonight className="order-last min-[900px]:order-none" /> : null}
         </div>
         <div className="contents min-[900px]:flex min-[900px]:min-w-0 min-[900px]:flex-col min-[900px]:gap-6">
-          {shows.has("install") ? <InstallCard fresh /> : null}
           {/* TM-9: the open dishes in your groups, before Needs you. */}
           <UpForGrabs meId={meId} names={names} />
           {shows.has("todo") ? <NeedsYou inbox={inbox} meId={meId} names={names} asks={asks} caughtUp /> : null}
