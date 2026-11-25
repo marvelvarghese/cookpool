@@ -9,7 +9,7 @@
 | CV4 — cooking and dishes | ✅ done | CV-7 (#244), CV-8 (#245), CV-9 |
 | CV5 — money | 🟡 in progress | CV-10 (#247), CV-11 |
 | CV6 — groups and You | 🟡 in progress | CV-12 (#249), CV-13 |
-| CV7 — community, stock check, notifications | ⬜ |  |
+| CV7 — community, stock check, notifications | 🟡 in progress | CV-14 |
 | CV8 — one UI, then prod | ⬜ |  |
 
 ## Departures from design.md
@@ -66,3 +66,6 @@
 49. **CV-13: the Edit sheet is the public profile's form (HandleSetup)**: name, handle with its check, About, who can follow you, Save. Follow requests show under it while the profile is private, and the name your groups see (Change your name, MeCard) is its last card: the board has one name, the app two.
 50. **CV-13: Sign-in & passkeys is the security page's body in the sheet** (passkeys with Add and Remove and its Undo, and the other ways in); `/you/security` stays a page in both frames. The AI sheet shows today's use against the limits (the read has no monthly count, so "12 of 50" is today's AI actions) and the device's switches; the Assistants sheet keeps the three assistants' steps and what an assistant can and can't do under the connector link.
 51. **CV-13: Your cooking's third number is groups**, as the board; the sheet adds "Your groups · n ›" (Money's Groups), since You's Groups row is gone. A recipe's and a cook's tile is its food icon. The old pages `/you/settings`, `/you/profile`, `/you/cooks`, `/you/ai`, `/you/assistants` and `/you/blocked` land on You with their sheet open (`?sheet=`). There is no Delete account anywhere in the app to keep: it was not built, so it is not drawn. Screenshots beside the board were not taken (no signed-in preview here).
+52. **CV-14: posts carry no follow state, so a post's author row has ⋯ (report, mute, block) where the board draws Follow.** Following someone stays on their profile (the author row opens it) and in Find people; a Follow on a card would claim a state the feed does not read. Your own posts have no ⋯ (who sees it and Delete are on the post's page).
+53. **CV-14: the board draws one feed; Following · Everyone (`?tab=`) is a quiet line over the cards** ("From people you follow · Show everyone"). The bell's unread count is on Activity in Feed | Activity ("Activity · 3"), and Activity is the same screen with Activity chosen (`/community/activity`). The feed's "See all" to Explore is gone from Community; Explore stays on Cook.
+54. **CV-14: Save recipe is Cook this's copy** (RC's copy, with Undo, then the copy opens); on your own recipe it reads Cook this and on a saved copy Saved ✓, both opening it. A post without a recipe has Comments · n in that place. The card's second line is the post's numbers then when and who sees it. Share a cook stays the one main button above the tab bar; Pick a handle stays the card under the switch; people search, profiles (their Cooks are the board's cards), a post's page (the dish's food icon as its hero), comments, follow requests and report keep their screens. Blocked people and the handle are You's sheets (CV-13), linked, not repeated. Screenshots beside the board were not taken (no signed-in preview here).

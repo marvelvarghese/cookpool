@@ -2,14 +2,13 @@
 
 import * as React from "react";
 import Link from "./link";
-import { Bell, ChevronRight, Lock, Search, UsersRound } from "lucide-react";
+import { ChevronRight, Lock, UsersRound } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { faceColor } from "./faces";
-import { ACTIVITY_HREF, PEOPLE_SEARCH_HREF, type CountCell, type FollowButton, type HandleNote } from "./community";
+import { type CountCell, type FollowButton, type HandleNote } from "./community";
 import { rowFollowLabel, type PersonRow } from "./community-people";
-import { bellLabel, unreadBadge } from "./community-activity";
-import { K_QUIET, K_SECTION, K_TITLE } from "./kit";
+import { K_QUIET, K_SECTION } from "./kit";
 
 /**
  * Community's parts as they draw (cookpool-community CM-5, the canvas row
@@ -159,47 +158,12 @@ export function LockCard({ title, sub }: { title: string; sub: string }) {
   );
 }
 
-/** Community's header (`RvCommunity`): Back (`back`), the title, search, and the bell opening Activity — with the unread count (CM-6) when there is one. */
-export function CommunityHeader({ unread = null, back = null }: { unread?: number | null; back?: React.ReactNode }) {
-  const badge = unreadBadge(unread);
-  const icon = "relative grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-  return (
-    <header className="flex min-h-11 items-center gap-1.5">
-      {back}
-      <h1 className={cn(K_TITLE, "min-w-0 flex-1 truncate")}>Community</h1>
-      <Link href={PEOPLE_SEARCH_HREF} aria-label={SEARCH_LABEL} className={icon}>
-        <Search className="h-[22px] w-[22px]" strokeWidth={2} aria-hidden />
-      </Link>
-      <Link href={ACTIVITY_HREF} aria-label={bellLabel(unread)} className={cn(icon, "-mr-1.5")}>
-        <Bell className="h-[22px] w-[22px]" strokeWidth={2} aria-hidden />
-        {badge ? (
-          <span aria-hidden className="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-medium leading-none text-primary-foreground">
-            {badge}
-          </span>
-        ) : null}
-      </Link>
-    </header>
-  );
-}
-
 /**
  * The search icon's name. The board says "Search people and recipes", but
  * the page it opens finds people only (name or @handle), so it says so (RV-18).
  */
 export const SEARCH_LABEL = "Search people";
 
-/** The search field on Community: a link that opens people search. */
-export function SearchLink() {
-  return (
-    <Link
-      href={PEOPLE_SEARCH_HREF}
-      className="flex min-h-12 items-center gap-2.5 rounded-[14px] bg-card px-3.5 text-[15px] font-normal text-muted-foreground shadow-cp-card transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <Search className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />
-      Search people
-    </Link>
-  );
-}
 
 /** Community, in the Cook hub: one row, the feed of people you follow. */
 export function CommunityEntry({ href }: { href: string }) {
