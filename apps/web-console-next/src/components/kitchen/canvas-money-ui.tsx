@@ -8,7 +8,7 @@ import { canRemind, upiLink } from "@saas/spliteco-ui/settle";
 import { recordPayments, type SettleMethod } from "@saas/spliteco-ui/settle-box";
 import { qk } from "@/lib/query";
 import { useSession } from "@/lib/session";
-import { CanvasMorph, CanvasPanel, CanvasRadioRows, CanvasSegmented, CanvasSheet, CanvasToast, CanvasToggle, CanvasFace, morphFromElement, type MorphFrom } from "../canvas/kit";
+import { CanvasMorph, CanvasPanel, CanvasSplit, CanvasRadioRows, CanvasSegmented, CanvasSheet, CanvasToast, CanvasToggle, CanvasFace, morphFromElement, type MorphFrom } from "../canvas/kit";
 import { useGroups, useProfile } from "./data";
 import { isKitchenGroup, manageRights } from "./money-manage";
 import { idempotencyKeys, moneyGroupHref, settleApiFor } from "./money-native";
@@ -219,6 +219,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
   const groupSummary = detail?.kind === "group" ? (groups.data ?? []).find((x) => x.id === detail.id) ?? g?.group ?? null : null;
 
   return (
+    <CanvasSplit open={detail ? `${detail.kind}:${detail.id}` : null} label="Details" empty="Pick a person or a group">
     <main data-cv="screen" data-money="canvas" className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background pb-[110px] text-foreground">
       <div className="cv-rise flex flex-col gap-4 px-5 pt-5">
         <MoneyTitle groups={list === "groups"} onJoin={() => setGroupSheet("join")} onNew={() => setGroupSheet("new")} />
@@ -341,5 +342,6 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
       <JoinGroupPanel open={groupSheet === "join"} onClose={() => setGroupSheet(null)} />
       <CanvasToast message={toast} />
     </main>
+    </CanvasSplit>
   );
 }

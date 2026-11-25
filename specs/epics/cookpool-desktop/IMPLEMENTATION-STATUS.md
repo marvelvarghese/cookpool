@@ -4,7 +4,7 @@
 |---|---|---|
 | DK0 — the spec | 🟡 in review | DK-1 |
 | DK1 — the desktop frame | 🟡 in progress | DK-2 (#270), DK-3 (dialogs, #269) |
-| DK2 — two panes | ⬜ |  |
+| DK2 — two panes | 🟡 in progress | DK-4 (CanvasSplit, Money) |
 | DK3 — Home and Kitchen | ⬜ |  |
 | DK4 — cooking and dishes | ⬜ |  |
 | DK5 — money | ⬜ |  |
@@ -20,3 +20,7 @@
 4. DK-3: the amount popover is 360px wide; design.md gives no size. Below the tile, or above it when the tile sits in the lower part of the window.
 5. DK-3: `CanvasPlusMenu` takes an optional `anchor` and is a popover from 1024px when given one, a centred dialog without. No live screen uses it at desktop: the floating + is hidden from 1024px and DK-2's rail (`desktop-rail.tsx`) draws its own + popover, so this is the kit piece's capability only.
 6. DK-3: the desktop × on `CanvasSheet`, the focus trap and the `tabindex` are client-only (`useMinWidth(1024)`), so the server and the phone render the same markup as before; the only phone-side change is a `cv-handle` class on the handle, which only the desktop rule hides.
+7. DK-4: Settle up and Record a payment stay in the pane at desktop, layered over the person or group (each pane layer fills the pane and scrolls on its own), rather than becoming a CanvasPanel dialog. The flow has its own head with a Back step (pick → pay), which a dialog's title and × would duplicate, and the list stays in view beside it. The Who paid? picker is still a CanvasSheet, so it is a centred dialog (DK-3).
+8. DK-4: the empty pane reads "Pick a person or a group"; the phone has no such state, so the words are new.
+9. DK-4: `?open=` is written only from 1024px (the phone's address is unchanged), but it is read at every width: `?open=person:<id>` or `?open=group:<id>` lands with it open on the phone too, as a morph.
+10. DK-4: a pane layer appears with the kit's `cv-rise`, not the morph's grow-from-the-row; the morph's clip and transform belong to a full-screen layer.

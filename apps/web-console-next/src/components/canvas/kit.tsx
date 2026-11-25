@@ -12,6 +12,7 @@ import Link from "next/link";
 import { FoodIcon } from "../kitchen/food-icon-ui";
 import type { FoodIconName } from "../kitchen/food-icons";
 import { useMinWidth } from "../kitchen/use-min-width";
+import { withSplitOpen } from "./split";
 
 const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
 
@@ -499,9 +500,64 @@ export function morphOrigin(from: MorphFrom | null): string {
   return `${Math.round(from.x + (from.w ?? 0) / 2)}px ${Math.round(from.y + (from.h ?? 0) / 2)}px`;
 }
 
-/** The morph: a full screen that grows out of what was tapped (a row, the +). */
+/** The pane a CanvasSplit offers its morphs at desktop width; null below 1024px or outside a split. */
+const SplitPane = React.createContext<HTMLElement | null>(null);
+
+/**
+ * Two panes (cookpool-desktop DK-4, design §3): from 1024px the list keeps 380–440px and the pane
+ * takes the rest, each scrolling on its own beside the rail. A `CanvasMorph` inside the list opens in
+ * the pane instead of over the whole screen, and `open` (what is open, `kind:id`) is written to the
+ * address as `?open=` with a replace, so a refresh lands on it. Below 1024px it renders the list
+ * alone, exactly as before, and the morphs stay full-screen.
+ */
+export function CanvasSplit({ open, label, empty, children }: { open: string | null; label: string; empty?: React.ReactNode; children?: React.ReactNode }) {
+  const desk = useDesk();
+  const [pane, setPane] = React.useState<HTMLElement | null>(null);
+  React.useEffect(() => {
+    if (!desk || typeof window === "undefined") return;
+    const next = withSplitOpen(window.location.pathname + window.location.search + window.location.hash, open);
+    if (next !== window.location.pathname + window.location.search + window.location.hash) window.history.replaceState(window.history.state, "", next);
+  }, [desk, open]);
+  if (!desk) return <>{children}</>;
+  return (
+    <div data-cv="split" className="sticky top-0 grid h-dvh min-w-0 flex-1 grid-cols-[minmax(380px,440px)_minmax(0,1fr)]">
+      <div data-cv="split-list" className="min-h-0 overflow-y-auto">
+        <SplitPane.Provider value={pane}>{children}</SplitPane.Provider>
+      </div>
+      <section ref={setPane} aria-label={label} data-cv="split-pane" data-open={open !== null} className="relative min-h-0 overflow-hidden border-l border-[hsl(var(--cp-line))] bg-[hsl(var(--cp-card))]">
+        {open === null && empty ? <div className="flex h-full items-center justify-center p-8 text-center text-[14px] font-semibold text-muted-foreground">{empty}</div> : null}
+      </section>
+    </div>
+  );
+}
+
+/** A morph opened in a split's pane: it fills the pane and scrolls on its own; Back and Escape close it. */
+function PaneMorph({ pane, open, label, onClose, children }: { pane: HTMLElement; open: boolean; label: string; onClose: (() => void) | undefined; children?: React.ReactNode }) {
+  React.useEffect(() => {
+    if (!open || !onClose) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // A dialog over the page takes the Escape first.
+      if (document.querySelector('[aria-modal="true"][data-open="true"]')) return;
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  if (!open) return null;
+  return <>{createPortal(
+    <div role="region" aria-label={label} data-cv="pane-morph" className="cv-rise absolute inset-0 overflow-y-auto bg-[hsl(var(--cp-card))]">
+      <div className="flex min-h-full flex-col">{children}</div>
+    </div>,
+    pane,
+  )}</>;
+}
+
+/** The morph: a full screen that grows out of what was tapped (a row, the +). Inside a CanvasSplit at desktop width it opens in the pane. */
 export function CanvasMorph({ open, from, label, onClose, children }: { open: boolean; from: MorphFrom | null; label: string; onClose?: () => void; children?: React.ReactNode }) {
   useLayerBack(open, onClose);
+  const pane = React.useContext(SplitPane);
+  if (pane) return <PaneMorph pane={pane} open={open} label={label} onClose={onClose}>{children}</PaneMorph>;
   return (
     <CanvasPortal>
     <div role="dialog" aria-modal="true" aria-label={label} aria-hidden={!open} data-cv="morph" data-open={open} className="cv-morph overflow-y-auto" style={{ transformOrigin: morphOrigin(from) }}>
