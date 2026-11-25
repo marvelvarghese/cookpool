@@ -83,7 +83,8 @@ describe("what /money's address names", () => {
   it("sends + Group and Add group to the Add group route", () => {
     expect(MONEY_ADD_GROUP_HREF).toBe("/money/add-group");
     expect(existsSync(`${root}/app/(kitchen)/money/add-group/page.tsx`)).toBe(true);
-    expect(read("components/kitchen/canvas-money-ui.tsx")).toContain("router.push(MONEY_ADD_GROUP_HREF)");
+    // CV-12: Money's + New opens the board's New group sheet, whose last line reaches this route.
+    expect(read("components/kitchen/canvas-group-ui.tsx")).toContain("href={MONEY_ADD_GROUP_HREF}");
   });
 });
 

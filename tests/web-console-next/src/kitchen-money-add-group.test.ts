@@ -27,9 +27,9 @@ function fakeApi(over: { create?: unknown; save?: unknown } = {}) {
 
 describe("Add group: entry points", () => {
   it("opens from Money's + New, through the one route", () => {
-    // CV-10: Money's + New (on the Groups side) opens it.
-    const ui = read("components/kitchen/canvas-money-ui.tsx");
-    expect(ui).toContain("onNew={() => router.push(MONEY_ADD_GROUP_HREF)}");
+    // CV-12: Money's + New opens the New group sheet; its "Start from a Spliteco group" opens this route.
+    expect(read("components/kitchen/canvas-money-ui.tsx")).toContain('onNew={() => setGroupSheet("new")}');
+    expect(read("components/kitchen/canvas-group-ui.tsx")).toContain("href={MONEY_ADD_GROUP_HREF}");
     expect(read("app/(kitchen)/money/add-group/page.tsx")).toContain("MoneyAddGroup");
     expect(read("components/kitchen/money-add-group-ui.tsx")).toContain("<AddGroupSheet open");
   });

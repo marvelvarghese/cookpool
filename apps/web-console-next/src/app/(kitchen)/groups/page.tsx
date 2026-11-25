@@ -49,6 +49,14 @@ export default function GroupsPage() {
   const [newOpen, setNewOpen] = React.useState(false);
   const [joinOpen, setJoinOpen] = React.useState(false);
 
+  // The new frame's groups are Money's Groups side, with its Join and + New sheets (cookpool-canvas CV-12).
+  const toMoney = newFrame();
+  React.useEffect(() => {
+    if (!toMoney) return;
+    const sheet = searchParams?.get("new") === "1" ? "&sheet=new" : searchParams?.get("join") === "1" ? "&sheet=join" : "";
+    router.replace(`/money?list=groups${sheet}`);
+  }, [toMoney, router, searchParams]);
+
   React.useEffect(() => {
     if (searchParams?.get("new") === "1") setNewOpen(true);
     else if (searchParams?.get("join") === "1") setJoinOpen(true);
@@ -72,6 +80,7 @@ export default function GroupsPage() {
     [all, query, searching, members, recentSlugs],
   );
 
+  if (toMoney) return <SkeletonRow />;
   return (
     <div className="space-y-[18px] min-[900px]:max-w-2xl">
       <header className="flex min-h-11 items-center gap-1">

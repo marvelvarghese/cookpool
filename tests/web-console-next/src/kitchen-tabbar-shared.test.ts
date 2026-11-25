@@ -29,6 +29,8 @@ describe("which screens hide the tab bar (RV-19)", () => {
     expect(hides("/dishes/dsh_1", "?cooked=1&split=1")).toBe(true);
     expect(hides("/groups")).toBe(true);
     expect(hides("/groups/")).toBe(true);
+    // CV-12: a group's page covers the bar, as the Main board's GROUP morph.
+    expect(hides("/groups/flat-4b")).toBe(true);
   });
 
   it("keeps it on the tabs, Add item, the shopping run, a stock check, forms and a plain dish", () => {
@@ -44,7 +46,7 @@ describe("which screens hide the tab bar (RV-19)", () => {
       "/cook",
       "/money",
       "/you",
-      "/groups/flat-4b",
+      "/groups/flat-4b/settings",
       "/groupsx",
       "/dishes/dsh_1",
     ]) {

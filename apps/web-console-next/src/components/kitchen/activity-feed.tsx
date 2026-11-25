@@ -35,6 +35,14 @@ import { KindBubble } from "./ledger-ui";
 import { activityRow, flattenActivity, withTxnReversed, type ActivityRow } from "./activity";
 import { refreshLedger, useActivityFeed, useOfferUndo } from "./ledger-data";
 import { SwipeRow } from "./row-gestures-ui";
+import { CV_LINE, CanvasLineBody, CanvasLineTile } from "../canvas/kit";
+import { billIconFor, foodIconFor, type FoodIconName } from "./food-icons";
+
+/** A canvas row's icon (CV-12): a bill by what it was for, food by its name, a payment the coins. */
+function txnIcon(txn: KitchenTxn): FoodIconName {
+  if (txn.kind === "settlement") return "coins";
+  return txn.kind === "expense" ? billIconFor(txn.title) : foodIconFor(txn.title);
+}
 import { useMemberNames } from "./people-data";
 
 /**
@@ -72,7 +80,7 @@ export function ActivityFeed({
    * did what, one coloured fact from your view — with Undo and Flag behind the
    * row (a tap opens them; your own use or waste still swipes to Undo).
    */
-  variant?: "card" | "line";
+  variant?: "card" | "line" | "canvas";
   /** Controlled "See all" (the group page's heading holds it); the feed's own button when left out. */
   expanded?: boolean;
   /** Told whether there is more than `limit` to see, so a heading's See all shows only then (RV-23). */
@@ -95,7 +103,8 @@ export function ActivityFeed({
   const txns = React.useMemo(() => flattenActivity(feed.data?.pages ?? []), [feed.data]);
   const [expandedOwn, setExpanded] = React.useState(false);
   const expanded = expandedProp ?? expandedOwn;
-  const line = variant === "line";
+  const line = variant === "line" || variant === "canvas";
+  const canvas = variant === "canvas";
 
   // The entry a link points at (`?txn=`): into view once listed, else a few more pages.
   const focusTxn = useSearchParams()?.get("txn") ?? null;
@@ -161,12 +170,13 @@ export function ActivityFeed({
     );
   }
   if (txns.length === 0) {
+    if (canvas) return <p className="flex min-h-[62px] items-center text-sm text-muted-foreground">Nothing yet</p>;
     return <p className={cn(K_CARD, "flex min-h-14 items-center px-4 text-sm font-normal text-muted-foreground")}>Nothing yet</p>;
   }
 
   return (
     <div className="space-y-3">
-      <ul className={line ? K_ROWS : "divide-y overflow-hidden rounded-[22px] border bg-card"}>
+      <ul className={canvas ? "flex flex-col [&>li+li]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]" : line ? K_ROWS : "divide-y overflow-hidden rounded-[22px] border bg-card"}>
         {shown.map((txn) => {
           const row = activityRow(txn, { meId, canReverseAny, now, names, canWrite });
           if (line) {
@@ -182,6 +192,7 @@ export function ActivityFeed({
                 focused={txn.id === focusTxn}
                 onUndo={() => void undo(txn)}
                 onFlag={() => setFlagging(txn)}
+                canvas={canvas ? txnIcon(txn) : null}
               />
             );
           }
@@ -310,7 +321,10 @@ function LineItem({
   focused,
   onUndo,
   onFlag,
+  canvas = null,
 }: {
+  /** The group page's canvas rows (CV-12): the board's 62px line with this icon. */
+  canvas?: FoodIconName | null;
   row: ActivityRow;
   title: string;
   fact: { text: string; tone: keyof typeof FACT_TONE };
@@ -322,7 +336,16 @@ function LineItem({
   onFlag: () => void;
 }) {
   const hasMenu = row.canUndo || row.canFlag;
-  const body = (
+  const body = canvas ? (
+    <CanvasLineBody
+      leading={<CanvasLineTile icon={canvas} />}
+      title={title}
+      sub={row.reversed ? `Undone · ${row.whoWhen}` : row.whoWhen}
+      amount={<><span aria-hidden>{fact.text}</span><span className="sr-only">{row.amountWords}</span></>}
+      tone={fact.tone === "owed" ? "get" : fact.tone === "owe" ? "owe" : fact.tone === "waste" ? "waste" : "plain"}
+      struck={row.reversed}
+    />
+  ) : (
     <>
       <Face subjectId={who} meId={meId} names={names} className="h-9 w-9 text-[13px] font-medium" />
       <span className={cn("min-w-0 flex-1 truncate text-[15px] font-normal", row.reversed && "text-muted-foreground line-through")}>{title}</span>
@@ -332,7 +355,7 @@ function LineItem({
       </span>
     </>
   );
-  const rowClass = "flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left";
+  const rowClass = canvas ? CV_LINE : "flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left";
   return (
     <SwipeRow
       id={`txn-${row.id}`}

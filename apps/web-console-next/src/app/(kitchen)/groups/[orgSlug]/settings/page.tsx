@@ -49,6 +49,8 @@ import { Segmented } from "@/components/kitchen/ledger-ui";
 import { memberLabel, type MemberNames } from "@/components/kitchen/members";
 import { useMemberNames } from "@/components/kitchen/people-data";
 import { useKitchenRouter } from "@/components/kitchen/transition-ui";
+import { newFrame } from "@/lib/features";
+import { groupPageHref } from "@/components/kitchen/canvas-group";
 
 /**
  * A group's settings (SM-11): everything that is not everyday, off the
@@ -67,10 +69,19 @@ export default function GroupSettingsPage() {
   // Set once the person leaves, so the page does not flash "not in this
   // group" while the router moves to /groups.
   const [left, setLeft] = React.useState(false);
+  const router = useKitchenRouter();
+  // The new frame's settings are the group page's Settings sheet (cookpool-canvas CV-12).
+  const sheet = newFrame();
+
+  React.useEffect(() => {
+    if (sheet) router.replace(groupPageHref(slug, "settings"));
+  }, [sheet, slug, router]);
 
   React.useEffect(() => {
     if (foundSlug) recordRecentGroup(foundSlug);
   }, [foundSlug]);
+
+  if (sheet) return <SettingsSkeleton />;
 
   if (left || groups.loading || (!group && groups.fetching)) return <SettingsSkeleton />;
   if (groups.error) {

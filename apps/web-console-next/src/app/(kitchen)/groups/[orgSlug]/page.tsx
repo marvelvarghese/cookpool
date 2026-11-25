@@ -21,7 +21,7 @@ import { useMemberNames } from "@/components/kitchen/people-data";
 import { usePantries } from "@/components/kitchen/pantry-data";
 import { countWords } from "@/components/kitchen/pantry";
 import { GroupDishesPanel } from "@/components/kitchen/dish-ui";
-import { GroupDetail } from "@/components/kitchen/group-detail-ui";
+import { CanvasGroup } from "@/components/kitchen/canvas-group-ui";
 import { newFrame } from "@/lib/features";
 import {
   GROUP_ACTIVITY_ROWS,
@@ -73,8 +73,8 @@ export default function GroupPage() {
     );
   }
   if (!group) return <NotInGroup />;
-  // The revamp (RV-5, the canvas's `RvGroup`) in the new frame; today's page in today's.
-  return newFrame() ? <GroupDetail group={group} /> : <GroupView group={group} />;
+  // The Main board's group page (cookpool-canvas CV-12) in the new frame; today's page in today's.
+  return newFrame() ? <CanvasGroup group={group} /> : <GroupView group={group} />;
 }
 
 /**
