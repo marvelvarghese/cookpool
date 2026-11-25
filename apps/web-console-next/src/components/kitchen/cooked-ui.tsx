@@ -7,9 +7,9 @@ import type { KitchenDish, MyGroupBalance } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { CLOSE_44, KCard, K_BUTTON_QUIET, K_CARD } from "./kit";
-import { MAIN_BUTTON, MainButtonLabel } from "./faces-ui";
+import { CanvasFootBar, CanvasPage, CanvasPanel, cvBarButton, cvRowButton } from "../canvas/kit";
+import { FoodIcon } from "./food-icon-ui";
+import { foodIconFor } from "./food-icons";
 import { useMemberNames, useMyBalances } from "./people-data";
 import { useMembersOf } from "./pantry-data";
 import { SharePicker } from "./dish-maker-ui";
@@ -17,7 +17,6 @@ import { shareChoice } from "./dish-maker";
 import { mainAmountMilli, mainLineOf } from "./recipes";
 import { useRecipe } from "./recipes-data";
 import { postHref } from "./community";
-import { SESSION_SHEET } from "./cook-finish-sheet";
 import { WhoAteList } from "./cook-session-ui";
 import { useCookedSeed, useSplitDish } from "./cooked-data";
 import {
@@ -79,65 +78,60 @@ export function CookedScreen({
   const post = actions.find((a) => a.id === "post")!;
 
   return (
-    <div className="flex min-h-[calc(100dvh-env(safe-area-inset-top)-2.75rem-var(--cp-tabbar-space,84px))] flex-col gap-[22px] pb-2 pt-[76px] min-[900px]:mx-auto min-[900px]:max-w-xl">
-      <div className="flex flex-col items-center gap-3.5 text-center">
-        <span aria-hidden className="grid h-[72px] w-[72px] place-items-center rounded-full bg-cp-accent-tint text-cp-accent-text">
-          <Check className="h-[34px] w-[34px]" strokeWidth={2.6} />
+    <CanvasPage label={COOKED_TITLE}>
+      <div data-cv="cooked" className="flex flex-col items-center gap-3 rounded-b-[32px] bg-card px-5 pb-7 pt-14 text-center">
+        <span className="relative">
+          <FoodIcon name={foodIconFor(dish.name)} tile={72} size={46} />
+          <span aria-hidden className="cv-bump absolute -bottom-1.5 -right-1.5 grid h-8 w-8 place-items-center rounded-full bg-cp-owed text-card shadow-[0_0_0_3px_hsl(var(--card))]">
+            <Check className="h-[18px] w-[18px]" strokeWidth={3} />
+          </span>
         </span>
-        <h1 className="break-words text-[30px] font-medium leading-tight tracking-[-0.02em]">
+        <h1 className="break-words text-[24px] font-extrabold leading-tight">
           <span className="sr-only">{COOKED_TITLE} </span>
           {dish.name}
         </h1>
-        <p className="text-[17px] font-normal tabular-nums text-muted-foreground">{view.fact}</p>
+        <p className="cv-num text-[13px] font-semibold text-muted-foreground">{view.fact}</p>
       </div>
 
       <div className="flex-1" />
 
-      <div data-toast-above="" className="sticky bottom-[var(--cp-bottom-bar,calc(max(14px,env(safe-area-inset-bottom))+76px))] z-30 flex flex-col gap-2.5 bg-gradient-to-t from-background from-80% to-transparent pt-3 min-[900px]:bottom-6">
+      <CanvasFootBar stack>
         {split.done ? (
           <DoneRow text={groupName ? `Split with ${groupName}` : "Split"} />
         ) : (
-          <button
-            type="button"
-            onClick={onSplit}
-            data-dish={dish.id}
-            className={cn("flex min-h-[60px] items-center justify-center gap-2.5 rounded-[18px] bg-primary px-4 text-lg font-medium text-primary-foreground transition-colors hover:bg-primary/90", FOCUS)}
-          >
-            <UsersRound className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
+          <button type="button" onClick={onSplit} data-dish={dish.id} className={cvBarButton(true)}>
+            <UsersRound className="h-5 w-5" strokeWidth={2.4} aria-hidden />
             {split.title}
           </button>
         )}
         {post.done && postId ? (
           <DoneRow text="Posted to Community" href={postHref(postId)} onUndo={onUnpost} />
         ) : (
-          <button
-            type="button"
-            onClick={onPost}
-            data-dish={dish.id}
-            className={cn("flex min-h-14 items-center justify-center gap-2.5 rounded-[18px] bg-cp-accent-tint px-4 text-base font-medium text-cp-accent-text transition-colors hover:bg-cp-accent-tint/80", FOCUS)}
-          >
-            <Share className="h-5 w-5" strokeWidth={2.2} aria-hidden />
+          <button type="button" onClick={onPost} data-dish={dish.id} className={cvBarButton(false)}>
+            <Share className="h-5 w-5" strokeWidth={2.4} aria-hidden />
             {post.title}
           </button>
         )}
-        <button type="button" onClick={onDone} className={cn("min-h-[52px] rounded-[18px] text-base font-medium text-muted-foreground transition-colors hover:bg-accent", FOCUS)}>
+        <button type="button" onClick={onDone} className="cv-press h-12 text-[15px] font-extrabold text-muted-foreground">
           {cookedDoneLabel(actions)}
         </button>
-      </div>
-    </div>
+      </CanvasFootBar>
+    </CanvasPage>
   );
 }
 
 /**
- * A next step once done (RV-16): ✓ and its words on a card — the words
+ * A next step once done (RV-16): ✓ and its words on a white card — the words
  * opening the post when there is one — and Undo at the end when it can be
  * taken back.
  */
 function DoneRow({ text, href, onUndo }: { text: string; href?: string; onUndo?: (() => void) | undefined }) {
-  const words = <span className="min-w-0 flex-1 truncate text-base font-medium">{text}</span>;
+  const words = <span className="min-w-0 flex-1 truncate text-[15px] font-extrabold">{text}</span>;
   return (
-    <div className={cn(K_CARD, "flex min-h-14 items-center gap-2.5 rounded-[18px] py-1 pl-4 pr-2")}>
-      <Check className="h-5 w-5 shrink-0 text-cp-accent-text" strokeWidth={2.6} aria-hidden />
+    <div className="flex h-14 items-center gap-3 rounded-[18px] bg-card pl-4 pr-2">
+      <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-cp-owed-tint text-cp-owed">
+        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+      </span>
       {href ? (
         <Link href={href} className={cn("flex min-h-11 min-w-0 flex-1 items-center rounded-lg text-foreground", FOCUS)}>
           {words}
@@ -146,7 +140,7 @@ function DoneRow({ text, href, onUndo }: { text: string; href?: string; onUndo?:
         words
       )}
       {onUndo ? (
-        <button type="button" onClick={onUndo} className={cn("min-h-11 shrink-0 rounded-[14px] px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent", FOCUS)}>
+        <button type="button" onClick={onUndo} className={cvRowButton(false)}>
           Undo
         </button>
       ) : href ? (
@@ -296,19 +290,17 @@ export function SplitSheet({
   };
 
   return (
-    <Sheet open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <SheetContent side="bottom" aria-describedby={undefined} className={cn(SESSION_SHEET, CLOSE_44)}>
-        <div aria-hidden className="mx-auto mb-1 h-1.5 w-10 shrink-0 rounded-full bg-cp-line" />
-        <SheetTitle className="pr-12 text-[22px] font-medium">Who ate?</SheetTitle>
-        <div className="-mx-5 min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-1">
+    <CanvasPanel open onClose={onClose} title="Who ate?" height="86%">
+      <div className="flex min-h-full flex-col gap-4">
+        <div className="flex flex-col gap-4">
           {!balances.loading && usable.length === 0 ? (
-            <KCard className="space-y-2 p-4">
-              <p className="text-[15px] font-medium">No group to split it with</p>
-              <p className="text-sm text-muted-foreground">You need a group you cook in that counts in {dish.currency}.</p>
-              <Button asChild variant="ghost" className={K_BUTTON_QUIET}>
-                <Link href="/groups">Your groups</Link>
-              </Button>
-            </KCard>
+            <div className="flex flex-col gap-2 rounded-[24px] bg-card p-4">
+              <p className="text-[15px] font-extrabold">No group to split it with</p>
+              <p className="text-[13px] font-semibold text-muted-foreground">You need a group you cook in that counts in {dish.currency}.</p>
+              <Link href="/groups" className={cn(cvRowButton(false), "self-start")}>
+                Your groups
+              </Link>
+            </div>
           ) : (
             <>
               <SharePicker
@@ -325,12 +317,12 @@ export function SplitSheet({
                 }}
               />
               {members.error ? (
-                <KCard className="flex flex-wrap items-center justify-between gap-3 p-4">
-                  <p className="text-sm text-muted-foreground">Couldn&apos;t load who&apos;s in {group?.name ?? "the group"}. {members.error.message}</p>
-                  <Button variant="ghost" className={K_BUTTON_QUIET} onClick={members.reload}>
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-card p-4">
+                  <p className="text-[13px] font-semibold text-muted-foreground">Couldn&apos;t load who&apos;s in {group?.name ?? "the group"}. {members.error.message}</p>
+                  <button type="button" className={cvRowButton(false)} onClick={members.reload}>
                     Try again
-                  </Button>
-                </KCard>
+                  </button>
+                </div>
               ) : group ? (
                 <WhoAteList
                   rows={view?.rows.map((r) => ({ ...r, lessLabel: `Half a portion less for ${r.label}`, moreLabel: `Half a portion more for ${r.label}` })) ?? []}
@@ -341,25 +333,28 @@ export function SplitSheet({
                   onStep={(id, d) => setHalves((h) => ({ ...h, [id]: Math.max(0, (h[id] ?? 0) + d) }))}
                 />
               ) : null}
-              {left ? <p className="px-1 text-sm font-normal text-muted-foreground tabular-nums">{left}</p> : null}
+              {left ? <p className="cv-num px-1 text-[13px] font-semibold text-muted-foreground">{left}</p> : null}
             </>
           )}
           {problem ? (
-            <p role="alert" className="rounded-xl bg-cp-expired-tint p-3 text-sm font-medium text-cp-expired">
+            <p role="alert" className="rounded-[22px] bg-cp-expired-tint px-4 py-3 text-[13px] font-bold text-cp-expired">
               {problem}
             </p>
           ) : null}
         </div>
-        <Button
-          type="button"
-          className={cn(MAIN_BUTTON, "shrink-0")}
-          loading={busy}
-          disabled={!group || waiting || members.error !== null || view === null || view.over}
-          onClick={() => void go()}
-        >
-          <MainButtonLabel title={button.title} who={button.sub} />
-        </Button>
-      </SheetContent>
-    </Sheet>
+        <div className="sticky bottom-0 mt-auto flex flex-col gap-1 bg-background pt-2">
+          <Button
+            type="button"
+            className={cvBarButton(true)}
+            loading={busy}
+            disabled={!group || waiting || members.error !== null || view === null || view.over}
+            onClick={() => void go()}
+          >
+            {button.title}
+          </Button>
+          {button.sub ? <p className="cv-num text-center text-[12px] font-semibold text-muted-foreground">{button.sub}</p> : null}
+        </div>
+      </div>
+    </CanvasPanel>
   );
 }

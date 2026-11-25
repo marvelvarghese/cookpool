@@ -5,9 +5,10 @@ import type { AiRecipeCheck, AiRecipeDraft } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { K_BUTTON, K_BUTTON_QUIET, K_QUIET } from "./kit";
-import { CanvasMenuRow } from "../canvas/kit";
-import { BackControl, useBack } from "./back-ui";
+import { CV_PAGE_BODY, CanvasBackButton, CanvasHead, CanvasMenuRow, CanvasPage, CanvasRowsCard, CanvasStepNumber, cvBarButton, cvRowButton } from "../canvas/kit";
+import { FoodIcon } from "./food-icon-ui";
+import { foodIconFor } from "./food-icons";
+import { useBack } from "./back-ui";
 import { AI_EDGE, AiChip } from "./receipt-scan-ui";
 import { shrinkReceiptPhoto } from "./receipt-photo";
 import { errorsFromDetails, noErrors, type RecipeFormErrors } from "./recipe-form";
@@ -41,19 +42,6 @@ import {
  * is never stored.
  */
 
-const ENTRY =
-  "flex min-h-12 w-full items-center gap-2.5 rounded-[14px] px-3.5 text-[15px] font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-function EntryInside() {
-  return (
-    <>
-      <span aria-hidden>📷</span>
-      <span className="flex-1 text-left">From a photo</span>
-      <AiChip />
-    </>
-  );
-}
-
 /** The Cook tab's entry (a canvas menu row, CV-17): a link to New recipe's photo step; nothing unless it shows. */
 export function RecipePhotoEntry() {
   const { shows } = useRecipePhotoShows();
@@ -82,7 +70,7 @@ export function NewRecipe() {
   }, [photo, shows]);
   const back = useBack();
 
-  if (photo && loading && !held) return <Skeleton className="h-8 w-48" aria-hidden />;
+  if (photo && loading && !held) return <Skeleton className="-mx-4 -mt-3 h-40 rounded-none rounded-b-[32px] sm:-mx-6" aria-hidden />;
   if (photo && (shows || held)) {
     return (
       <RecipePhotoFlow
@@ -98,16 +86,18 @@ export function NewRecipe() {
     );
   }
   const top = shows ? (
-    <button
-      type="button"
-      className={cn(ENTRY, AI_EDGE)}
-      onClick={() => {
-        setFromForm(true);
-        setPhoto(true);
-      }}
-    >
-      <EntryInside />
-    </button>
+    <CanvasRowsCard>
+      <CanvasMenuRow
+        accent
+        label="From a photo"
+        value={<AiChip />}
+        icon={<span aria-hidden>📷</span>}
+        onClick={() => {
+          setFromForm(true);
+          setPhoto(true);
+        }}
+      />
+    </CanvasRowsCard>
   ) : null;
   return <RecipeFormScreen recipe={null} top={top} />;
 }
@@ -115,14 +105,8 @@ export function NewRecipe() {
 type Phase = "pick" | "reading" | "result" | "problem" | "editor";
 type Read = { draft: AiRecipeDraft; checks: AiRecipeCheck[]; start: DraftForm };
 
-function Header({ onBack }: { onBack: () => void }) {
-  return (
-    <header className="flex items-center gap-2">
-      <BackControl onClick={onBack} />
-      <AiChip />
-      <h1 className="min-w-0 flex-1 truncate text-xl font-medium">Recipe from a photo</h1>
-    </header>
-  );
+function Header({ onBack, meta }: { onBack: () => void; meta: string }) {
+  return <CanvasHead back={<CanvasBackButton onBack={onBack} />} trailing={<AiChip />} tile={<span aria-hidden className="text-[40px]">📖</span>} eyebrow="New recipe" title="Recipe from a photo" meta={meta} />;
 }
 
 const SHIMMER = `
@@ -132,9 +116,9 @@ const SHIMMER = `
 
 function Thumb({ url, className }: { url: string | null; className?: string }) {
   return url ? (
-    <img src={url} alt="" className={cn("shrink-0 rounded-[10px] object-cover", className)} />
+    <img src={url} alt="" className={cn("shrink-0 rounded-[14px] object-cover", className)} />
   ) : (
-    <span aria-hidden className={cn("block shrink-0 rounded-[10px] bg-[repeating-linear-gradient(hsl(var(--cp-soon-tint))_0_9px,hsl(var(--border))_9px_10px)]", className)} />
+    <span aria-hidden className={cn("block shrink-0 rounded-[14px] bg-[repeating-linear-gradient(hsl(var(--cp-soon-tint))_0_9px,hsl(var(--border))_9px_10px)]", className)} />
   );
 }
 
@@ -272,45 +256,47 @@ export function RecipePhotoFlow({ onBack, onTypeIt }: { onBack: () => void; onTy
   };
   const headerBack = phase === "pick" ? onBack : phase === "reading" ? cancel : toPick;
 
+  const meta = phase === "reading" ? "Reading the page…" : phase === "result" ? "Check it, then save" : "One recipe per photo";
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3 pb-40">
+    <CanvasPage label="Recipe from a photo">
       <style>{SHIMMER}</style>
-      <Header onBack={headerBack} />
+      <Header onBack={headerBack} meta={meta} />
+      <div data-cv="recipe-photo" className={CV_PAGE_BODY}>
       {phase === "pick" ? <Pick problem={problem} onPhoto={take} /> : null}
       {phase === "reading" ? (
         <div className="flex flex-col gap-2.5" aria-busy="true">
-          <div className={cn("flex gap-3 rounded-[20px] p-3", AI_EDGE)}>
+          <div className={cn("flex gap-3 rounded-[24px] bg-card p-3.5", AI_EDGE)}>
             <Thumb url={photoUrl} className="h-[84px] w-16" />
             <span className="flex flex-1 flex-col justify-center gap-2">
-              <span className="text-[15px] font-medium">Reading the page…</span>
-              <span role="status" className="text-[13px] font-normal text-cp-accent-text">
+              <span className="text-[15px] font-extrabold">Reading the page…</span>
+              <span role="status" className="text-[12px] font-semibold text-cp-accent-text">
                 {readingText(elapsed)}
               </span>
             </span>
           </div>
-          <span className="cookpool-photo-sk block h-16 rounded-lg" aria-hidden />
-          <span className="cookpool-photo-sk block h-16 rounded-lg" aria-hidden />
-          <span className="cookpool-photo-sk block h-16 rounded-lg" aria-hidden />
-          <Button type="button" variant="ghost" className={cn(K_BUTTON_QUIET, "self-center")} onClick={cancel}>
+          <span className="cookpool-photo-sk block h-16 rounded-[22px]" aria-hidden />
+          <span className="cookpool-photo-sk block h-16 rounded-[22px]" aria-hidden />
+          <span className="cookpool-photo-sk block h-16 rounded-[22px]" aria-hidden />
+          <button type="button" className={cn(cvRowButton(false), "self-center bg-card")} onClick={cancel}>
             Cancel
-          </Button>
+          </button>
         </div>
       ) : null}
       {phase === "problem" && error ? (
         <div className="flex flex-col gap-3">
           <Thumb url={photoUrl} className="h-[120px] w-[92px] opacity-60" />
-          <p role="alert" className="rounded-2xl bg-cp-soon-tint px-4 py-3 text-[15px] font-medium text-cp-soon">
+          <p role="alert" className="rounded-[22px] bg-cp-soon-tint px-4 py-3 text-[15px] font-bold text-cp-soon">
             {error.title}
           </p>
-          <div className="grid grid-cols-2 gap-2">
-            {error.kind === "failed" ? (
-              <Button type="button" className={K_BUTTON} onClick={toPick}>
-                Try another photo
-              </Button>
-            ) : null}
-            <Button type="button" variant="ghost" className={cn(K_BUTTON_QUIET, error.kind !== "failed" && "col-span-2")} onClick={onTypeIt}>
+          <div className={cn("grid gap-2.5", error.kind === "failed" ? "grid-cols-[1fr_2fr]" : "grid-cols-1")}>
+            <button type="button" className={cvBarButton(false)} onClick={onTypeIt}>
               Type it in
-            </Button>
+            </button>
+            {error.kind === "failed" ? (
+              <button type="button" className={cvBarButton(true)} onClick={toPick}>
+                Try another photo
+              </button>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -326,11 +312,10 @@ export function RecipePhotoFlow({ onBack, onTypeIt }: { onBack: () => void; onTy
           onSave={() => void saveRecipe()}
         />
       ) : null}
-    </div>
+      </div>
+    </CanvasPage>
   );
 }
-
-const BIG = "flex min-h-14 items-center justify-center gap-2 rounded-2xl text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function Pick({ problem, onPhoto }: { problem: string | null; onPhoto: (file: File) => void }) {
   const camera = React.useRef<HTMLInputElement>(null);
@@ -358,25 +343,25 @@ function Pick({ problem, onPhoto }: { problem: string | null; onPhoto: (file: Fi
           if (file) onPhoto(file);
         }}
         className={cn(
-          "flex h-[300px] flex-col items-center justify-center gap-2.5 rounded-3xl border-2 border-dashed bg-card p-5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          over ? "border-primary bg-cp-accent-tint" : "border-border",
+          "cv-press flex h-[300px] flex-col items-center justify-center gap-2.5 rounded-[24px] border-2 border-dashed bg-card p-5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          over ? "border-primary bg-cp-accent-tint" : "border-cp-line",
         )}
       >
         <span aria-hidden className="text-[44px]">📖</span>
-        <span className="text-lg font-medium">A cookbook page, a handwritten card, a screenshot</span>
-        <span className="text-[13px] font-normal text-muted-foreground">One recipe per photo</span>
+        <span className="text-[18px] font-extrabold">A cookbook page, a handwritten card, a screenshot</span>
+        <span className="text-[13px] font-semibold text-muted-foreground">One recipe per photo</span>
       </button>
       {problem ? (
-        <p role="alert" className="rounded-xl bg-cp-soon-tint px-3 py-2 text-center text-sm font-normal text-cp-soon">
+        <p role="alert" className="rounded-[22px] bg-cp-soon-tint px-4 py-3 text-center text-[13px] font-bold text-cp-soon">
           {problem}
         </p>
       ) : null}
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => camera.current?.click()} className={cn(BIG, "bg-cp-cook-bg text-cp-cook-ink hover:bg-cp-cook-bg/90")}>
-          <span aria-hidden>📷</span> Take a photo
-        </button>
-        <button type="button" onClick={() => photos.current?.click()} className={cn(BIG, "border border-border bg-card hover:bg-accent")}>
+      <div className="grid grid-cols-[1fr_2fr] gap-2.5">
+        <button type="button" onClick={() => photos.current?.click()} className={cvBarButton(false)}>
           From photos
+        </button>
+        <button type="button" onClick={() => camera.current?.click()} className={cvBarButton(true)}>
+          <span aria-hidden>📷</span> Take a photo
         </button>
       </div>
       <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={take} />
@@ -411,19 +396,19 @@ function Result({
   ];
   return (
     <>
-      <div className={cn("flex items-center gap-3 rounded-[20px] p-3", AI_EDGE)}>
+      <div className={cn("flex items-center gap-3 rounded-[24px] bg-card p-3.5", AI_EDGE)}>
         <Thumb url={photoUrl} className="h-[68px] w-[52px]" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-lg font-medium">{card.title}</span>
-          <span className="text-[13px] font-normal text-muted-foreground">{card.meta}</span>
+          <span className="text-[18px] font-extrabold">{card.title}</span>
+          <span className="cv-num text-[13px] font-semibold text-muted-foreground">{card.meta}</span>
           {card.general.map((g) => (
-            <span key={g} className="text-xs font-medium text-cp-soon">
+            <span key={g} className="text-[12px] font-bold text-cp-soon">
               ⚠ {g}
             </span>
           ))}
         </span>
       </div>
-      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-[14px] bg-muted p-1">
+      <div role="tablist" className="grid h-11 grid-cols-2 gap-1 rounded-[22px] bg-cp-line p-1">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -431,25 +416,22 @@ function Result({
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => onTab(t.key)}
-            className={cn("min-h-11 rounded-[11px] text-sm font-medium", tab === t.key ? "bg-card text-foreground" : "text-muted-foreground")}
+            className={cn("cv-press rounded-[18px] text-[14px] font-extrabold", tab === t.key ? "bg-card text-foreground" : "text-muted-foreground")}
           >
             {t.label}
           </button>
         ))}
       </div>
       {tab === "steps" ? (
-        <ol className="flex flex-col gap-2">
+        <ol aria-label="Steps" className="flex flex-col gap-2.5 rounded-[24px] bg-card px-4 py-3.5">
           {card.steps.map((s, i) => (
-            <li
-              key={s.n}
-              className={cn("flex gap-2.5 rounded-2xl bg-card px-3 py-2.5", s.check ? "border-[1.5px] border-transparent" : "border border-border")}
-            >
-              <span className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full bg-cp-cook-bg text-xs font-medium text-cp-cook-ink">{s.n}</span>
+            <li key={s.n} className={cn("flex gap-2.5", s.check && "-mx-2 rounded-[18px] bg-cp-soon-tint px-2 py-1.5")}>
+              <CanvasStepNumber n={s.n} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-[15px] font-medium">{s.text}</span>
-                {s.meta ? <span className="text-xs font-medium text-cp-cook">{s.meta}</span> : null}
+                <span className="text-[14px] font-semibold">{s.text}</span>
+                {s.meta ? <span className="text-[12px] font-semibold text-muted-foreground">{s.meta}</span> : null}
                 {s.check ? (
-                  <span className="text-xs font-medium text-cp-soon">
+                  <span className="text-[12px] font-bold text-cp-soon">
                     ⚠ {s.check} ·{" "}
                     <button type="button" className="min-h-6 underline" onClick={() => onEdit(`${read.start.stepIds[i]}-step`)}>
                       Change
@@ -459,17 +441,17 @@ function Result({
               </span>
             </li>
           ))}
-          {card.steps.length === 0 ? <li className="text-sm font-normal text-muted-foreground">No steps on the page</li> : null}
+          {card.steps.length === 0 ? <li className="text-[13px] font-semibold text-muted-foreground">No steps on the page</li> : null}
         </ol>
       ) : (
-        <ul className="overflow-hidden rounded-[18px] bg-card shadow-cp-card">
-          {card.lines.map((l) => (
-            <li key={l.key} className="flex min-h-12 items-center gap-2.5 border-b border-cp-line px-3.5 py-1.5 last:border-b-0">
-              <span aria-hidden className={cn("h-2.5 w-2.5 shrink-0 rounded-full", l.check ? "bg-cp-soon" : "bg-primary")} />
+        <ul aria-label="Ingredients" className="rounded-[24px] bg-card px-3.5 py-1">
+          {card.lines.map((l, i) => (
+            <li key={l.key} className={cn("flex items-center gap-3 py-2.5", i > 0 && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
+              <FoodIcon name={foodIconFor(l.name)} tile={42} size={26} />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-[15px] font-medium">{l.name}</span>
+                <span className="truncate text-[15px] font-bold">{l.name}</span>
                 {l.check ? (
-                  <span className="text-xs font-medium text-cp-soon">
+                  <span className="text-[12px] font-bold text-cp-soon">
                     ⚠ {l.check} ·{" "}
                     <button type="button" className="min-h-6 underline" onClick={() => onEdit(`${l.key}-name`)}>
                       Change
@@ -477,26 +459,23 @@ function Result({
                   </span>
                 ) : null}
               </span>
-              <span className="text-sm font-medium tabular-nums">{l.amount}</span>
+              <span className="cv-num shrink-0 text-[14px] font-extrabold">{l.amount}</span>
             </li>
           ))}
         </ul>
       )}
-      <div
-        data-toast-above=""
-        className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] z-30 flex flex-col gap-2 bg-gradient-to-t from-background from-75% to-transparent px-4 pb-3 pt-3 min-[900px]:static min-[900px]:bg-none min-[900px]:px-0"
-      >
-        <p className={cn("text-center text-xs font-normal", read.checks.length > 0 ? "text-cp-soon" : "text-muted-foreground")}>{card.footer}</p>
+      <div data-toast-above="" data-cv="foot-bar" className="sticky bottom-[var(--cp-bottom-bar,0px)] z-30 -mx-5 mt-auto flex flex-col gap-2 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
+        <p className={cn("text-center text-[12px] font-semibold", read.checks.length > 0 ? "text-cp-soon" : "text-muted-foreground")}>{card.footer}</p>
         {saveError ? (
-          <p role="alert" className="text-center text-sm font-normal text-cp-expired">
+          <p role="alert" className="text-center text-[13px] font-bold text-cp-expired">
             {saveError}
           </p>
         ) : null}
-        <div className="mx-auto grid w-full max-w-xl grid-cols-[1fr_2fr] gap-2">
-          <Button type="button" variant="ghost" className={cn(K_QUIET, "min-h-14 rounded-[18px] text-[15px] font-medium")} onClick={() => onEdit(null)}>
+        <div className="grid grid-cols-[1fr_2fr] gap-2.5">
+          <button type="button" className={cvBarButton(false)} onClick={() => onEdit(null)}>
             Open in editor
-          </Button>
-          <Button type="button" className="min-h-14 rounded-[18px] text-base font-medium" loading={saving} onClick={onSave}>
+          </button>
+          <Button type="button" className={cvBarButton(true)} loading={saving} onClick={onSave}>
             Save recipe
           </Button>
         </div>

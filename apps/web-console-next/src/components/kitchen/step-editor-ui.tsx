@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, Plus, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import {
   MAX_RECIPE_STEP,
   MAX_RECIPE_STEPS,
@@ -14,11 +14,10 @@ import {
   type StepHeat,
 } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { K_BUTTON_QUIET, K_INPUT } from "./kit";
+import { CV_CARD_FOOT, CV_CARD_LABEL, CV_FIELD } from "../canvas/kit";
 import { HEAT_LABELS, RULE_LABELS, SENSE_LABELS, whistlesText } from "./guided-steps";
 import {
   draftTimeText,
@@ -110,12 +109,12 @@ export function ToolsEditor({
   const full = tools.length >= MAX_RECIPE_TOOLS;
   const toolError = Object.entries(errors)[0];
   return (
-    <section aria-labelledby="recipe-tools-h" className="flex flex-col gap-2.5" data-field="tools">
+    <section aria-labelledby="recipe-tools-h" className="flex flex-col gap-2" data-field="tools">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="recipe-tools-h" className="text-lg font-medium tracking-tight">
-          Tools
+        <h2 id="recipe-tools-h" className={CV_CARD_LABEL}>
+          TOOLS
         </h2>
-        <span className="text-[13px] font-normal tabular-nums text-muted-foreground">
+        <span className="cv-num text-[12px] font-semibold text-muted-foreground">
           {tools.length} of {MAX_RECIPE_TOOLS}
         </span>
       </div>
@@ -125,12 +124,12 @@ export function ToolsEditor({
             <li
               key={`${tool}-${i}`}
               className={cn(
-                "flex min-h-11 items-center gap-1 rounded-full bg-card pl-3.5 pr-1 text-[15px] font-medium shadow-cp-card",
+                "flex min-h-10 items-center gap-1 rounded-[20px] bg-cp-accent-tint pl-3.5 pr-1 text-[14px] font-extrabold text-cp-accent-text",
                 errors[i] ? "border border-destructive text-destructive" : "",
               )}
             >
               {tool}
-              <button type="button" aria-label={`Remove ${tool}`} onClick={() => onRemove(i)} className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <button type="button" aria-label={`Remove ${tool}`} onClick={() => onRemove(i)} className="cv-press grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <X className="h-4 w-4" aria-hidden />
               </button>
             </li>
@@ -163,14 +162,13 @@ export function ToolsEditor({
               }}
               aria-invalid={!!problem}
               aria-describedby={problem ? "recipe-tool-new-error" : undefined}
-              className={K_INPUT}
+              className={CV_FIELD}
             />
             <FieldError id="recipe-tool-new-error" message={problem ?? undefined} />
           </div>
-          <Button type="button" variant="ghost" className={cn(K_BUTTON_QUIET, "h-11 gap-1.5 rounded-xl px-4")} onClick={add}>
-            <Plus className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />
-            Add
-          </Button>
+          <button type="button" className="cv-press h-12 shrink-0 rounded-[14px] bg-background px-4 text-[14px] font-extrabold" onClick={add}>
+            + Add
+          </button>
         </div>
       ) : null}
     </section>
@@ -228,17 +226,17 @@ export function StepsEditor({
   }, [choices]);
 
   return (
-    <section aria-labelledby="recipe-steps-h" className="flex flex-col gap-2.5" data-field="steps">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="recipe-steps-h" className="text-lg font-medium tracking-tight">
-          Steps{steps.length > 0 ? ` · ${steps.length}` : ""}
+    <section aria-labelledby="recipe-steps-h" className="flex flex-col gap-1 rounded-[24px] bg-card px-3.5 py-3.5" data-field="steps">
+      <div className="flex items-baseline justify-between gap-3 px-0.5">
+        <h2 id="recipe-steps-h" className={CV_CARD_LABEL}>
+          STEPS{steps.length > 0 ? ` · ${steps.length}` : ""}
         </h2>
-        <span className="text-[13px] font-normal tabular-nums text-muted-foreground">
+        <span className="cv-num text-[12px] font-semibold text-muted-foreground">
           {steps.length} of {MAX_RECIPE_STEPS}
         </span>
       </div>
       {steps.length > 0 ? (
-        <ol className="flex flex-col gap-2.5">
+        <ol className="flex flex-col [&>li+li]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
           {steps.map((d, i) => {
             const fieldErrors = errors.stepField[i] ?? {};
             const textError = errors.step[i];
@@ -266,10 +264,9 @@ export function StepsEditor({
       ) : null}
       <FieldError id="recipe-steps-error" message={errors.steps} />
       {steps.length < MAX_RECIPE_STEPS ? (
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          className={cn(K_BUTTON_QUIET, "h-12 gap-2 self-start")}
+          className={CV_CARD_FOOT}
           onClick={() => {
             const id = onAdd();
             if (!id) return;
@@ -277,9 +274,8 @@ export function StepsEditor({
             window.requestAnimationFrame(() => document.getElementById(`${id}-text`)?.focus());
           }}
         >
-          <Plus className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />
-          Add a step
-        </Button>
+          + Add a step
+        </button>
       ) : null}
     </section>
   );
@@ -322,13 +318,13 @@ function StepRowEditor({
       id={`${id}-step`}
       role="group"
       aria-label={`Step ${n}`}
-      className={cn("overflow-hidden rounded-[18px] bg-card shadow-cp-card", check && "ring-[1.5px] ring-cp-soon")}
+      className={cn("overflow-hidden", check && "rounded-[18px] bg-cp-soon-tint")}
     >
-      <div className="flex items-start gap-1 p-2 pl-3">
+      <div className="flex items-start gap-1 py-2 pl-1">
         <span
           aria-hidden
           className={cn(
-            "mt-2.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-medium",
+            "cv-num mt-2.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-extrabold",
             d.handsOff ? "bg-cp-line text-muted-foreground" : "bg-cp-accent-tint text-cp-accent-text",
           )}
         >
@@ -341,8 +337,8 @@ function StepRowEditor({
           onClick={onToggle}
           className="flex min-h-11 min-w-0 flex-1 flex-col items-start gap-0.5 rounded-xl px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className={cn("line-clamp-2 text-[15px] font-medium leading-snug", !words && "text-muted-foreground")}>{words || "Say what to do"}</span>
-          <span className="text-[13px] font-normal text-muted-foreground">{summary ?? (open ? "Text only" : "Add flame, time and when it's done")}</span>
+          <span className={cn("line-clamp-2 text-[14px] font-semibold leading-snug", !words && "text-muted-foreground")}>{words || "Say what to do"}</span>
+          <span className="text-[12px] font-semibold text-muted-foreground">{summary ?? (open ? "Text only" : "Add flame, time and when it's done")}</span>
           {check ? <span className="text-xs font-medium text-cp-soon">⚠ {check}</span> : null}
         </button>
         <ChevronDown aria-hidden className={cn("mt-3 h-5 w-5 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
@@ -351,7 +347,7 @@ function StepRowEditor({
         </button>
       </div>
       {open ? (
-        <div id={`${id}-editor`} className="flex flex-col gap-4 border-t border-cp-line bg-background p-3.5">
+        <div id={`${id}-editor`} className="mb-2 flex flex-col gap-4 rounded-[18px] bg-background p-3.5">
           <StepFields draft={d} n={n} choices={choices} textError={textError} fieldErrors={fieldErrors} onText={onText} onChange={onChange} />
           <PreviewCard preview={preview} />
         </div>
@@ -487,7 +483,7 @@ function StepFields({
           onChange={(ev) => set({ checkpoint: ev.target.value })}
           aria-invalid={!!e.checkpoint}
           aria-describedby={e.checkpoint ? `${id}-checkpoint-error` : undefined}
-          className={cn(K_INPUT, "h-12 font-medium sm:h-12")}
+          className={cn(CV_FIELD, "bg-card")}
         />
         <FieldError id={`${id}-checkpoint-error`} message={e.checkpoint} />
       </div>
@@ -505,7 +501,7 @@ function StepFields({
           onChange={(ev) => set({ tip: ev.target.value })}
           aria-invalid={!!e.tip}
           aria-describedby={e.tip ? `${id}-tip-error` : undefined}
-          className={K_INPUT}
+          className={cn(CV_FIELD, "bg-card")}
         />
         <FieldError id={`${id}-tip-error`} message={e.tip} />
       </div>

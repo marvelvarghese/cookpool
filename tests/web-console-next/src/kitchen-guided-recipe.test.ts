@@ -372,7 +372,8 @@ describe("the plan: totals, each step at the size, the rule in words, Meanwhile"
     for (const words of ["In all", "41 min", "Hands on", "21 min", "Waiting", "20 min", "7–8 min", "Partly follows the amount", "Usually 7–9 min · 23 cooks", "20 min · hands off"]) {
       expect(html).toContain(words);
     }
-    expect(html).toContain("Meanwhile: Chop the coriander · Flame off, coriander, taste");
+    // CV-17: the Guided board's MEANWHILE card, its label over the steps.
+    expect(html).toContain("MEANWHILE</span>Chop the coriander · Flame off, coriander, taste");
     expect(html).toContain('href="/cook/session?recipe=rcp_curry&amp;f=450"');
     expect(html).toContain("Start step by step");
     // A hands-off step's number is tinted.

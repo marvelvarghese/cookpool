@@ -451,3 +451,64 @@ export function CanvasPlusMenu({ open, items, onClose }: { open: boolean; items:
     </>
   );
 }
+
+/**
+ * CV-17: the Recipe and Guided boards' pushed page, for screens no board
+ * draws (New recipe, Edit, the plan, Cooked!). `CanvasPage` is the full-bleed
+ * cream page under the frame's gutter; `CanvasHead` its white head, rounded
+ * below (32): the round Back and the trailing actions, then an optional tile
+ * (72, radius 24), the eyebrow (13/800 muted, caps), the title (24/800) and
+ * the meta line (13/600 muted).
+ */
+export function CanvasPage({ children, label }: { children: React.ReactNode; label?: string }) {
+  return <div data-cv="page" aria-label={label} className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">{children}</div>;
+}
+export function CanvasHead({ back, trailing, tile, eyebrow, title, meta, children }: {
+  back: React.ReactNode; trailing?: React.ReactNode; tile?: React.ReactNode; eyebrow?: React.ReactNode; title: React.ReactNode; meta?: React.ReactNode; children?: React.ReactNode;
+}) {
+  return (
+    <div data-cv="head" className="rounded-b-[32px] bg-card px-5 pb-5 pt-4">
+      <div className="flex items-center justify-between gap-2">{back}{trailing ? <div className="flex items-center gap-2">{trailing}</div> : null}</div>
+      <div className="mt-3 flex items-center gap-3.5">
+        {tile ? <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[24px] bg-[hsl(var(--cp-soon-tint))]">{tile}</span> : null}
+        <div className="min-w-0 flex-1">
+          {eyebrow ? <p className="truncate text-[13px] font-extrabold uppercase text-muted-foreground">{eyebrow}</p> : null}
+          <h1 className="break-words text-[24px] font-extrabold leading-tight">{title}</h1>
+          {meta ? <p className="cv-num text-[13px] font-semibold text-muted-foreground">{meta}</p> : null}
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+/** The page's body under the head: 20px gutters, 14px between its cards. */
+export const CV_PAGE_BODY = "flex flex-1 flex-col gap-3.5 px-5 py-4 pb-32";
+/** A white card's caps label inside it ("STEPS · 5", "INGREDIENTS"): 12/800 muted. */
+export const CV_CARD_LABEL = "text-[12px] font-extrabold uppercase text-muted-foreground";
+/** A field on a white card: the cream fill, radius 14, 48 tall, 15/700, no border. */
+export const CV_FIELD = "h-12 w-full rounded-[14px] border-0 bg-background px-3.5 text-[15px] font-bold placeholder:font-semibold placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+/** A step's number on the tint (the Recipe board: 24, 12/800). */
+export function CanvasStepNumber({ n, quiet = false }: { n: number; quiet?: boolean }) {
+  return <span aria-hidden="true" className={cx("cv-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-extrabold", quiet ? "bg-[hsl(var(--cp-line))] text-muted-foreground" : "bg-[hsl(var(--cp-accent-tint))] text-[hsl(var(--cp-accent-text))]")}>{n}</span>;
+}
+/** The foot's big buttons (the Recipe and Guided boards: 56, radius 18, 16/800): filled, or white. */
+export function cvBarButton(main: boolean): string {
+  return cx("cv-press flex h-14 w-full items-center justify-center gap-2 rounded-[18px] px-4 text-[16px] font-extrabold disabled:opacity-50", main ? "bg-primary text-primary-foreground" : "bg-card text-foreground");
+}
+/** The foot held at the bottom over the cream: its buttons side by side (1 : 2 for two), or stacked with `stack`. */
+export function CanvasFootBar({ children, stack = false }: { children: React.ReactNode; stack?: boolean }) {
+  const n = React.Children.toArray(children).filter(Boolean).length;
+  return (
+    <div data-toast-above="" data-cv="foot-bar" className={cx("sticky bottom-[var(--cp-bottom-bar,0px)] z-30 mt-auto gap-2.5 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3", stack ? "flex flex-col" : cx("grid", n > 1 ? "grid-cols-[1fr_2fr]" : "grid-cols-1"))}>
+      {children}
+    </div>
+  );
+}
+/** The round white Back as a button (the head's, on the card it sits on the cream). */
+export function CanvasBackButton({ onBack, label = "Back" }: { onBack: () => void; label?: string }) {
+  return (
+    <button type="button" aria-label={label} onClick={onBack} data-cv="back" className="cv-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+    </button>
+  );
+}

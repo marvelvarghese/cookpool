@@ -3,9 +3,8 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { usePathParam } from "@/lib/page-param";
-import { Button } from "@/components/ui/button";
-import { KCard, K_BUTTON_QUIET } from "./kit";
-import { BackButton } from "./back-ui";
+import { CanvasBackButton, CanvasCard, cvRowButton } from "../canvas/kit";
+import { useBack } from "./back-ui";
 import { factorFromQuery, planOf, planSizes } from "./guided-steps";
 import { WRITTEN_FACTOR, parseRecipeRef, sessionHref } from "./recipes";
 import { useRecipeAtSize } from "./recipes-data";
@@ -38,22 +37,23 @@ function PlanLoader({ recipeId, code, given }: { recipeId: string; code: string 
   // The size first shown: the one asked for (planSizes puts it first), else the recipe's own.
   const [factor, setFactor] = React.useState(given ?? WRITTEN_FACTOR);
   const recipe = useRecipeAtSize(recipeId, code, factor);
+  const back = useBack();
   if (recipe.loading) return <PlanSkeleton />;
   if (recipe.error?.code === "not_found") return <RecipeNotFound />;
   if (recipe.error || !recipe.data) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-muted-foreground">Couldn&apos;t load this recipe. {recipe.error?.message ?? ""}</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={recipe.reload}>
+      <CanvasCard className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[13px] font-semibold text-muted-foreground">Couldn&apos;t load this recipe. {recipe.error?.message ?? ""}</p>
+        <button type="button" className={cvRowButton(false)} onClick={recipe.reload}>
           Try again
-        </Button>
-      </KCard>
+        </button>
+      </CanvasCard>
     );
   }
   const r = recipe.data.recipe;
   return (
     <PlanView
-      back={<BackButton />}
+      back={<CanvasBackButton onBack={back} />}
       name={r.name}
       plan={planOf(r, factor, recipe.readAt)}
       sizes={planSizes(r, given)}
