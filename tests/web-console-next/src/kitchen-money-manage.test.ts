@@ -17,7 +17,6 @@ import {
   manageGroupIdFrom,
   manageRights,
   managePeople,
-  moneyManageHref,
 } from "@web-console-next/components/kitchen/money-manage";
 import { moneyGroupHref } from "@web-console-next/components/kitchen/money-native";
 
@@ -66,16 +65,14 @@ function view(d: SplitecoGroupResponse, over: Partial<ManageGroupViewProps> = {}
   );
 }
 
-describe("opening Manage group", () => {
-  it("a group on Money's list opens /money/group?id=", () => {
-    expect(moneyGroupHref("org_flat")).toBe("/money/group?id=org_flat");
-    expect(moneyManageHref("org_a b")).toBe("/money/group?id=org_a%20b");
+describe("opening a group's settings", () => {
+  it("an old /money/group?id= link lands on the group's drawer in Money", () => {
+    expect(moneyGroupHref("org_flat")).toBe("/money?group=org_flat&drawer=settings");
     expect(manageGroupIdFrom(new URLSearchParams("id=org_flat"))).toBe("org_flat");
     expect(manageGroupIdFrom(new URLSearchParams("id=../x"))).toBeNull();
     expect(manageGroupIdFrom(new URLSearchParams(""))).toBeNull();
     expect(existsSync(`${root}/app/(kitchen)/money/group/page.tsx`)).toBe(true);
     expect(read("lib/static-pages.mjs")).toContain('"/money/group"');
-    expect(read("components/kitchen/canvas-money-ui.tsx")).toContain("router.push(moneyGroupHref(groupSummary.id))");
   });
 });
 
@@ -147,7 +144,7 @@ describe("who may change what", () => {
 describe("each setting saves through the existing calls", () => {
   const ui = read("components/kitchen/money-manage-ui.tsx");
   it("Simplify debts: spliteco setGroupSettings, through the instant hook", () => {
-    expect(ui).toContain("useSimplifyToggle(id ?? null)");
+    expect(ui).toContain("useSimplifyToggle(id)");
     expect(read("components/kitchen/simplify-toggle.ts")).toContain("client.spliteco.setGroupSettings(groupId, { simplifyDebts: on }");
   });
   it("Food that goes off and Currency: kitchen updateSettings", () => {
@@ -191,7 +188,7 @@ describe("Leave group", () => {
     expect(ui).toContain("title={`Leave ${group.group.name}?`}");
     expect(ui).toContain('confirmLabel="Leave group"');
     expect(ui).toContain("client.memberships.leave(id");
-    expect(ui).toContain("back();");
+    expect(ui).toContain("onLeft();");
     expect(ui).toContain("last_owner");
     expect(ui).toContain("balance_not_settled");
   });

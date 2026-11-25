@@ -75,10 +75,8 @@ describe("Money's pages are routes (switching pages, Back)", () => {
     const src = read("components/kitchen/canvas-money-ui.tsx");
     expect(src).not.toMatch(/\brouter\.replace\(/);
     expect(src).not.toMatch(/import \{[^}]*useRouter[^}]*\} from "next\/navigation"/);
-    expect(src).toContain("useKitchenRouter()");
-    expect(src).toContain("router.push(moneyGroupHref(groupSummary.id))");
     expect(MONEY_ADD_GROUP_HREF).toBe("/money/add-group");
-    expect(moneyGroupHref("org_a")).toBe("/money/group?id=org_a");
+    expect(moneyGroupHref("org_a")).toBe("/money?group=org_a&drawer=settings");
   });
 
   it("keeps a closing box from taking taps: the button is live only once the box is back", () => {

@@ -8,20 +8,15 @@ import {
   confirmFor,
   deleteConfirm,
   deleteState,
-  groupAddRows,
-  groupBalanceButton,
+  groupMoneyHref,
   groupPageHref,
-  groupSettleLink,
-  groupSheetFrom,
   groupSheetTitle,
   joinError,
   leaveConfirm,
   linkText,
   memberActions,
   memberRoleWord,
-  membersWord,
   moneyOpenFrom,
-  moneyRowWords,
   simplifyLine,
 } from "@web-console-next/components/kitchen/canvas-group";
 import { CanvasLineBody, CanvasRowsCard } from "@web-console-next/components/canvas/kit";
@@ -31,30 +26,14 @@ const src = `${cwd()}/../../apps/web-console-next/src`;
 const read = (f: string) => readFileSync(`${src}/${f}`, "utf8");
 const params = (q: string) => new URLSearchParams(q);
 
-describe("the group page (CV-12)", () => {
-  it("says the balance as the board's button", () => {
-    expect(groupBalanceButton(150000, "INR")).toEqual({ text: "You get back ₹1,500", tone: "get", cta: "Settle up ›" });
-    expect(groupBalanceButton(-22000, "INR")).toEqual({ text: "You owe ₹220", tone: "owe", cta: "Settle up ›" });
-    expect(groupBalanceButton(0, "INR").text).toBe("All settled");
-    expect(groupSettleLink("org_flat")).toBe("/money?group=org_flat&settle=1");
-    expect(membersWord(4)).toBe("4 members");
-    expect(membersWord(1)).toBe("1 member");
-  });
-
-  it("has the Money tab's words and + Add's three rows", () => {
-    expect(moneyRowWords(60000, "INR")).toEqual({ sub: "owes you", amount: "₹600", tone: "get" });
-    expect(moneyRowWords(-22000, "INR")).toEqual({ sub: "you owe", amount: "₹220", tone: "owe" });
-    expect(groupAddRows({ slug: "flat-4b", id: "org_flat" }).map((r) => [r.label, r.href])).toEqual([
-      ["Expense", "/groups/flat-4b/expense"],
-      ["Pantry item", "/pantry/new?pantry=org_flat"],
-      ["Dish I cooked", "/cook"],
-    ]);
-  });
-
-  it("opens a sheet from the address, with the board's titles", () => {
-    expect([groupSheetFrom("settings"), groupSheetFrom("invite"), groupSheetFrom("nope"), groupSheetFrom(null)]).toEqual(["settings", "invite", null, null]);
+// The owner, 2026-11-26: no group page in the new frame. A group is Money's
+// group layer; its settings (members, invite, rules with Simplify debts,
+// Leave, Delete) are one drawer behind the layer's gear.
+describe("a group's settings drawer", () => {
+  it("names a group's drawer in Money's address, with the board's titles", () => {
+    expect(groupMoneyHref("org_flat")).toBe("/money?group=org_flat");
+    expect(groupMoneyHref("org_flat", "invite")).toBe("/money?group=org_flat&drawer=invite");
     expect(groupPageHref("flat-4b", "settings")).toBe("/groups/flat-4b?sheet=settings");
-    expect(groupSheetTitle("add", "Flat 4B")).toBe("Add to Flat 4B");
     expect(groupSheetTitle("invite", "Flat 4B")).toBe("Invite people");
     expect(groupSheetTitle("settings", "Flat 4B")).toBe("Flat 4B");
     expect(linkText("https://cookpool.app/join/FLT4B7Q2")).toBe("cookpool.app/join/FLT4B7Q2");
@@ -94,7 +73,9 @@ describe("the group page (CV-12)", () => {
   });
 
   it("lets Money open a group, its Settle up, Groups and the two sheets", () => {
-    expect(moneyOpenFrom(params("group=org_flat&settle=1"))).toEqual({ list: "groups", group: { id: "org_flat", settle: true }, sheet: null });
+    expect(moneyOpenFrom(params("group=org_flat&settle=1"))).toEqual({ list: "groups", group: { id: "org_flat", settle: true, drawer: null }, sheet: null });
+    expect(moneyOpenFrom(params("group=org_flat&drawer=settings")).group).toEqual({ id: "org_flat", settle: false, drawer: "settings" });
+    expect(moneyOpenFrom(params("group=org_flat&drawer=nope")).group?.drawer).toBeNull();
     expect(moneyOpenFrom(params("list=groups&sheet=join"))).toEqual({ list: "groups", group: null, sheet: "join" });
     expect(moneyOpenFrom(params(""))).toEqual({ list: "people", group: null, sheet: null });
     expect(moneyOpenFrom(params("group=<x>")).group).toBeNull();
@@ -108,23 +89,37 @@ describe("the group page (CV-12)", () => {
     expect(html).toContain("₹600");
   });
 
-  it("is the board's page with every sheet, in the new frame only", () => {
+  it("is the old page's sheets and nothing else", () => {
     const ui = read("components/kitchen/canvas-group-ui.tsx");
-    for (const s of ['aria-label="Invite people"', 'aria-label="Group settings"', "+ Add to {group.name}", "Copy link", "Share", "Make a new link", "GROUP NAME", "MEMBERS ·", "RULES", "+ Invite people", "Leave group", "Delete group", "Create group", "Link or code", "Simplify debts", 'variant="canvas"'])
-      expect(ui).toContain(s);
+    for (const w of ["export function GroupSettingsDrawer(", "Copy link", "Share", "Make a new link", "GROUP NAME", "MEMBERS ·", "RULES", "+ Invite people", "Leave group", "Delete group", "Create group", "Link or code", "Simplify debts"])
+      expect(ui).toContain(w);
+    for (const gone of ["export function CanvasGroup(", "+ Add to {group.name}", "function PantryRows(", "function MoneyRows(", "function MemberPane(", 'role="tablist"'])
+      expect(ui).not.toContain(gone);
     // TM-19's rename (PATCH), TM-15's remove, and the per-group Simplify switch.
     expect(ui).toContain("client.memberships.rename(group.id, next)");
     expect(ui).toContain("client.memberships.removeMember(group.id, id)");
     expect(ui).toContain("client.memberships.deleteGroup(group.id)");
     expect(ui).toContain("client.spliteco.setGroupSettings(group.id, { simplifyDebts: on })");
-    expect(read("app/(kitchen)/groups/[orgSlug]/page.tsx")).toContain("newFrame() ? <CanvasGroup group={group} /> : <GroupView group={group} />");
-    expect(read("app/(kitchen)/groups/[orgSlug]/settings/page.tsx")).toContain('groupPageHref(slug, "settings")');
     expect(existsSync(`${src}/components/kitchen/group-detail-ui.tsx`)).toBe(false);
   });
 
-  it("links Money's group to the full group page, and Money's Join and + New to the sheets", () => {
+  it("every old address to a group lands on it in Money", () => {
+    const page = read("app/(kitchen)/groups/[orgSlug]/page.tsx");
+    expect(page).toContain("newFrame() ? <ToMoney group={group} /> : <GroupView group={group} />");
+    expect(page).toContain("router.replace(groupMoneyHref(group.id, drawer))");
+    expect(read("app/(kitchen)/money/group/page.tsx")).toContain('router.replace(id ? moneyGroupHref(id) : "/money?list=groups")');
+    expect(read("app/(kitchen)/groups/[orgSlug]/settings/page.tsx")).toContain('groupPageHref(slug, "settings")');
+  });
+
+  it("Money's group layer has the gear, no Simplify row, and Settle up alone", () => {
     const money = read("components/kitchen/canvas-money-ui.tsx");
-    expect(money).toContain('second="Open group" onSecond={() => router.push(groupPageHref(slug))}');
+    expect(money).toContain('onSettings={() => setDrawer("settings")}');
+    expect(money).toContain("<GroupSettingsDrawer group={org} open={drawer}");
+    expect(money).toContain("<MoneyManageGroup id={groupSummary.id} onLeft={left} />");
+    expect(money).toContain("<DetailButtons onSettle={settleFromDetail} />");
+    expect(money).not.toContain('label="Simplify debts"');
+    expect(money).not.toContain('second="Open group"');
+    expect(money).not.toContain('second="Manage"');
     expect(money).toContain('<NewGroupPanel open={groupSheet === "new"}');
     expect(money).toContain('<JoinGroupPanel open={groupSheet === "join"}');
     expect(read("app/(kitchen)/groups/page.tsx")).toContain("/money?list=groups");

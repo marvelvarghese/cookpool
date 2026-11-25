@@ -35,7 +35,8 @@ export interface ManageGroupViewProps {
   settings: KitchenSettings | null;
   joinLink: string | null;
   rights?: ManageRights;
-  onBack: () => void;
+  /** A pushed page's Back; none in the drawer, which has its own title and close. */
+  onBack?: () => void;
   onSimplify: (on: boolean) => void;
   onCurrency: (code: string) => void;
   onWaste: (rule: WastePolicy) => void;
@@ -58,9 +59,9 @@ export function ManageGroupView(props: ManageGroupViewProps) {
   const simplify = detail.settings.simplifyDebts;
 
   return (
-    <div data-page="manage" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 pb-32">
+    <div data-page="manage" className="mx-auto flex w-full max-w-[480px] flex-col gap-4 pb-6">
       <div>
-        <CanvasPushedHeader onBack={onBack} title={detail.group.name} />
+        {onBack ? <CanvasPushedHeader onBack={onBack} title={detail.group.name} /> : null}
         {kitchen ? <p data-linked="kitchen" className="ml-14 text-[12px] font-semibold text-muted-foreground">Linked to Kitchen</p> : null}
       </div>
 

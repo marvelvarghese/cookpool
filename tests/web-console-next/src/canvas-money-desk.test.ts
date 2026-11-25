@@ -33,7 +33,8 @@ describe("Money at desktop (DK-8)", () => {
     expect(run.indexOf('data-bought-col="split"')).toBeLessThan(run.indexOf("boughtSaveLabel(view.count"));
     expect(run).toContain("fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[480px]");
   });
-  it("/money/group and /money/add-group are capped at 720px", () => {
-    for (const p of [group, add]) expect(p).toContain("min-[1024px]:max-w-[720px]");
+  it("/money/add-group is capped at 720px (/money/group only redirects now)", () => {
+    expect(add).toContain("min-[1024px]:max-w-[720px]");
+    expect(group).not.toContain("max-w-[720px]");
   });
 });

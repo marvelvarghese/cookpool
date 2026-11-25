@@ -257,11 +257,6 @@ describe("the screens' source", () => {
     expect(people).toContain("moneyGroupHref(orgId)");
   });
 
-  it("a group's Latest is the canvas rows card with See all in its foot (CV-12)", () => {
-    const group = read("components/kitchen/canvas-group-ui.tsx");
-    expect(group).toContain('variant="canvas"');
-    expect(group).toContain("expanded={latestAll}");
-    expect(group).toContain("href={groupSettleLink(group.id)}");
-  });
+
 
 });

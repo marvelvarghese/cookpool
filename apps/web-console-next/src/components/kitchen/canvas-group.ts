@@ -12,12 +12,8 @@ import type { FoodIconName } from "./food-icons";
 import type { GroupRole } from "./groups";
 import type { JoinFailure } from "./join-code";
 
-/** The sheets the group page opens; `?sheet=` names one (the old settings page lands on `settings`). */
-export type GroupSheet = "add" | "invite" | "settings" | "member" | "confirm";
-
-export function groupSheetFrom(param: string | null | undefined): GroupSheet | null {
-  return param === "invite" || param === "settings" || param === "add" ? param : null;
-}
+/** The settings drawer's sheets (GroupSettingsDrawer); it opens on `settings` or `invite`. */
+export type GroupSheet = "invite" | "settings" | "member" | "confirm";
 
 /** The group's page, optionally with a sheet open. */
 export function groupPageHref(slug: string, sheet?: "invite" | "settings" | null): string {
@@ -27,44 +23,20 @@ export function groupPageHref(slug: string, sheet?: "invite" | "settings" | null
 
 /** The board's sheet titles. */
 export function groupSheetTitle(sheet: GroupSheet, groupName: string, extra = ""): string {
-  if (sheet === "add") return `Add to ${groupName}`;
   if (sheet === "invite") return "Invite people";
   if (sheet === "settings") return groupName;
   return extra;
 }
 
-/** "4 members" under the faces. */
+/** A group, in the new frame: Money with its layer open, and its settings drawer when asked (`settings` / `invite`). */
+export function groupMoneyHref(orgId: string, drawer?: "settings" | "invite" | null): string {
+  const base = `/money?group=${encodeURIComponent(orgId)}`;
+  return drawer ? `${base}&drawer=${drawer}` : base;
+}
+
+/** "4 members" (the join screen's line). */
 export function membersWord(n: number): string {
   return `${n} ${n === 1 ? "member" : "members"}`;
-}
-
-/** The balance button: "You get back ₹1,500" / "You owe ₹220" / "All settled", and "Settle up ›". */
-export function groupBalanceButton(minor: number, currency: string): { text: string; tone: "get" | "owe" | "plain"; cta: string } {
-  const cta = "Settle up ›";
-  if (minor > 0) return { text: `You get back ${formatShort(minor, currency)}`, tone: "get", cta };
-  if (minor < 0) return { text: `You owe ${formatShort(-minor, currency)}`, tone: "owe", cta };
-  return { text: "All settled", tone: "plain", cta };
-}
-
-/** Where the balance button goes: Money with this group grown open and its Settle up. */
-export function groupSettleLink(orgId: string): string {
-  return `/money?group=${encodeURIComponent(orgId)}&settle=1`;
-}
-
-/** A Money tab row from your view: "owes you" / "you owe" / "square". */
-export function moneyRowWords(minor: number, currency: string): { sub: string; amount: string; tone: "get" | "owe" | "plain" } {
-  if (minor > 0) return { sub: "owes you", amount: formatShort(minor, currency), tone: "get" };
-  if (minor < 0) return { sub: "you owe", amount: formatShort(-minor, currency), tone: "owe" };
-  return { sub: "square", amount: "", tone: "plain" };
-}
-
-/** + Add's three rows, each for this group. */
-export function groupAddRows(group: { slug: string; id: string }): { id: string; label: string; sub: string; icon: FoodIconName; href: string }[] {
-  return [
-    { id: "expense", label: "Expense", sub: "A bill someone paid", icon: "receipt", href: `/groups/${encodeURIComponent(group.slug)}/expense` },
-    { id: "item", label: "Pantry item", sub: "Something you bought for the kitchen", icon: "basket", href: `/pantry/new?pantry=${encodeURIComponent(group.id)}` },
-    { id: "cook", label: "Dish I cooked", sub: "Post it so people can have some", icon: "pot", href: "/cook" },
-  ];
 }
 
 /** The role under a member's name: "Owner", "Admin", "Can only view", nothing for a member. */
@@ -172,11 +144,13 @@ export function joinError(kind: JoinFailure | "bad"): { title: string; body: str
 /** What Money opens on (CV-12): `?group=` grown open (with `settle=1`, its Settle up), `?list=groups`, `?sheet=new|join`. */
 export function moneyOpenFrom(params: { get(name: string): string | null } | null | undefined): {
   list: "people" | "groups";
-  group: { id: string; settle: boolean } | null;
+  group: { id: string; settle: boolean; drawer?: "settings" | "invite" | null } | null;
   sheet: "new" | "join" | null;
 } {
   const id = params?.get("group") ?? null;
-  const group = id && /^org_[A-Za-z0-9_-]+$/.test(id) ? { id, settle: params?.get("settle") === "1" } : null;
+  const d = params?.get("drawer");
+  const drawer: "settings" | "invite" | null = d === "settings" || d === "invite" ? d : null;
+  const group = id && /^org_[A-Za-z0-9_-]+$/.test(id) ? { id, settle: params?.get("settle") === "1", drawer } : null;
   const sheetParam = params?.get("sheet");
   const sheet = sheetParam === "new" || sheetParam === "join" ? sheetParam : null;
   return { list: group || sheet || params?.get("list") === "groups" ? "groups" : "people", group, sheet };

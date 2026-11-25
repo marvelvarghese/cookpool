@@ -3,33 +3,21 @@
 import * as React from "react";
 import Link from "./link";
 import { useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
 import type { PublicOrganization, JoinPreview } from "@saas/contracts/membership";
 import type { KitchenMember, WastePolicy } from "@saas/contracts/kitchen";
-import { balanceView } from "@saas/spliteco-ui/balance";
 import { wrap } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { qk, useApiQuery } from "@/lib/query";
 import { forgetRecentGroup, recordRecentGroup } from "@/lib/recent-groups";
 import { useToast } from "@/components/ui/toast";
-import { CV_CARD_FOOT, CV_LINE, CV_SCREEN_TITLE, CanvasFace, CanvasLineBody, CanvasLineTile, CanvasMorph, CanvasPanel, CanvasRowsCard, CanvasSplit, CanvasToggle, useDesk } from "../canvas/kit";
-import { parseSplitOpen, withSplitOpen } from "../canvas/split";
-import { FoodIcon } from "./food-icon-ui";
-import { foodIconFor, groupIconFor } from "./food-icons";
+import { CV_CARD_FOOT, CV_SCREEN_TITLE, CanvasFace, CanvasPanel, CanvasToggle } from "../canvas/kit";
 import { useProfile } from "./data";
 import { useBack } from "./back-ui";
 import { useKitchenRouter } from "./transition-ui";
 import { refreshLedger, useBalances, useGroupRole } from "./ledger-data";
-import { ActivityFeed } from "./activity-feed";
-import { GroupDishesPanel } from "./dish-ui";
 import { memberLabel, type MemberNames } from "./members";
 import { useMemberNames } from "./people-data";
-import { usePantryItems } from "./pantry-data";
-import { expiryChip, itemHref, leftText } from "./pantry";
-import { useKitchenGroup } from "./kitchen-money-data";
-import { namesOf } from "./kitchen-money-ui";
 import { roleFromKitchen, type GroupRole } from "./groups";
-import { GROUP_TABS, GROUP_TAB_ROWS, groupFaces, groupTabFrom, groupTabHref, type GroupTab } from "./group-page";
 import { extractJoinCode, formatJoinCode, joinFailureKind, joinUrl, type JoinFailure } from "./join-code";
 import { EMPTY_ADD_GROUP, createGroup, type AddGroupForm } from "./money-add-group";
 import { MONEY_ADD_GROUP_HREF } from "./money-native";
@@ -42,11 +30,7 @@ import {
   currencyNote,
   deleteConfirm,
   deleteState,
-  groupAddRows,
-  groupBalanceButton,
   groupPageHref,
-  groupSettleLink,
-  groupSheetFrom,
   groupSheetTitle,
   joinError,
   joinSub,
@@ -54,240 +38,99 @@ import {
   linkText,
   memberActions,
   memberRoleWord,
-  membersWord,
-  moneyRowWords,
   simplifyLine,
   type Confirm,
   type GroupSheet,
-  type MemberAction,
-} from "./canvas-group";
+  type MemberAction } from "./canvas-group";
 
 const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
-const ROUND = "cv-press flex h-11 items-center justify-center rounded-full bg-background";
-const BAL = { get: "bg-[hsl(var(--cp-owed-tint))] text-[hsl(var(--cp-owed))]", owe: "bg-[hsl(var(--cp-owe-tint))] text-[hsl(var(--cp-owe))]", plain: "bg-background text-muted-foreground" } as const;
 const SHEET_ROW = "cv-press flex w-full items-center gap-3 rounded-[18px] bg-card text-left";
 const INPUT = "min-w-0 flex-1 border-0 bg-transparent text-[17px] font-extrabold text-foreground outline-none placeholder:text-muted-foreground";
 const CAPS = "text-[12px] font-extrabold text-muted-foreground";
 
 /**
- * cookpool-canvas CV-12: one group, the Main board's GROUP page. A white head
- * (radius 32 at the bottom): Back, Invite and the gear; the group's 64px tile,
- * its name (22, 800) and the faces with "n members" (they open Settings); the
- * balance button ("You get back ₹1,500 · Settle up ›", Money's Settle up).
- * Then Activity · Pantry · Money and one rows card with See all, and "+ Add
- * to {name}" at the bottom (not for a viewer). Every sheet is the kitchen
- * sheet: Add to, Invite people, Settings (name, members, rules, Leave,
- * Delete), a member's actions, and the confirm. `?tab=` keeps the tab and
- * `?sheet=invite|settings` opens a sheet (the old settings page lands here).
- * cookpool-desktop DK-9: from 1024px the head and tabs sit on the left and the open member on the
- * right (CanvasSplit, `?open=member:<id>`): a Money row or a member in Settings opens there, with
- * their balance and actions. The sheets stay the kit's dialogs (DK-3). Below 1024px nothing changes.
+ * A group's settings, as one drawer (the owner, 2026-11-26: the separate
+ * group page "is not part of our UI"; everything lives in Money's group
+ * layer, behind its gear). It is the old page's sheets, nothing else:
+ * Settings (name, members, rules with Simplify debts, Leave, Delete),
+ * Invite people, a member's actions and the confirm. `open` says which
+ * sheet it starts on; the rest is navigated inside it.
  */
-export function CanvasGroup({ group }: { group: PublicOrganization }) {
+export function GroupSettingsDrawer({ group, open, onClose, onLeft, onSettle }: {
+  group: PublicOrganization;
+  open: "settings" | "invite" | null;
+  onClose: () => void;
+  /** You left or deleted the group: the drawer is closed; close what shows the group too. */
+  onLeft: () => void;
+  /** "Settle up first" (Leave with money open): open Settle up for this group. */
+  onSettle: () => void;
+}) {
   const profile = useProfile();
   const myId = profile.data?.id ?? null;
-  const { members, role, manager, canWrite } = useGroupRole(group.id, myId);
+  const { members, role, manager } = useGroupRole(group.id, myId);
   const names = useMemberNames(members.data);
   const balances = useBalances(group.id);
-  const router = useKitchenRouter();
-  const back = useBack();
-  const params = useSearchParams();
-  const tab = groupTabFrom(params?.get("tab"));
-  const [sheet, setSheet] = React.useState<GroupSheet | null>(() => groupSheetFrom(params?.get("sheet")));
+  const [sheet, setSheet] = React.useState<GroupSheet | null>(open);
   const [memberSel, setMemberSel] = React.useState<KitchenMember | null>(null);
   const [confirm, setConfirm] = React.useState<{ c: Confirm; run: (() => Promise<void> | void) | null } | null>(null);
-  const [left, setLeft] = React.useState(false);
-  const [latestAll, setLatestAll] = React.useState(false);
-  const [latestMore, setLatestMore] = React.useState(false);
-  const desk = useDesk();
-  const [paneMember, setPaneMember] = React.useState<string | null>(() => parseSplitOpen(params?.get("open"), ["member"])?.id ?? null);
-  const paneOpen = desk && paneMember ? `member:${paneMember}` : null;
-  const paneSel = paneOpen ? members.data?.find((m) => m.subjectId === paneMember) ?? null : null;
-
-  // A sheet named in the address opens once; the address then drops it, so Back or a reload does not open it again.
-  React.useEffect(() => {
-    if (!params?.get("sheet")) return;
-    window.history.replaceState(window.history.state, "", withSplitOpen(groupTabHref(group.slug, tab), paneOpen));
-  }, [params, group.slug, tab]);
+  React.useEffect(() => setSheet(open), [open]);
 
   const ask = (c: Confirm, run: (() => Promise<void> | void) | null) => {
     setConfirm({ c, run });
     setSheet("confirm");
   };
-  const close = () => setSheet(null);
-  const pick = (next: GroupTab) => {
-    if (next !== tab) router.replace(withSplitOpen(groupTabHref(group.slug, next), paneOpen), { scroll: false });
+  const close = () => {
+    setSheet(null);
+    onClose();
   };
-
   const myMinor = myId && balances.data ? balances.data.balances.find((b) => b.subjectId === myId)?.balanceMinor ?? 0 : null;
-  const bal = balances.data && myMinor !== null ? groupBalanceButton(myMinor, balances.data.currency) : null;
-  const ids = members.data?.map((m) => m.subjectId) ?? null;
-
-  if (left) return <div aria-hidden className="min-h-dvh bg-background" />;
 
   return (
-    <CanvasSplit open={paneOpen} label="Member" empty="Pick someone in Money or Settings">
-    <main data-cv="screen" data-group="canvas" className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background pb-[120px] text-foreground min-[1024px]:min-h-full min-[1024px]:pb-6">
-      <div className="rounded-b-[32px] bg-card px-5 pb-5 pt-4">
-        <div className="cv-in flex items-center justify-between">
-          <button type="button" onClick={back} aria-label="Back" className={cx(ROUND, "w-11")}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-          </button>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => setSheet("invite")} aria-label="Invite people" className={cx(ROUND, "gap-1.5 px-3.5 text-[14px] font-extrabold")}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 19c0-3-3-5-6-5s-6 2-6 5M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM19 8v6M16 11h6" /></svg>
-              Invite
-            </button>
-            <button type="button" onClick={() => setSheet("settings")} aria-label="Group settings" className={cx(ROUND, "w-11")}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></svg>
-            </button>
+    <CanvasPanel open={sheet !== null} onClose={close} height="86%" title={sheet ? groupSheetTitle(sheet, group.name, sheet === "member" && memberSel ? memberLabel(memberSel.subjectId, myId, names) : confirm?.c.title ?? "") : ""}>
+      {sheet === "invite" ? (
+        <InviteSheet group={group} manager={manager} ask={ask} onDone={() => setSheet("invite")} />
+      ) : sheet === "settings" ? (
+        <SettingsSheet
+          group={group}
+          myId={myId}
+          role={role}
+          manager={manager}
+          members={members.data}
+          membersError={!!members.error}
+          reloadMembers={members.reload}
+          names={names}
+          myMinor={myMinor}
+          currency={balances.data?.currency ?? "INR"}
+          settled={balances.data ? balances.data.balances.every((b) => b.balanceMinor === 0) : null}
+          onInvite={() => setSheet("invite")}
+          onMember={(m) => {
+            setMemberSel(m);
+            setSheet("member");
+          }}
+          ask={ask}
+          onSettle={() => {
+            close();
+            onSettle();
+          }}
+          onLeft={() => {
+            setSheet(null);
+            onLeft();
+          }}
+        />
+      ) : sheet === "member" && memberSel ? (
+        <MemberSheet group={group} member={memberSel} myRole={role} myId={myId} names={names} ask={ask} onDone={() => setSheet("settings")} />
+      ) : sheet === "confirm" && confirm ? (
+        <div className="flex flex-col gap-3">
+          <p className="text-[15px] font-semibold leading-normal text-muted-foreground">{confirm.c.body}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setSheet("settings")} className={cx("cv-press h-[52px] rounded-[18px] bg-card text-[15px] font-extrabold", !confirm.c.yes && "col-span-2")}>{confirm.c.yes ? "Cancel" : "OK"}</button>
+            {confirm.c.yes ? (
+              <ConfirmYes label={confirm.c.yes} danger={confirm.c.danger} run={confirm.run} />
+            ) : null}
           </div>
         </div>
-        <div className="cv-in mt-3 flex items-center gap-3.5">
-          <FoodIcon name={groupIconFor(group.name)} tile={64} size={40} />
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[22px] font-extrabold">{group.name}</h1>
-            <button type="button" onClick={() => setSheet("settings")} className="cv-press mt-1 flex items-center gap-2">
-              <Faces ids={ids} myId={myId} names={names} />
-              <span className="cv-num text-[13px] font-bold text-muted-foreground">{ids ? membersWord(ids.length) : ""}</span>
-            </button>
-          </div>
-        </div>
-        {bal ? (
-          <Link href={groupSettleLink(group.id)} className={cx("cv-in cv-press cv-num mt-3.5 flex h-[52px] w-full items-center justify-between rounded-[18px] px-4 text-[15px] font-extrabold", BAL[bal.tone])}>
-            <span>{bal.text}</span>
-            <span>{bal.cta}</span>
-          </Link>
-        ) : (
-          <div aria-hidden className="mt-3.5 h-[52px] rounded-[18px] bg-background" />
-        )}
-      </div>
-
-      <div className="flex flex-col gap-3 px-5 pt-4">
-        <div role="tablist" aria-label="Group sections" className="cv-in relative grid h-11 grid-cols-3 rounded-[14px] bg-[hsl(var(--cp-line))] p-1">
-          <span aria-hidden="true" className="cv-seg-pill absolute left-1 top-1 h-9 rounded-[11px] bg-card" style={{ width: "calc((100% - 8px) / 3)", transform: `translateX(${GROUP_TABS.findIndex((t) => t.id === tab) * 100}%)` }} />
-          {GROUP_TABS.map((t) => (
-            <button key={t.id} id={`group-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls="group-tab-panel" onClick={() => pick(t.id)} className="relative text-[14px] font-extrabold">
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <div id="group-tab-panel" role="tabpanel" aria-labelledby={`group-tab-${tab}`} className="cv-in flex flex-col gap-3">
-          {tab === "activity" ? (
-            <>
-              <CanvasRowsCard
-                footer={latestMore || latestAll ? <button type="button" aria-expanded={latestAll} onClick={() => setLatestAll(!latestAll)} className={CV_CARD_FOOT}>{latestAll ? "Show less" : "See all"}</button> : null}
-              >
-                <ActivityFeed orgId={group.id} slug={group.slug} meId={myId} canReverseAny={manager} canWrite={canWrite} limit={GROUP_TAB_ROWS} variant="canvas" expanded={latestAll} onHasMore={setLatestMore} />
-              </CanvasRowsCard>
-              <GroupDishesPanel orgId={group.id} meId={myId} names={names} limit={GROUP_TAB_ROWS} heading={{ id: "group-dishes", title: "Dishes" }} />
-            </>
-          ) : tab === "pantry" ? (
-            <PantryRows orgId={group.id} />
-          ) : (
-            <MoneyRows group={group} myId={myId} {...(desk ? { onOpen: setPaneMember } : {})} />
-          )}
-        </div>
-      </div>
-
-      {canWrite ? (
-        <button type="button" onClick={() => setSheet("add")} aria-haspopup="dialog" className="cv-press fixed inset-x-5 bottom-[calc(24px+env(safe-area-inset-bottom))] z-30 mx-auto h-[58px] max-w-[440px] rounded-[20px] bg-primary text-[17px] font-extrabold text-primary-foreground shadow-[var(--cp-shadow-nav)] min-[1024px]:sticky min-[1024px]:bottom-6 min-[1024px]:mt-auto min-[1024px]:w-[calc(100%-40px)]">
-          + Add to {group.name}
-        </button>
       ) : null}
-
-      <CanvasPanel open={sheet !== null} onClose={close} title={sheet ? groupSheetTitle(sheet, group.name, sheet === "member" && memberSel ? memberLabel(memberSel.subjectId, myId, names) : confirm?.c.title ?? "") : ""}>
-        {sheet === "add" ? (
-          <div className="flex flex-col gap-2">
-            {groupAddRows(group).map((a) => (
-              <Link key={a.id} href={a.href} onClick={close} className={cx(SHEET_ROW, "px-3.5 py-3")}>
-                <FoodIcon name={a.icon} tile={44} size={28} />
-                <span className="flex-1"><span className="block text-[15px] font-extrabold">{a.label}</span><span className="block text-[12px] font-semibold text-muted-foreground">{a.sub}</span></span>
-              </Link>
-            ))}
-          </div>
-        ) : sheet === "invite" ? (
-          <InviteSheet group={group} manager={manager} ask={ask} onDone={() => setSheet("invite")} />
-        ) : sheet === "settings" ? (
-          <SettingsSheet
-            group={group}
-            myId={myId}
-            role={role}
-            manager={manager}
-            members={members.data}
-            membersError={!!members.error}
-            reloadMembers={members.reload}
-            names={names}
-            myMinor={myMinor}
-            currency={balances.data?.currency ?? "INR"}
-            settled={balances.data ? balances.data.balances.every((b) => b.balanceMinor === 0) : null}
-            onInvite={() => setSheet("invite")}
-            onMember={(m) => {
-              // DK-9: at desktop a member opens in the pane, beside the page.
-              if (desk) {
-                setPaneMember(m.subjectId);
-                setSheet(null);
-                return;
-              }
-              setMemberSel(m);
-              setSheet("member");
-            }}
-            ask={ask}
-            onLeft={() => setLeft(true)}
-          />
-        ) : sheet === "member" && memberSel ? (
-          <MemberSheet group={group} member={memberSel} myRole={role} myId={myId} names={names} ask={ask} onDone={() => setSheet("settings")} />
-        ) : sheet === "confirm" && confirm ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-[15px] font-semibold leading-normal text-muted-foreground">{confirm.c.body}</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={close} className={cx("cv-press h-[52px] rounded-[18px] bg-card text-[15px] font-extrabold", !confirm.c.yes && "col-span-2")}>{confirm.c.yes ? "Cancel" : "OK"}</button>
-              {confirm.c.yes ? (
-                <ConfirmYes label={confirm.c.yes} danger={confirm.c.danger} run={confirm.run} />
-              ) : null}
-            </div>
-          </div>
-        ) : null}
-      </CanvasPanel>
-
-      {/* DK-9: the open member in the pane: their face, role and balance, then what you can do. */}
-      {desk ? (
-        <CanvasMorph open={!!paneSel} from={null} label={paneSel ? memberLabel(paneSel.subjectId, myId, names) : "Member"} onClose={() => setPaneMember(null)}>
-          {paneSel ? (
-            <MemberPane group={group} member={paneSel} myRole={role} myId={myId} names={names} ask={ask} onClose={() => setPaneMember(null)} />
-          ) : null}
-        </CanvasMorph>
-      ) : null}
-    </main>
-    </CanvasSplit>
-  );
-}
-
-/** DK-9: a member at desktop, in the pane: the head (face, name, role), what is between you, then MemberSheet's actions. */
-function MemberPane({ group, member, myRole, myId, names, ask, onClose }: {
-  group: PublicOrganization; member: KitchenMember; myRole: GroupRole | null; myId: string | null; names: MemberNames; ask: (c: Confirm, run: () => Promise<void>) => void; onClose: () => void;
-}) {
-  const name = memberLabel(member.subjectId, myId, names);
-  const read = useKitchenGroup(group.id);
-  const kitchenNames = React.useMemo(() => namesOf(read.data ?? null), [read.data]);
-  const view = React.useMemo(() => (read.data ? balanceView(read.data, myId, kitchenNames) : null), [read.data, myId, kitchenNames]);
-  const row = view?.rows.find((r) => r.subjectId === member.subjectId) ?? null;
-  const w = row && view ? moneyRowWords(row.amountMinor, view.currency) : null;
-  return (
-    <div data-group-pane="member" className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-8 pb-8 pt-6">
-      <div className="flex items-center justify-between">
-        <button type="button" onClick={onClose} aria-label="Close" className={cx(ROUND, "w-11")}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-      </div>
-      <div className="flex flex-col items-center gap-2 text-center">
-        <CanvasFace name={name} size={72} />
-        <h2 className="max-w-full truncate text-[22px] font-extrabold">{name}</h2>
-        <span className="text-[13px] font-bold text-muted-foreground">{memberRoleWord(roleFromKitchen(member.role))}</span>
-        {w ? <span className={cx("cv-num rounded-full px-3 py-1 text-[13px] font-extrabold", BAL[w.tone === "get" ? "get" : w.tone === "owe" ? "owe" : "plain"])}>{w.amount ? `${w.sub} · ${w.amount}` : w.sub}</span> : null}
-      </div>
-      <MemberSheet group={group} member={member} myRole={myRole} myId={myId} names={names} ask={ask} onDone={onClose} />
-    </div>
+    </CanvasPanel>
   );
 }
 
@@ -310,96 +153,6 @@ function ConfirmYes({ label, danger, run }: { label: string; danger: boolean; ru
     >
       {label}
     </button>
-  );
-}
-
-/** The head's faces: 26px, overlapping, ringed in white; you first, at most four. */
-function Faces({ ids, myId, names }: { ids: readonly string[] | null; myId: string | null; names: MemberNames }) {
-  if (!ids) return <span aria-hidden className="h-[26px] w-20 rounded-full bg-background" />;
-  const { shown } = groupFaces(ids, myId);
-  return (
-    <span className="flex pl-2" aria-hidden="true">
-      {shown.map((s) => (
-        <span key={s} className="-ml-2 rounded-full shadow-[0_0_0_2px_hsl(var(--card))]">
-          <CanvasFace name={memberLabel(s, myId, names)} size={26} me={s === myId} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Pantry: the group's items, soonest use-by first; three, then See all (Kitchen on this pantry). */
-function PantryRows({ orgId }: { orgId: string }) {
-  const items = usePantryItems(orgId);
-  const list = items.data?.items ?? [];
-  return (
-    <CanvasRowsCard footer={<Link href={`/pantry?pantry=${encodeURIComponent(orgId)}`} className={CV_CARD_FOOT}>See all</Link>}>
-      {items.loading && !items.data ? (
-        <p className="flex min-h-[62px] items-center text-sm text-muted-foreground">Loading the pantry…</p>
-      ) : items.error && !items.data ? (
-        <button type="button" onClick={items.reload} className="flex min-h-[62px] w-full items-center text-sm text-muted-foreground">Couldn&apos;t load the pantry. Try again</button>
-      ) : list.length === 0 ? (
-        <p className="flex min-h-[62px] items-center text-sm text-muted-foreground">Nothing in the pantry</p>
-      ) : (
-        <ul className="flex flex-col [&>li+li]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
-          {list.slice(0, GROUP_TAB_ROWS).map((item) => {
-            const chip = expiryChip(item);
-            return (
-              <li key={item.id}>
-                <Link href={itemHref(item)} className={cx(CV_LINE, "cv-press")}>
-                  <CanvasLineBody
-                    leading={<CanvasLineTile icon={foodIconFor(item.name)} />}
-                    title={item.name}
-                    sub={`${leftText(item)} left${chip ? ` · ${chip.label}` : ""}`}
-                    amount={chip?.tone === "expired" ? chip.label : undefined}
-                    tone="waste"
-                  />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </CanvasRowsCard>
-  );
-}
-
-/** Money: everyone with what is between you two in the Kitchen plan; three, then See all (Money, this group). */
-function MoneyRows({ group, myId, onOpen }: { group: PublicOrganization; myId: string | null; onOpen?: (subjectId: string) => void }) {
-  const read = useKitchenGroup(group.id);
-  const kitchenNames = React.useMemo(() => namesOf(read.data ?? null), [read.data]);
-  const view = React.useMemo(() => (read.data ? balanceView(read.data, myId, kitchenNames) : null), [read.data, myId, kitchenNames]);
-  const rows = view?.rows ?? [];
-  return (
-    <CanvasRowsCard footer={<Link href={`/money?group=${encodeURIComponent(group.id)}`} className={CV_CARD_FOOT}>See all</Link>}>
-      {read.loading && !read.data ? (
-        <p className="flex min-h-[62px] items-center text-sm text-muted-foreground">Loading the balances…</p>
-      ) : read.error || !view ? (
-        <button type="button" onClick={read.reload} className="flex min-h-[62px] w-full items-center text-sm text-muted-foreground">Couldn&apos;t load the balances. Try again</button>
-      ) : rows.length === 0 ? (
-        <p className="flex min-h-[62px] items-center text-sm text-muted-foreground">No one else here yet</p>
-      ) : (
-        <ul className="flex flex-col [&>li+li]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
-          {rows.slice(0, GROUP_TAB_ROWS).map((r) => {
-            const w = moneyRowWords(r.amountMinor, view.currency);
-            return (
-              <li key={r.subjectId}>
-                {onOpen ? (
-                  // DK-9: at desktop the row opens the member in the pane.
-                  <button type="button" onClick={() => onOpen(r.subjectId)} aria-label={`${r.name}: ${r.text}`} className={cx(CV_LINE, "cv-press w-full text-left")}>
-                    <CanvasLineBody leading={<CanvasFace name={r.name} size={40} />} title={r.name} sub={w.sub} amount={w.amount || undefined} tone={w.tone} />
-                  </button>
-                ) : (
-                <Link href={`/people/${encodeURIComponent(r.subjectId)}`} aria-label={`${r.name}: ${r.text}`} className={cx(CV_LINE, "cv-press")}>
-                  <CanvasLineBody leading={<CanvasFace name={r.name} size={40} />} title={r.name} sub={w.sub} amount={w.amount || undefined} tone={w.tone} />
-                </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </CanvasRowsCard>
   );
 }
 
@@ -478,13 +231,13 @@ function SettingsSheet(p: {
   onInvite: () => void;
   onMember: (m: KitchenMember) => void;
   ask: (c: Confirm, run: (() => Promise<void>) | null) => void;
+  onSettle: () => void;
   onLeft: () => void;
 }) {
   const { group, myId, role, manager, names } = p;
   const { client } = useSession();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const router = useKitchenRouter();
   const [draft, setDraft] = React.useState(group.name);
   React.useEffect(() => setDraft(group.name), [group.name]);
   const next = draft.trim().replace(/\s+/g, " ");
@@ -513,7 +266,7 @@ function SettingsSheet(p: {
       }
       if (r.error.reason === "balance_not_settled") {
         refreshLedger(qc, group.id);
-        p.ask({ title: "Settle up first", body: "You can leave once nobody owes anybody between you and the group.", yes: "Settle up", danger: false }, async () => router.push(groupSettleLink(group.id)));
+        p.ask({ title: "Settle up first", body: "You can leave once nobody owes anybody between you and the group.", yes: "Settle up", danger: false }, async () => p.onSettle());
         return;
       }
       toast({ kind: "error", title: "Couldn't leave the group", description: r.error.message });
@@ -527,7 +280,6 @@ function SettingsSheet(p: {
     void qc.invalidateQueries({ queryKey: qk.orgs() });
     void qc.invalidateQueries({ queryKey: qk.kitchenMe() });
     void qc.invalidateQueries({ queryKey: ["money"] });
-    router.replace("/money");
   };
 
   const remove = async () => {
@@ -541,7 +293,6 @@ function SettingsSheet(p: {
     void qc.invalidateQueries({ queryKey: qk.orgs() });
     void qc.invalidateQueries({ queryKey: ["money"] });
     toast({ kind: "success", title: `${group.name} deleted` });
-    router.replace("/money");
   };
 
   const lastOwner = role === "owner" && (p.members ?? []).filter((m) => roleFromKitchen(m.role) === "owner").length === 1;

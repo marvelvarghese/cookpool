@@ -1,13 +1,22 @@
 "use client";
 
+import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useNewFrameOnly } from "@/components/kitchen/frame-ui";
-import { MoneyManageGroup } from "@/components/kitchen/money-manage-ui";
+import { useKitchenRouter } from "@/components/kitchen/transition-ui";
+import { moneyGroupHref } from "@/components/kitchen/money-native";
+import { manageGroupIdFrom } from "@/components/kitchen/money-manage";
 
-/** Manage group (money-native MY-11): `/money/group?id=org_…`, from a group on Money's list. */
+/**
+ * `/money/group?id=org_…`, once the Manage page (MY-11). A group's settings
+ * are now a drawer in Money's group layer (the owner, 2026-11-26), so an old
+ * link lands there; with no group it is Money's group list.
+ */
 export default function MoneyGroupPage() {
-  const shows = useNewFrameOnly("/money/group");
-  if (!shows) return <Skeleton className="h-8 w-32" aria-hidden />;
-  // DK-8: from 1024px a single page capped at 720px, centred.
-  return <div data-cv="page-720" className="min-[1024px]:mx-auto min-[1024px]:w-full min-[1024px]:max-w-[720px]"><MoneyManageGroup /></div>;
+  const router = useKitchenRouter();
+  const id = manageGroupIdFrom(useSearchParams());
+  React.useEffect(() => {
+    router.replace(id ? moneyGroupHref(id) : "/money?list=groups");
+  }, [router, id]);
+  return <Skeleton className="h-8 w-32" aria-hidden />;
 }
