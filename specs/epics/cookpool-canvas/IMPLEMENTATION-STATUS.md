@@ -10,7 +10,7 @@
 | CV5 — money | ✅ done | CV-10 (#247), CV-11 (#248) |
 | CV6 — groups and You | ✅ done | CV-12 (#249), CV-13 (#250) |
 | CV7 — community, stock check, notifications | ✅ done | CV-14 (#251), CV-15 (#252), CV-16 (#253) |
-| CV8 — one UI, then prod | 🟡 in progress | CV-17 (#PRNUM, first part), CV-18 (owner-gated prod switch, not started) |
+| CV8 — one UI, then prod | 🟡 in progress | CV-17 (#254, first part), CV-18 (owner-gated prod switch, not started) |
 
 ## CV-17: what is still pre-canvas in the new frame
 
