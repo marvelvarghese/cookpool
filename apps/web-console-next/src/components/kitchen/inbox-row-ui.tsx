@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "./link";
 import { Clock, CookingPot, Flag, PieChart, TriangleAlert, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { CV_ROW_SUB, CV_ROW_TITLE } from "@/components/canvas/kit";
 import { Face } from "./faces-ui";
 import type { MemberNames } from "./members";
 import type { pressIn } from "./prefetch";
@@ -60,6 +61,20 @@ export function NeedsBadge({
   );
 }
 
+/**
+ * How the rows are drawn: Home's cards, or the Inbox board's rows
+ * (cookpool-canvas CV-16): 68px, the title 15/700 over 12/600, no inset of
+ * their own (the card has the 12px padding).
+ */
+export const NeedsLookContext = React.createContext<"home" | "today" | "earlier">("home");
+
+/** On the Inbox board the row's button is 38 high, radius 13: brown under Today, on the cream under Earlier. */
+const INBOX_END = "flex shrink-0 items-center gap-1.5 [&>*]:min-h-[38px] [&>*]:rounded-[13px] [&>*]:px-3.5 [&>*]:text-[13px]";
+const INBOX_END_TONE = {
+  today: "[&>*]:bg-primary [&>*]:text-primary-foreground",
+  earlier: "[&>*]:bg-background [&>*]:text-foreground",
+};
+
 export function NeedsRow({
   badge,
   title,
@@ -92,10 +107,12 @@ export function NeedsRow({
   onPressTitle?: ReturnType<typeof pressIn> | undefined;
   className?: string;
 } & Omit<React.HTMLAttributes<HTMLDivElement>, "title">) {
-  const titleClass = cn("block truncate rounded text-base font-medium leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", done && "text-muted-foreground");
+  const look = React.useContext(NeedsLookContext);
+  const inbox = look !== "home";
+  const titleClass = cn("block truncate rounded leading-snug", inbox ? CV_ROW_TITLE : "text-base font-medium", " focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", done && "text-muted-foreground");
   return (
     <div className={className} {...rest}>
-      <div className="flex min-h-16 items-center gap-2.5 py-2.5 pl-3.5 pr-2.5">
+      <div className={inbox ? "flex min-h-[68px] items-center gap-3 py-2" : "flex min-h-16 items-center gap-2.5 py-2.5 pl-3.5 pr-2.5"}>
         <span className={cn("shrink-0 transition-opacity", done && "opacity-50")}>{badge}</span>
         <div className="flex min-w-0 flex-1 flex-col gap-px">
           {href ? (
@@ -109,11 +126,11 @@ export function NeedsRow({
               {title}
             </span>
           )}
-          <p role={done ? "status" : undefined} className={cn("truncate text-[13px] font-normal tabular-nums", done ? "text-muted-foreground" : NEEDS_TONE[tone])}>
+          <p role={done ? "status" : undefined} className={cn("truncate tabular-nums", inbox ? CV_ROW_SUB : "text-[13px] font-normal", done ? "text-muted-foreground" : NEEDS_TONE[tone])}>
             {meta}
           </p>
         </div>
-        {end}
+        {inbox && end ? <span className={cn(INBOX_END, !done && INBOX_END_TONE[look])}>{end}</span> : end}
       </div>
       {below}
     </div>

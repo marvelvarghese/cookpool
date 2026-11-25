@@ -2,6 +2,7 @@
 
 import { CV_HEADING } from "@/components/canvas/kit";
 import * as React from "react";
+import Link from "./link";
 import type { InboxResponse, KitchenAsk, SplitReminderInboxItem } from "@saas/contracts/kitchen";
 import type { AsyncState } from "@/lib/query";
 import { cn } from "@/lib/cn";
@@ -40,37 +41,27 @@ interface DoneMark extends NeedsDone {
   entry: Extract<Entry, { type: "todo" }>;
 }
 
+/** Notifications (CV-16): the whole list Home's Needs you starts. */
+export const NOTIFICATIONS_HREF = "/you/notifications";
+
 export interface HomeAsksState {
   answered: ReadonlyMap<string, AnsweredAsk>;
   setAnswered: (id: string, a: AnsweredAsk | null) => void;
   highlight: string | null;
 }
 
-export function NeedsYou({
-  inbox,
-  meId,
-  names,
-  asks,
-  caughtUp = false,
-  cards = false,
-  className,
-}: {
-  inbox: AsyncState<InboxResponse>;
-  meId: string | null;
-  names: MemberNames;
-  asks: HomeAsksState;
-  /** The calm Home (cookpool-home HM-2): with no rows, say "All caught up" instead of hiding. */
-  caughtUp?: boolean;
-  /** The canvas's Home (cookpool-canvas CV-4): a plain "Needs you" and one white card per row. */
-  cards?: boolean;
-  className?: string;
-}) {
+/**
+ * The rows of Needs you, built once for Home and Notifications (CV-16) so
+ * the two never disagree: the entries in the board's order, whether each is
+ * done here, when it came in, a row's markup, and the item sheet the rows
+ * open (render `menuSheet` once).
+ */
+export function useNeedsList({ inbox, meId, names, asks }: { inbox: AsyncState<InboxResponse>; meId: string | null; names: MemberNames; asks: HomeAsksState }) {
   const [now] = React.useState(() => new Date());
   const mineAsks = useAsks();
   const [done, setDone] = React.useState<ReadonlyMap<string, DoneMark>>(new Map());
   // Your asks cancelled here: shown dimmed (a cancel has no Undo), kept after the asks move on.
   const [cancelled, setCancelled] = React.useState<ReadonlyMap<string, KitchenAsk>>(new Map());
-  const [all, setAll] = React.useState(false);
   const [menu, setMenu] = React.useState<ItemMenuTarget | null>(null);
 
   const mark = React.useCallback((entry: Extract<Entry, { type: "todo" }>, d: NeedsDone | null) => {
@@ -115,6 +106,49 @@ export function NeedsYou({
   }, [data, asks.answered, meId, names, now, done, mineAsks.data, cancelled]);
 
   const isDone = (e: Entry) => (e.type === "ask" ? !!e.answered : e.type === "todo" ? done.has(e.key) : e.type === "mine" ? cancelled.has(e.ask.id) : false);
+  const renderRow = (e: Entry): React.ReactNode =>
+    e.type === "ask" ? (
+      <AskRow ask={e.ask} answered={e.answered} onAnswered={(a) => asks.setAnswered(e.ask.id, a)} meId={meId} names={names} highlight={asks.highlight === e.ask.id} />
+    ) : e.type === "todo" ? (
+      <TodoNeedsRow todo={e.todo} done={done.get(e.key) ?? null} meId={meId} names={names} onDone={(d) => mark(e, d)} onUndone={() => mark(e, null)} onMenu={setMenu} />
+    ) : e.type === "reminder" ? (
+      <ReminderNeedsRow item={e.item} meId={meId} names={names} />
+    ) : (
+      <MineNeedsRow ask={e.ask} cancelled={cancelled.has(e.ask.id)} meId={meId} names={names} now={now} onCancelled={(on) => markCancelled(e.ask, on)} />
+    );
+  const menuSheet = <ItemActionsSheet target={menu} onClose={() => setMenu(null)} meId={meId} />;
+  return { entries, isDone, renderRow, menuSheet, now };
+}
+
+/** When a row came in, for Notifications' Today and Earlier. */
+export function entryAt(e: Entry): string | null {
+  return e.type === "ask" || e.type === "mine" ? e.ask.createdAt : e.type === "todo" ? e.todo.at : e.item.dish.cookedAt;
+}
+
+export type NeedsEntry = Entry;
+
+export function NeedsYou({
+  inbox,
+  meId,
+  names,
+  asks,
+  caughtUp = false,
+  cards = false,
+  className,
+}: {
+  inbox: AsyncState<InboxResponse>;
+  meId: string | null;
+  names: MemberNames;
+  asks: HomeAsksState;
+  /** The calm Home (cookpool-home HM-2): with no rows, say "All caught up" instead of hiding. */
+  caughtUp?: boolean;
+  /** The canvas's Home (cookpool-canvas CV-4): a plain "Needs you" and one white card per row. */
+  cards?: boolean;
+  className?: string;
+}) {
+  const list = useNeedsList({ inbox, meId, names, asks });
+  const { entries, isDone, renderRow } = list;
+  const [all, setAll] = React.useState(false);
   const count = needsCount(entries.map((e) => ({ done: isDone(e) })));
   // The push's ask is always on screen, even past the first three.
   const target = asks.highlight ? entries.findIndex((e) => e.type === "ask" && e.ask.id === asks.highlight) : -1;
@@ -128,7 +162,7 @@ export function NeedsYou({
       </section>
     );
   }
-  if (inbox.error || !data) {
+  if (inbox.error || !inbox.data) {
     return (
       <section aria-labelledby="home-todo" className={cn("space-y-2.5", className)}>
         <SectionHeading id="home-todo">Needs you</SectionHeading>
@@ -181,29 +215,20 @@ export function NeedsYou({
         <ul className={cards ? "flex flex-col gap-2.5" : "divide-y divide-cp-line"}>
           {shown.rows.map((e) => (
             <li key={e.key} className={cards ? "overflow-hidden rounded-[22px] bg-card" : undefined}>
-              {e.type === "ask" ? (
-                <AskRow ask={e.ask} answered={e.answered} onAnswered={(a) => asks.setAnswered(e.ask.id, a)} meId={meId} names={names} highlight={asks.highlight === e.ask.id} />
-              ) : e.type === "todo" ? (
-                <TodoNeedsRow
-                  todo={e.todo}
-                  done={done.get(e.key) ?? null}
-                  meId={meId}
-                  names={names}
-                  onDone={(d) => mark(e, d)}
-                  onUndone={() => mark(e, null)}
-                  onMenu={setMenu}
-                />
-              ) : e.type === "reminder" ? (
-                <ReminderNeedsRow item={e.item} meId={meId} names={names} />
-              ) : (
-                <MineNeedsRow ask={e.ask} cancelled={cancelled.has(e.ask.id)} meId={meId} names={names} now={now} onCancelled={(on) => markCancelled(e.ask, on)} />
-              )}
+              {renderRow(e)}
             </li>
           ))}
         </ul>
-        {shown.more ? <SeeAllButton label={shown.label} all={all} onToggle={() => setAll((v) => !v)} /> : null}
+        {shown.more && cards && !all ? (
+          // The canvas's Home shows the first rows; the rest are Notifications' (CV-16), the same list.
+          <Link href={NOTIFICATIONS_HREF} className={cn(pillClass(), "self-center")}>
+            See all
+          </Link>
+        ) : shown.more ? (
+          <SeeAllButton label={shown.label} all={all} onToggle={() => setAll((v) => !v)} />
+        ) : null}
       </div>
-      <ItemActionsSheet target={menu} onClose={() => setMenu(null)} meId={meId} />
+      {list.menuSheet}
     </section>
   );
 }

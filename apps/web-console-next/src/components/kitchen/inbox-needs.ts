@@ -74,6 +74,8 @@ export interface NeedsTodo extends NeedsText {
   icon: "expired" | "soon" | "split" | "flag" | "dish";
   /** An open dish's price of one portion, for "You had 1 · ₹31.20" once you pick. */
   perPortion: { minor: number; currency: string } | null;
+  /** When it came in (a dish cooked, a flag raised; food due now is now), for Notifications' Today and Earlier; null when the inbox has no time for it (a payment). */
+  at: string | null;
 }
 
 /**
@@ -86,7 +88,7 @@ export interface NeedsTodo extends NeedsText {
 export function needsTodo(item: InboxItem, ctx: InboxContext): NeedsTodo | null {
   const card = inboxCard(item, ctx);
   if (!card) return null;
-  const base = { key: card.key, href: card.href, action: card.action, perPortion: null };
+  const base = { key: card.key, href: card.href, action: card.action, perPortion: null, at: needsAt(item, ctx.now) };
   switch (item.kind) {
     case "claim_dish": {
       const d = item.dish;
@@ -118,6 +120,29 @@ export function needsTodo(item: InboxItem, ctx: InboxContext): NeedsTodo | null 
     default:
       return null;
   }
+}
+
+/** When an inbox item came in: a dish's cooking, a flag's raising, now for food due today or past it; null otherwise. */
+function needsAt(item: InboxItem, now: Date | undefined): string | null {
+  switch (item.kind) {
+    case "claim_dish":
+    case "finalize_dish":
+      return item.dish.cookedAt;
+    case "flag":
+      return item.flaggedAt;
+    case "use_soon":
+      return item.item.daysToUseBy <= 0 && now ? now.toISOString() : null;
+    default:
+      return null;
+  }
+}
+
+/** Notifications' sections (CV-16, the Inbox board): Today for what came in since local midnight, Earlier for the rest. */
+export function notifyDay(at: string | null, now: Date): "today" | "earlier" {
+  if (!at) return "earlier";
+  const t = new Date(at);
+  if (Number.isNaN(t.getTime())) return "earlier";
+  return t.getFullYear() === now.getFullYear() && t.getMonth() === now.getMonth() && t.getDate() === now.getDate() ? "today" : "earlier";
 }
 
 /** Every inbox item as a row, each once, in the server's order. */

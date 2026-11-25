@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "./link";
-import { Bell, ChevronRight } from "lucide-react";
+import { Bell, ChevronRight, Download, Settings } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { NotificationKind, NotificationPreference } from "@saas/contracts/notifications";
 import { cn } from "@/lib/cn";
@@ -45,6 +45,18 @@ import { useToast } from "@/components/ui/toast";
 import { IosInstallSheet } from "./install-ui";
 import { WORKER_ON, useBadgeSwitch } from "./notify-device";
 import { K_BUTTON, K_BUTTON_QUIET, K_CARD } from "./kit";
+import { CV_LABEL, CV_ROW_SUB, CV_ROW_TITLE, CV_SCREEN_TITLE, CV_TEXT_ACTION, CanvasSheet, cvRowButton } from "@/components/canvas/kit";
+import { useInstall } from "./install-ui";
+import { useBack } from "./back-ui";
+import { useProfile } from "./data";
+import { useMemberNames } from "./people-data";
+import { useInbox } from "./inbox-data";
+import { entryAt, useNeedsList, type HomeAsksState, type NeedsEntry } from "./inbox-needs-ui";
+import { NeedsLookContext } from "./inbox-row-ui";
+import { notifyDay } from "./inbox-needs";
+import type { AnsweredAsk } from "./ask-card";
+import { PUSH_TITLE } from "./you";
+import { NOTIFY_SCREEN, READ_STORE, deviceRows, parseRead, unreadKeys, type DeviceRow } from "./notify-rows";
 
 /**
  * You → Notifications (cookpool-app PW-6, the `AppNotify` artboard): the
@@ -121,8 +133,12 @@ export function NotificationsRow() {
   );
 }
 
-/** The page's body, below its header. */
-export function NotificationsScreen() {
+/**
+ * The push settings, below prod's page header and in the new frame's
+ * settings sheet (CV-16): this device's switches for each kind, the icon
+ * badge, Send me a test, and the lines for a phone that cannot.
+ */
+export function NotificationsSettings() {
   const [env, setEnv] = React.useState<NotifyEnv | null>(null);
   const [ua, setUa] = React.useState("");
   React.useEffect(() => {
@@ -332,4 +348,180 @@ function BadgeSwitchRow({ env, onBlocked }: { env: NotifyEnv; onBlocked: () => v
       <NotifySwitch on={on || asking} label={BADGE_ROW.title} busy={asking} onChange={flip} />
     </SwitchRow>
   );
+}
+
+// ── The new frame's screen: the Inbox board (cookpool-canvas CV-16) ──
+
+/**
+ * Notifications, exactly the Inbox board: round Back, "Notifications" and
+ * Mark all read; TODAY and EARLIER, each a white card of rows with one
+ * action. The rows are Home's Needs you (`useNeedsList`, so the two agree:
+ * Home shows the first of them), then what the device asks of you — Install
+ * Cookpool and Turn on notifications, which the quiet frame took off Home
+ * (CV-3). The gear opens the push settings that were this page.
+ */
+export function NotificationsScreen() {
+  const profile = useProfile();
+  const meId = profile.data?.id ?? null;
+  const names = useMemberNames();
+  const inbox = useInbox();
+  const asks = useScreenAsks();
+  const list = useNeedsList({ inbox, meId, names, asks });
+  const back = useBack();
+  const [settings, setSettings] = React.useState(false);
+  const install = useInstall();
+  const [iosSheet, setIosSheet] = React.useState(false);
+  const pushOff = usePushOff(settings);
+  const [read, setRead] = React.useState<ReadonlySet<string>>(() => new Set());
+  React.useEffect(() => {
+    try {
+      setRead(parseRead(window.localStorage.getItem(READ_STORE)));
+    } catch {
+      /* no storage: nothing read yet */
+    }
+  }, []);
+
+  // Installing shows as a row only where one tap does it (the prompt, or the iPhone steps); a browser menu is You's line.
+  const way = install.way === "prompt" || install.way === "ios" ? install.way : null;
+  const device = deviceRows({ install: way, pushOff });
+  const today = list.entries.filter((e) => notifyDay(entryAt(e), list.now) === "today");
+  const earlier = list.entries.filter((e) => notifyDay(entryAt(e), list.now) === "earlier");
+  const keys = [...list.entries.map((e) => e.key), ...device.map((d) => d.key)];
+  const unread = unreadKeys(keys, read);
+
+  const markAll = () => {
+    const next = new Set([...read, ...keys]);
+    setRead(next);
+    try {
+      window.localStorage.setItem(READ_STORE, JSON.stringify([...next].slice(-300)));
+    } catch {
+      /* kept for this visit only */
+    }
+  };
+  const deviceAction = (row: DeviceRow) => {
+    if (row.key === "device:push") setSettings(true);
+    else if (way === "ios") setIosSheet(true);
+    else void install.prompt();
+  };
+  const dot = (key: string) => (unread.includes(key) ? <span aria-label="New" className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-primary" /> : null);
+
+  const rowsCard = (rows: readonly NeedsEntry[], look: "today" | "earlier", extra?: React.ReactNode) => (
+    <NeedsLookContext.Provider value={look}>
+      <ul className="rounded-[24px] bg-card px-3 py-1">
+        {rows.map((e, i) => (
+          <li key={e.key} className={cn("relative", i > 0 && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
+            {list.renderRow(e)}
+            {dot(e.key)}
+          </li>
+        ))}
+        {extra}
+      </ul>
+    </NeedsLookContext.Provider>
+  );
+  const deviceItems = device.map((row, i) => (
+    <li key={row.key} className={cn("relative flex min-h-[68px] items-center gap-3 py-2", (earlier.length > 0 || i > 0) && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
+      <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-cp-accent-tint text-cp-accent-text">
+        {row.key === "device:push" ? <Bell className="h-5 w-5" strokeWidth={2} /> : <Download className="h-5 w-5" strokeWidth={2} />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={cn("block truncate", CV_ROW_TITLE)}>{row.title}</span>
+        <span className={cn("block truncate text-muted-foreground", CV_ROW_SUB)}>{row.sub}</span>
+      </span>
+      <button type="button" onClick={() => deviceAction(row)} className={cvRowButton(false)}>
+        {row.action}
+      </button>
+      {dot(row.key)}
+    </li>
+  ));
+
+  return (
+    <div data-notify="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-2.5">
+      <header className="mb-1 flex items-center gap-3">
+        <button type="button" onClick={back} aria-label="Back" className="cv-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <h1 className={CV_SCREEN_TITLE}>{NOTIFY_SCREEN.title}</h1>
+        <button type="button" onClick={markAll} disabled={unread.length === 0} className={CV_TEXT_ACTION}>
+          {NOTIFY_SCREEN.markAll}
+        </button>
+        <button type="button" onClick={() => setSettings(true)} aria-label={NOTIFY_SCREEN.settings} className="cv-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card">
+          <Settings className="h-5 w-5" strokeWidth={2} aria-hidden />
+        </button>
+      </header>
+      {inbox.loading ? (
+        <Skeleton aria-hidden className="h-[216px] w-full rounded-[24px]" />
+      ) : inbox.error ? (
+        <RetryCard onRetry={inbox.reload} />
+      ) : (
+        <>
+          {today.length > 0 ? (
+            <>
+              <h2 className={CV_LABEL}>{NOTIFY_SCREEN.today}</h2>
+              {rowsCard(today, "today")}
+            </>
+          ) : null}
+          {earlier.length > 0 || device.length > 0 ? (
+            <>
+              <h2 className={CV_LABEL}>{NOTIFY_SCREEN.earlier}</h2>
+              {rowsCard(earlier, "earlier", deviceItems)}
+            </>
+          ) : null}
+          {today.length === 0 && earlier.length === 0 && device.length === 0 ? (
+            <section className="flex flex-col items-center gap-1 rounded-[24px] bg-card px-6 py-10 text-center">
+              <span className={CV_ROW_TITLE}>{NOTIFY_SCREEN.empty}</span>
+              <span className={cn("text-muted-foreground", CV_ROW_SUB)}>{NOTIFY_SCREEN.emptyLine}</span>
+            </section>
+          ) : null}
+        </>
+      )}
+      {list.menuSheet}
+      {way === "ios" ? <IosInstallSheet open={iosSheet} onOpenChange={setIosSheet} userAgent={install.userAgent} /> : null}
+      <CanvasSheet open={settings} onClose={() => setSettings(false)} title={PUSH_TITLE}>
+        <div className="flex max-h-[70dvh] flex-col gap-[18px] overflow-y-auto pb-4">{settings ? <NotificationsSettings /> : null}</div>
+      </CanvasSheet>
+    </div>
+  );
+}
+
+/** The asks answered here (each row stays, with Undo, after the inbox moves on), as Home keeps them. */
+function useScreenAsks(): HomeAsksState {
+  const [answered, setAnsweredMap] = React.useState<ReadonlyMap<string, AnsweredAsk>>(new Map());
+  const setAnswered = React.useCallback((id: string, a: AnsweredAsk | null) => {
+    setAnsweredMap((m) => {
+      const next = new Map(m);
+      if (a) next.set(id, a);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
+  return { answered, setAnswered, highlight: null };
+}
+
+/**
+ * True when this device can get push and no kind is on here (or the phone
+ * has not granted it): the list's Turn on notifications row. Read again each
+ * time the settings sheet closes (`settingsOpen`).
+ */
+function usePushOff(settingsOpen: boolean): boolean {
+  const { client } = useSession();
+  const [env, setEnv] = React.useState<NotifyEnv | null>(null);
+  React.useEffect(() => setEnv(readNotifyEnv(WORKER_ON)), []);
+  const canPush = env !== null && notifyDevice(env) === "push";
+  const key = useApiQuery(qk.pushKey(), () => wrap(() => client.notifications.pushKey()), { enabled: canPush });
+  const live = canPush && !!key.data?.publicKey;
+  const prefs = useApiQuery<PrefsRead>(qk.pushPrefs(), () => wrap(() => client.notifications.getPreferences({ channel: "push" })), { enabled: live });
+  const [state, setState] = React.useState<DeviceState | null>(null);
+  React.useEffect(() => {
+    if (!live || settingsOpen) return;
+    let on = true;
+    void readDeviceState().then((s) => {
+      if (on) setState(s);
+    });
+    return () => {
+      on = false;
+    };
+  }, [live, settingsOpen]);
+  if (!live || !prefs.data || !state) return false;
+  const kinds = kindsOn(prefs.data.preferences);
+  return !pushRows(newFrame()).some((row) => shownOn(row.kind, kinds, state));
 }
