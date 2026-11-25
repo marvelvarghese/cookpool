@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: DK-10
+  title: "Desktop: Community and Notifications"
+spec:
+  goal: "At 1024px and wider Community is feed beside the open post and Notifications is the list beside the row's target"
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-desktop/**
+    - tasks/DK-10.TaskContract.yaml
+  doneWhen:
+    - "At 1024px and wider Community is feed beside the open post and Notifications is the list beside the row's target"
+    - "A profile is a single page capped at 720px; 375px unchanged"
+  gates: []

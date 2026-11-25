@@ -1,0 +1,37 @@
+apiVersion: orun.io/v1
+kind: Epic
+metadata:
+  name: cookpool-desktop
+  key: DK
+spec:
+  title: "Cookpool on a desktop"
+  summary: "From 1024px wide, Cookpool becomes a desktop app: a left rail in place of the floating tab bar, a list beside the thing you opened in two panes, sheets as centred dialogs, and keyboard and pointer care, on the same canvas kit, for every screen; phones stay exactly as they are."
+  state: planning
+  milestones:
+    - name: "DK0 — the spec"
+      exitCriteria: ["this doc set and tasks/DK-1..DK-12 are on main"]
+      tasks: [DK-1]
+    - name: "DK1 — the desktop frame"
+      exitCriteria: ["at 1024px and wider stage shows a left rail in place of the tab bar, sheets as centred dialogs, and the phone layout below 1024px is unchanged"]
+      tasks: [DK-2, DK-3]
+    - name: "DK2 — two panes"
+      exitCriteria: ["at 1024px and wider a row opens its detail in a right pane beside the list, with the address naming it, and Back/Escape closing it"]
+      tasks: [DK-4]
+    - name: "DK3 — Home and Kitchen"
+      exitCriteria: ["at 1024px and wider Home lays out in two columns and Kitchen's grid widens with its sheets as dialogs and the tray in the rail"]
+      tasks: [DK-5, DK-6]
+    - name: "DK4 — cooking and dishes"
+      exitCriteria: ["at 1024px and wider the dish page, a posted dish, the recipe page and step by step use two columns"]
+      tasks: [DK-7]
+    - name: "DK5 — money"
+      exitCriteria: ["at 1024px and wider Money is People | Groups beside the open person or group, with Settle up and Paid a bill as dialogs"]
+      tasks: [DK-8]
+    - name: "DK6 — groups and You"
+      exitCriteria: ["at 1024px and wider a group page and You are list beside detail; You's sheets open in the right pane"]
+      tasks: [DK-9]
+    - name: "DK7 — the rest"
+      exitCriteria: ["at 1024px and wider Community, Notifications, Stock check and every other page uses the desktop frame with no stretched phone layout"]
+      tasks: [DK-10, DK-11]
+    - name: "DK8 — keyboard and pointer, and done"
+      exitCriteria: ["on desktop every screen works by keyboard (Tab, Enter, Escape) with visible focus and hover, and the status file lists every PR"]
+      tasks: [DK-12]

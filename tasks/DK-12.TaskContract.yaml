@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: DK-12
+  title: "Desktop: keyboard, pointer, done"
+spec:
+  goal: "On desktop every press target has hover and a visible focus ring; Tab, Enter and Escape work on every screen"
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-desktop/**
+    - tasks/DK-12.TaskContract.yaml
+  doneWhen:
+    - "On desktop every press target has hover and a visible focus ring; Tab, Enter and Escape work on every screen"
+    - "IMPLEMENTATION-STATUS lists every DK PR and departure; every route checked at 1024, 1280 and 1440px"
+  gates: []
