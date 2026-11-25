@@ -20,7 +20,13 @@ import { HomeCookTonight, HomeKitchenSwitch, HomeQuickActions, HomeSearch } from
  * actions, the cooking session you left (with Resume), Cook tonight, Up for
  * grabs, and Needs you — a card per row, three then See all, "All caught up"
  * when there are none. No greeting, no balance pill (Money is a tab), no
- * install card (CV-3). One column at every width, as the board.
+ * install card (CV-3). One column on the phone, as the board.
+ *
+ * cookpool-desktop DK-5 (design.md decision 5): at 1024px and wider Home is
+ * two columns, the switcher, search, actions, the session you left and Cook
+ * tonight on the left, Up for grabs and Needs you on the right. Below 1024px
+ * each column wrapper is `display: contents`, so the phone's layout is the
+ * single column it always was.
  */
 export function NewHome() {
   const profile = useProfile();
@@ -32,14 +38,18 @@ export function NewHome() {
   const asks = useHomeAsks(inbox.data?.asks ?? null);
 
   return (
-    <div data-home="canvas" className="cv-rise mx-auto flex max-w-[480px] flex-col gap-[18px]">
-      <HomeKitchenSwitch initials={user ? personInitials(user) : ""} />
-      <HomeSearch />
-      <HomeQuickActions />
-      <ResumeStrip meId={meId} />
-      <HomeCookTonight />
-      <UpForGrabs meId={meId} names={names} />
-      <NeedsYou inbox={inbox} meId={meId} names={names} asks={asks} caughtUp cards />
+    <div data-home="canvas" className="cv-rise mx-auto flex max-w-[480px] flex-col gap-[18px] min-[1024px]:grid min-[1024px]:max-w-[1120px] min-[1024px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1024px]:items-start min-[1024px]:gap-8">
+      <div data-home-col="left" className="contents min-[1024px]:flex min-[1024px]:flex-col min-[1024px]:gap-[18px]">
+        <HomeKitchenSwitch initials={user ? personInitials(user) : ""} />
+        <HomeSearch />
+        <HomeQuickActions />
+        <ResumeStrip meId={meId} />
+        <HomeCookTonight />
+      </div>
+      <div data-home-col="right" className="contents min-[1024px]:flex min-[1024px]:flex-col min-[1024px]:gap-[18px]">
+        <UpForGrabs meId={meId} names={names} />
+        <NeedsYou inbox={inbox} meId={meId} names={names} asks={asks} caughtUp cards />
+      </div>
     </div>
   );
 }

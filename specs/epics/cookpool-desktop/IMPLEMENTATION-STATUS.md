@@ -5,7 +5,7 @@
 | DK0 — the spec | 🟡 in review | DK-1 |
 | DK1 — the desktop frame | 🟡 in progress | DK-2 (#270), DK-3 (dialogs, #269) |
 | DK2 — two panes | 🟡 in progress | DK-4 (CanvasSplit, Money) |
-| DK3 — Home and Kitchen | ⬜ |  |
+| DK3 — Home and Kitchen | 🟡 in progress | DK-5 (Home) |
 | DK4 — cooking and dishes | ⬜ |  |
 | DK5 — money | ⬜ |  |
 | DK6 — groups and You | ⬜ |  |
@@ -24,3 +24,4 @@
 8. DK-4: the empty pane reads "Pick a person or a group"; the phone has no such state, so the words are new.
 9. DK-4: `?open=` is written only from 1024px (the phone's address is unchanged), but it is read at every width: `?open=person:<id>` or `?open=group:<id>` lands with it open on the phone too, as a morph.
 10. DK-4: a pane layer appears with the kit's `cv-rise`, not the morph's grow-from-the-row; the morph's clip and transform belong to a full-screen layer.
+DK-5.1. DK-5: the cooking session you left (Resume), which design.md does not place, sits in the left column above Cook tonight, keeping the phone order; the two columns are equal and top-aligned, 1120px wide at most.
