@@ -10,9 +10,10 @@
 // (2nd and 3rd generation) and every iPhone from the XR and XS on: eleven
 // screens. Older iPhones share these sizes or no longer get iOS updates.
 // iPads are left out: they need both orientations and many sizes, and
-// Cookpool is laid out for phones. Each image is the app icon on the
-// kitchen background (#F6F7F4), a few kilobytes as a PNG; iOS fetches only
-// the one that matches.
+// Cookpool is laid out for phones. Each screen has two images (after
+// cookpool-canvas): the pot on its Tamarind brown tile on the cream ground
+// (#FBF6F0), and for a phone in dark mode the pot on the peach tile on black,
+// each a few kilobytes as a PNG; iOS fetches only the one that matches.
 //
 // Plain JavaScript (with splash-screens.d.mts beside it) so the icon script
 // (scripts/gen-icons.mjs, which draws the files) and the app (the root
@@ -40,10 +41,10 @@ export const IPHONE_SCREENS = Object.freeze([
 export const SPLASH_ICON_CSS = 120;
 
 /** A screen's image: its path under public/, and its size in device pixels. */
-export function splashFile(screen) {
+export function splashFile(screen, dark = false) {
   const w = screen.width * screen.ratio;
   const h = screen.height * screen.ratio;
-  return { src: `/splash/iphone-${w}x${h}.png`, width: w, height: h };
+  return { src: `/splash/iphone-${w}x${h}${dark ? "-dark" : ""}.png`, width: w, height: h };
 }
 
 /** The media query that picks a screen's image (portrait only). */
@@ -53,5 +54,9 @@ export function splashMedia(screen) {
 
 /** The root layout's links: `{ url, media }`, one per screen (Next's `appleWebApp.startupImage`). */
 export function splashLinks(screens = IPHONE_SCREENS) {
-  return screens.map((screen) => ({ url: splashFile(screen).src, media: splashMedia(screen) }));
+  // Light first, then dark: each screen's pair is told apart by the phone's appearance.
+  return screens.flatMap((screen) => [
+    { url: splashFile(screen).src, media: `${splashMedia(screen)} and (prefers-color-scheme: light)` },
+    { url: splashFile(screen, true).src, media: `${splashMedia(screen)} and (prefers-color-scheme: dark)` },
+  ]);
 }

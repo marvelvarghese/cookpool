@@ -13,6 +13,6 @@ export interface IphoneScreen {
 
 export declare const IPHONE_SCREENS: readonly IphoneScreen[];
 export declare const SPLASH_ICON_CSS: number;
-export declare function splashFile(screen: IphoneScreen): { src: string; width: number; height: number };
+export declare function splashFile(screen: IphoneScreen, dark?: boolean): { src: string; width: number; height: number };
 export declare function splashMedia(screen: IphoneScreen): string;
 export declare function splashLinks(screens?: readonly IphoneScreen[]): { url: string; media: string }[];

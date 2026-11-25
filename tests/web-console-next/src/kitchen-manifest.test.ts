@@ -35,7 +35,7 @@ describe("The installable app: manifest and icons (CP-23)", () => {
       scope: "/",
       display: "standalone",
       theme_color: "#8A4B2A",
-      background_color: "#F6F7F4",
+      background_color: "#FBF6F0",
     });
     expect(manifest.id).toBe("/home");
   });
@@ -126,14 +126,18 @@ describe("Worth installing: shortcuts, screenshots and iPhone splash screens (PW
     expect(served.screenshots).toEqual(MANIFEST_SCREENSHOTS.map((s) => ({ ...s })));
   });
 
-  it("links a splash screen for each iPhone screen on a current iOS, portrait", () => {
-    expect(APPLE_SPLASH_SCREENS).toHaveLength(11);
-    expect(APPLE_SPLASH_SCREENS[4]).toEqual({
+  it("links a light and a dark splash screen for each iPhone screen on a current iOS, portrait", () => {
+    expect(APPLE_SPLASH_SCREENS).toHaveLength(22);
+    expect(APPLE_SPLASH_SCREENS[8]).toEqual({
       url: "/splash/iphone-1170x2532.png",
-      media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)",
+    });
+    expect(APPLE_SPLASH_SCREENS[9]).toEqual({
+      url: "/splash/iphone-1170x2532-dark.png",
+      media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)",
     });
     expect(new Set(APPLE_SPLASH_SCREENS.map((s) => s.media)).size).toBe(APPLE_SPLASH_SCREENS.length);
-    expect(APPLE_SPLASH_SCREENS.map((s) => s.url)).toEqual([
+    expect(APPLE_SPLASH_SCREENS.filter((_, i) => i % 2 === 0).map((s) => s.url)).toEqual([
       "/splash/iphone-750x1334.png",
       "/splash/iphone-828x1792.png",
       "/splash/iphone-1125x2436.png",
@@ -151,13 +155,15 @@ describe("Worth installing: shortcuts, screenshots and iPhone splash screens (PW
   it("every splash image is in public/, exactly its screen's pixels, and all of them stay small", () => {
     let total = 0;
     for (const screen of IPHONE_SCREENS) {
-      const file = splashFile(screen);
-      const path = `${PUBLIC}${file.src}`;
-      expect(existsSync(path)).toBe(true);
-      const bytes = readFileSync(path);
-      expect(pngSize(bytes)).toEqual({ width: screen.width * screen.ratio, height: screen.height * screen.ratio });
-      total += bytes.length;
+      for (const dark of [false, true]) {
+        const file = splashFile(screen, dark);
+        const path = `${PUBLIC}${file.src}`;
+        expect(existsSync(path)).toBe(true);
+        const bytes = readFileSync(path);
+        expect(pngSize(bytes)).toEqual({ width: screen.width * screen.ratio, height: screen.height * screen.ratio });
+        total += bytes.length;
+      }
     }
-    expect(total).toBeLessThan(150_000);
+    expect(total).toBeLessThan(300_000);
   });
 });

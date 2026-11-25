@@ -105,7 +105,8 @@ export const MANIFEST_SCREENSHOTS: readonly ManifestScreenshot[] = [
 
 /** Herb green and the warm-neutral page: the kitchen palette's primary and background. */
 export const THEME_COLOR = "#8A4B2A";
-export const BACKGROUND_COLOR = "#F6F7F4";
+/** The Tamarind cream (the canvas's ground): what Android paints its splash with, behind the icon. */
+export const BACKGROUND_COLOR = "#FBF6F0";
 
 /** "cookpool" → "Cookpool": the product name as an app's home-screen label. */
 export function appName(productName: string): string {
