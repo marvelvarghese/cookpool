@@ -7,6 +7,8 @@ import { CircleCheck, Link2Off, UsersRound } from "lucide-react";
 import type { JoinPreview } from "@saas/contracts/membership";
 import { usePathParam } from "@/lib/page-param";
 import { cn } from "@/lib/cn";
+import { newFrame } from "@/lib/features";
+import { CanvasJoinScreen } from "@/components/kitchen/canvas-group-ui";
 import { wrap } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useApiQuery, qk } from "@/lib/query";
@@ -34,6 +36,8 @@ import { useKitchenRouter } from "@/components/kitchen/transition-ui";
  */
 export default function JoinPage() {
   const code = extractJoinCode(safeDecode(usePathParam("/join/:code", "code")));
+  // The new frame (cookpool-canvas CV-17): the Main board's Join as a pushed screen.
+  if (newFrame()) return <NewFrameJoin code={code} />;
   return (
     <>
       <header className="flex min-h-11 items-center">
@@ -44,6 +48,15 @@ export default function JoinPage() {
       </div>
     </>
   );
+}
+
+function NewFrameJoin({ code }: { code: string | null }) {
+  // Sent here by sign-in to join this group (SI-5)? Read once, then cleared.
+  const [fromSignIn] = React.useState(() => (code ? joinAfterSignInPending(code) : false));
+  React.useEffect(() => {
+    if (fromSignIn) clearJoinAfterSignIn();
+  }, [fromSignIn]);
+  return <CanvasJoinScreen code={code} auto={fromSignIn} />;
 }
 
 function safeDecode(value: string): string {

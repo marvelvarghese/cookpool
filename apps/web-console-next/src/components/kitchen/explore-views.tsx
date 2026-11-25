@@ -6,11 +6,10 @@ import { Bookmark, Compass, Search } from "lucide-react";
 import type { ExploreSource } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { shareKey, sharePart } from "@/lib/transitions";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KCard, K_BUTTON_QUIET } from "./kit";
+import { CV_LINE, CV_ROW_SUB, CV_ROW_TITLE, CV_SCREEN_TITLE, CanvasLineTile, CanvasSegmented, CanvasSwitchRow, cvRowButton } from "../canvas/kit";
+import { foodIconFor } from "./food-icons";
 import { recipeHref } from "./recipes";
-import { RecipeTileView, Segmented } from "./cook-hub-views";
 import { EXPLORE_EMPTY_TEXT, EXPLORE_HREF, EXPLORE_KINDS, EXPLORE_SOURCES, type ExploreKind, type ExploreRow } from "./explore";
 
 /**
@@ -34,7 +33,7 @@ export function ExploreButton() {
 
 /** The 44 px bookmark: Save (outline), or filled once you have your copy — then it opens it. */
 export function BookmarkButton({ name, savedId, saving, onSave }: { name: string; savedId: string | null; saving: boolean; onSave: () => void }) {
-  const box = "grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const box = "cv-press grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   if (savedId) {
     return (
       <Link href={recipeHref(savedId)} aria-label={`Saved: open your copy of ${name}`} className={cn(box, "text-primary")}>
@@ -93,20 +92,22 @@ export function ExploreView({
   /** The back control (the screen's). */
   back?: React.ReactNode;
 }) {
+  // The canvas's look (cookpool-canvas CV-17; the boards draw no Explore, so the nearest: the
+  // Inbox board's pushed screen, Money's segmented switch, You's switch row, Kitchen's rows card).
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3.5">
-      <header className="flex items-center gap-2">
+    <div data-explore="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-3">
+      <header className="mb-1 flex items-center gap-3">
         {back ?? null}
-        <div className="flex min-w-0 flex-col">
-          <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em]">Explore</h1>
-          <p className="truncate text-[13px] font-normal tabular-nums text-muted-foreground">{subtitle}</p>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h1 className={CV_SCREEN_TITLE}>Explore</h1>
+          <p className={cn("cv-num truncate text-muted-foreground", CV_ROW_SUB)}>{subtitle}</p>
         </div>
       </header>
 
-      <Segmented label="From" large value={source} onChange={onSource} options={EXPLORE_SOURCES} />
+      <CanvasSegmented label="From" value={source} onChange={onSource} options={EXPLORE_SOURCES.map((o) => ({ value: o.id, label: o.label }))} />
 
-      <label className="flex min-h-[52px] items-center gap-2.5 rounded-2xl bg-card px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring shadow-cp-card">
-        <Search className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden />
+      <label className="flex h-[54px] items-center gap-2.5 rounded-[18px] bg-card px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+        <Search className="h-5 w-5 shrink-0" strokeWidth={2.2} aria-hidden />
         <span className="sr-only">Search recipes</span>
         <input
           type="search"
@@ -114,30 +115,15 @@ export function ExploreView({
           onChange={(e) => onQuery(e.target.value)}
           placeholder="Dal, rice, eggs…"
           enterKeyHint="search"
-          className="min-h-12 min-w-0 flex-1 bg-transparent text-base font-normal text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-foreground outline-none placeholder:text-muted-foreground"
         />
       </label>
 
-      <button
-        type="button"
-        role="switch"
-        aria-checked={onlyCanMake}
-        onClick={() => onOnlyCanMake(!onlyCanMake)}
-        className={cn(
-          "flex min-h-16 items-center gap-3 rounded-[18px] px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          onlyCanMake ? "bg-cp-accent-tint" : "bg-card shadow-cp-card hover:bg-accent",
-        )}
-      >
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[15px] font-medium">Only what I can make</span>
-          <span className="text-[13px] font-normal text-muted-foreground">From every pantry you&apos;re in</span>
-        </span>
-        <span aria-hidden className={cn("relative h-8 w-[52px] shrink-0 rounded-full transition-colors", onlyCanMake ? "bg-primary" : "bg-muted-foreground/40")}>
-          <span className={cn("absolute top-[3px] h-[26px] w-[26px] rounded-full bg-white shadow-sm transition-[left]", onlyCanMake ? "left-[23px]" : "left-[3px]")} />
-        </span>
-      </button>
+      <div className="rounded-[22px] bg-card px-3.5">
+        <CanvasSwitchRow label="Only what I can make" sub="From every pantry you're in" checked={onlyCanMake} onChange={onOnlyCanMake} />
+      </div>
 
-      <div role="group" aria-label="Kind" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] min-[900px]:mx-0 min-[900px]:flex-wrap min-[900px]:px-0 [&::-webkit-scrollbar]:hidden">
+      <div role="group" aria-label="Kind" className="-mx-[var(--cp-gutter,18px)] flex gap-2 overflow-x-auto px-[var(--cp-gutter,18px)] pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {EXPLORE_KINDS.map((k) => (
           <button
             key={k.id}
@@ -145,8 +131,8 @@ export function ExploreView({
             aria-pressed={kind === k.id}
             onClick={() => onKind(k.id)}
             className={cn(
-              "min-h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              kind === k.id ? "bg-cp-accent-tint text-cp-accent-text" : "bg-muted text-foreground hover:bg-accent",
+              "cv-press h-10 shrink-0 whitespace-nowrap rounded-[20px] px-4 text-[14px] font-extrabold",
+              kind === k.id ? "bg-primary text-primary-foreground" : "bg-card text-foreground",
             )}
           >
             {k.label}
@@ -156,34 +142,33 @@ export function ExploreView({
 
       {loading && !rows ? (
         <div className="flex flex-col gap-2" aria-hidden>
-          <Skeleton className="h-[76px] w-full rounded-[18px]" />
-          <Skeleton className="h-[76px] w-full rounded-[18px]" />
-          <Skeleton className="h-[76px] w-full rounded-[18px]" />
+          <Skeleton className="h-[62px] w-full rounded-[22px]" />
+          <Skeleton className="h-[62px] w-full rounded-[22px]" />
         </div>
       ) : failed ? (
-        <KCard className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] p-4">
-          <p className="text-sm text-muted-foreground">Couldn&apos;t load these recipes.</p>
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-[22px] bg-card p-4">
+          <p className={cn("text-muted-foreground", CV_ROW_SUB)}>Couldn&apos;t load these recipes.</p>
           {onReload ? (
-            <Button variant="ghost" className={K_BUTTON_QUIET} onClick={onReload}>
+            <button type="button" onClick={onReload} className={cvRowButton(false)}>
               Try again
-            </Button>
+            </button>
           ) : null}
-        </KCard>
+        </div>
       ) : !rows || rows.length === 0 ? (
-        <p className="rounded-[18px] bg-card px-4 py-6 text-center text-[15px] font-normal text-muted-foreground shadow-cp-card">{EXPLORE_EMPTY_TEXT}</p>
+        <p className="rounded-[22px] bg-card px-4 py-6 text-center text-[14px] font-semibold text-muted-foreground">{EXPLORE_EMPTY_TEXT}</p>
       ) : (
-        <ul aria-label="Recipes" className="flex flex-col gap-2">
-          {rows.map((r) => (
-            <li key={r.id} data-vt-card="" className="flex min-h-[72px] items-center gap-3 rounded-[18px] bg-card py-2.5 pl-3 pr-1.5 shadow-cp-card">
-              <RecipeTileView tile={r.tile} className="h-12 w-12 rounded-[14px] text-[19px]" part={sharePart("tile")} />
-              <Link
-                href={r.href}
-                share={shareKey("recipe", r.id)}
-                className="flex min-h-11 min-w-0 flex-1 flex-col gap-0.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span {...sharePart("title")} className="truncate text-base font-medium">{r.name}</span>
-                <span className="truncate text-[13px] font-normal tabular-nums text-muted-foreground">{r.meta}</span>
-                <span className={cn("truncate text-[13px] font-medium", r.tone === "have" ? "text-cp-accent-text" : "text-cp-soon")}>{r.match}</span>
+        <ul aria-label="Recipes" className="rounded-[22px] bg-card px-3.5 py-1">
+          {rows.map((r, i) => (
+            <li key={r.id} data-vt-card="" className={cn("flex items-center gap-1", i > 0 && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
+              <Link href={r.href} share={shareKey("recipe", r.id)} className={cn("cv-press min-w-0 flex-1", CV_LINE)}>
+                <span {...sharePart("tile")} className="shrink-0">
+                  <CanvasLineTile icon={foodIconFor(r.name)} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span {...sharePart("title")} className={cn("block truncate", CV_ROW_TITLE)}>{r.name}</span>
+                  <span className={cn("cv-num block truncate text-muted-foreground", CV_ROW_SUB)}>{r.meta}</span>
+                  <span className={cn("block truncate", CV_ROW_SUB, r.tone === "have" ? "text-[hsl(var(--cp-owed))]" : "text-[hsl(var(--cp-owe))]")}>{r.match}</span>
+                </span>
               </Link>
               {renderSave ? renderSave(r) : null}
             </li>

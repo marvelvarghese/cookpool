@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { ExploreRecipe } from "@saas/contracts/kitchen";
-import { BackButton } from "./back-ui";
+import { useBack } from "./back-ui";
+import { CanvasBackButton } from "./canvas-recipe-views";
 import { useGroups } from "./data";
 import { useSettled } from "./recipe-ui";
 import { EXPLORE_SEARCH_MS, exploreHref, exploreRows, exploreSourceFrom, exploreSubtitle, type ExploreKind } from "./explore";
@@ -32,6 +33,7 @@ export function ExploreScreen() {
   // Cookpool's whole list, for the count (the same read as the page's own when nothing is chosen).
   const whole = useExploreRecipes("cookpool", "", "all", { enabled: source === "cookpool" });
   const groups = useGroups();
+  const back = useBack();
   const byId = React.useMemo(() => new Map((list.data ?? []).map((r) => [r.id, r] as const)), [list.data]);
   const rows = React.useMemo(() => (list.data ? exploreRows(list.data, { source, onlyCanMake }) : null), [list.data, source, onlyCanMake]);
 
@@ -58,7 +60,7 @@ export function ExploreScreen() {
         const recipe = byId.get(row.id);
         return recipe ? <ExploreSave recipe={recipe} /> : null;
       }}
-      back={<BackButton />}
+      back={<CanvasBackButton onBack={back} />}
     />
   );
 }

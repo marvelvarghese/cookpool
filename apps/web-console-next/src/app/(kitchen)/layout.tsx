@@ -120,7 +120,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
     <div
       ref={frame}
       data-tabbar={frameNew ? (barHidden ? "hidden" : "shown") : undefined}
-      className={cn(...KITCHEN_THEME_CLASSES, newLook && KITCHEN_NEW_LOOK_CLASS, "min-h-dvh overflow-x-clip bg-background text-foreground min-[900px]:flex")}
+      className={cn(...KITCHEN_THEME_CLASSES, newLook && KITCHEN_NEW_LOOK_CLASS, "min-h-dvh overflow-x-clip bg-background text-foreground", !frameNew && "min-[900px]:flex")}
     >
       <React.Suspense fallback={null}>
         <SearchProbe onSearch={setSearch} />
@@ -132,10 +132,11 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
         Skip to content
       </a>
 
-      {ready ? (
-        <KitchenSidebar onAdd={openAdd} addOpen={addOpen} newFrame={frameNew} />
-      ) : (
+      {/* Today's frame has the sidebar from 900px; the new frame is the boards' one column at every width (CV-17). */}
+      {!ready ? (
         <aside aria-hidden className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r bg-card min-[900px]:block" />
+      ) : frameNew ? null : (
+        <KitchenSidebar onAdd={openAdd} addOpen={addOpen} />
       )}
 
       <main
@@ -155,9 +156,13 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
                   : "px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)]",
                 "pb-[var(--cp-main-bottom,calc(env(safe-area-inset-bottom)+6.5rem))]",
               ),
-          "min-[900px]:max-w-5xl min-[900px]:flex-1",
-          flush ? "min-[900px]:px-0 min-[900px]:pb-0 min-[900px]:pt-0" : "min-[900px]:px-10 min-[900px]:pb-14 min-[900px]:pt-10",
-          wide && "min-[1280px]:max-w-[90rem]",
+          frameNew
+            ? "max-w-lg"
+            : cn(
+                "min-[900px]:max-w-5xl min-[900px]:flex-1",
+                flush ? "min-[900px]:px-0 min-[900px]:pb-0 min-[900px]:pt-0" : "min-[900px]:px-10 min-[900px]:pb-14 min-[900px]:pt-10",
+                wide && "min-[1280px]:max-w-[90rem]",
+              ),
         )}
       >
         <PullToRefresh surface={main} enabled={ready}>

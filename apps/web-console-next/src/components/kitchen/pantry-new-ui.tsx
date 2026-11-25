@@ -22,7 +22,6 @@ import { KitchenLogBar, kitchenTickAmount, pickable, useKitchenTicks, useLogPick
 import type { PickLine } from "./kitchen-picks";
 import { useCookSession } from "@/lib/cook-session-store";
 import { sessionBarShows } from "./cook-session";
-import { useMinWidth } from "./use-min-width";
 import { askName } from "./ask-before-use";
 import { useRestock } from "./restock-data";
 import { finishedRows, nameKeyOf, type FinishedRow } from "./restock";
@@ -106,8 +105,7 @@ export function NewPantry() {
   const logPicks = useLogPicks(ticks, { meId, names });
   // The cooking bar (RC-6) sits where the Log button would: the button goes above it while it shows.
   const cookSession = useCookSession(meId);
-  const wide = useMinWidth(900);
-  const sessionUp = !wide && sessionBarShows(pathname, cookSession);
+  const sessionUp = sessionBarShows(pathname, cookSession);
   const restock = useRestock();
   const staples = useStaples();
   const stapleActions = useStapleActions();
@@ -272,7 +270,7 @@ export function NewPantry() {
   };
 
   return (
-    <div data-kitchen="screen" className="flex flex-col gap-4 min-[900px]:max-w-[760px]">
+    <div data-kitchen="screen" className="flex flex-col gap-4">
       <KitchenHeader view={view} pantries={list ?? null} staples={staples.data} buyCount={listCount} onPick={choose} onBuy={() => setBuyOpen(true)} />
       <ToBuySheet open={buyOpen} onClose={closeBuy} />
 

@@ -135,8 +135,9 @@ describe("Explore: Cookpool | Your groups", () => {
 
   it("draws the switch with the one shown pressed", () => {
     const out = html(React.createElement(ExploreView, { ...VIEW, source: "groups" }));
-    expect(out).toMatch(/aria-pressed="false"[^>]*>Cookpool</);
-    expect(out).toMatch(/aria-pressed="true"[^>]*>Your groups</);
+    expect(out).toMatch(/aria-checked="false"[^>]*>Cookpool</);
+    expect(out).toMatch(/aria-checked="true"[^>]*>Your groups</);
+    expect(out).toContain('data-cv="segmented"');
   });
 });
 
@@ -182,7 +183,7 @@ describe("Explore: search and kinds", () => {
     expect(out).toContain("Search recipes");
     expect(out.match(/aria-pressed="true"[^>]*>Rice</g)).toHaveLength(1);
     // RV-16: the chosen chip is on the tint, not ink.
-    expect(out).toMatch(/aria-pressed="true" class="[^"]*bg-cp-accent-tint[^"]*">Rice</);
+    expect(out).toMatch(/aria-pressed="true" class="[^"]*bg-primary[^"]*">Rice</);
     expect(out).toMatch(/aria-pressed="false"[^>]*>Snacks</);
   });
 });
@@ -231,10 +232,11 @@ describe("Explore: rows, fewest missing first", () => {
   it("draw a 48 px tile, the words, the match in its colour and the bookmark; or Nothing here yet", () => {
     const rows = exploreRows(LIST, { source: "cookpool", onlyCanMake: false });
     const out = html(React.createElement(ExploreView, { ...VIEW, rows, renderSave: (r) => React.createElement(BookmarkButton, { name: r.name, savedId: null, saving: false, onSave: noop }) }));
-    expect(out.match(/h-12 w-12/g)).toHaveLength(5);
+    expect(out).toContain('data-explore="canvas"');
+    expect(out.match(/class="cv-press min-w-0 flex-1/g)).toHaveLength(5);
     expect(out).toContain("✓ You have everything");
-    expect(out).toMatch(/text-cp-soon">Missing yogurt</);
-    expect(out).toMatch(/text-cp-accent-text">✓ You have everything</);
+    expect(out).toMatch(/text-\[hsl\(var\(--cp-owe\)\)\]">Missing yogurt</);
+    expect(out).toMatch(/text-\[hsl\(var\(--cp-owed\)\)\]">✓ You have everything</);
     expect(out.match(/aria-label="Save /g)).toHaveLength(5);
     expect(html(React.createElement(ExploreView, { ...VIEW, rows: [] }))).toContain(EXPLORE_EMPTY_TEXT);
     expect(EXPLORE_EMPTY_TEXT).toBe("Nothing here yet");
@@ -244,7 +246,7 @@ describe("Explore: rows, fewest missing first", () => {
     const off = html(React.createElement(ExploreView, VIEW));
     expect(off).toMatch(/role="switch" aria-checked="false"/);
     const on = html(React.createElement(ExploreView, { ...VIEW, onlyCanMake: true }));
-    expect(on).toMatch(/role="switch" aria-checked="true" class="[^"]*bg-cp-accent-tint/);
+    expect(on).toMatch(/role="switch" aria-checked="true"[^>]*data-cv="switch-row"/);
     expect(on).toContain("Only what I can make");
   });
 

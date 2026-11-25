@@ -3,14 +3,25 @@
 | Milestone | State | PRs |
 |---|---|---|
 | CV0 — the spec | ✅ done | CV-1 (#238) |
-| CV1 — the canvas kit and a quiet frame | ✅ done | CV-2 (#239), CV-3 |
+| CV1 — the canvas kit and a quiet frame | ✅ done | CV-2 (#239), CV-3 (#240) |
 | CV2 — Home | ✅ done | CV-4 (#241) |
-| CV3 — Kitchen | ✅ done | CV-5 (#242), CV-6 |
-| CV4 — cooking and dishes | ✅ done | CV-7 (#244), CV-8 (#245), CV-9 |
-| CV5 — money | 🟡 in progress | CV-10 (#247), CV-11 |
-| CV6 — groups and You | 🟡 in progress | CV-12 (#249), CV-13 |
-| CV7 — community, stock check, notifications | 🟡 in progress | CV-14, CV-15, CV-16 |
-| CV8 — one UI, then prod | ⬜ |  |
+| CV3 — Kitchen | ✅ done | CV-5 (#242), CV-6 (#243) |
+| CV4 — cooking and dishes | ✅ done | CV-7 (#244), CV-8 (#245), CV-9 (#246) |
+| CV5 — money | ✅ done | CV-10 (#247), CV-11 (#248) |
+| CV6 — groups and You | ✅ done | CV-12 (#249), CV-13 (#250) |
+| CV7 — community, stock check, notifications | ✅ done | CV-14 (#251), CV-15 (#252), CV-16 (#253) |
+| CV8 — one UI, then prod | 🟡 in progress | CV-17 (#254, first part), CV-18 (owner-gated prod switch, not started) |
+
+## CV-17: what is still pre-canvas in the new frame
+
+CV-17's first PR moved the most visible pieces (the sidebar from 900px, a join link's page, Explore). These new-frame routes still render pre-canvas markup and are left for CV-17's next PRs:
+
+- `/pantry/<item>` (the item page, `NewItemView`), `/pantry/new` (Add item), `/pantry/list` (`ShoppingListPage`, kept by departure 10), `/pantry/run` without a list (`ShoppingRun`)
+- `/cook` (the Cook hub, `CookHub`, and its `ExploreButton`), `/recipes/new`, `/recipes/<id>/edit`, `/recipes/<id>/plan`, `/r/<code>`, Cooked! (`/dishes/<ref>?cooked=1`)
+- `/people/<id>` (`NewPerson`, profile-ui.tsx: their balance and recipes), `/u/<handle>` and `/community/search` (kept by departure 54)
+- `/connect`, `/you/security` (departure 50 keeps it a page), `/money/group` (Manage, departure 42) and `/money/add-group` (departure 46)
+
+Already canvas or a redirect to the canvas screen that replaced them: `/people` and `/settle` (to Money), `/use` (to Kitchen), `/groups` (to Money's Groups), `/groups/<slug>/settings` (the group page's sheet), the `/you/*` sheets.
 
 ## Departures from design.md
 
@@ -74,3 +85,6 @@
 57. **CV-16: Today is what came in since midnight** (a dish cooked, a flag, an ask; food due today or past it); a payment has no time in the inbox, so it is Earlier. Read state is this device's (there is no server read): Mark all read stores what is listed, unread rows carry a small dot, and the button is dimmed with nothing new.
 58. **CV-16: what the quiet frame took off Home is under Earlier, last**: Install Cookpool (Install, or How on an iPhone) while this browser can install in a tap, and Turn on notifications while this device can get push and nothing is on; Turn on opens the settings sheet, so the phone's permission prompt still comes from a switch. The offline strip stays the top line (CV-3).
 59. **CV-16: the push settings are the gear's sheet** beside Mark all read (the board has no settings): the three kinds, To-dos on the app icon, Send me a test and the lines for a phone that cannot, titled "Push notifications" as You's row. Prod's page is as it was. Screenshots beside the board were not taken (no signed-in preview here).
+60. **CV-17: the new frame has no sidebar.** From 900px it is the boards' one column (the tab bar's 512px, centred) with the floating tab bar, the + menu and the cooking session's bar above it, as on a phone; prod keeps the sidebar. The sidebar's Recent groups are Money's Groups; its gear to the admin console (`/account`) has no place on the boards, so the new frame has no link to it (the console's own address still works).
+61. **CV-17: a join link's page is the Main board's Join** as a pushed screen (round Back, "Join a group", the group card with Join or Open, or the red card), with "Enter a code" opening Money's Join sheet. Arriving from sign-in it joins at once and opens the group, as before (SI-5). "You're in. Your own kitchen comes with you." is gone: joining opens the group with the toast "You joined Flat 4B", as Money's Join does.
+62. **CV-17: Explore takes the canvas kit where no board draws it**: the Inbox board's pushed header, Money's segmented switch for Cookpool | Your groups | Public, You's switch row for Only what I can make, chips at 40px, and the rows in one rows card with the recipe's food icon (not its initial) and its match in the get / owe colours. Screenshots beside the boards were not taken (no signed-in preview here).

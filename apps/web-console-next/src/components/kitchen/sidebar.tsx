@@ -7,12 +7,11 @@ import { CookingPot, Plus, Settings } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
-import { isSidebarLinkActive, isTabActiveIn, sidebarLinks } from "./nav";
+import { isSidebarLinkActive, sidebarLinks } from "./nav";
 import { recentGroups } from "./groups";
 import { kitchenIcon } from "./icons";
 import { GroupAvatar } from "./kit";
 import { useGroups, useProfile } from "./data";
-import { SessionBar } from "./session-bar";
 import { personInitials, shownName } from "./you";
 
 /** The cookpool wordmark: a pot in a green rounded square. */
@@ -38,12 +37,10 @@ const ROW =
  * person. "Me" and the person at the foot open You (SI-6); the gear beside
  * the person opens the admin console's account page, as before.
  *
- * In the new frame (`newFrame`, cookpool-recipes RC-2) it lists the same five
- * as the phone's bar — Home · Pantry · Cook · Money · You, Cook's icon in a
- * filled green square — and has no Add: each tab's main action is at its top.
- * Its footer holds the cooking session's bar while one is open (RC-6).
+ * Today's frame only: the new frame has no sidebar (cookpool-canvas CV-17),
+ * its floating tab bar and one phone-wide column at every width, as the boards.
  */
-export function KitchenSidebar({ onAdd, addOpen, newFrame = false }: { onAdd: () => void; addOpen: boolean; newFrame?: boolean }) {
+export function KitchenSidebar({ onAdd, addOpen }: { onAdd: () => void; addOpen: boolean }) {
   const pathname = usePathname();
   const groups = useGroups();
   const recentSlugs = useRecentGroupSlugs();
@@ -55,8 +52,6 @@ export function KitchenSidebar({ onAdd, addOpen, newFrame = false }: { onAdd: ()
   return (
     <aside
       aria-label="Cookpool"
-      // It stays put while the page moves (RC-11's page transitions, new frame only).
-      data-vt-keep={newFrame ? "sidebar" : undefined}
       className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-card min-[900px]:flex"
     >
       <div className="px-5 pb-5 pt-6">
@@ -83,8 +78,8 @@ export function KitchenSidebar({ onAdd, addOpen, newFrame = false }: { onAdd: ()
 
       <nav aria-label="Main" className="mt-5 px-3">
         <ul className="space-y-0.5">
-          {sidebarLinks(newFrame).map((link) => {
-            const active = newFrame ? isTabActiveIn(true, link.id, pathname) : isSidebarLinkActive(link.id, pathname);
+          {sidebarLinks(false).map((link) => {
+            const active = isSidebarLinkActive(link.id, pathname);
             const Icon = kitchenIcon(link.icon);
             return (
               <li key={link.id}>
@@ -149,8 +144,6 @@ export function KitchenSidebar({ onAdd, addOpen, newFrame = false }: { onAdd: ()
         ) : null}
       </section>
 
-      {/* The cooking session, while one is open (RC-6): in the footer, above the person. */}
-      {newFrame ? <SessionBar placement="sidebar" /> : null}
       <SidebarPerson />
     </aside>
   );
