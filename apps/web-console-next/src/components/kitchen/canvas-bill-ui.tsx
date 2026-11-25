@@ -27,6 +27,7 @@ import type { SplitMode } from "@saas/contracts/kitchen";
  * and the one Save at the bottom. It opens Equally. The group is picked here
  * (In), so the + goes straight in. Saving posts through `useAddExpense` (the
  * Undo toast) and lands on Money.
+ * DK-8: from 1024px a centred 720px page (not a dialog: it is its own address), the Save held at its foot.
  */
 export function CanvasBill({ slug }: { slug: string | null }) {
   const groups = useGroups();
@@ -51,7 +52,7 @@ export function CanvasBill({ slug }: { slug: string | null }) {
   };
 
   return (
-    <div data-cv="bill" className="cv-rise mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-3.5 bg-background pb-36 text-foreground">
+    <div data-cv="bill" className="cv-rise mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-3.5 bg-background pb-36 text-foreground min-[1024px]:max-w-[720px] min-[1024px]:pb-0 min-[1024px]:pt-6">
       <div className="flex items-center justify-between">
         <button type="button" onClick={close} aria-label="Close" className="cv-press flex h-11 w-11 items-center justify-center rounded-full bg-card">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -226,7 +227,7 @@ function BillFields(p: BillShared & { roster: string[] | null; myId: string | nu
         </div>
       ) : null}
 
-      <div data-toast-above="" className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
+      <div data-toast-above="" className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 min-[1024px]:sticky min-[1024px]:mt-auto min-[1024px]:w-full min-[1024px]:max-w-none min-[1024px]:px-0 min-[1024px]:pb-6">
         <button
           type="button"
           onClick={save}
