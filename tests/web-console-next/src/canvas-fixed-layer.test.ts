@@ -50,3 +50,15 @@ describe("the installed app's short launch window", () => {
     expect(read("components/kitchen/launch-viewport.ts")).toContain('root.style.setProperty("--cp-launch-gap", `${gap}px`);');
   });
 });
+
+describe("the dark tray in dark mode", () => {
+  it("is ink in light and a raised grey in dark, never white", () => {
+    const css = read("styles/globals.css");
+    expect(css).toContain("--cp-tray: 23.5 36.5% 12.4%;");
+    expect((css.match(/--cp-tray: 0 0% 16.5%;/g) ?? []).length).toBe(2);
+    const tray = read("components/kitchen/kitchen-tick-ui.tsx");
+    expect(tray).toContain("bg-[hsl(var(--cp-tray))] p-2 text-[hsl(var(--cp-on-tray))]");
+    expect(tray).not.toMatch(/data-pick-tray[^>]*bg-foreground/);
+    expect(read("components/canvas/canvas.css")).not.toContain("background: hsl(var(--foreground)); color: hsl(var(--background));");
+  });
+});

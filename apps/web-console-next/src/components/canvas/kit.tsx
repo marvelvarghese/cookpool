@@ -413,7 +413,7 @@ export function CanvasMorph({ open, from, label, children }: { open: boolean; fr
 export function CanvasTray({ count, noun = "picked", children }: { count: number; noun?: string; children?: React.ReactNode }) {
   return (
     <CanvasPortal>
-    <div data-cv="tray" data-open={count > 0} aria-hidden={count === 0} className="cv-tray fixed inset-x-4 bottom-[calc(88px+env(safe-area-inset-bottom)-var(--cp-launch-gap,0px))] z-40 mx-auto flex max-w-[448px] items-center gap-3 rounded-[22px] bg-foreground px-4 py-3 text-background">
+    <div data-cv="tray" data-open={count > 0} aria-hidden={count === 0} className="cv-tray fixed inset-x-4 bottom-[calc(88px+env(safe-area-inset-bottom)-var(--cp-launch-gap,0px))] z-40 mx-auto flex max-w-[448px] items-center gap-3 rounded-[22px] bg-[hsl(var(--cp-tray))] px-4 py-3 text-[hsl(var(--cp-on-tray))]">
       <span className="flex-1"><span key={count} className="cv-bump cv-num inline-block font-bold">{count}</span> <span>{noun}</span></span>
       {children}
     </div>
@@ -425,7 +425,7 @@ export function CanvasTray({ count, noun = "picked", children }: { count: number
 export function CanvasToast({ message }: { message: string | null }) {
   return (
     <CanvasPortal>
-    <div role="status" aria-live="polite" data-cv="toast" data-open={message !== null} className="cv-toast fixed inset-x-4 top-[calc(12px+env(safe-area-inset-top))] z-[80] mx-auto max-w-[448px] truncate rounded-[18px] bg-foreground px-4 py-3 text-center text-[14px] font-semibold text-background">
+    <div role="status" aria-live="polite" data-cv="toast" data-open={message !== null} className="cv-toast fixed inset-x-4 top-[calc(12px+env(safe-area-inset-top))] z-[80] mx-auto max-w-[448px] truncate rounded-[18px] bg-[hsl(var(--cp-tray))] px-4 py-3 text-center text-[14px] font-semibold text-[hsl(var(--cp-on-tray))]">
       {message ?? ""}
     </div>
     </CanvasPortal>
