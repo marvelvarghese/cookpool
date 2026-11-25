@@ -326,7 +326,7 @@ export function DiscardPromptBody({
  * name, "Cooking · 12 min · 3 of 7 in" and a white Resume. Just above the tab
  * bar, at every width (the new frame has no sidebar, CV-17).
  */
-export function SessionBarCard({ view }: { view: SessionBarView }) {
+export function SessionBarCard({ view, rail = false }: { view: SessionBarView; rail?: boolean }) {
   const pot = (
     <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-cp-cook text-cp-on-cook">
       <CookingPot className="h-6 w-6" strokeWidth={2.1} />
@@ -358,7 +358,11 @@ export function SessionBarCard({ view }: { view: SessionBarView }) {
       // It stays put while the page moves (RC-11's page transitions). It sits 8px
       // above the floating tab bar (RV-2).
       data-vt-keep="session-bar"
-      className="fixed inset-x-3 bottom-[calc(max(14px,env(safe-area-inset-bottom))+76px)] z-40 mx-auto max-w-lg rounded-[18px] py-2 pl-2 pr-2 text-cp-cook-ink shadow-[0_8px_24px_rgba(23,32,27,0.28)]"
+      className={
+        rail
+          ? "rounded-[18px] p-2 text-cp-cook-ink shadow-[0_8px_24px_rgba(23,32,27,0.28)]"
+          : "fixed inset-x-3 bottom-[calc(max(14px,env(safe-area-inset-bottom))+76px)] z-40 mx-auto max-w-lg rounded-[18px] py-2 pl-2 pr-2 text-cp-cook-ink shadow-[0_8px_24px_rgba(23,32,27,0.28)] min-[1024px]:hidden"
+      }
       style={{ backgroundColor: INK }}
     >
       <div className="flex items-center gap-3">

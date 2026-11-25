@@ -101,6 +101,9 @@ function tick(): void {
  * The + pops the four ways in (`PLUS_MENU`) out of itself, one after another;
  * the + turns into × while they show. Paid a bill asks for the group first,
  * through the Add sheet (`onPickBill`).
+ *
+ * From 1024px (cookpool-desktop DK-2) every piece is hidden: the desktop rail
+ * (`DesktopRail`) holds the same four places and the +.
  */
 function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => void }) {
   const pathname = usePathname();
@@ -205,7 +208,7 @@ function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         data-plus-scrim=""
         onClick={() => setMenu(false)}
         className={cn(
-          "fixed inset-0 z-40 bg-[hsl(var(--foreground)/0.28)] transition-opacity duration-300 motion-reduce:transition-none",
+          "fixed inset-0 z-40 bg-[hsl(var(--foreground)/0.28)] min-[1024px]:hidden transition-opacity duration-300 motion-reduce:transition-none",
           menu ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -214,7 +217,7 @@ function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         role="menu"
         aria-label="Add"
         aria-hidden={!menu}
-        className={cn("fixed right-3 z-50 flex flex-col items-end gap-2.5", menu ? "" : "pointer-events-none")}
+        className={cn("fixed right-3 z-50 flex flex-col items-end gap-2.5 min-[1024px]:hidden", menu ? "" : "pointer-events-none")}
         style={{ bottom: "calc(var(--cp-bar-top) + 12px)" }}
       >
         {PLUS_MENU.map((action, i) => {
@@ -270,7 +273,7 @@ function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         data-toast-above=""
         data-vt-keep="tabs"
         data-gestures="off"
-        className="fixed bottom-[var(--cp-bar-bottom)] left-3 right-[calc(12px+var(--cp-bar-h)+8px)] z-40 mx-auto box-border h-[var(--cp-bar-h)] max-w-lg rounded-[24px] bg-cp-nav-bg px-2 shadow-[0_10px_30px_rgba(43,29,20,.10)]"
+        className="fixed bottom-[var(--cp-bar-bottom)] left-3 min-[1024px]:hidden right-[calc(12px+var(--cp-bar-h)+8px)] z-40 mx-auto box-border h-[var(--cp-bar-h)] max-w-lg rounded-[24px] bg-cp-nav-bg px-2 shadow-[0_10px_30px_rgba(43,29,20,.10)]"
       >
         <ul ref={list} className="relative flex h-full items-center gap-0.5">
           {tabs.map((item, i) => {
@@ -317,7 +320,7 @@ function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         aria-expanded={menu}
         aria-controls="plus-menu"
         onClick={() => setMenu((m) => !m)}
-        className="fixed bottom-[var(--cp-bar-bottom)] right-3 z-50 grid h-[var(--cp-bar-h)] w-[var(--cp-bar-h)] place-items-center rounded-[24px] bg-primary text-primary-foreground shadow-[0_10px_26px_hsl(var(--primary)/0.32)] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="fixed bottom-[var(--cp-bar-bottom)] right-3 z-50 grid min-[1024px]:hidden h-[var(--cp-bar-h)] w-[var(--cp-bar-h)] place-items-center rounded-[24px] bg-primary text-primary-foreground shadow-[0_10px_26px_hsl(var(--primary)/0.32)] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <Plus
           className={cn("h-7 w-7 transition-transform duration-[550ms] ease-[cubic-bezier(.3,1.3,.5,1)] motion-reduce:transition-none", menu ? "rotate-[135deg]" : "")}
@@ -329,7 +332,7 @@ function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
   );
 }
 
-const PLUS_TONES: Record<string, string> = {
+export const PLUS_TONES: Record<string, string> = {
   bill: "bg-cp-accent-tint text-primary",
   cook: "bg-cp-soon-tint text-cp-soon",
   use: "bg-cp-owed-tint text-cp-owed",

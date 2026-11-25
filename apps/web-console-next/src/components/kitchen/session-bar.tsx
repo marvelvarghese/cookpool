@@ -16,8 +16,11 @@ import { homeShowsResume } from "./new-home-look";
  * frame, at every width: the new frame has no sidebar, CV-17). It stays off
  * the session itself and off the forms whose own main button sits there, and
  * it hides while a field has the keyboard up.
+ *
+ * From 1024px (cookpool-desktop DK-2) it sits in the desktop rail's foot
+ * instead (`rail`), and the phone's floating bar is hidden.
  */
-export function SessionBar() {
+export function SessionBar({ rail = false }: { rail?: boolean } = {}) {
   const profile = useProfile();
   const session = useCookSession(profile.data?.id ?? null);
   const pathname = usePathname();
@@ -30,9 +33,9 @@ export function SessionBar() {
   if (typing || homeShowsResume(pathname)) return null;
   return (
     <>
-      <SessionBarCard view={view} />
-      {/* Room at the end of the page, so the bar never covers its last row. */}
-      <div aria-hidden className="h-[4.5rem]" />
+      <SessionBarCard view={view} rail={rail} />
+      {/* Room at the end of the page, so the bar never covers its last row (none in the desktop rail). */}
+      {rail ? null : <div aria-hidden className="h-[4.5rem] min-[1024px]:hidden" />}
     </>
   );
 }

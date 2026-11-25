@@ -14,6 +14,7 @@ import { KitchenTabBar } from "@/components/kitchen/tab-bar";
 import { AddSheet } from "@/components/kitchen/add-sheet";
 import type { AddAction } from "@/components/kitchen/nav";
 import { SessionBar } from "@/components/kitchen/session-bar";
+import { DesktopRail } from "@/components/kitchen/desktop-rail";
 import { AppNotify } from "@/components/kitchen/notify-device";
 import { BackTrailRecorder } from "@/components/kitchen/back-ui";
 import { PageTransitions } from "@/components/kitchen/transition-ui";
@@ -75,6 +76,12 @@ import { firstRunRedirect } from "@/components/kitchen/sign-in";
  * between screens animates by its kind with the View Transitions API
  * (`PageTransitions`, transition-ui.tsx), while the tab bar, the sidebar and
  * the session bar stay put (`data-vt-keep`).
+ *
+ * THE DESKTOP FRAME (cookpool-desktop DK-2): from 1024px the new frame is a
+ * row — the sticky 248px rail (`DesktopRail`: the four places, the +, the
+ * session bar, the avatar) and the page beside it, capped at 1280px. The
+ * floating tab bar hides, and `data-tabbar` reserves no bottom room
+ * (globals.css). Below 1024px nothing changes.
  */
 export default function KitchenLayout({ children }: { children: React.ReactNode }) {
   const ready = useRequireAuth({ returnHere: true, signOutOnUnauthorized: true });
@@ -120,7 +127,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
     <div
       ref={frame}
       data-tabbar={frameNew ? (barHidden ? "hidden" : "shown") : undefined}
-      className={cn(...KITCHEN_THEME_CLASSES, newLook && KITCHEN_NEW_LOOK_CLASS, "min-h-dvh overflow-x-clip bg-background text-foreground", !frameNew && "min-[900px]:flex")}
+      className={cn(...KITCHEN_THEME_CLASSES, newLook && KITCHEN_NEW_LOOK_CLASS, "min-h-dvh overflow-x-clip bg-background text-foreground", frameNew ? "min-[1024px]:flex" : "min-[900px]:flex")}
     >
       <React.Suspense fallback={null}>
         <SearchProbe onSearch={setSearch} />
@@ -135,7 +142,10 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
       {/* Today's frame has the sidebar from 900px; the new frame is the boards' one column at every width (CV-17). */}
       {!ready ? (
         <aside aria-hidden className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r bg-card min-[900px]:block" />
-      ) : frameNew ? null : (
+      ) : frameNew ? (
+        // From 1024px the desktop rail stands in for the floating tab bar (cookpool-desktop DK-2); hidden below.
+        <DesktopRail onPickBill={pickBill} />
+      ) : (
         <KitchenSidebar onAdd={openAdd} addOpen={addOpen} />
       )}
 
@@ -157,7 +167,8 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
                 "pb-[var(--cp-main-bottom,calc(env(safe-area-inset-bottom)+6.5rem))]",
               ),
           frameNew
-            ? "max-w-lg"
+            ? // Desktop (DK-2): the column beside the rail, capped at 1280px and centred.
+              "max-w-lg min-[1024px]:max-w-[1280px] min-[1024px]:flex-1"
             : cn(
                 "min-[900px]:max-w-5xl min-[900px]:flex-1",
                 flush ? "min-[900px]:px-0 min-[900px]:pb-0 min-[900px]:pt-0" : "min-[900px]:px-10 min-[900px]:pb-14 min-[900px]:pt-10",
