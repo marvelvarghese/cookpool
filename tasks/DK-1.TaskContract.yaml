@@ -1,0 +1,14 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: DK-1
+  title: "Desktop: the spec"
+spec:
+  goal: "specs/epics/cookpool-desktop has README, design, plan, risks, status and epic.yaml"
+  affects:
+    - specs/epics/cookpool-desktop/**
+    - tasks/DK-*.TaskContract.yaml
+  doneWhen:
+    - "specs/epics/cookpool-desktop has README, design, plan, risks, status and epic.yaml"
+    - "tasks/DK-1..DK-12 exist; every doneWhen line is 200 chars or less"
+  gates: []

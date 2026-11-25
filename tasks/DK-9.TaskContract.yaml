@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: DK-9
+  title: "Desktop: groups and You"
+spec:
+  goal: "At 1024px and wider a group page is its head and tabs beside the open row, and You is the menu beside the sheet's content"
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-desktop/**
+    - tasks/DK-9.TaskContract.yaml
+  doneWhen:
+    - "At 1024px and wider a group page is its head and tabs beside the open row, and You is the menu beside the sheet's content"
+    - "Every You sheet opens in the pane on desktop; 375px unchanged"
+  gates: []

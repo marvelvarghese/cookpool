@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: DK-4
+  title: "Desktop: two panes"
+spec:
+  goal: "CanvasSplit shows a list beside a pane at 1024px and wider, driven by ?open= (replace), closed by Back and Escape"
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-desktop/**
+    - tasks/DK-4.TaskContract.yaml
+  doneWhen:
+    - "CanvasSplit shows a list beside a pane at 1024px and wider, driven by ?open= (replace), closed by Back and Escape"
+    - "Below 1024px CanvasMorph keeps its full-screen layer; Money's person and group open in the pane on desktop"
+  gates: []

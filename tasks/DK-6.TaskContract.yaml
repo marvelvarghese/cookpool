@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: DK-6
+  title: "Desktop: Kitchen"
+spec:
+  goal: "At 1024px and wider Kitchen's grid is 5 across (6 from 1440px), the tray docks in the rail, To buy and the cook list are dialogs"
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-desktop/**
+    - tasks/DK-6.TaskContract.yaml
+  doneWhen:
+    - "At 1024px and wider Kitchen's grid is 5 across (6 from 1440px), the tray docks in the rail, To buy and the cook list are dialogs"
+    - "An item's page, Add item, the list and the run are capped at 720px and centred; 375px unchanged"
+  gates: []

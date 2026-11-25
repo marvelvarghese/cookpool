@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: DK-3
+  title: "Desktop: dialogs"
+spec:
+  goal: "At 1024px and wider CanvasSheet and CanvasPanel render as centred dialogs that close on Escape, the veil or the ×, keeping their Back step"
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-desktop/**
+    - tasks/DK-3.TaskContract.yaml
+  doneWhen:
+    - "At 1024px and wider CanvasSheet and CanvasPanel render as centred dialogs that close on Escape, the veil or the ×, keeping their Back step"
+    - "The amount sheet and the + menu open as popovers anchored to what was clicked; focus is trapped and restored"
+  gates: []

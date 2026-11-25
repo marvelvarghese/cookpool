@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: DK-5
+  title: "Desktop: Home"
+spec:
+  goal: "At 1024px and wider Home is two columns: switcher, search, actions and Cook tonight left; Up for grabs and Needs you right"
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-desktop/**
+    - tasks/DK-5.TaskContract.yaml
+  doneWhen:
+    - "At 1024px and wider Home is two columns: switcher, search, actions and Cook tonight left; Up for grabs and Needs you right"
+    - "At 375px Home is unchanged, pinned by a test"
+  gates: []

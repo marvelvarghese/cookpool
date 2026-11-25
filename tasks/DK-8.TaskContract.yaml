@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: DK-8
+  title: "Desktop: Money"
+spec:
+  goal: "At 1024px and wider Money is People | Groups beside the open person or group with its shared splits"
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-desktop/**
+    - tasks/DK-8.TaskContract.yaml
+  doneWhen:
+    - "At 1024px and wider Money is People | Groups beside the open person or group with its shared splits"
+    - "Settle up, Record a payment and Paid a bill are dialogs; What did you buy is two columns; 375px unchanged"
+  gates: []

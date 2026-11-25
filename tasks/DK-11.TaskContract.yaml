@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: DK-11
+  title: "Desktop: the rest"
+spec:
+  goal: "At 1024px and wider every other kitchen route uses the desktop frame, capped at 720px or in panes, with no stretched phone layout"
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-desktop/**
+    - tasks/DK-11.TaskContract.yaml
+  doneWhen:
+    - "At 1024px and wider every other kitchen route uses the desktop frame, capped at 720px or in panes, with no stretched phone layout"
+    - "A test lists every route under app/(kitchen) and the desktop treatment each takes"
+  gates: []
