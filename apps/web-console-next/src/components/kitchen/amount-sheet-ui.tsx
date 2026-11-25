@@ -1,28 +1,30 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/cn";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import type { KitchenItem } from "@saas/contracts/kitchen";
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
 import { canPickStep, pickStep } from "./amount-picker";
 import type { PickItem } from "./amount-picker";
-import type { TickAmount, TickState } from "./tick-row";
+import { tickWrite, type TickAmount, type TickState } from "./tick-row";
+import { amountAddLabel, amountBar } from "./kitchen-sheets";
 
 /**
- * How much did you use? (cookpool-masala TM-6, the canvas's amount sheet): the
- * item with what is left, its units as one switch (its own measures first), and
- * one big − number + that steps the way Cookpool steps (½ of a big measure, 50 g).
- * No presets. Picking adds it to the tray; once picked the sheet offers Update and
- * Remove. The amount lives in the row's tick box, so the tile's chip and the Log
- * bar read the same thing.
+ * How much did you use? (cookpool-canvas CV-6, exactly the Main board's
+ * AMOUNT SHEET): the item on its 60px tile with "{left} → {after}", the
+ * before → after bar (now in the tint, after in the primary), its units as
+ * one switch (its own measures first), one big − number + that steps the way
+ * Cookpool steps, and Remove (once picked) beside Add to used / Update. The
+ * amount lives in the row's tick box, so the tile's chip and the tray read
+ * the same thing.
  */
+export type AmountItem = PickItem & Pick<KitchenItem, "qtyLeftMilli" | "qtyBoughtMilli" | "dimension">;
+
 export interface AmountSheetProps {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
   name: string;
-  left: string;
-  item: PickItem | null;
+  item: AmountItem | null;
   amount: TickAmount | null;
   picked: boolean;
   onBox: (next: TickState) => void;
@@ -35,28 +37,48 @@ export function countText(count: number): string {
   return Number.isInteger(count) ? String(count) : String(Math.round(count * 1000) / 1000);
 }
 
-export function AmountSheet({ open, onOpenChange, name, left, item, amount, picked, onBox, onPick, onRemove }: AmountSheetProps) {
+const KEY = "cv-press h-16 w-16 rounded-[22px] bg-background text-[28px] font-bold disabled:opacity-40";
+
+export function AmountSheet({ open, onClose, name, item, amount, picked, onBox, onPick, onRemove }: AmountSheetProps) {
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
   const step = (delta: 1 | -1) => {
     if (!item || !amount) return;
     const next = pickStep(item, amount.pick, delta);
     onBox({ unit: next.unit, typed: next.rest ? "" : countText(next.count) });
   };
+  const bar = item ? amountBar(item, amount ? tickWrite(item, amount).qtyMilli : 0) : null;
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" aria-describedby={undefined} className="mx-auto max-w-xl rounded-t-[30px] border-x-0 bg-cp-card px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-2.5">
-        <div aria-hidden className="mx-auto mb-3.5 h-1.5 w-10 rounded-full bg-border" />
+    <>
+      <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label="How much did you use" aria-hidden={!open} data-cv="amount-sheet" data-open={open} className="cv-sheet text-foreground" style={{ borderRadius: "30px 30px 0 0", padding: "10px 20px calc(26px + env(safe-area-inset-bottom))" }}>
+        <span aria-hidden="true" className="mx-auto mb-3.5 block h-[5px] w-10 rounded-[3px] bg-[hsl(var(--cp-line))]" />
         <div className="flex items-center gap-3.5">
           <FoodIcon name={foodIconFor(name)} size={40} tile={60} />
           <div className="min-w-0 flex-1">
-            <SheetTitle className="truncate text-xl font-extrabold">{name}</SheetTitle>
-            <p className="text-[13px] font-semibold tabular-nums text-muted-foreground">{left} left</p>
+            <h2 className="truncate text-xl font-extrabold">{name}</h2>
+            {bar ? (
+              <p className="cv-num text-[13px] font-bold tabular-nums text-muted-foreground">
+                {bar.left} → <span className="text-foreground">{bar.after}</span>
+              </p>
+            ) : null}
           </div>
         </div>
+        {bar ? (
+          <div aria-hidden="true" data-amount-bar="" className="relative mt-3.5 h-2.5 overflow-hidden rounded-[5px] bg-[hsl(var(--cp-line))]">
+            <div className="absolute inset-y-0 left-0 bg-cp-accent-tint" style={{ width: bar.pctNow }} />
+            <div className="absolute inset-y-0 left-0 rounded-[5px] bg-primary transition-[width] duration-[450ms] ease-[cubic-bezier(.3,1.25,.5,1)]" style={{ width: bar.pctAfter }} />
+          </div>
+        ) : null}
 
         {amount ? (
           <>
             {amount.units.length > 1 ? (
-              <div role="radiogroup" aria-label="Unit" className="mt-5 flex gap-1 rounded-2xl bg-muted p-1">
+              <div role="radiogroup" aria-label="Unit" className="mt-[18px] flex gap-1 rounded-2xl bg-[hsl(var(--cp-line))] p-1">
                 {amount.units.map((u) => {
                   const on = u.id === amount.unit.id;
                   return (
@@ -66,11 +88,7 @@ export function AmountSheet({ open, onOpenChange, name, left, item, amount, pick
                       role="radio"
                       aria-checked={on}
                       onClick={() => onBox({ unit: u.id, typed: "" })}
-                      className={cn(
-                        "h-10 min-w-0 flex-1 truncate rounded-xl px-2 text-[15px] font-bold transition-[background-color,color,box-shadow] duration-300",
-                        on ? "bg-cp-card text-foreground shadow-[0_2px_8px_rgba(0,0,0,.08)]" : "text-muted-foreground",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      )}
+                      className={`h-10 min-w-0 flex-1 truncate rounded-xl px-2 text-[15px] font-extrabold transition-[background-color,color,box-shadow] duration-300 ${on ? "bg-card text-foreground shadow-[0_2px_8px_rgba(0,0,0,.08)]" : "text-muted-foreground"}`}
                     >
                       {u.one}
                     </button>
@@ -79,54 +97,34 @@ export function AmountSheet({ open, onOpenChange, name, left, item, amount, pick
               </div>
             ) : null}
 
-            <div className="mt-5 flex items-center justify-between">
-              <button
-                type="button"
-                aria-label="Less"
-                disabled={!item || !canPickStep(item, amount.pick, -1)}
-                onClick={() => step(-1)}
-                className="h-16 w-16 rounded-[22px] bg-background text-[28px] font-bold disabled:opacity-40 active:scale-95 motion-safe:transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
+            <div className="mt-4 flex items-center justify-between">
+              <button type="button" aria-label="Less" disabled={!item || !canPickStep(item, amount.pick, -1)} onClick={() => step(-1)} className={KEY}>
                 −
               </button>
-              <p className="text-center tabular-nums" aria-live="polite">
-                <span className="text-5xl font-extrabold tracking-tight">{amount.number}</span>
+              <p className="cv-num text-center tabular-nums" aria-live="polite">
+                <span key={amount.number} className="cv-bump inline-block text-5xl font-extrabold tracking-[-0.03em]">{amount.number}</span>
                 <span className="ml-1.5 text-lg font-extrabold text-muted-foreground">{amount.word}</span>
               </p>
-              <button
-                type="button"
-                aria-label="More"
-                disabled={!item || !canPickStep(item, amount.pick, 1)}
-                onClick={() => step(1)}
-                className="h-16 w-16 rounded-[22px] bg-background text-[28px] font-bold disabled:opacity-40 active:scale-95 motion-safe:transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
+              <button type="button" aria-label="More" disabled={!item || !canPickStep(item, amount.pick, 1)} onClick={() => step(1)} className={KEY}>
                 +
               </button>
             </div>
 
-            <div className="mt-6 flex gap-2.5">
+            <div className="mt-[18px] flex gap-2.5">
               {picked ? (
-                <button
-                  type="button"
-                  onClick={onRemove}
-                  className="h-14 shrink-0 rounded-[18px] bg-cp-owe-tint px-5 text-base font-bold text-cp-owe focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
+                <button type="button" onClick={onRemove} className="cv-press h-14 shrink-0 rounded-[18px] bg-cp-owe-tint px-5 text-base font-extrabold text-cp-owe">
                   Remove
                 </button>
               ) : null}
-              <button
-                type="button"
-                onClick={onPick}
-                className="h-14 flex-1 rounded-[18px] bg-primary text-[17px] font-bold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                {picked ? "Update" : "Add to used"}
+              <button type="button" onClick={onPick} className="cv-press h-14 flex-1 rounded-[18px] bg-primary text-[17px] font-extrabold text-primary-foreground">
+                {amountAddLabel(picked)}
               </button>
             </div>
           </>
         ) : (
           <p className="mt-5 text-sm text-muted-foreground">Nothing to log from this one.</p>
         )}
-      </SheetContent>
-    </Sheet>
+      </div>
+    </>
   );
 }

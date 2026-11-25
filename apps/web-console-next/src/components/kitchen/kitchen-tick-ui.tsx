@@ -4,8 +4,8 @@ import { measureInputs, measuresOf } from "./measures";
 import { useSetMeasures } from "./measures-data";
 
 import * as React from "react";
-import { CookingPot, Lock } from "lucide-react";
-import Link from "./link";
+import { Lock } from "lucide-react";
+import { FoodIcon } from "./food-icon-ui";
 import type { KitchenUsual, ReachableItem } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { saveUsualUnit, useUsualUnits } from "@/lib/pantry-device";
@@ -245,12 +245,13 @@ export function useLogPicks(ticks: KitchenTicks, ctx: { meId: string | null; nam
 }
 
 /**
- * The one Log button (RV-13, the board's): above the floating tab bar (and
- * above the cooking bar while it shows), "Log 2 items" over what and how
- * much. It sits at the end of the page and sticks, so it never covers the
- * last rows; toasts lift above it.
+ * The dark tray (cookpool-canvas CV-6, exactly the Main board's USED TRAY):
+ * above the floating tab bar (and above the cooking bar while it shows),
+ * 64px, radius 22. "n picked" shows only the picks; Log logs them all; Cook
+ * carries them into a cooking session. It sits at the end of the page and
+ * sticks, so it never covers the last rows; toasts lift above it.
  */
-export function KitchenLogBar({ lines, onLog, aboveSessionBar = false }: { lines: readonly PickLine[]; onLog: () => void; aboveSessionBar?: boolean }) {
+export function KitchenLogBar({ lines, onLog, onShow, onCook, aboveSessionBar = false }: { lines: readonly PickLine[]; onLog: () => void; onShow: () => void; onCook: () => void; aboveSessionBar?: boolean }) {
   const bar = logBar(lines);
   if (!bar) return null;
   return (
@@ -264,24 +265,18 @@ export function KitchenLogBar({ lines, onLog, aboveSessionBar = false }: { lines
           : "bottom-[calc(var(--cp-bottom-bar,calc(max(14px,env(safe-area-inset-bottom))+76px))+6px)]",
       )}
     >
-      {/* cookpool-masala TM-6: the dark tray — how many are picked, Log, and Cook (cooking from the picks comes in TM-8). */}
       <div data-pick-tray="" className="flex h-16 items-center gap-2 rounded-[22px] bg-foreground p-2 text-background shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
-        <span className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5" title={bar.sub}>
-          <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-background/15 px-2 text-[15px] font-extrabold tabular-nums">{lines.length}</span>
+        <button type="button" onClick={onShow} aria-label="Show selected" title={bar.sub} className="cv-press cv-num flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2.5 text-left">
+          <span key={lines.length} className="cv-bump flex h-8 min-w-8 items-center justify-center rounded-full bg-background/[0.16] px-2 text-[15px] font-extrabold tabular-nums">{lines.length}</span>
           <span className="truncate text-[15px] font-bold">picked</span>
-        </span>
-        <button
-          type="button"
-          onClick={onLog}
-          aria-label={bar.label}
-          className={cn("h-12 shrink-0 rounded-2xl bg-background/[0.12] px-4 text-[15px] font-extrabold transition-colors hover:bg-background/20", RING)}
-        >
+        </button>
+        <button type="button" onClick={onLog} aria-label={bar.label} className="cv-press h-12 shrink-0 rounded-2xl bg-background/[0.12] px-4 text-[15px] font-extrabold">
           Log
         </button>
-        <Link href="/cook" className={cn("flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-background px-4 text-[15px] font-extrabold text-foreground", RING)}>
-          <CookingPot className="h-5 w-5 text-primary" aria-hidden />
+        <button type="button" onClick={onCook} className="cv-press flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-background px-4 text-[15px] font-extrabold text-foreground">
+          <FoodIcon name="pot" size={20} />
           Cook
-        </Link>
+        </button>
       </div>
     </div>
   );

@@ -43,15 +43,15 @@ describe("the Kitchen grid (TM-5)", () => {
     expect(strip(4)).toContain('href="/cook"');
   });
 
-  it("opens the cook list sheet when Kitchen hands it one (TM-7), with the Cook hub inside", () => {
+  it("opens the cook list sheet when Kitchen hands it one (TM-7), as the board's cook list (CV-6)", () => {
     const out = renderToStaticMarkup(React.createElement(CookStrip, { can: 2, onOpen: () => undefined }));
     expect(out).toContain("<button");
     expect(out).toContain('aria-haspopup="dialog"');
     expect(out).not.toContain('href="/cook"');
     const sheet = readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/cook-list-sheet-ui.tsx`, "utf8");
-    expect(sheet).toContain("<CookHub />");
+    expect(sheet).toContain('<CanvasPanel open={open} onClose={onClose} title="What can I cook?" height="86%">');
     const page = readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/pantry-new-ui.tsx`, "utf8");
     expect(page).toContain("onOpen={() => setCookOpen(true)}");
-    expect(page).toContain("<CookListSheet open={cookOpen}");
+    expect(page).toContain("<CookListSheet open={cookOpen} onClose={closeCook} onNeed={addNeed} />");
   });
 });

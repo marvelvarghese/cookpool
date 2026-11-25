@@ -5,7 +5,7 @@
 | CV0 — the spec | ✅ done | CV-1 (#238) |
 | CV1 — the canvas kit and a quiet frame | ✅ done | CV-2 (#239), CV-3 |
 | CV2 — Home | ✅ done | CV-4 (#241) |
-| CV3 — Kitchen | 🟡 in progress | CV-5 |
+| CV3 — Kitchen | ✅ done | CV-5 (#242), CV-6 |
 | CV4 — cooking and dishes | ⬜ |  |
 | CV5 — money | ⬜ |  |
 | CV6 — groups and You | ⬜ |  |
@@ -22,3 +22,8 @@
 6. **CV-5: Kitchen keeps what the board has no place for, below the tiles or in the search.** Say what you used stays as the ✦ inside the search (with AI on); one pantry's Always have, Finished this week and Your groups cooked stay under the tiles. The basket still opens the shopping list page: the board's To buy sheet is CV-6's, as are the tray and its "Showing n picked" pill.
 7. **CV-5: Cook from names your own pantry "Mine"** and a group by its name with "n people" (from its split), "A group" when that is unknown, as the board's rows; its rows are the kit's radio rows with the board's 42px food tile. The tile's amount no longer carries "· Flat 4B": on All the pantry is its own 11px line, as the board draws it.
 8. **CV-5: no match reads "Nothing like that in the kitchen"** (the board's line), in place of "Nothing called “x”".
+9. **CV-6: the tray's Cook carries the picks into a cooking session** (the board's cook morph is CV4's): the picks become the session's lines at their picked amounts, added to a session already open, and the tray clears. "n picked" shows only the picks under a "Showing n picked ✕" pill.
+10. **CV-6: To buy keeps the list page for amounts and Take off the list.** The board's sheet has no place to change a line's amount or remove a hand line, so a quiet "Amounts and the full list" link under the button opens `/pantry/list`. "Add what we need…" sits on top of the sheet (the board adds from the cook list's "+ yogurt"). With more than one pantry, each line's why names its pantry ("You · Flat 4B"), since the board draws one flat list. "Got n · add prices" opens Groceries/Bought (the list run) with the ticked lines.
+11. **CV-6: the cook list drops Explore, From a photo and Community** from Kitchen's sheet; the Cook tab (`/cook`) keeps them. "+ yogurt" puts the missing thing on your own To buy. A recipe's tile is its food icon, as the board, not its initial.
+12. **CV-6: the kit gains `CanvasPanel`**, the board's tall kitchen sheet (cream, radius 30, title 20/800 with a round close, a body that scrolls, the board's height share). The amount sheet is the kit's `cv-sheet` at the board's radius 30. Screenshots beside the boards were not taken (no signed-in preview here).
+
