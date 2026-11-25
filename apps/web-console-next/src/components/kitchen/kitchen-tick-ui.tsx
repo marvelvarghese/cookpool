@@ -134,7 +134,7 @@ export function KitchenTickRow({
         onClick={() =>
           void askToUse({ ref, item, qtyMilli: w.qtyMilli, consumers, idempotencyKey: crypto.randomUUID(), what: w.what, measure: w.measure, meId, names, who: askName })
         }
-        className={cn("flex h-11 w-12 items-center justify-center rounded-xl bg-foreground text-background hover:bg-foreground/90", RING)}
+        className={cn("flex h-11 w-12 items-center justify-center rounded-xl bg-[hsl(var(--cp-tray))] text-[hsl(var(--cp-on-tray))] hover:opacity-90", RING)}
       >
         <Lock className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
       </button>
@@ -265,15 +265,15 @@ export function KitchenLogBar({ lines, onLog, onShow, onCook, aboveSessionBar = 
           : "bottom-[calc(var(--cp-bottom-bar,calc(max(14px,env(safe-area-inset-bottom))+76px))+6px)]",
       )}
     >
-      <div data-pick-tray="" className="flex h-16 items-center gap-2 rounded-[22px] bg-foreground p-2 text-background shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
+      <div data-pick-tray="" className="flex h-16 items-center gap-2 rounded-[22px] bg-[hsl(var(--cp-tray))] p-2 text-[hsl(var(--cp-on-tray))] shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
         <button type="button" onClick={onShow} aria-label="Show selected" title={bar.sub} className="cv-press cv-num flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2.5 text-left">
-          <span key={lines.length} className="cv-bump flex h-8 min-w-8 items-center justify-center rounded-full bg-background/[0.16] px-2 text-[15px] font-extrabold tabular-nums">{lines.length}</span>
+          <span key={lines.length} className="cv-bump flex h-8 min-w-8 items-center justify-center rounded-full bg-[hsl(var(--cp-on-tray)/0.16)] px-2 text-[15px] font-extrabold tabular-nums">{lines.length}</span>
           <span className="truncate text-[15px] font-bold">picked</span>
         </button>
-        <button type="button" onClick={onLog} aria-label={bar.label} className="cv-press h-12 shrink-0 rounded-2xl bg-background/[0.12] px-4 text-[15px] font-extrabold">
+        <button type="button" onClick={onLog} aria-label={bar.label} className="cv-press h-12 shrink-0 rounded-2xl bg-[hsl(var(--cp-on-tray)/0.12)] px-4 text-[15px] font-extrabold">
           Log
         </button>
-        <button type="button" onClick={onCook} className="cv-press flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-background px-4 text-[15px] font-extrabold text-foreground">
+        <button type="button" onClick={onCook} className="cv-press flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-[hsl(var(--cp-on-tray))] px-4 text-[15px] font-extrabold text-[hsl(var(--cp-tray))]">
           <FoodIcon name="pot" size={20} />
           Cook
         </button>
