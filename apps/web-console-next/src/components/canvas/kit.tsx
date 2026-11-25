@@ -645,3 +645,13 @@ export function CanvasNote({ children, action }: { children: React.ReactNode; ac
     </div>
   );
 }
+
+/** The desktop rail's place (cookpool-desktop DK-2): the tab bar's tinted pill with its word when active, icon and word always. */
+export function CanvasRailItem({ href, label, icon, active }: { href: string; label: string; icon: React.ReactNode; active: boolean }) {
+  return (
+    <Link href={href} data-cv="rail-item" aria-current={active ? "page" : undefined} className={cx("cv-press flex h-[50px] items-center gap-3 rounded-[25px] px-4 text-[15px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", active ? "bg-[hsl(var(--cp-accent-tint))] text-primary" : "text-[hsl(var(--cp-nav-ink))] hover:bg-[hsl(var(--cp-accent-tint)/0.6)]")}>
+      {icon}
+      <span>{label}</span>
+    </Link>
+  );
+}

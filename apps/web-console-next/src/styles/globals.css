@@ -459,6 +459,19 @@
       --cp-bottom-bar: 24px;
     }
   }
+  /*
+   * The desktop frame (cookpool-desktop DK-2): from 1024px the rail holds the
+   * tabs, so nothing reserves the floating bar's room. The bar-derived numbers
+   * are re-declared here so they recompute from a zero bar.
+   */
+  @media (min-width: 1024px) {
+    [data-tabbar] {
+      --cp-bar-top: 0px;
+      --cp-fab-bottom: calc(var(--cp-bar-top) + var(--cp-fab-gap) + env(safe-area-inset-bottom));
+      --cp-page-end: calc(var(--cp-fab-bottom) + var(--cp-fab-h) + 12px);
+      --cp-main-bottom: calc(env(safe-area-inset-bottom) + 1.5rem);
+    }
+  }
 
   /* On phones, Cookpool's toasts sit above its bottom tab bar. */
   @media (max-width: 899px) {
@@ -732,17 +745,21 @@ html[data-vt="swipe-prev"]::view-transition-new(root) { animation-name: kp-vt-in
 /* What stays put: the bars have their own names and no animation; the new one shows at once. */
 html[data-vt] [data-vt-keep="tabs"] { view-transition-name: kp-tabs; }
 html[data-vt] [data-vt-keep="sidebar"] { view-transition-name: kp-sidebar; }
+html[data-vt] [data-vt-keep="rail"] { view-transition-name: kp-rail; }
 html[data-vt] [data-vt-keep="session-bar"] { view-transition-name: kp-session-bar; }
 html[data-vt]::view-transition-group(kp-tabs),
 html[data-vt]::view-transition-group(kp-sidebar),
+html[data-vt]::view-transition-group(kp-rail),
 html[data-vt]::view-transition-group(kp-session-bar),
 html[data-vt]::view-transition-new(kp-tabs),
 html[data-vt]::view-transition-new(kp-sidebar),
+html[data-vt]::view-transition-new(kp-rail),
 html[data-vt]::view-transition-new(kp-session-bar) {
   animation: none;
 }
 html[data-vt]::view-transition-old(kp-tabs),
 html[data-vt]::view-transition-old(kp-sidebar),
+html[data-vt]::view-transition-old(kp-rail),
 html[data-vt]::view-transition-old(kp-session-bar) {
   animation: none;
   opacity: 0;
