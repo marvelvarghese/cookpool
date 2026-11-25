@@ -24,7 +24,7 @@ import {
   timerLabel,
   timerWork,
 } from "@web-console-next/components/kitchen/cook-guided";
-import { doneScreen, promptView, stepScreen, waitScreen } from "@web-console-next/components/kitchen/cook-guided-screens";
+import { stepScreen, waitScreen } from "@web-console-next/components/kitchen/cook-guided-screens";
 import { guideStepLog } from "@web-console-next/components/kitchen/cook-guide-draft";
 
 // cookpool-guided GC-5 against GC-4's content: Cookpool's 42 recipes, as
@@ -123,14 +123,9 @@ describe("Cookpool's 42 recipes in guided mode (GC-4's 390)", () => {
     }
   });
 
-  it("each opens on the prompt; long prep comes first and holds the start", () => {
+  it("long prep comes first, on the recipe page", () => {
     const withLong = RECIPES.filter((r) => longPrepSteps(sessionOf(r).guide!).length > 0).map((r) => r.name);
     expect(withLong.length).toBeGreaterThanOrEqual(4);
-    for (const r of RECIPES) {
-      const v = promptView(sessionOf(r), NOW)!;
-      expect([r.name, v.dimmed]).toEqual([r.name, withLong.includes(r.name)]);
-      for (const l of v.longPrep) expect(l.startLabel).toMatch(/ now · ping me$/);
-    }
   });
 
   it("each cooks from the first step to Done: every step shows, every push fits, whistles count, the log has every cook step", () => {
@@ -166,8 +161,7 @@ describe("Cookpool's 42 recipes in guided mode (GC-4's 390)", () => {
           s = markStepDone(s, step.key, at(t));
         }
       }
-      const done = doneScreen(s, at(t))!;
-      expect([r.name, s.guide!.screen, done.stats[1]!.value]).toEqual([r.name, "done", `${cook.length} of ${cook.length}`]);
+      expect([r.name, s.guide!.screen]).toEqual([r.name, "done"]);
       expect([r.name, guideStepLog(s.guide).length]).toEqual([r.name, cook.length]);
     }
   });

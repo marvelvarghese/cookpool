@@ -3,67 +3,41 @@
 import * as React from "react";
 import Link from "./link";
 import { useSearchParams } from "next/navigation";
-import { BookOpen, Pencil } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import type { KitchenRecipe } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { usePathParam } from "@/lib/page-param";
 import { Button } from "@/components/ui/button";
 import { KCard, K_BUTTON_QUIET } from "./kit";
-import { BackButton } from "./back-ui";
-import { useProfile } from "./data";
+import { useBack } from "./back-ui";
+import { useStapleActions, useStaples } from "./kitchen-staples-data";
+import { staplePantryOf } from "./kitchen-staples";
+import { PERSONAL_PANTRY } from "./pantry";
+import { howMuchLine, recipeLines, recipeMeta } from "./canvas-recipe";
+import { CanvasBackButton, HowMuchCard, RECIPE_PILL, RecipeBar, RecipeHead, RecipeLines, RecipeSteps } from "./canvas-recipe-views";
 import { savedCopyOf } from "./cook-hub";
-import { WRITTEN_FACTOR, canEditRecipe, clampFactor, haveShort, ingredientRows, parseRecipeRef, portionsAt, recipeEditHref, recipeHref, sessionHref, startLine } from "./recipes";
+import { WRITTEN_FACTOR, canEditRecipe, clampFactor, mainLineOf, parseRecipeRef, portionsAt, recipeEditHref, recipeHref, sessionHref, stepPortions } from "./recipes";
 import { useCopyRecipe, useMyRecipes, useRecipe, useRecipeMatch, useSaveDishAsRecipe } from "./recipes-data";
 import { canShareRecipe } from "./recipe-share";
 import { ShareSheet } from "./recipe-share-ui";
-import { ShareIconButton } from "./recipe-share-views";
 import { FoodAsks } from "./food-ask-ui";
 import { hasTimedSteps, recipePlanHref, stepRows } from "./guided-steps";
 import { LongPrepCard } from "./long-prep-ui";
-import {
-  IngredientsSection,
-  RecipeHeader,
-  RecipeNotFound,
-  RecipeSkeleton,
-  SaveCopyView,
-  ServingsStepper,
-  StartCookingBar,
-  StepsSection,
-  UseAllChip,
-} from "./recipe-views";
+import { RecipeNotFound, RecipeSkeleton, SaveCopyView, UseAllChip } from "./recipe-views";
 import { useKitchenRouter } from "./transition-ui";
 
 /**
- * A recipe (cookpool-recipes RC-5, design §3, the canvas's `Recipe`;
- * revamped in RV-4 to the canvas's `RvRecipe`: "Serves 4 · 35 min · Have 7
- * of 9" under the name, the servings − 4 + beside Ingredients, dot rows,
- * the steps open, and Start cooking on the accent), `/recipes/[id]`, in the
- * new frame only. Back; its name; who it is from
- * ("from Anu" with her face, or "by Cookpool") and its minutes; Edit for its
- * owner, Save (your own copy) for anyone else — "Saved" once you have one,
- * opening it.
+ * A recipe, exactly the Recipe board (cookpool-canvas CV-9), `/recipes/[id]`,
+ * in the new frame only: the white head (Back; Share and Edit for its owner,
+ * Save for anyone else; the dish's tile, its name and "25 min · by you"),
+ * How much (the main item at this size, − serves +, every line following),
+ * the ingredients on their food tiles with where they are ("✓ In Flat 4B",
+ * "Missing · add to To buy", which puts it on your own To buy), STEPS · n,
+ * and the foot: Plan and Start step by step at this size.
  *
- * **How much**: the main item with − amount + (50 g a step, ½ for pieces and
- * spoons), the factor ("As written · serves 4", or "×0.45 · every line
- * follows" in dark), "Use all 450 g you have" when your pantries hold a
- * different amount of it, and Portions − about 2 +. Both set one factor, so
- * they stay linked, and every line follows (`scaleLine`). Then the
- * Ingredients, "Have 6 of 8 · 1 to get", each line with its dot and what your
- * pantries hold for it at that factor (the match, read again once the factor
- * settles); Steps, folded; and the one main button, Start cooking "For about
- * 2 · chicken 450 g", which opens the session at that factor.
- *
- * `?f=450` opens it scaled (the session's chip links here so); `?code=` lets
- * a link holder read and match it (RC-8's `/r/<code>`).
- *
- * RC-8: the owner's Share icon, beside Edit, opens "Who can see it" (Only
- * me · My groups · Anyone with the link); and under the ingredients, "Is
- * Kanda onion onion?" for an unlinked item that may be a missing line's.
- *
- * cookpool-guided GC-6: long prep first, in an amber card under the title
- * (Soak now · ping me, Already done); each step with its flame, its range at
- * this size (`stepTimeAt`), what to watch for, Hands off and what cooks
- * learned (GC-7); and The plan beside Steps, at this size.
+ * Kept from before, where the board has no place: Use all (under How much),
+ * long prep (RC/GC-6), "Is Kanda onion onion?" (RC-8), and the share sheet.
+ * `?f=450` opens it scaled; `?code=` lets a link holder read and match it.
  */
 export function RecipeScreen() {
   const recipeId = parseRecipeRef(usePathParam("/recipes/:recipeId", "recipeId"));
@@ -107,62 +81,64 @@ export function useSettled<T>(value: T, ms: number): T {
 export const MATCH_SETTLE_MS = 350;
 
 function RecipeView({ recipe, code, initialFactor }: { recipe: KitchenRecipe; code: string | null; initialFactor: number }) {
-  const profile = useProfile();
-  const meId = profile.data?.id ?? null;
   const [factor, setFactor] = React.useState(initialFactor);
   const settled = useSettled(factor, MATCH_SETTLE_MS);
   const match = useRecipeMatch(recipe.id, settled, code);
-  const rows = ingredientRows(recipe, factor, match.data);
   const [sharing, setSharing] = React.useState(false);
+  const back = useBack();
+  const staples = useStaples();
+  const stapleActions = useStapleActions();
+  // "Missing · add to To buy" (the board's): onto your own To buy, as Kitchen's "+ yogurt".
+  const need = (name: string) => {
+    const p = staplePantryOf(staples.data, PERSONAL_PANTRY);
+    if (p) void stapleActions.addToList(p, name);
+  };
 
-  const have = match.data ? haveShort(match.data.summary) : null;
+  const fewer = stepPortions(recipe, factor, -1);
+  const more = stepPortions(recipe, factor, 1);
+  const main = mainLineOf(recipe);
+  const steps = stepRows(recipe, factor).map((r) => ({ number: r.number, text: r.text, sub: [r.time, r.handsOff ? "hands off" : null].filter(Boolean).join(" · ") || null }));
+  const stepByStep = recipe.steps.length > 0;
+
+  const actions = canEditRecipe(recipe) ? (
+    <>
+      {canShareRecipe(recipe) ? (
+        <button type="button" onClick={() => setSharing(true)} className={RECIPE_PILL}>
+          Share
+        </button>
+      ) : null}
+      <Link href={recipeEditHref(recipe.id)} className={RECIPE_PILL}>
+        Edit
+      </Link>
+    </>
+  ) : recipe.mine ? null : (
+    <SaveCopyButton recipe={recipe} code={code} />
+  );
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-[22px] pb-2">
-      <div className="-mb-3 flex items-center justify-between gap-3">
-        <BackButton />
-        {canEditRecipe(recipe) ? (
-          <div className="-mr-2.5 flex items-center">
-            {canShareRecipe(recipe) ? <ShareIconButton onClick={() => setSharing(true)} /> : null}
-            <Link
-              href={recipeEditHref(recipe.id)}
-              aria-label="Edit"
-              className="grid h-11 w-11 place-items-center rounded-xl text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Pencil className="h-5 w-5" strokeWidth={2} aria-hidden />
-            </Link>
-          </div>
-        ) : recipe.mine ? null : (
-          <SaveCopyButton recipe={recipe} code={code} />
-        )}
-      </div>
-
-      <RecipeHeader recipe={recipe} meId={meId} servesLabel={portionsAt(recipe, factor).label} have={have} />
-
-      <UseAllChip recipe={recipe} factorMilli={factor} match={match.data} onFactor={setFactor} />
-
-      <LongPrepCard recipe={recipe} code={code} />
-
-      <IngredientsSection
-        rows={rows}
-        failed={!!match.error && !match.data}
-        onRetry={match.reload}
-        action={<ServingsStepper recipe={recipe} factorMilli={factor} onFactor={setFactor} />}
-      />
-
-      <FoodAsks recipe={recipe} match={match.data} />
-
-      {recipe.steps.length > 0 ? (
-        <StepsSection
-          steps={recipe.steps}
-          rows={stepRows(recipe, factor)}
-          planHref={hasTimedSteps(recipe) ? recipePlanHref(recipe.id, factor, code) : null}
-          initiallyOpen
+    <div data-cv="recipe" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
+      <RecipeHead name={recipe.name} meta={recipeMeta(recipe)} icon={main?.name ?? recipe.name} back={<CanvasBackButton onBack={back} />} actions={actions} />
+      <div className="flex flex-col gap-3.5 px-5 py-4">
+        <HowMuchCard
+          line={howMuchLine(recipe, factor)}
+          serves={portionsAt(recipe, factor).label}
+          canFewer={fewer !== factor}
+          canMore={more !== factor}
+          onFewer={() => setFactor(fewer)}
+          onMore={() => setFactor(more)}
         />
-      ) : null}
-
-      <StartCookingBar href={sessionHref(recipe.id, factor)} line={startLine(recipe, factor)} />
-
+        <UseAllChip recipe={recipe} factorMilli={factor} match={match.data} onFactor={setFactor} />
+        <LongPrepCard recipe={recipe} code={code} />
+        <RecipeLines lines={recipeLines(recipe, factor, match.data)} onNeed={need} />
+        {!!match.error && !match.data ? (
+          <button type="button" onClick={match.reload} className="min-h-11 self-start rounded-lg px-1 text-sm font-semibold text-cp-accent-text hover:underline">
+            Check your kitchen again
+          </button>
+        ) : null}
+        <FoodAsks recipe={recipe} match={match.data} />
+        {stepByStep ? <RecipeSteps steps={steps} /> : null}
+      </div>
+      <RecipeBar planHref={hasTimedSteps(recipe) ? recipePlanHref(recipe.id, factor, code) : null} startHref={sessionHref(recipe.id, factor)} stepByStep={stepByStep} />
       {canShareRecipe(recipe) ? <ShareSheet recipe={recipe} open={sharing} onOpenChange={setSharing} /> : null}
     </div>
   );
