@@ -9,7 +9,7 @@
 | CV4 — cooking and dishes | ✅ done | CV-7 (#244), CV-8 (#245), CV-9 |
 | CV5 — money | 🟡 in progress | CV-10 (#247), CV-11 |
 | CV6 — groups and You | 🟡 in progress | CV-12 (#249), CV-13 |
-| CV7 — community, stock check, notifications | 🟡 in progress | CV-14 |
+| CV7 — community, stock check, notifications | 🟡 in progress | CV-14, CV-15 |
 | CV8 — one UI, then prod | ⬜ |  |
 
 ## Departures from design.md
@@ -69,3 +69,4 @@
 52. **CV-14: posts carry no follow state, so a post's author row has ⋯ (report, mute, block) where the board draws Follow.** Following someone stays on their profile (the author row opens it) and in Find people; a Follow on a card would claim a state the feed does not read. Your own posts have no ⋯ (who sees it and Delete are on the post's page).
 53. **CV-14: the board draws one feed; Following · Everyone (`?tab=`) is a quiet line over the cards** ("From people you follow · Show everyone"). The bell's unread count is on Activity in Feed | Activity ("Activity · 3"), and Activity is the same screen with Activity chosen (`/community/activity`). The feed's "See all" to Explore is gone from Community; Explore stays on Cook.
 54. **CV-14: Save recipe is Cook this's copy** (RC's copy, with Undo, then the copy opens); on your own recipe it reads Cook this and on a saved copy Saved ✓, both opening it. A post without a recipe has Comments · n in that place. The card's second line is the post's numbers then when and who sees it. Share a cook stays the one main button above the tab bar; Pick a handle stays the card under the switch; people search, profiles (their Cooks are the board's cards), a post's page (the dish's food icon as its hero), comments, follow requests and report keep their screens. Blocked people and the handle are You's sheets (CV-13), linked, not repeated. Screenshots beside the board were not taken (no signed-in preview here).
+55. **CV-15: the stock check keeps what the board does not draw.** The item and its pantry are a quiet line under "How much is really left?"; each answer keeps its money line under it (what it costs and who pays) and the must-ask note under the rows; for more than Cookpool thought, the "moves no money" line replaces the rows and Save reads "Save · 750 ml left"; at Cookpool's level it reads "It's right" and writes nothing. A dashed line on the level marks what Cookpool thinks, and the marks are buttons. The level's fill is the item's food tint, not the board's blue. A viewer sees "You only view …" instead of Save. Screenshots beside the board were not taken (no signed-in preview here).

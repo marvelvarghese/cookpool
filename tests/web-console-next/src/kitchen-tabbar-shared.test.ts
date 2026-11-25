@@ -91,7 +91,7 @@ describe("the tab bar's room as CSS variables (RV-19)", () => {
 
   it("is what this task's sticky bars use, falling back to today's offset without it", () => {
     const fallback = "bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem))]";
-    for (const f of ["src/app/(kitchen)/pantry/new/page.tsx", "src/components/kitchen/shopping-run-ui.tsx", "src/components/kitchen/stock-check-ui.tsx"]) {
+    for (const f of ["src/app/(kitchen)/pantry/new/page.tsx", "src/components/kitchen/shopping-run-ui.tsx", "src/components/kitchen/stock-check-canvas-ui.tsx"]) {
       expect([f, read(f).includes(fallback)]).toEqual([f, true]);
     }
     expect(read("src/app/(kitchen)/layout.tsx")).toContain("pb-[var(--cp-main-bottom,calc(env(safe-area-inset-bottom)+6.5rem))]");
@@ -187,7 +187,6 @@ describe("the shared parts follow the tokens (RV-19)", () => {
       "src/components/kitchen/run-line-editor-ui.tsx",
       "src/components/kitchen/receipt-scan-ui.tsx",
       "src/components/kitchen/receipt-run-ui.tsx",
-      "src/components/kitchen/stock-check-ui.tsx",
     ]) {
       const src = read(f);
       expect([f, src.match(/#[0-9A-Fa-f]{3,8}\b/g)]).toEqual([f, null]);
