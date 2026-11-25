@@ -55,18 +55,27 @@ interface Pending {
 }
 
 export function SecurityScreen() {
-  const { runs } = usePasskeysHere();
-  const profile = useProfile();
-  const email = profile.data?.email ?? "";
   return (
     <div className="flex w-full max-w-xl flex-col gap-4">
       <header className="flex items-center gap-2">
         <BackButton />
         <h1 className={K_TITLE}>{SECURITY_TITLE}</h1>
       </header>
+      <SecurityBody />
+    </div>
+  );
+}
+
+/** The page's body below its header: You's Sign-in & passkeys sheet in the new frame (cookpool-canvas CV-13). */
+export function SecurityBody() {
+  const { runs } = usePasskeysHere();
+  const profile = useProfile();
+  const email = profile.data?.email ?? "";
+  return (
+    <>
       {runs === null ? <Skeleton aria-hidden className="h-32 w-full rounded-cp-card" /> : runs ? <PasskeysSection /> : null}
       <OtherWays email={email} loading={profile.loading} />
-    </div>
+    </>
   );
 }
 

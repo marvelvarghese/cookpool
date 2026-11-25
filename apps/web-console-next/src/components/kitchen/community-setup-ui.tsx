@@ -9,7 +9,6 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { useProfile } from "./data";
-import { BackButton } from "./back-ui";
 import { useSettled } from "./recipe-ui";
 import {
   BLOCKED_HREF,
@@ -44,22 +43,14 @@ import { useBlocks, useHandleAvailability, useMyCommunityProfile, useSaveMyProfi
 const FIELD_LABEL = "text-sm font-medium text-foreground";
 const FIELD = "h-12 rounded-[14px] border-[1.5px] border-input bg-card text-base";
 
-export function HandleSetupScreen() {
-  return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
-      <div className="-ml-2.5 flex min-h-11 items-center">
-        <BackButton />
-      </div>
-      <HandleSetup />
-    </div>
-  );
-}
-
 export function HandleSetup({
   intro = false,
+  bare = false,
   onSaved,
   onLater,
 }: {
+  /** In You's Edit sheet (cookpool-canvas CV-13): the sheet carries the title, and Blocked people is You's own row. */
+  bare?: boolean;
   /** In Community, the first time: "Not now" beside Save, and no Blocked people. */
   intro?: boolean;
   /** After the save landed (Community shows itself). */
@@ -87,16 +78,18 @@ export function HandleSetup({
       </p>
     );
   }
-  return <HandleSetupForm key={mine.data?.profile ? "mine" : "new"} intro={intro} onSaved={onSaved} onLater={onLater} groupName={user.data?.displayName ?? null} />;
+  return <HandleSetupForm key={mine.data?.profile ? "mine" : "new"} intro={intro} bare={bare} onSaved={onSaved} onLater={onLater} groupName={user.data?.displayName ?? null} />;
 }
 
 function HandleSetupForm({
   intro,
+  bare,
   onSaved,
   onLater,
   groupName,
 }: {
   intro: boolean;
+  bare: boolean;
   onSaved?: (() => void) | undefined;
   onLater?: (() => void) | undefined;
   groupName: string | null;
@@ -140,7 +133,7 @@ function HandleSetupForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3.5" noValidate>
-      <div className="flex flex-col gap-1">
+      <div className={bare ? "sr-only" : "flex flex-col gap-1"}>
         <h1 className={K_TITLE}>{HANDLE_SETUP_TITLE}</h1>
         <p className="text-sm font-normal text-muted-foreground">{HANDLE_SETUP_SUB}</p>
       </div>
@@ -199,7 +192,7 @@ function HandleSetupForm({
         </div>
       </section>
 
-      {intro ? null : <BlockedLink />}
+      {intro || bare ? null : <BlockedLink />}
       {profile && !intro ? (
         <Link href={profileHref(profile.handle)} className="flex min-h-11 items-center px-1 text-[15px] font-medium text-cp-accent-text hover:underline">
           See your profile

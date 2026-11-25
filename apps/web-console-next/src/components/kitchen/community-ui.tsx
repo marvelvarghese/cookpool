@@ -5,7 +5,7 @@ import Link from "./link";
 import { ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KCard, K_TITLE } from "./kit";
+import { KCard } from "./kit";
 import { BackButton } from "./back-ui";
 import { useSettled } from "./recipe-ui";
 import {
@@ -26,7 +26,6 @@ import {
   PeopleList,
   PeopleListSkeleton,
   PersonRowView,
-  ProfileFace,
   SEARCH_LABEL,
   SectionLabel,
 } from "./community-views";
@@ -193,44 +192,39 @@ export function PeopleSearchScreen() {
 // ── Blocked people ────────────────────────────────────────────────
 
 /** `/you/blocked`: whom you blocked, each with Unblock (and Undo). */
-export function BlockedPeopleScreen() {
+/** Blocked people (CM-5), each with Unblock: You's Blocked people sheet (cookpool-canvas CV-13). */
+export function BlockedList() {
   const blocks = useBlocks();
   const block = useBlock();
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
-      <div className="-ml-2.5 flex min-h-11 items-center">
-        <BackButton />
-      </div>
-      <h1 className={K_TITLE}>Blocked people</h1>
-      <p className="text-sm font-normal text-muted-foreground">You don&apos;t see each other anywhere. They aren&apos;t told.</p>
+    <div className="flex flex-col gap-3">
+      <p className="text-[13px] font-semibold text-muted-foreground">You don&apos;t see each other anywhere. They aren&apos;t told.</p>
       {blocks.loading ? (
         <PeopleListSkeleton />
       ) : blocks.error && !blocks.data ? (
         <EmptyLine>Couldn&apos;t load them.</EmptyLine>
       ) : (blocks.data?.blocks.length ?? 0) === 0 ? (
-        <EmptyLine>Nobody blocked</EmptyLine>
+        <div className="rounded-[20px] bg-card p-[18px] text-center text-[13px] font-semibold text-muted-foreground">Nobody is blocked</div>
       ) : (
-        <PeopleList label="Blocked people">
-          {blocks.data!.blocks.map((b) => {
-            const row = blockedRow(b);
-            return (
-              <li key={b.userId} className="flex min-h-16 items-center gap-3 px-3 py-2">
-                <ProfileFace userId={row.userId} initials={row.initials} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[15px] font-medium">{row.name}</span>
-                  {row.sub ? <span className="truncate text-[13px] font-normal text-muted-foreground">{row.sub}</span> : null}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => block(b, false)}
-                  className={cn("min-h-11 shrink-0 rounded-xl px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", OUTLINE_BUTTON)}
-                >
-                  Unblock<span className="sr-only"> {row.name}</span>
-                </button>
-              </li>
-            );
-          })}
-        </PeopleList>
+        <div className="rounded-[20px] bg-card px-3 py-1">
+          <ul aria-label="Blocked people">
+            {blocks.data!.blocks.map((b) => {
+              const row = blockedRow(b);
+              return (
+                <li key={b.userId} className="flex h-[60px] items-center gap-3">
+                  <span aria-hidden className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[hsl(var(--cp-line))] text-[15px] font-extrabold">{row.initials.charAt(0)}</span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[15px] font-extrabold">{row.name}</span>
+                    {row.sub ? <span className="truncate text-[12px] font-semibold text-muted-foreground">{row.sub}</span> : null}
+                  </span>
+                  <button type="button" onClick={() => block(b, false)} className="cv-press h-9 shrink-0 rounded-xl bg-background px-3 text-[13px] font-extrabold">
+                    Unblock<span className="sr-only"> {row.name}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
     </div>
   );

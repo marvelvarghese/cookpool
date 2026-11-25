@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "./link";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronRight, Plug, X } from "lucide-react";
 import type { DelegationsListResponse } from "@saas/sdk";
 import { cn } from "@/lib/cn";
 import { wrap } from "@/lib/api";
@@ -11,16 +9,10 @@ import { mcpOrigin, mcpPublicUrl } from "@/lib/app-config";
 import { qk, useApiQuery } from "@/lib/query";
 import { useSession } from "@/lib/session";
 import { useToast } from "@/components/ui/toast";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BackButton } from "./back-ui";
-import { KCard, K_BUTTON_QUIET, K_CARD, K_ROWS, K_SECTION, K_TITLE } from "./kit";
-import { SEG_OFF, SEG_ON, SEG_TRACK } from "./rv-look";
 import { copyLink } from "./recipe-share";
 import {
-  ASSISTANTS_HREF,
   ASSISTANTS_LEAD,
-  ASSISTANTS_TITLE,
   ASSISTANT_TABS,
   CANT_DO,
   CAN_DO,
@@ -36,34 +28,24 @@ import {
   type AssistantTabId,
 } from "./assistants";
 
-const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-// RV-18: section headings as the boards draw them (17 px, Medium), not 12 px capitals.
-const LABEL = K_SECTION;
-
-/** You's row (new frame): opens Connected assistants. */
-export function AssistantsRow() {
-  return (
-    <Link
-      href={ASSISTANTS_HREF}
-      className={cn("flex min-h-16 items-center gap-3 rounded-cp-card bg-card px-4 py-2.5 shadow-cp-card transition-colors hover:bg-accent", FOCUS)}
-    >
-      <span aria-hidden className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] bg-cp-herb-tint text-primary">
-        <Plug className="h-[18px] w-[18px]" strokeWidth={2} />
-      </span>
-      <span className="min-w-0 flex-1 text-base font-medium">{ASSISTANTS_TITLE}</span>
-      <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-    </Link>
-  );
+/** How many assistants are connected, for You's row ("2 connected", "None"). */
+export function useAssistantsValue(): string | null {
+  const { client } = useSession();
+  const list = useApiQuery(qk.assistantDelegations(), () => wrap(() => client.auth.delegations()));
+  const [now] = React.useState(() => new Date());
+  if (!list.data) return null;
+  const n = connectedRows(list.data.delegations, now).length;
+  return n ? `${n} connected` : "None";
 }
 
 /**
- * You → Connected assistants (cookpool-mcp MC-4, the canvas's `McpConnect`):
- * the connector URL for this environment with Copy; Gemini · Claude ·
- * ChatGPT with three short steps each; the assistants connected now, each
- * with Disconnect (no Undo: a revoked token can't come back); what an
- * assistant can and can't do.
+ * You's Assistants sheet (cookpool-mcp MC-4, drawn as the Main board's
+ * Assistants sheet by cookpool-canvas CV-13): the connector link for this
+ * environment with Copy and its line; Gemini · Claude · ChatGPT with three
+ * short steps each; the assistants connected now, each with Disconnect (no
+ * Undo: a revoked token can't come back); what an assistant can and can't do.
  */
-export function AssistantsScreen() {
+export function AssistantsBody() {
   const { client, token, target } = useSession();
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -107,38 +89,25 @@ export function AssistantsScreen() {
   };
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3.5 min-[900px]:gap-4">
-      <header className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <BackButton />
-          <h1 className={K_TITLE}>{ASSISTANTS_TITLE}</h1>
-        </div>
-        <p className="text-sm font-normal text-muted-foreground">{ASSISTANTS_LEAD}</p>
-      </header>
-
-      <KCard className="flex flex-col gap-2.5 p-3.5">
-        <h2 className={LABEL}>{CONNECTOR_LABEL}</h2>
-        <div className="flex items-center gap-2 rounded-[14px] bg-secondary py-1.5 pl-3 pr-1.5">
-          <span className="min-w-0 flex-1 select-all truncate font-mono text-[13px]" title={url ?? undefined}>
+    <div className="flex flex-col gap-3">
+      <section aria-label={CONNECTOR_LABEL} className="rounded-[20px] bg-card px-4 py-3.5">
+        <h3 className="text-[12px] font-extrabold uppercase text-muted-foreground">{CONNECTOR_LABEL}</h3>
+        <div className="mt-1.5 flex items-center gap-2">
+          <span className="min-w-0 flex-1 select-all truncate font-mono text-[13px] font-bold" title={url ?? undefined}>
             {url ?? NO_CONNECTOR}
           </span>
-          <Button
+          <button
             type="button"
             disabled={!url}
             onClick={() => void copy()}
             aria-label={copied ? "Copied" : "Copy the connector URL"}
-            className="h-11 min-w-[76px] shrink-0 gap-1 rounded-[10px] px-3 text-sm font-medium"
+            className="cv-press h-9 shrink-0 rounded-xl bg-background px-3 text-[13px] font-extrabold disabled:opacity-50"
           >
-            {copied ? (
-              <>
-                Copied <Check className="h-4 w-4" aria-hidden />
-              </>
-            ) : (
-              "Copy"
-            )}
-          </Button>
+            {copied ? "Copied ✓" : "Copy"}
+          </button>
         </div>
-        <div role="tablist" aria-label="Your assistant" className={cn("grid grid-cols-3 gap-1", SEG_TRACK)}>
+        <p className="mt-2 text-[12px] font-semibold text-muted-foreground">{ASSISTANTS_LEAD}</p>
+        <div role="tablist" aria-label="Your assistant" className="mt-3 flex gap-[3px] rounded-[13px] bg-[hsl(var(--cp-line))] p-1">
           {ASSISTANT_TABS.map((t) => (
             <button
               key={t.id}
@@ -148,87 +117,68 @@ export function AssistantsScreen() {
               aria-selected={t.id === shown.id}
               aria-controls="assistant-steps"
               onClick={() => setTab(t.id)}
-              className={cn(
-                "min-h-11 rounded-xl text-sm font-medium transition-colors",
-                t.id === shown.id ? SEG_ON : SEG_OFF,
-                FOCUS,
-              )}
+              className={cn("h-9 flex-1 rounded-[10px] text-[13px] font-extrabold", t.id === shown.id ? "bg-card text-foreground" : "text-muted-foreground")}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <div id="assistant-steps" role="tabpanel" aria-labelledby={`assistant-tab-${shown.id}`} className="flex flex-col gap-1.5">
-          <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm font-normal text-foreground">
+        <div id="assistant-steps" role="tabpanel" aria-labelledby={`assistant-tab-${shown.id}`} className="mt-2.5 flex flex-col gap-1.5">
+          <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[13px] font-semibold">
             {shown.steps.map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ol>
-          {shown.note ? <p className="text-[13px] font-normal text-cp-soon">{shown.note}</p> : null}
+          {shown.note ? <p className="text-[12px] font-semibold text-[hsl(var(--cp-soon))]">{shown.note}</p> : null}
         </div>
-      </KCard>
+      </section>
 
-      <section aria-labelledby="assistants-connected" className="flex flex-col gap-1.5">
-        <h2 id="assistants-connected" className={cn(LABEL, "px-0.5")}>
-          {list.loading ? "Connected" : connectedLabel(rows.length)}
-        </h2>
+      <section aria-label={list.loading ? "Connected" : connectedLabel(rows.length)} className="rounded-[20px] bg-card px-3 py-1">
         {list.loading ? (
-          <Skeleton className="h-16 w-full rounded-cp-card" />
+          <Skeleton className="my-2 h-11 w-full rounded-xl" />
         ) : list.error && !list.data ? (
-          <KCard className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <p className="text-sm text-muted-foreground">Couldn&apos;t load your assistants.</p>
-            <Button variant="outline" className={K_BUTTON_QUIET} onClick={list.reload}>
+          <div className="flex items-center justify-between gap-3 py-3">
+            <p className="text-[13px] font-semibold text-muted-foreground">Couldn&apos;t load your assistants.</p>
+            <button type="button" onClick={list.reload} className="cv-press h-9 rounded-xl bg-background px-3 text-[13px] font-extrabold">
               Try again
-            </Button>
-          </KCard>
+            </button>
+          </div>
         ) : rows.length === 0 ? (
-          <KCard className="px-4 py-3.5 text-sm font-normal text-muted-foreground">None yet</KCard>
+          <div className="p-[18px] text-center text-[13px] font-semibold text-muted-foreground">No assistants connected</div>
         ) : (
-          <ul className={K_ROWS}>
+          <ul className="[&>li+li]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
             {rows.map((row) => (
-              <li key={row.id} className="flex min-h-16 items-center gap-3 px-3.5 py-2.5">
-                <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary">
-                  <Plug className="h-5 w-5" strokeWidth={1.8} />
+              <li key={row.id} className="flex h-[60px] items-center gap-3">
+                <span aria-hidden className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--cp-accent-tint))] text-[15px] font-extrabold text-primary">
+                  {row.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-base font-medium">{row.name}</span>
-                  <span className="text-[13px] font-normal text-muted-foreground">{row.sub}</span>
+                  <span className="truncate text-[15px] font-extrabold">{row.name}</span>
+                  <span className="truncate text-[12px] font-semibold text-muted-foreground">{row.sub}</span>
                 </span>
-                <Button
+                <button
                   type="button"
-                  variant="outline"
-                  loading={dropping === row.id}
                   disabled={dropping !== null}
+                  aria-busy={dropping === row.id || undefined}
                   onClick={() => void disconnect(row.id, row.name)}
                   aria-label={`Disconnect ${row.name}`}
-                  className="h-11 shrink-0 rounded-xl border-0 bg-cp-expired-tint px-3 text-sm font-medium text-destructive shadow-none hover:bg-cp-expired-tint/80 hover:text-destructive"
+                  className="cv-press h-9 shrink-0 rounded-xl bg-[hsl(var(--cp-owe-tint))] px-3 text-[13px] font-extrabold text-[hsl(var(--cp-owe))] disabled:opacity-60"
                 >
                   Disconnect
-                </Button>
+                </button>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section aria-labelledby="assistants-can" className={cn(K_CARD, "flex flex-col gap-1.5 px-3.5 py-3 text-sm font-normal text-foreground")}>
-        <h2 id="assistants-can" className={LABEL}>
-          What it can do
-        </h2>
-        <ul className="flex flex-col gap-1.5">
-          {CAN_DO.map((s) => (
-            <li key={s} className="flex gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.4} aria-label="Can" />
-              <span>{s}</span>
-            </li>
-          ))}
-          {CANT_DO.map((s) => (
-            <li key={s} className="flex gap-2">
-              <X className="mt-0.5 h-4 w-4 shrink-0 text-destructive" strokeWidth={2.4} aria-label="Can't" />
-              <span>{s}</span>
-            </li>
-          ))}
-        </ul>
+      <section aria-label="What it can do" className="flex flex-col gap-1.5 rounded-[18px] bg-[hsl(var(--cp-herb-tint))] px-4 py-3.5 text-[13px] font-semibold">
+        {CAN_DO.map((s) => (
+          <span key={s}>✓ {s}</span>
+        ))}
+        {CANT_DO.map((s) => (
+          <span key={s} className="text-muted-foreground">✕ {s}</span>
+        ))}
       </section>
     </div>
   );

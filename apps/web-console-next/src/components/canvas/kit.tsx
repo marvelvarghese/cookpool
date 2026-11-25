@@ -251,6 +251,62 @@ export function CanvasLineTile({ icon, initial }: { icon?: FoodIconName | null; 
   return <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[hsl(var(--cp-accent-tint))] text-[15px] font-extrabold text-[hsl(var(--cp-accent-text))]">{(initial ?? "?").charAt(0).toUpperCase()}</span>;
 }
 
+/**
+ * You's grouped cards (CV-13, the Main board's YOU): a caps label (12, 800,
+ * muted) over a white card (radius 22, 2px 14px inside) whose rows have a
+ * hairline between them.
+ */
+export function CanvasGroupCard({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = `cv-group-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+  return (
+    <section aria-labelledby={id} data-cv="group-card" className="cv-rise">
+      <h2 id={id} className="mx-1 mb-2 text-[12px] font-extrabold uppercase text-muted-foreground">{title}</h2>
+      <div className="rounded-[22px] bg-card px-3.5 py-0.5 [&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">{children}</div>
+    </section>
+  );
+}
+const CHEVRON = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted-foreground"><path d="M9 6l6 6-6 6" /></svg>;
+/**
+ * A menu row (58px): a 34px icon tile (radius 11; `accent` the AI tint), the
+ * label (15, 800), its value (13, 700, muted) and a chevron. A link with
+ * `href`, else a button.
+ */
+export function CanvasMenuRow({ icon, label, value, href, onClick, accent = false }: {
+  icon: React.ReactNode; label: string; value?: React.ReactNode; href?: string; onClick?: () => void; accent?: boolean;
+}) {
+  const body = (
+    <>
+      <span aria-hidden="true" className={cx("flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]", accent ? "bg-[hsl(var(--cp-herb-tint))] text-primary" : "bg-background text-foreground")}>{icon}</span>
+      <span className="min-w-0 flex-1 truncate text-[15px] font-extrabold">{label}</span>
+      {value != null ? <span className="cv-num max-w-[45%] shrink-0 truncate text-[13px] font-bold text-muted-foreground">{value}</span> : null}
+      {CHEVRON}
+    </>
+  );
+  const cls = "cv-press flex h-[58px] w-full items-center gap-3 text-left";
+  return href ? <Link href={href} data-cv="menu-row" className={cls}>{body}</Link> : <button type="button" data-cv="menu-row" onClick={onClick} className={cls}>{body}</button>;
+}
+/** A 18px line icon for a menu row, from one path. */
+export function CanvasLineIcon({ d }: { d: string }) {
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+}
+/**
+ * A switch row (min 58px): the whole row is the switch, its label (15, 800)
+ * and line (12, 600), and the board's 48x30 track, green when on, the knob
+ * sliding 18px with the overshoot.
+ */
+export function CanvasSwitchRow({ label, sub, checked, onChange, disabled = false, busy = false }: {
+  label: string; sub?: React.ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; busy?: boolean;
+}) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-busy={busy || undefined} disabled={disabled} data-cv="switch-row" onClick={() => onChange(!checked)} className={cx("cv-press flex min-h-[58px] w-full items-center gap-3 py-2 text-left", disabled && "opacity-[.45]")}>
+      <span className="min-w-0 flex-1"><span className="block text-[15px] font-extrabold">{label}</span>{sub ? <span className="block text-[12px] font-semibold text-muted-foreground">{sub}</span> : null}</span>
+      <span aria-hidden="true" className={cx("relative h-[30px] w-12 shrink-0 rounded-[15px] transition-colors duration-300", checked ? "bg-[hsl(var(--cp-owed))]" : "bg-[hsl(var(--cp-line))]")}>
+        <span className={cx("absolute left-[3px] top-[3px] h-6 w-6 rounded-xl bg-card transition-transform duration-[400ms] ease-[cubic-bezier(.3,1.35,.5,1)]", checked && "translate-x-[18px]")} />
+      </span>
+    </button>
+  );
+}
+
 /** The bottom sheet: veil, drag handle, title, and a close on the veil or Escape. */
 export function CanvasSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children?: React.ReactNode }) {
   React.useEffect(() => {

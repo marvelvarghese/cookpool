@@ -93,17 +93,15 @@ describe("Sign in (RvSignIn)", () => {
 });
 
 describe("the new look's rules in RV-6's screens", () => {
+  // cookpool-canvas CV-13: You, its AI sheet and Blocked people are the Main board's (800s), so they left this list.
   const FILES = [
-    "components/kitchen/you-home-ui.tsx",
     "components/kitchen/you-settings-ui.tsx",
-    "components/kitchen/ai-settings-ui.tsx",
     "components/kitchen/passkey-ui.tsx",
     "components/kitchen/passkey-security-ui.tsx",
     "components/kitchen/sign-in-ui.tsx",
     "components/kitchen/sign-in-screens-ui.tsx",
     "components/kitchen/sign-in-steps-ui.tsx",
     "components/kitchen/sign-in-help-ui.tsx",
-    "components/kitchen/community-ui.tsx",
     "components/kitchen/community-views.tsx",
     "components/kitchen/community-feed-ui.tsx",
     "components/kitchen/community-post-views.tsx",

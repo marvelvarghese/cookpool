@@ -5,15 +5,11 @@ import {
   NAME_READS,
   SIGN_OUT,
   SIGN_OUT_PHONE,
-  YOU_COOKS_HREF,
   nameToSave,
   personInitials,
   shownName,
   signInRows,
-  youGroups,
-  youSubline,
 } from "@web-console-next/components/kitchen/you";
-import { STATIC_PAGES } from "@web-console-next/lib/static-pages.mjs";
 import { frameRedirect } from "@web-console-next/lib/features";
 import {
   clearNameAsked,
@@ -268,38 +264,9 @@ describe("what this device remembers, and signing out", () => {
   });
 });
 
-describe("You in the new look (RV-6, RvYou)", () => {
-  it("is short grouped lists of rows, each opening a page the app has", () => {
-    const groups = youGroups({ passkeys: true });
-    expect(groups.map((g) => g.title)).toEqual(["Account", "Sign-in and security", "Cookpool AI", "Notifications", "Help"]);
-    expect(groups.flatMap((g) => g.rows.map((r) => [r.label, r.href]))).toEqual([
-      ["Name and handle", "/you/settings"],
-      ["Your recipes and cooks", "/you/cooks"],
-      ["Groups", "/groups"],
-      ["Passkeys", "/you/security"],
-      ["Connected apps", "/you/assistants"],
-      ["AI settings", "/you/ai"],
-      // RV-18: named as its page is titled in the new frame (was "Push").
-      ["Push notifications", "/you/notifications"],
-      // RV-18: Help, the board's last group; its Back returns to You.
-      ["Help centre", "/login/help?next=%2Fyou"],
-      ["Privacy and terms", "/login/help?next=%2Fyou#privacy"],
-    ]);
-    for (const r of groups.flatMap((g) => g.rows)) expect(STATIC_PAGES).toContain(r.href.split(/[?#]/)[0]);
-  });
-
-  it("reads Email, not Passkeys, where passkeys do not run", () => {
-    expect(youGroups({ passkeys: false })[1]!.rows[0]).toEqual({ id: "signin", label: "Email", href: "/you/security" });
-  });
-
-  it("shows your @handle under your name, else your email", () => {
-    expect(youSubline("rahulcooks", "rahul@gmail.com")).toBe("@rahulcooks");
-    expect(youSubline(null, "rahul@gmail.com")).toBe("rahul@gmail.com");
-  });
-
-  it("signs out in two words, and keeps your recipes and cooks one row in, in the new frame only", () => {
+describe("You's old pages in the new frame (CV-13)", () => {
+  it("signs out in two words, and keeps the old pages new-frame only", () => {
     expect(SIGN_OUT).toBe("Sign out");
-    expect(YOU_COOKS_HREF).toBe("/you/cooks");
     expect(frameRedirect("/you/cooks", false)).toBe("/you");
     expect(frameRedirect("/you/cooks", true)).toBeNull();
   });

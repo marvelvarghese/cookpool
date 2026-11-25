@@ -1,15 +1,12 @@
 "use client";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import { useNewFrameOnly } from "@/components/kitchen/frame-ui";
-import { HandleSetupScreen } from "@/components/kitchen/community-setup-ui";
+import { YouSheetRedirect } from "@/components/kitchen/frame-ui";
 
 /**
- * HandleSetup (CM-5, the canvas's `HandleSetup`): your public profile. It exists only in the new frame: today's visitor is sent elsewhere
- * (`NEW_FRAME_ONLY`).
+ * Your public profile (CM-5) is You's edit sheet in the new frame (cookpool-canvas CV-13): the
+ * address lands on You with it open. It exists only in the new frame: today's
+ * visitor is sent to You (`NEW_FRAME_ONLY`).
  */
 export default function Page() {
-  const shows = useNewFrameOnly("/you/profile");
-  if (!shows) return <Skeleton className="h-8 w-32" aria-hidden />;
-  return <HandleSetupScreen />;
+  return <YouSheetRedirect page="/you/profile" sheet="edit" />;
 }

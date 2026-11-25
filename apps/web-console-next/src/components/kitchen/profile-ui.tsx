@@ -10,10 +10,9 @@ import { usePathParam } from "@/lib/page-param";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGroups, useProfile } from "./data";
-import { KCard, K_BUTTON, K_BUTTON_QUIET, K_CARD, K_ROWS, K_SECTION, K_TITLE } from "./kit";
-import { BackButton, useBack } from "./back-ui";
+import { KCard, K_BUTTON, K_BUTTON_QUIET, K_CARD, K_ROWS, K_SECTION } from "./kit";
+import { useBack } from "./back-ui";
 import { Face } from "./faces-ui";
-import { RECIPES_AND_COOKS, YOU_COOKS_HREF } from "./you";
 import { useMemberNames, usePerson } from "./people-data";
 import { firstName, personName } from "./people";
 import { personSettleRows, personWhyRows } from "./money-page";
@@ -22,21 +21,16 @@ import {
   PROFILE_DISH_DAYS,
   cookCount,
   cookCountText,
-  cooksAWeek,
-  cooksAWeekText,
-  cooksText,
   recentCooks,
   sharedGroupsLine,
-  weekLabel,
-  yourGroupsLine,
   type CookRow,
 } from "./cooks";
 import { PersonSkeleton, safeDecode } from "./person-ui";
 import { BalanceHeader, BalanceSection, WhyCard } from "./money-group-ui";
 import { pressIn, usePrefetchKitchen } from "./prefetch";
-import { useMyRecipes, usePrefetchRecipe } from "./recipes-data";
-import { profileListFrom, profileRecipeRows, recipeStats, type ProfileList } from "./cook-hub";
-import { PersonRecipesView, SaveCopyChip, Segmented, YourRecipes } from "./cook-hub-views";
+import { usePrefetchRecipe } from "./recipes-data";
+import { recipeStats } from "./cook-hub";
+import { PersonRecipesView, SaveCopyChip, Segmented } from "./cook-hub-views";
 import { personHref, personListFrom, personRecipeRows, type PersonList, type PersonRecipeRow } from "./explore";
 import { usePersonRecipes, useSaveCopy } from "./recipe-travel-data";
 
@@ -61,60 +55,6 @@ import { usePersonRecipes, useSaveCopy } from "./recipe-travel-data";
 
 // ── You ───────────────────────────────────────────────────────────
 
-export function YourCooks() {
-  const profile = useProfile();
-  const groups = useGroups();
-  const dishes = useMyDishes(PROFILE_DISH_DAYS);
-  const meId = profile.data?.id ?? null;
-  const [now] = React.useState(() => new Date());
-  const groupNames = React.useMemo(() => new Map((groups.data ?? []).map((g) => [g.id, g.name] as const)), [groups.data]);
-  const counts = React.useMemo(() => cooksAWeek(dishes.dishes, meId, now), [dishes.dishes, meId, now]);
-  const rows = React.useMemo(() => recentCooks(dishes.dishes, meId, { groupNames, now }), [dishes.dishes, meId, groupNames, now]);
-  const cooks = cookCountText(cookCount(dishes.dishes, meId), dishes.complete);
-  const recipes = useMyRecipes();
-  const stats = recipes.data ? recipeStats(recipes.data) : null;
-  const recipeRows = React.useMemo(() => (recipes.data ? profileRecipeRows(recipes.data) : []), [recipes.data]);
-  const searchParams = useSearchParams();
-  const list = profileListFrom(searchParams?.get("list"));
-  const prefetchRecipe = usePrefetchRecipe();
-
-  return (
-    <div className="flex w-full max-w-xl flex-col gap-4 min-[900px]:gap-5">
-      <header className="flex items-center gap-1">
-        <BackButton />
-        <h1 className={cn(K_TITLE, "min-w-0 flex-1 truncate")}>{RECIPES_AND_COOKS}</h1>
-      </header>
-      {groups.data ? <p className="-mt-2 truncate text-sm text-muted-foreground">{yourGroupsLine(groups.data) ?? "No groups yet"}</p> : null}
-
-      <dl className="grid grid-cols-2 gap-2 min-[480px]:grid-cols-4">
-        <Stat label="Cooks" value={dishes.loading ? null : cooks} />
-        <Stat label="Recipes" value={recipes.loading ? null : stats ? String(stats.recipes) : "–"} />
-        <Stat label="Saved by" value={recipes.loading ? null : stats ? String(stats.savedBy) : "–"} />
-        <Stat label="Groups" value={groups.loading ? null : String(groups.data?.length ?? 0)} />
-      </dl>
-
-      {dishes.failed ? (
-        <KCard className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <p className="text-sm text-muted-foreground">Couldn&apos;t load your cooks.</p>
-          <Button variant="ghost" className={K_BUTTON_QUIET} onClick={dishes.reload}>
-            Try again
-          </Button>
-        </KCard>
-      ) : (
-        <CooksAWeek counts={counts} loading={dishes.loading} />
-      )}
-
-      <ProfileListSwitch list={list} />
-      {list === "recipes" ? (
-        <YourRecipes rows={recipeRows} loading={recipes.loading} failed={!!recipes.error && !recipes.data} onReload={recipes.reload} prefetch={prefetchRecipe} />
-      ) : dishes.failed ? null : (
-        <CookList title="Your cooks" hideTitle rows={rows} loading={dishes.loading} empty="No cooks yet" />
-      )}
-    </div>
-  );
-}
-
-/** One of the page's numbers: big, with its word under it. */
 function Stat({ label, value }: { label: string; value: string | null }) {
   return (
     <div className={cn(K_CARD, "flex flex-col-reverse px-4 py-3")}>
@@ -126,72 +66,7 @@ function Stat({ label, value }: { label: string; value: string | null }) {
   );
 }
 
-/**
- * "Cooks a week": a column per week over the last 8, this week last and in
- * full green, the rest lighter; one baseline, no grid. The number sits on
- * this week's column; every column says its own in its tooltip and name.
- */
-function CooksAWeek({ counts, loading }: { counts: readonly number[]; loading: boolean }) {
-  const max = Math.max(1, ...counts);
-  const last = counts.length - 1;
-  return (
-    <section aria-labelledby="you-cooks-week" className={cn(K_CARD, "px-4 pb-3 pt-3.5")}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="you-cooks-week" className="text-[17px] font-medium">
-          Cooks a week
-        </h2>
-        {loading ? null : <span className="truncate text-[13px] font-normal tabular-nums text-muted-foreground">{cooksAWeekText(counts)}</span>}
-      </div>
-      {loading ? (
-        <Skeleton className="mt-3 h-[92px] w-full rounded-xl" />
-      ) : (
-        <ol aria-label="Cooks a week, the last 8 weeks, oldest first" className="mt-3 grid grid-cols-8 items-end gap-0.5 border-b border-cp-line">
-          {counts.map((n, i) => {
-            const weeksAgo = last - i;
-            const words = `${cooksText(n)}, ${weekLabel(weeksAgo)}`;
-            return (
-              <li key={i} title={words} aria-label={words} className="flex h-[92px] flex-col items-center justify-end gap-1">
-                <span aria-hidden className={cn("h-4 text-xs font-medium tabular-nums text-foreground", i !== last && "invisible")}>
-                  {n}
-                </span>
-                <span
-                  aria-hidden
-                  className={cn("w-full max-w-6 rounded-t-[4px]", i === last ? "bg-primary" : "bg-primary/35")}
-                  style={{ height: `${Math.round((n / max) * 64)}px`, minHeight: n > 0 ? 4 : 0 }}
-                />
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      {loading ? null : (
-        <div aria-hidden className="mt-1.5 flex justify-between text-xs font-normal text-muted-foreground">
-          <span>8 weeks ago</span>
-          <span>This week</span>
-        </div>
-      )}
-    </section>
-  );
-}
 
-/** Recipes | Cooks, a segmented control; the choice stays in the address. */
-function ProfileListSwitch({ list }: { list: ProfileList }) {
-  const router = useRouter();
-  return (
-    <Segmented
-      label="Show"
-      large
-      value={list}
-      onChange={(next) => {
-        if (next !== list) router.replace(next === "cooks" ? `${YOU_COOKS_HREF}?list=cooks` : YOU_COOKS_HREF, { scroll: false });
-      }}
-      options={[
-        { id: "recipes", label: "Recipes" },
-        { id: "cooks", label: "Cooks" },
-      ]}
-    />
-  );
-}
 
 /** A person's Recipes | Cooks (RC-8), as You's: the choice stays in the address. */
 function PersonListSwitch({ subjectId, list }: { subjectId: string; list: PersonList }) {
