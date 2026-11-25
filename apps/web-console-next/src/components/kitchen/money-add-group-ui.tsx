@@ -11,8 +11,7 @@ import { useSession } from "@/lib/session";
 import { recordRecentGroup } from "@/lib/recent-groups";
 import { useToast } from "@/components/ui/toast";
 import { GROUP_CURRENCIES, GROUP_NAME_MAX, WASTE_RULES, validateGroupName } from "./groups";
-import { look } from "@saas/spliteco-ui/look";
-import { FOCUS, HIT_44, SHEET, BoardSheet, Card, PrimaryAction, RadioRow, Section, SheetTitleRow, chevronDown, fieldStyle, smallButtonStyle } from "./money-sheet-kit";
+import { CV_LABEL, CV_LINE, CanvasButton, CanvasPanel, CanvasRadioRows, cvRowButton } from "../canvas/kit";
 import { useProfile } from "./data";
 import { EMPTY_ADD_GROUP, createGroup, currencyChoice, currencyLabel, peopleNote, wasteChoice, type AddGroupForm } from "./money-add-group";
 import { createGroupPlan, currencyChoices, type StartFromSpliteco } from "./money-start-from-spliteco";
@@ -32,7 +31,9 @@ function slugSuffix(): string {
 
 /**
  * Add group from Money (MY-9): a sheet with Name, Currency, When food goes
- * to waste, People and Create group. `startFromSlot` is where MY-10's
+ * to waste, People and Create group. On the canvas kit since cookpool-canvas
+ * CV-17: the Main board's tall kitchen sheet (CanvasPanel), You's caps labels,
+ * Money's radio rows and the one main button. `startFromSlot` is where MY-10's
  * "Start from Spliteco" row goes: it renders above Name, nothing else moves.
  */
 export function AddGroupSheet({
@@ -135,10 +136,10 @@ export function AddGroupSheet({
   };
 
   return (
-    <BoardSheet open={open} onOpenChange={(o) => (o ? undefined : close())} label={picking ? "Spliteco groups" : "Add group"}>
+    <CanvasPanel open={open} onClose={close} title={picking ? "Spliteco groups" : "Add group"} height="86%">
       {picking ? (
         <>
-          {pickError ? <p role="alert" style={{ margin: 0, fontSize: 14, fontWeight: 500, color: look.owe }}>{pickError}</p> : null}
+          {pickError ? <p role="alert" className="mb-3 text-[13px] font-semibold text-[hsl(var(--cp-owe))]">{pickError}</p> : null}
           <SplitecoGroupPicker
             groups={picker.groups}
             recent={picker.recent}
@@ -151,104 +152,107 @@ export function AddGroupSheet({
           />
         </>
       ) : (
-        <>
-          <SheetTitleRow title="Add group" />
-          <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", gap: SHEET.gap, minHeight: 0, flex: 1 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: SHEET.gap, overflowY: "auto", minHeight: 0, flex: 1, margin: "0 -20px", padding: "0 20px" }}>
-              {startFromSlot || startFromSpliteco ? (
-                <div data-slot="start-from">
-                  {startFromSlot}
-                  {startFromSpliteco ? (
-                    <StartFromSplitecoRow picked={from ? { name: from.name, people: from.people.length } : null} onOpen={() => setPicking(true)} />
-                  ) : null}
-                </div>
-              ) : null}
-
-              <Section label="Name" labelId="add-group-name-label">
-                <input
-                  id="add-group-name"
-                  aria-labelledby="add-group-name-label"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. Flat 4B"
-                  maxLength={GROUP_NAME_MAX}
-                  autoComplete="off"
-                  aria-invalid={showErrors && !!nameError}
-                  aria-describedby={showErrors && nameError ? "add-group-name-error" : undefined}
-                  className={cn(FOCUS, "placeholder:text-[color:var(--look-muted)]")}
-                  style={{ ...fieldStyle, outline: "none" }}
-                />
-                {showErrors && nameError ? (
-                  <p id="add-group-name-error" style={{ margin: 0, padding: "0 2px", fontSize: 13, fontWeight: 500, color: look.owe }}>{nameError}</p>
-                ) : null}
-              </Section>
-
-              <Section label="Currency">
-                <label className="has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring" style={{ position: "relative", display: "flex", alignItems: "center", height: SHEET.field, padding: "0 16px", borderRadius: SHEET.fieldRadius, background: look.surface, fontSize: 15, fontWeight: 500, cursor: "pointer", boxSizing: "border-box" }}>
-                  <span style={{ flex: 1 }}>{currencies.find((c) => c.code === form.currency)?.label ?? currencyLabel(form.currency)}</span>
-                  {chevronDown}
-                  <select
-                    aria-label="Currency"
-                    value={form.currency}
-                    onChange={(e) => setForm({ ...form, currency: currencyChoice(e.target.value, extraCurrencies) })}
-                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer", fontSize: 16 }}
-                  >
-                    {currencies.map((c) => (
-                      <option key={c.code} value={c.code}>{c.label}</option>
-                    ))}
-                  </select>
-                </label>
-              </Section>
-
-              <fieldset style={{ margin: 0, padding: 0, border: 0, minWidth: 0 }}>
-                <Section label="When food goes to waste">
-                  <Card role="radiogroup" aria-label="When food goes to waste">
-                    {WASTE_RULES.map((rule, i) => (
-                      <RadioRow
-                        key={rule.id}
-                        name="add-group-waste"
-                        value={rule.id}
-                        label={rule.label}
-                        hint={rule.hint}
-                        first={i === 0}
-                        checked={form.waste === rule.id}
-                        onSelect={() => setForm({ ...form, waste: wasteChoice(rule.id) })}
-                      />
-                    ))}
-                  </Card>
-                </Section>
-              </fieldset>
-
-              <Section label="People">
-                <Card>
-                  {from ? (
-                    <div data-people-note="" style={{ display: "flex", alignItems: "center", height: SHEET.actionRow, padding: "0 16px", fontSize: 15, fontWeight: 500 }}>
-                      {from.people.length === 1 ? "1 person comes along" : `${from.people.length} people come along`}
-                    </div>
-                  ) : (
-                    <div style={{ display: "flex", alignItems: "center", gap: 12, height: SHEET.actionRow, padding: "0 12px 0 16px" }}>
-                      <span style={{ flex: 1, fontSize: 15, fontWeight: 500 }}>Share join link</span>
-                      {/* The link exists once the group does: it is Copy on Manage group. */}
-                      <button type="button" disabled data-action="copy-join-link" className={HIT_44} style={{ ...smallButtonStyle, opacity: 0.5, cursor: "default" }}>
-                        Copy
-                      </button>
-                    </div>
-                  )}
-                </Card>
-              </Section>
-
-              {serverError ? (
-                <p role="alert" style={{ margin: 0, fontSize: 14, fontWeight: 500, color: look.owe }}>{serverError}</p>
+        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+          {startFromSlot || startFromSpliteco ? (
+            <div data-slot="start-from">
+              {startFromSlot}
+              {startFromSpliteco ? (
+                <StartFromSplitecoRow picked={from ? { name: from.name, people: from.people.length } : null} onOpen={() => setPicking(true)} />
               ) : null}
             </div>
+          ) : null}
 
-            <PrimaryAction type="submit" busy={busy}>
-              {from ? "Add to Cookpool" : "Create group"}
-            </PrimaryAction>
-          </form>
-        </>
+          <Field label="Name" labelId="add-group-name-label">
+            <input
+              id="add-group-name"
+              aria-labelledby="add-group-name-label"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="e.g. Flat 4B"
+              maxLength={GROUP_NAME_MAX}
+              autoComplete="off"
+              aria-invalid={showErrors && !!nameError}
+              aria-describedby={showErrors && nameError ? "add-group-name-error" : undefined}
+              className={cn(INPUT, "placeholder:text-muted-foreground")}
+            />
+            {showErrors && nameError ? (
+              <p id="add-group-name-error" className="px-1 text-[13px] font-semibold text-[hsl(var(--cp-owe))]">{nameError}</p>
+            ) : null}
+          </Field>
+
+          <Field label="Currency">
+            <label className={cn(INPUT, "relative flex cursor-pointer items-center has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring")}>
+              <span className="flex-1">{currencies.find((c) => c.code === form.currency)?.label ?? currencyLabel(form.currency)}</span>
+              {CHEVRON_DOWN}
+              <select
+                aria-label="Currency"
+                value={form.currency}
+                onChange={(e) => setForm({ ...form, currency: currencyChoice(e.target.value, extraCurrencies) })}
+                className="absolute inset-0 h-full w-full cursor-pointer text-[16px] opacity-0"
+              >
+                {currencies.map((c) => (
+                  <option key={c.code} value={c.code}>{c.label}</option>
+                ))}
+              </select>
+            </label>
+          </Field>
+
+          <Field label="When food goes to waste">
+            <div className="rounded-[22px] bg-card px-2 py-1">
+              <CanvasRadioRows
+                label="When food goes to waste"
+                value={form.waste}
+                onChange={(id) => setForm({ ...form, waste: wasteChoice(id) })}
+                options={WASTE_RULES.map((rule) => ({ value: rule.id, label: rule.label, caption: rule.hint }))}
+              />
+            </div>
+          </Field>
+
+          <Field label="People">
+            <div className="rounded-[22px] bg-card px-3.5 py-0.5">
+              {from ? (
+                <div data-people-note="" className={cn(CV_LINE, "min-h-[58px] text-[15px] font-extrabold")}>
+                  {from.people.length === 1 ? "1 person comes along" : `${from.people.length} people come along`}
+                </div>
+              ) : (
+                <div className={cn(CV_LINE, "min-h-[58px]")}>
+                  <span className="flex-1 text-[15px] font-extrabold">Share join link</span>
+                  {/* The link exists once the group does: it is on the group's Invite. */}
+                  <button type="button" disabled data-action="copy-join-link" className={cn(cvRowButton(false), "opacity-50")}>
+                    Copy
+                  </button>
+                </div>
+              )}
+            </div>
+          </Field>
+
+          {serverError ? (
+            <p role="alert" className="text-[14px] font-semibold text-[hsl(var(--cp-owe))]">{serverError}</p>
+          ) : null}
+
+          <CanvasButton type="submit" disabled={busy} aria-busy={busy || undefined} className="w-full">
+            {from ? "Add to Cookpool" : "Create group"}
+          </CanvasButton>
+        </form>
       )}
-    </BoardSheet>
+    </CanvasPanel>
+  );
+}
+
+const INPUT = "h-[54px] w-full rounded-[18px] bg-card px-4 text-[16px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const CHEVRON_DOWN = (
+  <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" className="shrink-0 text-muted-foreground">
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+);
+
+/** A field's 12/800 muted label (You's caps label) over its control. */
+function Field({ label, labelId, children }: { label: string; labelId?: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 id={labelId} className={cn(CV_LABEL, "uppercase")}>{label}</h3>
+      {children}
+    </section>
   );
 }
 

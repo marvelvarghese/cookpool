@@ -24,7 +24,7 @@ export function ProfileFace({ userId, initials, size = "sm", meId = null }: { us
     <span
       aria-hidden
       style={{ backgroundColor: faceColor(userId, meId) }}
-      className={cn("grid shrink-0 place-items-center rounded-full font-medium text-white", FACE_SIZES[size])}
+      className={cn("grid shrink-0 place-items-center rounded-full font-extrabold text-primary-foreground", FACE_SIZES[size])}
     >
       {initials}
     </span>
@@ -40,7 +40,8 @@ export function SectionLabel({ id, children }: { id?: string; children: React.Re
   );
 }
 
-const ROW_BUTTON = "min-h-11 min-w-[96px] shrink-0 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+/** A row's one button (cookpool-canvas CV-17: the Inbox board's 38px, radius 13, 13/800; the tap area 44). */
+const ROW_BUTTON = "cv-press min-h-[38px] min-w-[96px] shrink-0 rounded-[13px] px-3.5 text-[13px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 /** The second choice beside the green one (Following, Unblock, Message): the quiet tint, no outline (RV-18). */
 export const OUTLINE_BUTTON = K_QUIET;
 /** A quiet "No": text only, so the row's one button is the green one. */
@@ -60,13 +61,13 @@ export function PersonRowView({
 }) {
   const b = rowFollowLabel(row.following);
   return (
-    <li className="flex min-h-16 items-center gap-3 px-3 py-2">
+    <li className="flex min-h-[62px] items-center gap-3 py-2">
       <Link href={row.href} tabIndex={-1} aria-hidden className="shrink-0 rounded-full">
         <ProfileFace userId={row.userId} initials={row.initials} />
       </Link>
       <Link href={row.href} className="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="truncate text-[15px] font-medium">{row.name}</span>
-        <span className="truncate text-[13px] font-normal text-muted-foreground">{row.sub}</span>
+        <span className="truncate text-[15px] font-extrabold">{row.name}</span>
+        <span className="truncate text-[12px] font-semibold text-muted-foreground">{row.sub}</span>
       </Link>
       {action ??
         (onFollow ? (
@@ -82,7 +83,7 @@ export function PersonRowView({
 /** A card of people rows. */
 export function PeopleList({ children, label }: { children: React.ReactNode; label?: string }) {
   return (
-    <ul aria-label={label} className="divide-y divide-cp-line overflow-hidden rounded-cp-card bg-card shadow-cp-card">
+    <ul aria-label={label} className="rounded-[22px] bg-card px-3.5 py-1 [&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
       {children}
     </ul>
   );
@@ -91,7 +92,7 @@ export function PeopleList({ children, label }: { children: React.ReactNode; lab
 /** A list that is loading: two grey rows. */
 export function PeopleListSkeleton() {
   return (
-    <div aria-hidden className="space-y-px overflow-hidden rounded-cp-card bg-card shadow-cp-card">
+    <div aria-hidden className="space-y-px overflow-hidden rounded-[22px] bg-card">
       <Skeleton className="h-16 w-full rounded-none" />
       <Skeleton className="h-16 w-full rounded-none" />
     </div>
@@ -100,7 +101,7 @@ export function PeopleListSkeleton() {
 
 /** A grey line in a card: an empty list. */
 export function EmptyLine({ children }: { children: React.ReactNode }) {
-  return <p className="flex min-h-14 items-center rounded-cp-card bg-card shadow-cp-card px-4 text-sm font-normal text-muted-foreground">{children}</p>;
+  return <p className="flex min-h-14 items-center rounded-[22px] bg-card px-4 text-[13px] font-semibold text-muted-foreground">{children}</p>;
 }
 
 /** Posts · Recipes · Followers · Following, beside the face; the last two open their lists. */
@@ -110,12 +111,12 @@ export function CountsRow({ cells }: { cells: readonly CountCell[] }) {
       {cells.map((c) => {
         const inner = (
           <>
-            <dd className="text-lg font-medium leading-tight tabular-nums">{c.value}</dd>
-            <dt className="text-xs font-normal text-muted-foreground">{c.label}</dt>
+            <dd className="cv-num text-[18px] font-extrabold leading-tight">{c.value}</dd>
+            <dt className="text-[12px] font-semibold text-muted-foreground">{c.label}</dt>
           </>
         );
         return c.href ? (
-          <Link key={c.id} href={c.href} className="flex min-h-11 flex-col-reverse items-center justify-center rounded-xl hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link key={c.id} href={c.href} className="cv-press flex min-h-11 flex-col-reverse items-center justify-center rounded-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {inner}
           </Link>
         ) : (
@@ -130,7 +131,7 @@ export function CountsRow({ cells }: { cells: readonly CountCell[] }) {
 
 /** The profile's main button: green to follow or ask, the quiet tint once you do. */
 export function FollowButtonView({ button, onClick, href }: { button: FollowButton; onClick?: () => void; href?: string }) {
-  const cls = cn("flex min-h-12 items-center justify-center rounded-[14px] px-4 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", button.primary ? GREEN_BUTTON : OUTLINE_BUTTON);
+  const cls = cn("cv-press flex h-[54px] items-center justify-center rounded-[18px] px-4 text-[16px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", button.primary ? GREEN_BUTTON : OUTLINE_BUTTON);
   if (href) {
     return (
       <Link href={href} className={cls}>
@@ -148,12 +149,12 @@ export function FollowButtonView({ button, onClick, href }: { button: FollowButt
 /** The lock on a private profile you don't follow. */
 export function LockCard({ title, sub }: { title: string; sub: string }) {
   return (
-    <section aria-label={title} className="flex flex-col items-center gap-1.5 rounded-cp-card bg-card shadow-cp-card px-4 py-7 text-center">
+    <section aria-label={title} className="flex flex-col items-center gap-1.5 rounded-[22px] bg-card px-4 py-7 text-center">
       <span aria-hidden className="mb-1 grid h-11 w-11 place-items-center rounded-full bg-background text-muted-foreground">
         <Lock className="h-5 w-5" strokeWidth={2.2} />
       </span>
-      <p className="text-base font-medium">{title}</p>
-      <p className="text-sm font-normal text-muted-foreground">{sub}</p>
+      <p className="text-[15px] font-extrabold">{title}</p>
+      <p className="text-[13px] font-semibold text-muted-foreground">{sub}</p>
     </section>
   );
 }
