@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-3
+  title: "Field vitals"
+spec:
+  goal: "Real phones report LCP, INP, CLS and two launch/tab marks per route, and the baseline is written down."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - docs/vitals.md
+    - package.json
+    - pnpm-lock.yaml
+    - specs/epics/cookpool-native/**
+    - tasks/NV-3.TaskContract.yaml
+  doneWhen:
+    - "web-vitals plus warm-launch and tab-switch marks beacon to /api/v1/vitals, stored in a Workers Analytics Engine dataset"
+    - "docs/vitals.md shows p75 per route; the baseline row is filled in IMPLEMENTATION-STATUS.md"
+  gates: []

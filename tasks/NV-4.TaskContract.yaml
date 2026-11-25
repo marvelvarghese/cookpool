@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-4
+  title: "Paint from cache"
+spec:
+  goal: "A warm launch paints last-known data before the network answers."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - package.json
+    - pnpm-lock.yaml
+    - specs/epics/cookpool-native/**
+    - tasks/NV-4.TaskContract.yaml
+  doneWhen:
+    - "Query cache persisted per account in IndexedDB, buster = build ID, cleared on sign-out and account switch"
+    - "NV-2 warm launch shows data in 400 ms or less with no skeleton; a test proves sign-out empties the store"
+  gates: []

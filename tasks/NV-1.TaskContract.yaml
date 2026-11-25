@@ -1,0 +1,15 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-1
+  title: "Cookpool native: the spec"
+spec:
+  goal: "This epic's doc set and the NV-1..NV-16 contracts are on main."
+  affects:
+    - specs/epics/cookpool-native/**
+    - tasks/NV-*.TaskContract.yaml
+    - tasks/NV-1.TaskContract.yaml
+  doneWhen:
+    - "specs/epics/cookpool-native has README, design, plan, risks, status and epic.yaml"
+    - "tasks/NV-1..NV-16 exist; every doneWhen line is 200 chars or less"
+  gates: []

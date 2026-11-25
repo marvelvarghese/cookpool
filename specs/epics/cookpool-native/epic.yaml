@@ -1,0 +1,34 @@
+apiVersion: orun.io/v1
+kind: Epic
+metadata:
+  name: cookpool-native
+  key: NV
+spec:
+  title: "Cookpool on a phone, as good as a native app"
+  summary: "The installed Cookpool web app measured on real phones and then made to feel native: it opens instantly from cache, every sheet and page follows the finger, taps answer in a frame with motion and haptics, writes survive a dead network, and the OS can share into it. Every claim is a number from a phone, not a feeling."
+  state: planning
+  milestones:
+    - name: "NV0 — the spec"
+      exitCriteria: ["this doc set and tasks/NV-1..NV-16 are on main"]
+      tasks: [NV-1]
+    - name: "NV1 — measured on a phone"
+      exitCriteria: ["a CI job drives stage on an emulated iPhone and Pixel through five journeys, and each route's p75 LCP, INP and CLS from real phones can be read"]
+      tasks: [NV-2, NV-3]
+    - name: "NV2 — instant"
+      exitCriteria: ["a warm launch paints last-known data with no skeleton; tab routes meet the JS budget; the app runs on stable React and Next"]
+      tasks: [NV-4, NV-5, NV-6]
+    - name: "NV3 — follows the finger"
+      exitCriteria: ["every canvas sheet and panel drags to close; every tap shows a press state within a frame; the keyboard never hides the field or its Save"]
+      tasks: [NV-7, NV-8, NV-9]
+    - name: "NV4 — you can feel it"
+      exitCriteria: ["ticks, logs, saves, errors and pull-to-refresh give a haptic on Android and on iOS 18+, and a You switch turns it off"]
+      tasks: [NV-10]
+    - name: "NV5 — works with no network"
+      exitCriteria: ["in airplane mode every tab opens, logging use or ticking To buy queues with a pending mark, and it syncs once back online; updates never reload mid-task"]
+      tasks: [NV-11, NV-12, NV-13]
+    - name: "NV6 — part of the phone"
+      exitCriteria: ["a receipt photo shared from the Photos app opens Cookpool's bill scan; long-pressing the icon shows Scan bill, Paid a bill and Log use"]
+      tasks: [NV-14, NV-15]
+    - name: "NV7 — the phone pass"
+      exitCriteria: ["the budgets table in IMPLEMENTATION-STATUS.md is filled from a real iPhone and Android phone on stage, every row green or explained"]
+      tasks: [NV-16]
