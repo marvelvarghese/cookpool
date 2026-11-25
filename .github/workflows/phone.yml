@@ -35,7 +35,8 @@ jobs:
   phone:
     # After CI on main only when it succeeded (a failed deploy has nothing new to measure).
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.49 installs browser libraries for 24.04; ubuntu-latest moved on.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       PHONE_BASE_URL: ${{ inputs.base_url || 'https://stage.cookpool.store' }}
