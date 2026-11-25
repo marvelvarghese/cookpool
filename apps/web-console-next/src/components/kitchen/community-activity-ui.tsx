@@ -4,8 +4,8 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KCard, K_BUTTON_QUIET, K_TITLE } from "./kit";
-import { BackButton } from "./back-ui";
+import { KCard, K_BUTTON_QUIET } from "./kit";
+import { CommunityCanvasHeader, CommunityPanes } from "./community-canvas-ui";
 import { useProfile } from "./data";
 import { peopleRows } from "./community-people";
 import { EmptyLine, GREEN_BUTTON, PLAIN_BUTTON, PeopleList, PeopleListSkeleton, PersonRowView, SectionLabel } from "./community-views";
@@ -44,11 +44,10 @@ export function ActivityScreen() {
   const more = requests ? moreRequestsText(requests.count - answered.size, rows.length) : null;
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
-      <div className="-ml-2.5 flex min-h-11 items-center gap-1">
-        <BackButton />
-        <h1 className={K_TITLE}>Activity</h1>
-      </div>
+    <div data-cv="community-activity" className="flex w-full max-w-xl flex-col gap-3.5">
+      <CommunityCanvasHeader />
+      <CommunityPanes pane="activity" />
+      <h2 className="sr-only">Activity</h2>
 
       {rows.length > 0 ? (
         <section aria-labelledby="requests-h" className="flex flex-col gap-1.5">
@@ -107,7 +106,7 @@ export function ActivityScreen() {
         groups.map((g) => (
           <section key={g.id} aria-labelledby={`act-${g.id}`} className="flex flex-col gap-1.5">
             <SectionLabel id={`act-${g.id}`}>{g.title}</SectionLabel>
-            <ul className="divide-y divide-cp-line overflow-hidden rounded-cp-card bg-card shadow-cp-card">
+            <ul className="divide-y divide-cp-line overflow-hidden rounded-[24px] bg-card">
               {g.lines.map((line) => (
                 <ActivityLineView key={line.id} line={line} meId={me.data?.id ?? null} />
               ))}

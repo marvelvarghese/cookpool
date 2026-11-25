@@ -6,7 +6,6 @@ import { ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { KCard } from "./kit";
-import { BackButton } from "./back-ui";
 import { useSettled } from "./recipe-ui";
 import {
   COMMUNITY_HREF,
@@ -18,8 +17,8 @@ import {
   profileHref,
 } from "./community";
 import { PEOPLE_SEARCH_MS, PEOPLE_SEARCH_PLACEHOLDER, blockedRow, peopleRows, peopleSearchQuery, peopleSearchView, suggestionGroups } from "./community-people";
+import { CommunityCanvasHeader, CommunityPanes } from "./community-canvas-ui";
 import {
-  CommunityHeader,
   EmptyLine,
   GREEN_BUTTON,
   OUTLINE_BUTTON,
@@ -89,10 +88,11 @@ export function CommunityScreen() {
     );
   }
   return (
-    <div className="flex w-full max-w-xl flex-col gap-[18px]">
-      <CommunityHeader unread={unread} back={<BackButton />} />
-      {top === "loading" ? <Skeleton className="h-16 w-full rounded-[20px]" /> : top === "card" ? <SetupCard /> : null}
-      {/* CM-6: Following · Discover (`?tab=`), the post cards. */}
+    <div data-cv="community" className="flex w-full max-w-xl flex-col gap-3.5">
+      <CommunityCanvasHeader />
+      <CommunityPanes pane="feed" unread={unread} />
+      {top === "loading" ? <Skeleton className="h-16 w-full rounded-[24px]" /> : top === "card" ? <SetupCard /> : null}
+      {/* CM-6: whose posts (`?tab=`), the board's post cards. */}
       <CommunityFeed />
       {/* RV-18: the board's one main button, sticky above the tab bar. */}
       <ShareCookButton />
@@ -105,11 +105,11 @@ function SetupCard() {
   return (
     <Link
       href={HANDLE_SETUP_HREF}
-      className="flex min-h-16 items-center gap-3 rounded-cp-card bg-card shadow-cp-card px-4 py-2.5 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="cv-press flex min-h-16 items-center gap-3 rounded-[24px] bg-card px-4 py-2.5"
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-base font-medium">Pick a handle</span>
-        <span className="text-[13px] font-normal text-muted-foreground">To follow cooks, and be found</span>
+        <span className="text-[15px] font-extrabold">Pick a handle</span>
+        <span className="text-[13px] font-semibold text-muted-foreground">To follow cooks, and be found</span>
       </span>
       <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
     </Link>

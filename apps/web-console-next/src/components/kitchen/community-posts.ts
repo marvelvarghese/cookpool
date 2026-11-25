@@ -137,7 +137,7 @@ export function postTile(post: Pick<CommunityPost, "id" | "title" | "recipe">): 
 export interface PostCard {
   id: string;
   href: string;
-  author: { name: string; meta: string; href: string | null; userId: string | null; initials: string };
+  author: { name: string; meta: string; href: string | null; handle: string | null; userId: string | null; initials: string };
   title: string;
   tile: { initial: string; bg: string; fg: string };
   recipeLine: string | null;
@@ -159,6 +159,7 @@ export function postCard(post: CommunityPost, now: Date, ownRecipeIds: ReadonlyS
       name: who.name,
       meta: who.meta,
       href: post.author ? profileHref(post.author.handle) : null,
+      handle: post.author?.handle ?? null,
       userId: post.author?.userId ?? null,
       initials: post.author ? profileInitials(post.author) : "Y",
     },
@@ -205,6 +206,8 @@ export type CookThis =
 
 export const COOK_THIS = "Cook this";
 export const SAVED_MARK = "Saved ✓";
+/** The board's word for saving your copy (cookpool-canvas CV-14). */
+export const SAVE_RECIPE = "Save recipe";
 
 /** What Cook this does for this post, from your recipes: open yours, open your copy, or copy it. */
 export function cookThis(recipe: PostRecipe | null, mine: { ownIds: ReadonlySet<string>; copyId: string | null; saving: boolean }): CookThis {

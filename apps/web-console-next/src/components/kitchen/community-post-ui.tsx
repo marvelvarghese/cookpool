@@ -27,7 +27,8 @@ import {
   yumNamesText,
 } from "./community-posts";
 import { EmptyLine, GREEN_BUTTON, ProfileFace, SectionLabel } from "./community-views";
-import { PostHero, StatTiles, YumButton } from "./community-post-views";
+import { StatTiles, YumButton } from "./community-post-views";
+import { PostFoodHero } from "./community-canvas-ui";
 import { CookThisButton } from "./community-feed-ui";
 import { useAddComment, useComments, usePost, useRemoveComment, useYum } from "./community-posts-data";
 import { useMyCommunityProfile } from "./community-data";
@@ -129,7 +130,11 @@ function PostBody({ post }: { post: CommunityPost }) {
       </div>
 
       <h1 className="sr-only">{post.title}</h1>
-      <PostHero card={card} tall />
+      <PostFoodHero title={post.title} tall />
+      <div>
+        <p className="break-words text-[17px] font-extrabold">{post.title}</p>
+        {card.recipeLine ? <p className="text-[13px] font-semibold text-muted-foreground">{card.recipeLine}</p> : null}
+      </div>
       <StatTiles tiles={card.tiles} onGround />
       {card.caption ? <p className="whitespace-pre-line break-words text-[15px] font-normal leading-relaxed">{card.caption}</p> : null}
 

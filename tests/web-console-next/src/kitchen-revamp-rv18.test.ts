@@ -13,7 +13,7 @@ import { HelpScreen } from "@web-console-next/components/kitchen/sign-in-help-ui
 import { PRIVACY_SECTION_ID, TERMS_LEAD, TERMS_SENTENCE, termsHref } from "@web-console-next/components/kitchen/sign-in";
 import { CODE_HINT, NO_EMAIL_LINE, PRIVACY_TITLE, helpItems, privacyMailHref } from "@web-console-next/components/kitchen/sign-in-screens";
 import { SEARCH_LABEL, SectionLabel } from "@web-console-next/components/kitchen/community-views";
-import { FeedTabs } from "@web-console-next/components/kitchen/community-post-views";
+import { FeedChoice } from "@web-console-next/components/kitchen/community-canvas-ui";
 import { SHARE_A_COOK, shareCookChoices } from "@web-console-next/components/kitchen/community-share-cook";
 import { ShareCookButton } from "@web-console-next/components/kitchen/community-share-cook-ui";
 
@@ -76,8 +76,9 @@ describe("Community (RvCommunity)", () => {
   });
 
   it("has tabs with no ring, an empty state with no dashed border, and plain section headings", () => {
-    const tabs = html(React.createElement(FeedTabs, { tab: "following" }));
-    expect(tabs).toContain('aria-current="page"');
+    // cookpool-canvas CV-14: the board draws one feed; whose posts is a quiet line with the other choice.
+    const tabs = html(React.createElement(FeedChoice, { tab: "following" }));
+    expect(tabs).toContain('href="/community?tab=discover"');
     expect(plain(tabs.replace(/"/g, " "))).not.toContain("ring-1");
     expect(read("components/kitchen/community-feed-ui.tsx")).not.toContain("border-dashed");
     const label = html(React.createElement(SectionLabel, { id: "x", children: "From your groups" }));
