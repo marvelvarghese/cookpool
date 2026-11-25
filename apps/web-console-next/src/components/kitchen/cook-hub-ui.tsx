@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import Link from "./link";
 import { Compass } from "lucide-react";
 import { savedHubRows } from "./cook-hub";
-import { CookHubView, HUB_QUIET, HubCommunityLink } from "./cook-hub-views";
+import { CookHubView, HubCommunityLink } from "./cook-hub-views";
+import { CanvasMenuRow } from "../canvas/kit";
 import { useCookNow, useMyRecipes, usePrefetchRecipe } from "./recipes-data";
 import { EXPLORE_HREF } from "./explore";
 import { COMMUNITY_HREF } from "./community";
@@ -34,12 +34,7 @@ export function CookHub() {
       recipesFailed={!!recipes.error && !recipes.data}
       onReloadRecipes={recipes.reload}
       prefetch={prefetch}
-      extraAction={
-        <Link href={EXPLORE_HREF} className={HUB_QUIET}>
-          <Compass className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
-          Explore
-        </Link>
-      }
+      extraAction={<CanvasMenuRow href={EXPLORE_HREF} label="Explore" icon={<Compass className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />} />}
       photoAction={<RecipePhotoEntry />}
       community={<HubCommunityLink href={COMMUNITY_HREF} />}
     />

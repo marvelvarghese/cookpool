@@ -8,7 +8,9 @@ import { cn } from "@/lib/cn";
 import { shareKey, sharePart } from "@/lib/transitions";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KCard, K_BUTTON_QUIET, K_CARD, K_TITLE, SectionHeading } from "./kit";
+import { KCard, K_BUTTON_QUIET } from "./kit";
+import { CV_CARD_FOOT, CV_HEADING, CV_LINE, CV_ROW_SUB, CV_ROW_TITLE, CanvasLineTile, CanvasMenuRow, cvRowButton } from "../canvas/kit";
+import { foodIconFor } from "./food-icons";
 import { BLANK_SESSION_HREF, NEW_RECIPE_HREF, recipeHref } from "./recipes";
 import type { PersonRecipeRow } from "./explore";
 import { HUB_FIRST, cookNowHubRows, hubMatches, type CookNowCard, type HubRow, type ProfileRecipeRow } from "./cook-hub";
@@ -28,11 +30,14 @@ function pressIn(read: () => void): { onPointerDown: () => void; onMouseEnter: (
 }
 
 /**
- * The Cook tab as it draws (RV-4, the canvas's `RvCook`), from what was
- * read (null: not yet): "Cook" and the one main button, New dish (a blank
- * session); Find a recipe; Cook now — what you have everything for — and
- * Saved recipes, each a card of rows (tile, name, one tag), three then "See
- * all N"; then New recipe, Explore, From a photo and Community, quiet.
+ * The Cook tab as it draws (RV-4; on the canvas kit since cookpool-canvas
+ * CV-17 — the boards draw no Cook tab, so the nearest: Money's tab title,
+ * Explore's search, Kitchen's rows card with food tiles and You's menu rows),
+ * from what was read (null: not yet): "Cook" and the one main button, New
+ * dish (a blank session); Find a recipe; Cook now — what you have
+ * everything for — and Saved recipes, each a rows card (food tile, name,
+ * one tag), three then "See all N"; then New recipe, Explore, From a photo
+ * and Community as menu rows.
  */
 export function CookHubView({
   cookNow,
@@ -53,11 +58,11 @@ export function CookHubView({
   recipesFailed: boolean;
   onReloadRecipes?: (() => void) | undefined;
   prefetch?: ((recipeId: string) => void) | undefined;
-  /** Beside New recipe (RC-8: Explore). */
+  /** Under New recipe (RC-8: Explore), a menu row. */
   extraAction?: React.ReactNode;
-  /** Under them (cookpool-ai AI-9): "📷 From a photo". */
+  /** Under them (cookpool-ai AI-9): "From a photo", a menu row. */
   photoAction?: React.ReactNode;
-  /** Last (cookpool-community CM-5): the Community entry. */
+  /** Last (cookpool-community CM-5): the Community entry, a menu row. */
   community?: React.ReactNode;
   initialQuery?: string;
 }) {
@@ -66,99 +71,77 @@ export function CookHubView({
   const now = (cookNow ? cookNowHubRows(cookNow) : []).filter((r) => hubMatches(r, query));
   const mine = (saved ?? []).filter((r) => hubMatches(r, query));
   return (
-    <div className="flex w-full max-w-xl flex-col gap-[22px]">
-      <header className="flex min-h-11 items-center gap-3">
-        <h1 className={cn(K_TITLE, "flex-1")}>Cook</h1>
-        <Link
-          href={BLANK_SESSION_HREF}
-          className="flex min-h-11 items-center gap-1.5 rounded-[14px] bg-primary px-4 text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
+    <div data-cook-hub="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4">
+      <header className="flex min-h-[52px] items-center gap-3">
+        <h1 className="min-w-0 flex-1 text-[26px] font-extrabold tracking-[-0.02em]">Cook</h1>
+        <Link href={BLANK_SESSION_HREF} className={cn(cvRowButton(true), "h-11 gap-1.5 rounded-[14px] px-4 text-[14px]")}>
+          <Plus className="h-[18px] w-[18px]" strokeWidth={2.6} aria-hidden />
           New dish
         </Link>
       </header>
 
-      <label className={cn(K_CARD, "flex min-h-[54px] items-center gap-2.5 rounded-[18px] px-4 text-muted-foreground")}>
-        <Search className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden />
+      <label className="flex h-[54px] items-center gap-2.5 rounded-[18px] bg-card px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+        <Search className="h-5 w-5 shrink-0" strokeWidth={2.2} aria-hidden />
         <span className="sr-only">Find a recipe</span>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Find a recipe"
-          className="min-h-11 min-w-0 flex-1 border-0 bg-transparent text-base font-normal text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-foreground outline-none placeholder:text-muted-foreground"
         />
       </label>
 
       {now.length > 0 ? <HubList id="cook-now-h" title="Cook now" rows={now} searching={searching} prefetch={prefetch} /> : null}
 
       {recipesLoading ? (
-        <div className="space-y-2.5" aria-hidden>
+        <div className="flex flex-col gap-2" aria-hidden>
           <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-48 w-full rounded-cp-card" />
+          <Skeleton className="h-48 w-full rounded-[22px]" />
         </div>
       ) : recipesFailed ? (
-        <KCard className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <p className="text-sm text-muted-foreground">Couldn&apos;t load your recipes.</p>
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-[22px] bg-card p-4">
+          <p className={cn("text-muted-foreground", CV_ROW_SUB)}>Couldn&apos;t load your recipes.</p>
           {onReloadRecipes ? (
-            <Button variant="ghost" className={K_BUTTON_QUIET} onClick={onReloadRecipes}>
+            <button type="button" onClick={onReloadRecipes} className={cvRowButton(false)}>
               Try again
-            </Button>
+            </button>
           ) : null}
-        </KCard>
+        </div>
       ) : mine.length > 0 ? (
         <HubList id="saved-recipes-h" title="Saved recipes" rows={mine} searching={searching} prefetch={prefetch} />
       ) : null}
 
       {searching && now.length === 0 && mine.length === 0 && !recipesLoading ? (
-        <p className={cn(K_CARD, "px-4 py-6 text-center text-[15px] font-normal text-muted-foreground")}>Nothing matches</p>
+        <p className={HUB_EMPTY}>Nothing matches</p>
       ) : !searching && now.length === 0 && saved && saved.length === 0 && !recipesLoading && !recipesFailed ? (
-        <p className={cn(K_CARD, "px-4 py-6 text-center text-[15px] font-normal text-muted-foreground")}>No recipes yet</p>
+        <p className={HUB_EMPTY}>No recipes yet</p>
       ) : null}
 
-      <div className="flex flex-col gap-2.5">
-        <div className="grid grid-cols-2 gap-2.5">
-          <Link href={NEW_RECIPE_HREF} className={HUB_QUIET}>
-            <BookOpen className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
-            New recipe
-          </Link>
-          {extraAction ?? null}
-        </div>
+      <nav aria-label="More ways to cook" className="rounded-[22px] bg-card px-3.5 py-0.5 [&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
+        <CanvasMenuRow href={NEW_RECIPE_HREF} label="New recipe" icon={<BookOpen className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />} />
+        {extraAction ?? null}
         {photoAction ?? null}
         {community ?? null}
-      </div>
+      </nav>
     </div>
   );
 }
 
-/**
- * Community on the Cook tab (RV-16, the audit's Cook 1): one quiet card row,
- * its icon, "Community" and a chevron, without the helper sentence.
- */
+const HUB_EMPTY = "rounded-[22px] bg-card px-4 py-6 text-center text-[14px] font-semibold text-muted-foreground";
+
+/** Community on the Cook tab (RV-16): a menu row, its icon, "Community" and a chevron. */
 export function HubCommunityLink({ href }: { href: string }) {
-  return (
-    <Link
-      href={href}
-      className="flex min-h-[52px] items-center gap-3 rounded-[18px] bg-card px-4 shadow-cp-card transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <UsersRound className="h-5 w-5 shrink-0 text-cp-accent-text" strokeWidth={2} aria-hidden />
-      <span className="flex-1 text-[15px] font-medium">Community</span>
-      <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-    </Link>
-  );
+  return <CanvasMenuRow href={href} label="Community" icon={<UsersRound className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />} />;
 }
 
-/** A quiet 44 px link on the tint (New recipe, Explore). */
-export const HUB_QUIET =
-  "flex min-h-11 items-center justify-center gap-2 rounded-[14px] bg-cp-accent-tint px-4 text-[15px] font-medium text-cp-accent-text transition-colors hover:bg-cp-accent-tint/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
 const TAG: Record<HubRow["tone"], string> = {
-  have: "bg-cp-accent-tint text-cp-accent-text",
-  need: "bg-cp-owe-tint text-cp-owe",
-  plain: "bg-cp-line text-muted-foreground",
+  have: "text-[hsl(var(--cp-owed))]",
+  need: "text-[hsl(var(--cp-owe))]",
+  plain: "text-muted-foreground",
 };
 
-/** A list on the Cook tab: its title and count, a card of rows, three then "See all N" (all while searching). */
+/** A list on the Cook tab: its heading and count, a rows card (food tile, name, tag), three then "See all N" (all while searching). */
 export function HubList({
   id,
   title,
@@ -176,36 +159,28 @@ export function HubList({
   const open = all || searching;
   const shown = open ? rows : rows.slice(0, HUB_FIRST);
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2.5">
-      <SectionHeading id={id} count={`· ${rows.length}`}>
-        {title}
-      </SectionHeading>
-      <div className={cn(K_CARD, "overflow-hidden")}>
-        <ul className="divide-y divide-cp-line">
-          {shown.map((r) => (
-            <li key={r.id} data-vt-card="">
-              <Link
-                {...pressIn(() => prefetch(r.id))}
-                href={r.href}
-                share={shareKey("recipe", r.id)}
-                className="flex min-h-16 items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              >
-                <RecipeTileView tile={r.tile} className="h-[42px] w-[42px] rounded-[14px] text-base" part={sharePart("tile")} />
-                <span {...sharePart("title")} className="min-w-0 flex-1 truncate text-base font-medium">
+    <section aria-labelledby={id} className="flex flex-col gap-2">
+      <h2 id={id} className={cn("mx-1", CV_HEADING)}>
+        {title} <span className="cv-num text-[14px] font-bold text-muted-foreground">· {rows.length}</span>
+      </h2>
+      <div data-cv="rows-card" className="rounded-[22px] bg-card px-3.5 py-1">
+        <ul>
+          {shown.map((r, i) => (
+            <li key={r.id} data-vt-card="" className={cn(i > 0 && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
+              <Link {...pressIn(() => prefetch(r.id))} href={r.href} share={shareKey("recipe", r.id)} className={cn("cv-press", CV_LINE)}>
+                <span {...sharePart("tile")} className="shrink-0">
+                  <CanvasLineTile icon={foodIconFor(r.name)} />
+                </span>
+                <span {...sharePart("title")} className={cn("min-w-0 flex-1 truncate", CV_ROW_TITLE)}>
                   {r.name}
                 </span>
-                <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-medium", TAG[r.tone])}>{r.tag}</span>
+                <span className={cn("shrink-0", CV_ROW_SUB, TAG[r.tone])}>{r.tag}</span>
               </Link>
             </li>
           ))}
         </ul>
         {rows.length > HUB_FIRST && !searching ? (
-          <button
-            type="button"
-            aria-expanded={all}
-            onClick={() => setAll((a) => !a)}
-            className="min-h-12 w-full border-t border-cp-line text-sm font-medium text-cp-accent-text transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          >
+          <button type="button" aria-expanded={all} onClick={() => setAll((a) => !a)} className={CV_CARD_FOOT}>
             {all ? "Show less" : `See all ${rows.length}`}
           </button>
         ) : null}

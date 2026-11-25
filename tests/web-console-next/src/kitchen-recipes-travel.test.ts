@@ -42,7 +42,8 @@ import {
   personListFrom,
   personRecipeRows,
 } from "@web-console-next/components/kitchen/explore";
-import { BookmarkButton, ExploreButton, ExploreView } from "@web-console-next/components/kitchen/explore-views";
+import { CanvasMenuRow } from "@web-console-next/components/canvas/kit";
+import { BookmarkButton, ExploreView } from "@web-console-next/components/kitchen/explore-views";
 import {
   ALWAYS_HAVE_LINE,
   ALWAYS_HAVE_REFRESHES,
@@ -261,8 +262,9 @@ describe("Explore: rows, fewest missing first", () => {
     expect(html(React.createElement(BookmarkButton, { name: "Dal tadka", savedId: null, saving: true, onSave: noop }))).toContain("fill-current");
   });
 
-  it("sits beside New recipe in the Cook hub", () => {
-    const out = html(React.createElement(CookHubView, { cookNow: null, saved: [], recipesLoading: false, recipesFailed: false, extraAction: React.createElement(ExploreButton) }));
+  it("sits under New recipe in the Cook hub, a menu row (CV-17)", () => {
+    const explore = React.createElement(CanvasMenuRow, { href: "/explore", label: "Explore", icon: null });
+    const out = html(React.createElement(CookHubView, { cookNow: null, saved: [], recipesLoading: false, recipesFailed: false, extraAction: explore }));
     expect(out).toContain('href="/explore"');
     expect(out.indexOf("New recipe")).toBeLessThan(out.indexOf(">Explore"));
     // Without it the hub draws as RC-5 left it.
