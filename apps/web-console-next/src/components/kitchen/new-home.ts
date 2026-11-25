@@ -44,7 +44,7 @@ export const TODAY_HOME_SECTIONS: readonly HomeSection[] = ["greeting", "install
  * greeting, the quick actions (under the cooking session's strip), install,
  * Needs you, Cook tonight — no money, no groups feed.
  */
-export const NEW_HOME_SECTIONS: readonly HomeSection[] = ["greeting", "quick-actions", "install", "todo", "cook-tonight"];
+export const NEW_HOME_SECTIONS: readonly HomeSection[] = ["greeting", "quick-actions", "todo", "cook-tonight"];
 
 /** The sections Home shows in a frame, in order. */
 export function homeSections(newFrame: boolean): readonly HomeSection[] {

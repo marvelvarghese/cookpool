@@ -60,6 +60,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
+      data-offline-banner=""
       className="sticky top-0 z-[60] flex min-h-9 items-center justify-center gap-2 bg-[#3F4842] px-4 pb-1.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] text-center text-[13px] font-bold leading-tight text-white"
     >
       <WifiOff aria-hidden className="h-4 w-4 shrink-0" strokeWidth={2.2} />

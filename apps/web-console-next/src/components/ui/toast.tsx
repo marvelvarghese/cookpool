@@ -119,10 +119,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               t.kind === "error" && "border-destructive/30",
             )}
           >
-            <div className="grid min-w-0 flex-1 gap-1">
+            <div data-toast-body="" className="grid min-w-0 flex-1 gap-1">
               <ToastPrimitive.Title className="text-sm font-semibold">{t.title}</ToastPrimitive.Title>
               {t.description && (
-                <ToastPrimitive.Description className="text-xs text-muted-foreground">
+                <ToastPrimitive.Description data-toast-desc="" className="text-xs text-muted-foreground">
                   {t.description}
                 </ToastPrimitive.Description>
               )}
