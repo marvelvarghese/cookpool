@@ -200,9 +200,9 @@ export function CanvasStepper({ value, onChange, step = 1, min = 0, max, label, 
 }
 
 /** The toggle (Simplify debts …). */
-export function CanvasToggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+export function CanvasToggle({ checked, onChange, label, busy = false }: { checked: boolean; onChange: (v: boolean) => void; label: string; busy?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} data-cv="toggle" onClick={() => onChange(!checked)} className={cx("relative h-8 w-[52px] shrink-0 rounded-full transition-colors duration-300", checked ? "bg-primary" : "bg-[hsl(var(--input))]")}>
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} aria-busy={busy || undefined} data-cv="toggle" onClick={() => { if (!busy) onChange(!checked); }} className={cx("relative h-8 w-[52px] shrink-0 rounded-full transition-colors duration-300", checked ? "bg-primary" : "bg-[hsl(var(--input))]")}>
       <span aria-hidden="true" className={cx("absolute top-1 h-6 w-6 rounded-full bg-card shadow transition-[left] duration-500 ease-[cubic-bezier(.3,1.25,.5,1)]", checked ? "left-[24px]" : "left-1")} />
     </button>
   );

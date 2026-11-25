@@ -146,7 +146,10 @@ describe("who may change what", () => {
 
 describe("each setting saves through the existing calls", () => {
   const ui = read("components/kitchen/money-manage-ui.tsx");
-  it("Simplify debts: spliteco setGroupSettings", () => expect(ui).toContain("client.spliteco.setGroupSettings(id, { simplifyDebts: on }"));
+  it("Simplify debts: spliteco setGroupSettings, through the instant hook", () => {
+    expect(ui).toContain("useSimplifyToggle(id ?? null)");
+    expect(read("components/kitchen/simplify-toggle.ts")).toContain("client.spliteco.setGroupSettings(groupId, { simplifyDebts: on }");
+  });
   it("Food that goes off and Currency: kitchen updateSettings", () => {
     expect(ui).toContain("client.kitchen.updateSettings(id, body");
     expect(ui).toContain("saveSettings({ wastePolicy: rule })");

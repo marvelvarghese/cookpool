@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSimplifyToggle } from "./simplify-toggle";
 import type { SplitecoGroupResponse, SplitecoPersonBalance } from "@saas/contracts/spliteco";
 import { currencySymbol, formatShort } from "@saas/spliteco-ui/money";
 import { canRemind, upiLink } from "@saas/spliteco-ui/settle";
@@ -216,6 +217,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
   const pick = (r: PairRow) => pay(r.fromId, r.toId, amountText(r.amountMinor), false, { groupId: st.groupId, personId: null });
   const sr = g && meId ? settleRows(g, meId) : { mine: [], others: [] };
   const simplify = g?.settings.simplifyDebts !== false;
+  const { set: setSimplify, busy: simplifyBusy } = useSimplifyToggle(g?.group.id ?? null);
   const groupSummary = detail?.kind === "group" ? (groups.data ?? []).find((x) => x.id === detail.id) ?? g?.group ?? null : null;
 
   return (
@@ -261,9 +263,9 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
               {g ? (
                 <div className="flex min-h-14 items-center gap-3 py-2">
                   <div className="min-w-0 flex-1"><div className="text-[15px] font-bold">Simplify debts</div><div className="text-[12px] font-semibold text-muted-foreground">{simplify ? "Fewest payments: we combine who owes whom" : "Pay back exactly who you owe"}</div></div>
-                  <CanvasToggle label="Simplify debts" checked={simplify} onChange={async (on) => {
+                  <CanvasToggle label="Simplify debts" checked={simplify} busy={simplifyBusy} onChange={async (on) => {
                     if (!manageRights(g).simplify) { setToast("Only owners and admins can change this"); return; }
-                    try { await client.spliteco.setGroupSettings(g.group.id, { simplifyDebts: on }, { idempotencyKey: crypto.randomUUID() }); refresh(); } catch { setToast("Couldn't save"); }
+                    if ((await setSimplify(on)) === "failed") setToast("Couldn't save");
                   }} />
                 </div>
               ) : null}
