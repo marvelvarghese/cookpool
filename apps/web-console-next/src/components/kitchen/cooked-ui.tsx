@@ -7,7 +7,7 @@ import type { KitchenDish, MyGroupBalance } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { Button } from "@/components/ui/button";
-import { CanvasFootBar, CanvasPage, CanvasPanel, cvBarButton, cvRowButton } from "../canvas/kit";
+import { CanvasFootBar, CanvasNarrow, CanvasPage, CanvasPanel, cvBarButton, cvRowButton } from "../canvas/kit";
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
 import { useMemberNames, useMyBalances } from "./people-data";
@@ -78,6 +78,7 @@ export function CookedScreen({
   const post = actions.find((a) => a.id === "post")!;
 
   return (
+    <CanvasNarrow>
     <CanvasPage label={COOKED_TITLE}>
       <div data-cv="cooked" className="flex flex-col items-center gap-3 rounded-b-[32px] bg-card px-5 pb-7 pt-14 text-center">
         <span className="relative">
@@ -117,6 +118,7 @@ export function CookedScreen({
         </button>
       </CanvasFootBar>
     </CanvasPage>
+    </CanvasNarrow>
   );
 }
 

@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
 import { RepeatButton } from "./row-gestures-ui";
+import { useMinWidth } from "./use-min-width";
 import type { SplitView, WhoRow } from "./dish";
 import { servingOf, servingText } from "./dish";
 import { dishBar, dishHeadLine, dishStatus, finalizeLabel, hadRows, leftoversRow, myHad, rowAmount } from "./canvas-dish";
@@ -54,6 +55,7 @@ export function CanvasDish({
   everyone,
   below,
   alert,
+  wide: wideProp,
 }: {
   dish: KitchenDish;
   isCook: boolean;
@@ -76,7 +78,11 @@ export function CanvasDish({
   everyone: boolean;
   below: React.ReactNode;
   alert: string | null;
+  /** From 1024px: two columns (DK-7). Defaults to the window's width. */
+  wide?: boolean;
 }) {
+  const auto = useMinWidth(1024);
+  const wide = wideProp ?? auto;
   const status = dishStatus(dish, isCook, cookName);
   const bar = dishBar(dish, split, rows);
   const shown = editing || everyone ? rows : hadRows(rows);
@@ -85,11 +91,10 @@ export function CanvasDish({
   const mine = myHalf !== null ? myHad(dish, myHalf) : null;
   const shared = dish.orgId !== null;
 
-  return (
-    <div data-cv="dish" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
-      <div className="flex-1 pb-28">
+  const head = (
+    <>
         {/* header */}
-        <div className="rounded-b-[32px] bg-card px-5 pb-5 pt-4">
+        <div className={cn(wide ? "rounded-[32px]" : "rounded-b-[32px]", "bg-card px-5 pb-5 pt-4")}>
           <div className="flex items-center justify-between">
             <button type="button" onClick={onBack} aria-label="Back" className="cv-press flex h-11 w-11 items-center justify-center rounded-full bg-background">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
@@ -136,7 +141,10 @@ export function CanvasDish({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-3.5 px-5 py-4">
+    </>
+  );
+  const mineCard = (
+    <>
           {mine && myHalf !== null && dish.state === "open" && !editing ? (
             <section aria-label="How much did you have?" className="rounded-[24px] bg-card p-3.5">
               <h2 className="text-[13px] font-extrabold text-muted-foreground">HOW MUCH DID YOU HAVE?</h2>
@@ -156,6 +164,10 @@ export function CanvasDish({
             </section>
           ) : null}
 
+    </>
+  );
+  const whoList = (
+    <>
           {shared && (shown.length > 0 || left) ? (
             <ul aria-label="Who had some" className="rounded-[24px] bg-card px-3.5 py-1">
               {shown.map((r, i) => {
@@ -199,19 +211,19 @@ export function CanvasDish({
             </ul>
           ) : null}
 
+    </>
+  );
+  const alertLine = (
+    <>
           {alert ? (
             <p role="alert" className="rounded-2xl bg-cp-expired-tint px-3.5 py-3 text-sm font-bold text-cp-expired">
               {alert}
             </p>
           ) : null}
 
-          {below}
-        </div>
-      </div>
-
-      {editing || button ? (
-        <div data-toast-above="" className="sticky bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.25rem))] z-30 bg-background px-5 pb-6 pt-3">
-          {editing ?? (button ? (
+    </>
+  );
+  const mainButton = button ? (
             <button
               type="button"
               onClick={button.onClick}
@@ -221,9 +233,49 @@ export function CanvasDish({
             >
               {finalizeLabel(dish, isCook, myHalf ?? 0)}
             </button>
-          ) : null)}
+  ) : null;
+  const foot = (
+    <>
+      {editing || button ? (
+        <div data-toast-above="" className="sticky bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.25rem))] z-30 bg-background px-5 pb-6 pt-3">
+          {editing ?? (button ? mainButton : null)}
         </div>
       ) : null}
+    </>
+  );
+
+  if (wide) {
+    // Desktop (cookpool-desktop DK-7, design.md §5): the head | how much and who had some, the one button at the right column's foot.
+    return (
+      <div data-cv="dish" data-desktop="" className="grid min-h-dvh grid-cols-2 items-start gap-6 bg-background px-6 py-6">
+        <div className="flex flex-col gap-3.5">
+          {head}
+          {below}
+        </div>
+        <div className="sticky top-6 flex flex-col gap-3.5">
+          {mineCard}
+          {whoList}
+          {alertLine}
+          {editing || button ? <div data-toast-above="">{editing ?? (button ? mainButton : null)}</div> : null}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div data-cv="dish" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
+      <div className="flex-1 pb-28">
+        {head}
+
+        <div className="flex flex-col gap-3.5 px-5 py-4">
+          {mineCard}
+          {whoList}
+          {alertLine}
+          {below}
+        </div>
+      </div>
+
+      {foot}
     </div>
   );
 }

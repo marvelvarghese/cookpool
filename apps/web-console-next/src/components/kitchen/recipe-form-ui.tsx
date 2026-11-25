@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { CV_CARD_FOOT, CV_CARD_LABEL, CV_FIELD, CV_PAGE_BODY, CanvasBackButton, CanvasCard, CanvasFootBar, CanvasHead, CanvasPage, cvBarButton, cvRowButton } from "../canvas/kit";
+import { CV_CARD_FOOT, CV_CARD_LABEL, CV_FIELD, CV_PAGE_BODY, CanvasBackButton, CanvasCard, CanvasFootBar, CanvasHead, CanvasNarrow, CanvasPage, cvBarButton, cvRowButton } from "../canvas/kit";
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
 import { useBack } from "./back-ui";
@@ -192,6 +192,7 @@ export function RecipeFormScreen({ recipe, start, top }: { recipe: KitchenRecipe
   const title = recipe ? "Edit recipe" : "New recipe";
   const named = form.name.trim();
   return (
+    <CanvasNarrow>
     <CanvasPage label={title}>
       <CanvasHead
         back={<CanvasBackButton onBack={start ? start.onBack : back} />}
@@ -379,6 +380,7 @@ export function RecipeFormScreen({ recipe, start, top }: { recipe: KitchenRecipe
         </CanvasFootBar>
       </form>
     </CanvasPage>
+    </CanvasNarrow>
   );
 }
 

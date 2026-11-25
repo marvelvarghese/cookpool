@@ -12,6 +12,7 @@ import type { CookSession } from "./cook-session";
 import {
   addMinute,
   chooseMode,
+  cookSteps,
   countWhistle,
   goToStep,
   guidedScreen,
@@ -211,6 +212,8 @@ export function GuidedCook({ meId, session }: { meId: string; session: CookSessi
           ) : null
         }
         strip={<TimerStrip items={strip} onOpen={openStrip} />}
+        steps={cookSteps(g).map((st, i) => ({ key: st.key, text: st.text, state: view.segments[i] ?? "todo" }))}
+        onPick={(k) => save((s) => goToStep(s, k, at(), "go"))}
         quiet={
           <div className="flex flex-col items-center">
             {help ? (

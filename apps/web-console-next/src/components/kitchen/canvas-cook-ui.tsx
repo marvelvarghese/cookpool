@@ -23,6 +23,7 @@ import { useCancelAsk, useCookAsk, useSessionAsks } from "./ask-data";
 import { useFinishSession, useFreshTakes } from "./cook-session-data";
 import { StepsCard, useNow } from "./cook-session-ui";
 import { useKitchenRouter } from "./transition-ui";
+import { useMinWidth } from "./use-min-width";
 import {
   FINISH_OFFLINE_TEXT,
   SESSION_PARENT,
@@ -65,6 +66,7 @@ import { postedText } from "./canvas-dish";
  */
 export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: string; session: CookSession; onLeave: () => void; onFinished: (out: FinishOutcome & { ok: true }) => void }) {
   const router = useKitchenRouter();
+  const wide = useMinWidth(1024);
   const minimize = useBack();
   const now = useNow(1000);
   const balances = useMyBalances();
@@ -166,11 +168,10 @@ export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: strin
   const shownEaters = eaters.filter((e) => !pq.trim() || e.label.toLowerCase().includes(pq.trim().toLowerCase()));
   const stack = eaters.filter((e) => e.half > 0).slice(0, 4);
 
-  return (
-    <div data-cv="cook" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
-      <div className="flex-1 pb-28">
+  const head = (
+    <>
         {/* header */}
-        <div className="rounded-b-[32px] bg-card px-5 pb-5 pt-4">
+        <div className={cn(wide ? "rounded-[32px]" : "rounded-b-[32px]", "bg-card px-5 pb-5 pt-4")}>
           <div className="flex items-center justify-between">
             <button type="button" onClick={minimize} aria-label="Back" className="cv-press flex h-11 w-11 items-center justify-center rounded-full bg-background">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
@@ -216,7 +217,10 @@ export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: strin
           </div>
         </div>
 
-        <div className="flex flex-col gap-3.5 px-5 pb-5 pt-4">
+    </>
+  );
+  const leftCol = (
+    <>
           {/* Cost · Makes · Each */}
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-[20px] bg-card p-3 text-center">
@@ -300,6 +304,10 @@ export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: strin
             </button>
           </section>
 
+    </>
+  );
+  const rightCol = (
+    <>
           {/* who's eating: two rows, lists open in a sheet */}
           <div className="rounded-[24px] bg-card px-3.5 py-1">
             <button type="button" aria-haspopup="dialog" onClick={() => setSheet("group")} className="cv-press flex h-[60px] w-full items-center gap-3 text-left">
@@ -381,9 +389,10 @@ export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: strin
               </button>
             )}
           </div>
-        </div>
-      </div>
-
+    </>
+  );
+  const foot = (
+    <>
       {/* the sticky Cook & post */}
       <div data-toast-above="" className="sticky bottom-0 z-30 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
         {alert ? (
@@ -498,6 +507,37 @@ export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: strin
           </button>
         </SheetContent>
       </Sheet>
+    </>
+  );
+
+  if (wide) {
+    // Desktop (cookpool-desktop DK-7, design.md §5): the head and ingredients | sharing and who ate, Cook & post at the right column's foot.
+    return (
+      <div data-cv="cook" data-desktop="" className="grid min-h-dvh grid-cols-2 items-start gap-6 bg-background px-6 py-6">
+        <div className="flex flex-col gap-3.5">
+          {head}
+          {leftCol}
+        </div>
+        <div className="sticky top-6 flex flex-col gap-3.5">
+          {rightCol}
+          {foot}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div data-cv="cook" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
+      <div className="flex-1 pb-28">
+        {head}
+
+        <div className="flex flex-col gap-3.5 px-5 pb-5 pt-4">
+          {leftCol}
+          {rightCol}
+        </div>
+      </div>
+
+      {foot}
     </div>
   );
 }

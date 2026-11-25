@@ -5,7 +5,7 @@ import Link from "./link";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LearnedBadge } from "./guided-views";
-import { CV_CARD_LABEL, CV_PAGE_BODY, CanvasFootBar, CanvasHead, CanvasPage, cvBarButton } from "../canvas/kit";
+import { CV_CARD_LABEL, CV_PAGE_BODY, CanvasFootBar, CanvasHead, CanvasNarrow, CanvasPage, cvBarButton } from "../canvas/kit";
 import { planNote, planTotals, type Plan, type PlanRow, type PlanSize } from "./guided-steps";
 
 /**
@@ -35,6 +35,7 @@ export function PlanView({
 }) {
   const timed = plan.rows.some((r) => r.time !== null);
   return (
+    <CanvasNarrow>
     <CanvasPage>
       <CanvasHead back={back ?? <span />} eyebrow={name} title="The plan" meta={sizes.length === 1 && sizes[0] ? sizes[0].label : undefined} />
       <div data-cv="plan" className={CV_PAGE_BODY}>
@@ -88,6 +89,7 @@ export function PlanView({
         </Link>
       </CanvasFootBar>
     </CanvasPage>
+    </CanvasNarrow>
   );
 }
 

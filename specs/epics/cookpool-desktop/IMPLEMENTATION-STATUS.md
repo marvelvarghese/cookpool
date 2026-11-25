@@ -6,7 +6,7 @@
 | DK1 — the desktop frame | 🟡 in progress | DK-2 (#270), DK-3 (dialogs, #269) |
 | DK2 — two panes | 🟡 in progress | DK-4 (CanvasSplit, Money) |
 | DK3 — Home and Kitchen | 🟡 in progress | DK-5 (Home) |
-| DK4 — cooking and dishes | ⬜ |  |
+| DK4 — cooking and dishes | 🟡 in progress | DK-7 (cooking and dishes) |
 | DK5 — money | 🟡 in progress | DK-8 (Money) |
 | DK6 — groups and You | 🟡 in progress | DK-9 (groups, You) |
 | DK7 — the rest | 🟡 in progress | DK-10 (Community, Notifications) |
@@ -38,3 +38,8 @@ DK-10.2: Which rows open in the pane is decided from the link's href in a captur
 DK-10.3: `?open=` is read and written only from 1024px (unlike DK-4's departure 9): below, the feed and the list are exactly as before.
 DK-10.4: Notifications' pane also opens a post (`post:<id>`) when a row links one, as Community does.
 DK-10.5: The pane's content is capped at 720px and padded 32px; the empty pane reads "Pick a post" / "Pick a notification".
+DK-7.1. DK-7: a posted dish has no ingredients, so its left column is the head and what sat under the rows (the menu's actions, Save as recipe); How much did you have, Who had some and the one button are the right column.
+DK-7.2. DK-7: the recipe page goes two columns only when it has steps; a recipe without steps stays one column. Plan and Start sit under the steps, at the right column's foot.
+DK-7.3. DK-7: step by step's list of steps is new at desktop (the phone has only the segments); a step in it opens that step, as a timer pill does. The ring grows from 104 to 168 and the step's words from 24 to 34.
+DK-7.4. DK-7: the dish page's sheets (Share with, Who ate how much, Search every pantry) are unchanged and so are centred dialogs from DK-3.
+DK-7.5. DK-7: the Cook tab and `/r/<code>` already capped at 480px; they now cap at 720px from 1024px. The recipe forms, the plan and Cooked! sit in the new kit piece `CanvasNarrow` (display: contents below 1024px).
