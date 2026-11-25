@@ -1,5 +1,6 @@
 "use client";
 
+import { CanvasPortal } from "@/components/canvas/kit";
 import * as React from "react";
 import type { KitchenItem } from "@saas/contracts/kitchen";
 import { FoodIcon } from "./food-icon-ui";
@@ -53,6 +54,7 @@ export function AmountSheet({ open, onClose, name, item, amount, picked, onBox, 
   };
   const bar = item ? amountBar(item, amount ? tickWrite(item, amount).qtyMilli : 0) : null;
   return (
+    <CanvasPortal>
     <>
       <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label="How much did you use" aria-hidden={!open} data-cv="amount-sheet" data-open={open} className="cv-sheet text-foreground" style={{ borderRadius: "30px 30px 0 0", padding: "10px 20px calc(26px + env(safe-area-inset-bottom))" }}>
@@ -126,5 +128,6 @@ export function AmountSheet({ open, onClose, name, item, amount, picked, onBox, 
         )}
       </div>
     </>
+    </CanvasPortal>
   );
 }

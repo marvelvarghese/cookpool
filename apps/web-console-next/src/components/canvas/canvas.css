@@ -8,7 +8,9 @@
 .cv-press:active { transform: scale(.95); }
 .cv-num { font-variant-numeric: tabular-nums; }
 @keyframes cv-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.cv-rise > * { animation: cv-rise .6s cubic-bezier(.22,1,.36,1) both; }
+/* `backwards`, never `both`: a finished rise must leave no transform behind, or it becomes the
+   containing block of every `position: fixed` inside it (sheets, bars) and they land in the page. */
+.cv-rise > * { animation: cv-rise .6s cubic-bezier(.22,1,.36,1) backwards; }
 .cv-rise > :nth-child(2) { animation-delay: .05s; } .cv-rise > :nth-child(3) { animation-delay: .1s; }
 .cv-rise > :nth-child(4) { animation-delay: .15s; } .cv-rise > :nth-child(5) { animation-delay: .2s; }
 .cv-rise > :nth-child(6) { animation-delay: .25s; }
@@ -36,6 +38,9 @@
   background: hsl(var(--cp-card)); padding: 8px 20px calc(20px + env(safe-area-inset-bottom)); transform: translateY(105%);
   transition: transform .55s cubic-bezier(.22,1,.36,1); }
 .cv-sheet[data-open="true"] { transform: none; }
+/* Closed sheets and panels are hidden, not only moved away: nothing of them can show through. */
+.cv-sheet, .cv-panel { visibility: hidden; transition: transform .55s cubic-bezier(.22,1,.36,1), visibility 0s linear .55s; }
+.cv-sheet[data-open="true"], .cv-panel[data-open="true"] { visibility: visible; transition: transform .55s cubic-bezier(.22,1,.36,1), visibility 0s; }
 /* CV-6: the kitchen's tall sheet (the Main board's KITCHEN SHEET): cream, radius 30, its height the board's share. */
 .cv-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; display: flex; flex-direction: column; border-radius: 30px 30px 0 0;
   background: hsl(var(--background)); transform: translateY(105%); transition: transform .55s cubic-bezier(.22,1,.36,1); }

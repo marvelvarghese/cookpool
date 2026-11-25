@@ -1,8 +1,9 @@
 import localFont from "next/font/local";
 
 /**
- * The console's one typeface (MY-24): Plus Jakarta Sans 400/500/600, which the Money
- * boards draw in, now the font of every page. It replaced Outfit in the kitchen, and the
+ * The console's one typeface (MY-24): Plus Jakarta Sans, its whole 200–800 axis (the canvas draws
+ * titles at 700/800; declaring 400–600 capped them, so the canvas read in the old weights). It is the font
+ * of every page. It replaced Outfit in the kitchen, and the
  * "Inter" the console pages named but never loaded (they showed the system font).
  *
  * Self-hosted from the `@fontsource-variable/plus-jakarta-sans` package (SIL OFL 1.1), as
@@ -19,7 +20,7 @@ export const plusJakartaSans = localFont({
   src: [
     {
       path: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
-      weight: "400 600",
+      weight: "200 800",
       style: "normal",
     },
   ],
