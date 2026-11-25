@@ -5,9 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { KitchenDish } from "@saas/contracts/kitchen";
 import { NOTIFY_TITLE } from "@web-console-next/lib/push";
 import { isSignInPath } from "@web-console-next/lib/sign-in-path";
-import { HELP_CENTRE_HREF, PRIVACY_HREF, PUSH_TITLE, youGroups } from "@web-console-next/components/kitchen/you";
-import { ASSISTANTS_TITLE } from "@web-console-next/components/kitchen/assistants";
-import { AI_SETTINGS_TITLE } from "@web-console-next/components/kitchen/ai-settings";
+import { HELP_CENTRE_HREF, PRIVACY_HREF } from "@web-console-next/components/kitchen/you";
 import { CodeStep, type CodeStepProps } from "@web-console-next/components/kitchen/sign-in-steps-ui";
 import { AuthTabs } from "@web-console-next/components/kitchen/sign-in-screens-ui";
 import { SIGN_IN_SECONDARY } from "@web-console-next/components/kitchen/sign-in-ui";
@@ -28,38 +26,21 @@ const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 /** A class list's plain (unprefixed) utilities. */
 const plain = (classes: string) => classes.split(/\s+/).filter((c) => !c.includes(":"));
 
-describe("You (RvYou)", () => {
-  it("names each row as its page is titled", () => {
-    const rows = youGroups({ passkeys: true }).flatMap((g) => g.rows);
-    const label = (id: string) => rows.find((r) => r.id === id)!.label;
-    expect(label("apps")).toBe(ASSISTANTS_TITLE);
-    expect(ASSISTANTS_TITLE).toBe("Connected apps");
-    expect(label("ai")).toBe(AI_SETTINGS_TITLE);
-    expect(AI_SETTINGS_TITLE).toBe("AI settings");
-    expect(label("push")).toBe(PUSH_TITLE);
-    // The notifications page is shared: the new frame takes the row's name, today's keeps its own.
-    expect(read("app/(kitchen)/you/notifications/page.tsx")).toContain("newFrame() ? PUSH_TITLE : NOTIFY_TITLE");
-    expect(NOTIFY_TITLE).toBe("Notifications");
-  });
-
-  it("ends with Help: the help centre and Privacy and terms, each coming back to You", () => {
-    const help = youGroups({ passkeys: false }).at(-1)!;
-    expect(help.title).toBe("Help");
-    expect(help.rows.map((r) => [r.label, r.href])).toEqual([
-      ["Help centre", HELP_CENTRE_HREF],
-      ["Privacy and terms", PRIVACY_HREF],
-    ]);
+describe("You (RvYou), as the Main board keeps it (CV-13)", () => {
+  it("keeps Help and Privacy and terms, each coming back to You", () => {
+    const you = read("components/kitchen/canvas-you-ui.tsx");
+    expect(you).toContain("href={HELP_CENTRE_HREF}");
+    expect(you).toContain("href={PRIVACY_HREF}");
     expect(PRIVACY_HREF).toBe(`/login/help?next=%2Fyou#${PRIVACY_SECTION_ID}`);
-    // Signed in, the help page's Back goes to `next`, not to the sign-in page.
+    expect(HELP_CENTRE_HREF).toBe("/login/help?next=%2Fyou");
     const page = read("app/login/help/page.tsx");
     expect(page).toContain('signedIn ? (safeNextPath(rawNext) ?? "/home") : signInHref');
   });
 
-  it("keeps Sign out clear of the floating tab bar, and This phone before Help", () => {
-    const you = read("components/kitchen/you-home-ui.tsx");
-    expect(you).toContain("flex-col gap-[22px] pb-10");
-    // KC-9: Appearance, then This phone, before Help.
-    expect(you).toMatch(/g\.id === "help" \? \(\s*<>\s*<AppearanceGroup \/>\s*<InstallGroup \/>/);
+  it("titles the shared notifications page as You's row reads", () => {
+    expect(read("components/kitchen/canvas-you-ui.tsx")).toContain('label={PUSH_TITLE} value="On this phone" href="/you/notifications"');
+    expect(read("app/(kitchen)/you/notifications/page.tsx")).toContain("newFrame() ? PUSH_TITLE : NOTIFY_TITLE");
+    expect(NOTIFY_TITLE).toBe("Notifications");
   });
 });
 
@@ -188,7 +169,6 @@ describe("Sign in (RvSignIn)", () => {
 describe("the new look's rules in RV-18's restyled screens", () => {
   const FILES = [
     "components/kitchen/notify-ui.tsx",
-    "components/kitchen/assistants-ui.tsx",
     "components/kitchen/connect-ui.tsx",
     "components/kitchen/community-share-cook-ui.tsx",
     "components/kitchen/rv-look.ts",

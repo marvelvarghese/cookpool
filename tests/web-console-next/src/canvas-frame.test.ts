@@ -10,7 +10,7 @@ describe("the quiet frame (CV-3)", () => {
   it("shows no install card on the new frame's Home; installing is You's row", () => {
     expect(NEW_HOME_SECTIONS).not.toContain("install");
     expect(read("components/kitchen/new-home-ui.tsx")).not.toContain("InstallCard");
-    expect(read("components/kitchen/you-home-ui.tsx")).toContain("Install");
+    expect(read("components/kitchen/canvas-you-ui.tsx")).toContain("ROW_TITLE");
   });
 
   it("puts one toast at the top, title · description on one line", () => {

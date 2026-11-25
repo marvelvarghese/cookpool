@@ -9,8 +9,6 @@
 import { qk } from "@/lib/query-keys";
 import { cleanDisplayName } from "./sign-in";
 import { nameInitials } from "./members";
-import { ASSISTANTS_TITLE } from "./assistants";
-import { AI_SETTINGS_TITLE } from "./ai-settings";
 
 export const YOU_TITLE = "You";
 export const CHANGE_NAME = "Change your name";
@@ -82,28 +80,10 @@ export function signInRows(email: string, last: SignInWay | null): SignInRow[] {
  */
 export const NAME_READS = [qk.kitchenMe(), qk.kitchenMembersAll()] as const;
 
-// ── You in the new look (cookpool-revamp RV-6, the `RvYou` board) ─────
+// ── You in the new frame (cookpool-canvas CV-13, `canvas-you-ui.tsx`) ─────
 
 /** You's sign-out, in the new frame: quiet red text, the words the board uses. */
 export const SIGN_OUT = "Sign out";
-/** Account → its first row, and the page it opens (`/you/settings` in the new frame). */
-export const NAME_AND_HANDLE = "Name and handle";
-/** Account → your page's lists and numbers (`/you/cooks`). */
-export const RECIPES_AND_COOKS = "Your recipes and cooks";
-export const YOU_COOKS_HREF = "/you/cooks";
-
-export interface YouRow {
-  id: string;
-  label: string;
-  href: string;
-}
-
-export interface YouGroup {
-  id: string;
-  title: string;
-  rows: YouRow[];
-}
-
 /** Push notifications: You's row and, in the new frame, its page's title. */
 export const PUSH_TITLE = "Push notifications";
 /** Help: Can't sign in?'s page, and its Privacy and terms section. */
@@ -112,48 +92,3 @@ export const PRIVACY_AND_TERMS = "Privacy and terms";
 /** Both open the help page with You as its `next`, so its Back leads back here. */
 export const HELP_CENTRE_HREF = "/login/help?next=%2Fyou";
 export const PRIVACY_HREF = "/login/help?next=%2Fyou#privacy";
-
-/**
- * You's short grouped lists (`RvYou`): each row a label and a chevron, each
- * opening a page the app already has, and named as that page is titled
- * (RV-18): Connected apps, AI settings and Push notifications. "Passkeys"
- * only where passkeys run; elsewhere the same page lists the other ways in,
- * so the row reads "Email". The board's Voice cooking and Email digest rows
- * have no page of their own yet, so they are not drawn.
- */
-export function youGroups(opts: { passkeys: boolean }): YouGroup[] {
-  return [
-    {
-      id: "account",
-      title: "Account",
-      rows: [
-        { id: "name", label: NAME_AND_HANDLE, href: "/you/settings" },
-        { id: "cooks", label: RECIPES_AND_COOKS, href: YOU_COOKS_HREF },
-        { id: "groups", label: "Groups", href: "/groups" },
-      ],
-    },
-    {
-      id: "security",
-      title: "Sign-in and security",
-      rows: [
-        { id: "signin", label: opts.passkeys ? "Passkeys" : "Email", href: "/you/security" },
-        { id: "apps", label: ASSISTANTS_TITLE, href: "/you/assistants" },
-      ],
-    },
-    { id: "ai", title: "Cookpool AI", rows: [{ id: "ai", label: AI_SETTINGS_TITLE, href: "/you/ai" }] },
-    { id: "notify", title: "Notifications", rows: [{ id: "push", label: PUSH_TITLE, href: "/you/notifications" }] },
-    {
-      id: "help",
-      title: "Help",
-      rows: [
-        { id: "help", label: HELP_CENTRE, href: HELP_CENTRE_HREF },
-        { id: "privacy", label: PRIVACY_AND_TERMS, href: PRIVACY_HREF },
-      ],
-    },
-  ];
-}
-
-/** The line under your name: your @handle, else your email (no public profile yet). */
-export function youSubline(handle: string | null | undefined, email: string): string {
-  return handle ? `@${handle}` : email;
-}

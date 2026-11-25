@@ -1,17 +1,12 @@
 "use client";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import { useNewFrameOnly } from "@/components/kitchen/frame-ui";
-import { YourCooks } from "@/components/kitchen/profile-ui";
+import { YouSheetRedirect } from "@/components/kitchen/frame-ui";
 
 /**
- * You → Your recipes and cooks (cookpool-revamp RV-6): what `/you` showed in
- * the new frame before the `RvYou` board made You a list — your numbers,
- * Cooks a week, and Recipes | Cooks. It exists only in the new frame:
- * today's visitor is sent to You (`NEW_FRAME_ONLY`).
+ * Your recipes and cooks (RV-6) is You's cooking sheet in the new frame (cookpool-canvas CV-13): the
+ * address lands on You with it open. It exists only in the new frame: today's
+ * visitor is sent to You (`NEW_FRAME_ONLY`).
  */
-export default function YouCooksPage() {
-  const shows = useNewFrameOnly("/you/cooks");
-  if (!shows) return <Skeleton className="h-8 w-32" aria-hidden />;
-  return <YourCooks />;
+export default function Page() {
+  return <YouSheetRedirect page="/you/cooks" sheet="cooking" />;
 }

@@ -8,7 +8,7 @@
 | CV3 — Kitchen | ✅ done | CV-5 (#242), CV-6 |
 | CV4 — cooking and dishes | ✅ done | CV-7 (#244), CV-8 (#245), CV-9 |
 | CV5 — money | 🟡 in progress | CV-10 (#247), CV-11 |
-| CV6 — groups and You | 🟡 in progress | CV-12 |
+| CV6 — groups and You | 🟡 in progress | CV-12 (#249), CV-13 |
 | CV7 — community, stock check, notifications | ⬜ |  |
 | CV8 — one UI, then prod | ⬜ |  |
 
@@ -61,3 +61,8 @@
 45. **CV-12: Invite shows to everyone**, as the board; a member who may not read the link is told to ask an owner or admin. Share copies the link where the phone has no share sheet.
 46. **CV-12: New group and Join are Money's sheets** (its Join and + New), and `/groups` in the new frame opens Money on Groups (`?new=1` / `?join=1` with that sheet). New group lands on the group with Invite open. Its last line, "Start from a Spliteco group", opens today's Add group (MY-10), which the board has no place for. Join reads the link through the join preview, then joins in place; "You're already in" opens the group. The board's "24 members · INR" is "24 members": the preview has no currency. Screenshots beside the board were not taken (no signed-in preview here).
 
+47. **CV-13: Notifications on this phone is one row, Push notifications, to the notifications page** (`/you/notifications`), where the board draws its four switches inline: that page is CV-16's to draw, and its switches ask the phone for permission and subscribe this device, so they stay in one place.
+48. **CV-13: You keeps what the board has no place for in the nearest card.** Appearance (System · Light · Dark, KC-9) is ACCOUNT's last row, with its own small sheet. Help centre and Privacy and terms are PRIVACY's rows under Blocked people. The board's Install the app reads "Home screen"; it reads "Installed" in the app and says why in a browser that cannot install. Without a public profile the follower line reads "Pick a handle so cooks can follow you ›" and opens the Edit sheet, and the @handle line is your email.
+49. **CV-13: the Edit sheet is the public profile's form (HandleSetup)**: name, handle with its check, About, who can follow you, Save. Follow requests show under it while the profile is private, and the name your groups see (Change your name, MeCard) is its last card: the board has one name, the app two.
+50. **CV-13: Sign-in & passkeys is the security page's body in the sheet** (passkeys with Add and Remove and its Undo, and the other ways in); `/you/security` stays a page in both frames. The AI sheet shows today's use against the limits (the read has no monthly count, so "12 of 50" is today's AI actions) and the device's switches; the Assistants sheet keeps the three assistants' steps and what an assistant can and can't do under the connector link.
+51. **CV-13: Your cooking's third number is groups**, as the board; the sheet adds "Your groups · n ›" (Money's Groups), since You's Groups row is gone. A recipe's and a cook's tile is its food icon. The old pages `/you/settings`, `/you/profile`, `/you/cooks`, `/you/ai`, `/you/assistants` and `/you/blocked` land on You with their sheet open (`?sheet=`). There is no Delete account anywhere in the app to keep: it was not built, so it is not drawn. Screenshots beside the board were not taken (no signed-in preview here).
