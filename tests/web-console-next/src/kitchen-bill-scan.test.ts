@@ -5,8 +5,6 @@
 // shows only where Scan a receipt does, the refusals are AI-8's words with
 // "Type it in", and nothing is saved by the scan.
 
-import { readFileSync } from "node:fs";
-import { cwd } from "node:process";
 import type { AiReceiptLine, AiReceiptResponse, AiStatus } from "@saas/contracts/kitchen";
 import {
   BILL_TITLE_FALLBACK,
@@ -22,8 +20,6 @@ import {
 import { RECEIPT_ADJUST_DEFAULT } from "@web-console-next/components/kitchen/receipt-adjust";
 import { receiptScanShows } from "@web-console-next/components/kitchen/receipt-run";
 
-const root = `${cwd()}/../../apps/web-console-next/src`;
-const read = (file: string) => readFileSync(`${root}/${file}`, "utf8");
 
 const TODAY = new Date(2026, 10, 12, 9, 30);
 

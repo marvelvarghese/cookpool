@@ -189,3 +189,19 @@ describe("Say it ticks the rows it names (RV-21)", () => {
     expect(ui).toContain("Groceries");
   });
 });
+
+// Restored after CV-5 (the switcher moved to Kitchen's Cook from sheet; these helpers still drive it and Home's).
+describe("the kept kitchen view (RV-21)", () => {
+  const pantries = [personalPantry(), groupPantry(FLAT)];
+
+  it("titles the page, and keeps a choice only while it is still a pantry of yours", () => {
+    expect(kitchenTitle(ALL_VIEW, pantries)).toBe("Kitchen");
+    expect(kitchenTitle("personal", pantries)).toBe("Mine");
+    expect(kitchenTitle(FLAT.orgId, pantries)).toBe("Flat 4B");
+    expect(parseView(FLAT.orgId, pantries)).toBe(FLAT.orgId);
+    expect(parseView("org_gone", pantries)).toBe(ALL_VIEW);
+    expect(parseView(null, pantries)).toBe(ALL_VIEW);
+    expect(viewShow(ALL_VIEW)).toEqual({ kind: "all" });
+    expect(viewShow(FLAT.orgId)).toEqual({ kind: "pantry", key: FLAT.orgId });
+  });
+});

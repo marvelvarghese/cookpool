@@ -10,15 +10,13 @@
 | CV5 — money | ✅ done | CV-10 (#247), CV-11 (#248) |
 | CV6 — groups and You | ✅ done | CV-12 (#249), CV-13 (#250) |
 | CV7 — community, stock check, notifications | ✅ done | CV-14 (#251), CV-15 (#252), CV-16 (#253) |
-| CV8 — one UI, then prod | 🟡 in progress | CV-17 (#254, first part; #255, second part: Cook tab and recipe links; #256, recipe routes: New recipe, the photo flow, Edit, the plan, Cooked!; #257, the pantry routes; #258: people and account routes), CV-18 (owner-gated prod switch, not started) |
+| CV8 — one UI, then prod | 🟡 in progress | CV-17 (#254, first part; #255, second part: Cook tab and recipe links; #256, recipe routes: New recipe, the photo flow, Edit, the plan, Cooked!; #257, the pantry routes; #258: people and account routes; this PR: the tests restored and lint clean): every new-frame route is on the canvas. CV-18 (owner-gated prod switch) not started |
 
 ## CV-17: what is still pre-canvas in the new frame
 
-CV-17's first PR moved the most visible pieces (the sidebar from 900px, a join link's page, Explore); its second moved the Cook tab (`/cook`, `CookHub`) and a recipe's link (`/r/<code>`). These new-frame routes still render pre-canvas markup and are left for CV-17's next PRs:
+Nothing. Every new-frame route renders the canvas kit or redirects to the canvas screen that replaced it (#254–#258). The pre-canvas components still in the tree are the ones prod renders (`newFrame()` false); they go after the prod switch has run a week without trouble (CV-18's second line).
 
-- No canvas screen does these routes' whole job, so none became a redirect: Kitchen's To buy sheet lacks the list page's amounts (departure 10), Groceries/Bought (`ListRun`) lacks `ShoppingRun`'s finished / usual picks and the receipt scan, and Kitchen's cook list lacks New recipe, Explore, From a photo and Community
-
-Already canvas or a redirect to the canvas screen that replaced them: `/people` and `/settle` (to Money), `/use` (to Kitchen), `/groups` (to Money's Groups), `/groups/<slug>/settings` (the group page's sheet), the `/you/*` sheets, and (CV-17's people and account part) `/you/security` (You's Sign-in & passkeys sheet). `/people/<id>`, `/u/<handle>`, `/community/search`, `/connect`, `/money/group` and `/money/add-group` are on the canvas kit.
+Unverified: no screen has been compared with its board in a signed-in browser, at 375px, light and dark. That check is the owner's stage pass before CV-18.
 
 ## Departures from design.md
 
@@ -100,3 +98,4 @@ Already canvas or a redirect to the canvas screen that replaced them: `/people` 
 75. **CV-17: a profile (`/u/<handle>`) and people search take the canvas kit where the Community board draws neither**: the pushed header with @handle and a round ⋯, the name 20/800, Follow at 54px with Share as the quiet button, Money's segmented switch for Cooks | Recipes, and ⋯ (Mute, Block, Report) as the canvas sheet. Search is Explore's 54px search with caps labels over rows cards. The shared people rows, counts, lock and follow button (`community-views.tsx`) are the canvas's sizes and weights everywhere they show.
 76. **CV-17: Allow an assistant (`/connect`) keeps its order** (the two icons, title, who asked, the four switches, the never-moves-money note, Cancel · Allow) on You's switch rows and the board's 54px buttons; the buttons show busy rather than a spinner.
 77. **CV-17: Manage group (`/money/group`, a group made in Spliteco) and Add group (`/money/add-group`) take the canvas kit**: Manage is the pushed header with PEOPLE and GROUP as You's grouped cards (Simplify debts a switch row, Food that goes off opening the canvas sheet with radio rows and Save) and Leave group in its own card; Add group is the kitchen's tall sheet (CanvasPanel) with caps labels, radio rows for the food rule and the one main button, and Start from Spliteco's picker inside it ("‹ Back to Add group", Explore's search, Recent and All groups as rows cards). The spliteco-look board sheet kit (`money-sheet-kit.tsx`) and its measurement tests are deleted. Screenshots beside the boards were not taken (no signed-in preview here).
+78. **CV-17's wrap-up: tests that went with old markup are back where they tested live logic.** CV-14 cut 282 lines from `kitchen-community-posts.test.ts`, which took the tests for comments, Yum, sharing a cook, reports and Activity with it. CV-5 likewise took the kitchen-view tests from `kitchen-staples.test.ts`. They are restored, with the two card tests swapped for the canvas cards' tests. The tests package's lint is clean again (it had 58 unused-import errors, and CI doesn't run that lint).
