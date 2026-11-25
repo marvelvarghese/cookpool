@@ -7,7 +7,7 @@
 | DK2 — two panes | 🟡 in progress | DK-4 (CanvasSplit, Money) |
 | DK3 — Home and Kitchen | 🟡 in progress | DK-5 (Home) |
 | DK4 — cooking and dishes | ⬜ |  |
-| DK5 — money | ⬜ |  |
+| DK5 — money | 🟡 in progress | DK-8 (Money) |
 | DK6 — groups and You | ⬜ |  |
 | DK7 — the rest | ⬜ |  |
 | DK8 — keyboard and pointer, and done | ⬜ |  |
@@ -25,3 +25,7 @@
 9. DK-4: `?open=` is written only from 1024px (the phone's address is unchanged), but it is read at every width: `?open=person:<id>` or `?open=group:<id>` lands with it open on the phone too, as a morph.
 10. DK-4: a pane layer appears with the kit's `cv-rise`, not the morph's grow-from-the-row; the morph's clip and transform belong to a full-screen layer.
 DK-5.1. DK-5: the cooking session you left (Resume), which design.md does not place, sits in the left column above Cook tonight, keeping the phone order; the two columns are equal and top-aligned, 1120px wide at most.
+DK-8.1: Paid a bill is a centred 720px page, not a dialog: it has its own address (`/groups/<slug>/expense`), its Which group?/Who paid?/How to split panels are already dialogs, and a dialog over an empty page would duplicate them. The Save is held (sticky) at the page's foot.
+DK-8.2: Settle up and Record a payment stay in the pane (DK-4's departure 7); the pane's content is capped at 640px, its buttons at 440px.
+DK-8.3: The split detail stays the kit's CanvasPanel, which is a centred dialog from 1024px (DK-3); no new piece.
+DK-8.4: `/money/group` and `/money/add-group` are wrapped in a 720px cap at desktop; at 375px the wrapper has no classes that apply.

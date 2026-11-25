@@ -220,7 +220,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
 
   return (
     <CanvasSplit open={detail ? `${detail.kind}:${detail.id}` : null} label="Details" empty="Pick a person or a group">
-    <main data-cv="screen" data-money="canvas" className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background pb-[110px] text-foreground">
+    <main data-cv="screen" data-money="canvas" className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background pb-[110px] text-foreground min-[1024px]:min-h-full min-[1024px]:pb-8">
       <div className="cv-rise flex flex-col gap-4 px-5 pt-5">
         <MoneyTitle groups={list === "groups"} onJoin={() => setGroupSheet("join")} onNew={() => setGroupSheet("new")} />
         <BalanceCard view={card} />
@@ -244,7 +244,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
         {detail?.kind === "person" && person ? (
           <>
             <DetailHead name={personHead(person).name} icon={null} amount={personHead(person).amount} word={personHead(person).word} tone={personHead(person).tone} onBack={() => setDetail(null)} />
-            <div className="flex flex-col gap-1.5 px-5 pb-6 pt-[18px]">
+            <div className="flex flex-col gap-1.5 px-5 pb-6 pt-[18px] min-[1024px]:mx-auto min-[1024px]:w-full min-[1024px]:max-w-[640px] min-[1024px]:px-8">
               {personLines(person).map((l) => <DetailLine key={l.id} name={l.name} when={l.when} amount={l.amount} icon={l.icon} />)}
               <DetailLabel>Shared splits{shared.length ? ` · ${shared.length}` : ""}</DetailLabel>
               {friend.isLoading ? <div className="py-3 text-[13px] font-semibold text-muted-foreground">Reading your splits…</div> : null}
@@ -257,7 +257,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
         ) : detail?.kind === "group" && groupSummary ? (
           <>
             <DetailHead name={groupSummary.name} icon={groupRows([groupSummary])[0]?.icon ?? null} amount={groupHead(groupSummary).amount} word={groupHead(groupSummary).word} tone={groupHead(groupSummary).tone} onBack={() => setDetail(null)} />
-            <div className="flex flex-col gap-1.5 px-5 pb-6 pt-[18px]">
+            <div className="flex flex-col gap-1.5 px-5 pb-6 pt-[18px] min-[1024px]:mx-auto min-[1024px]:w-full min-[1024px]:max-w-[640px] min-[1024px]:px-8">
               {g ? (
                 <div className="flex min-h-14 items-center gap-3 py-2">
                   <div className="min-w-0 flex-1"><div className="text-[15px] font-bold">Simplify debts</div><div className="text-[12px] font-semibold text-muted-foreground">{simplify ? "Fewest payments: we combine who owes whom" : "Pay back exactly who you owe"}</div></div>
@@ -291,7 +291,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
       {/* Settle up: suggested payments, then Record a payment. */}
       <CanvasMorph open={st.on} from={detail?.from ?? null} label="Settle up" onClose={() => setSt((cur) => ({ ...cur, on: false }))}>
         <div className="flex flex-1 flex-col bg-background">
-          <div className="flex flex-col gap-3.5 px-5 pb-6 pt-4">
+          <div className="flex flex-col gap-3.5 px-5 pb-6 pt-4 min-[1024px]:mx-auto min-[1024px]:w-full min-[1024px]:max-w-[640px] min-[1024px]:px-8 min-[1024px]:pt-6">
             <SettleHead title={st.step === "pay" ? "Record a payment" : "Settle up"} sub={g ? (st.step === "pay" ? g.group.name : settleSubtitle(g.group.name, simplify)) : settlePerson ? personHead(settlePerson).name : ""} onBack={back} />
             {st.step === "pick" ? (
               <SettlePick mine={sr.mine} others={sr.others} onPick={pick} onCustom={() => meId && pay(meId, members.find((m) => m !== meId) ?? meId, "", false, { groupId: st.groupId, personId: null })} />
@@ -335,7 +335,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
           }}
         />
       </CanvasSheet>
-      <CanvasPanel open={!!openView} onClose={() => setOpenSplit(null)} title={openView?.title ?? "Split"} height="78%">
+      <CanvasPanel open={!!openView} onClose={() => setOpenSplit(null)} title={openView?.title ?? "Split"} height="78%">{/* DK-8: from 1024px the kit's centred dialog (DK-3). */}
         {openView ? <SplitDetailBody total={openView.total} sub={openView.sub} how={openView.how} paid={openView.paid} shares={openView.shares} /> : null}
       </CanvasPanel>
       <NewGroupPanel open={groupSheet === "new"} onClose={() => setGroupSheet(null)} />

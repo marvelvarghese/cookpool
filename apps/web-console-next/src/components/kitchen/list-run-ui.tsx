@@ -136,14 +136,16 @@ export function ListRun() {
   const ready = !!view.plan;
 
   return (
-    <div data-cv="bought" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-3.5 pb-36 text-foreground">
-      <header className="flex items-center gap-3">
+    <div data-cv="bought" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-3.5 pb-36 text-foreground min-[1024px]:grid min-[1024px]:max-w-[1040px] min-[1024px]:grid-cols-[minmax(0,1fr)_380px] min-[1024px]:items-start min-[1024px]:gap-x-8 min-[1024px]:gap-y-5 min-[1024px]:pb-10 min-[1024px]:pt-6">
+      <header className="flex items-center gap-3 min-[1024px]:col-span-2">
         <button type="button" onClick={close} aria-label="Back" className="cv-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         </button>
         <h1 className="text-[22px] font-extrabold">What did you buy?</h1>
       </header>
 
+      {/* DK-8: from 1024px two columns, the lines | Goes to, Paid by, How to split and the save; below, `contents` keeps the one column. */}
+      <div data-bought-col="lines" className="contents min-[1024px]:flex min-[1024px]:min-w-0 min-[1024px]:flex-col min-[1024px]:gap-3.5">
       {view.receipt ? (
         <div className="flex flex-col gap-2">
           <div className="cv-num flex items-center gap-2 rounded-[18px] bg-[hsl(var(--cp-owed-tint))] px-3.5 py-3 text-[13px] font-extrabold text-[hsl(var(--cp-owed))]">
@@ -219,7 +221,9 @@ export function ListRun() {
           ))}
         </div>
       ) : null}
+      </div>
 
+      <div data-bought-col="split" className="contents min-[1024px]:sticky min-[1024px]:top-6 min-[1024px]:flex min-[1024px]:flex-col min-[1024px]:gap-3.5">
       <div className="rounded-[22px] bg-card px-3.5 py-1">
         <CanvasPickRow label="Goes to" value={`${goesName} pantry`} status={goesToHow(goes, how)} onClick={() => setSheet("dest")} />
         <CanvasPickRow
@@ -246,7 +250,7 @@ export function ListRun() {
       </div>
 
       {/* The one button at the bottom, as the board's (no tab bar here). */}
-      <div data-toast-above="" className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[480px] flex-col gap-2 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
+      <div data-toast-above="" className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[480px] flex-col gap-2 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 min-[1024px]:static min-[1024px]:mx-0 min-[1024px]:max-w-none min-[1024px]:bg-transparent min-[1024px]:p-0">
         {view.problem ? <p className="text-center text-[13px] font-semibold text-muted-foreground">{view.problem}</p> : null}
         <button
           type="button"
@@ -256,6 +260,7 @@ export function ListRun() {
         >
           {boughtSaveLabel(view.count, total)}
         </button>
+      </div>
       </div>
 
       <CanvasPanel open={sheet === "dest"} onClose={() => setSheet(null)} title="Goes to">
