@@ -9,7 +9,7 @@
 | DK4 — cooking and dishes | ⬜ |  |
 | DK5 — money | 🟡 in progress | DK-8 (Money) |
 | DK6 — groups and You | 🟡 in progress | DK-9 (groups, You) |
-| DK7 — the rest | ⬜ |  |
+| DK7 — the rest | 🟡 in progress | DK-10 (Community, Notifications) |
 | DK8 — keyboard and pointer, and done | ⬜ |  |
 
 ## Departures from design.md
@@ -33,3 +33,8 @@ DK-9.1: A group's pane holds a member (from a Money row or a member in Settings)
 DK-9.2: At desktop a member in Settings opens in the pane and the Settings dialog closes; the member's confirm stays the kit's dialog.
 DK-9.3: You's Sign out stays the kit's dialog at desktop (a confirm, not content); every other sheet opens in the pane, `?open=sheet:<id>`, with its title and a Close.
 DK-9.4: The group's "+ Add to" button is held (sticky) at the foot of the left column at desktop instead of fixed to the screen.
+DK-10.1: The pane shows the target's own page (post, profile, dish), not a copy: `usePathParam` reads a `PathOverride` context naming the address the pane stands for, and `useBack` reads a `PaneBack` context so the page's Back closes the pane. Both are unset below 1024px.
+DK-10.2: Which rows open in the pane is decided from the link's href in a capture-phase click on the list (`/p/<id>`, `/u/<handle>`, `/dishes/<id>` without a query); every other link (a split, Money, a group) navigates as today, so the row components are untouched.
+DK-10.3: `?open=` is read and written only from 1024px (unlike DK-4's departure 9): below, the feed and the list are exactly as before.
+DK-10.4: Notifications' pane also opens a post (`post:<id>`) when a row links one, as Community does.
+DK-10.5: The pane's content is capped at 720px and padded 32px; the empty pane reads "Pick a post" / "Pick a notification".
