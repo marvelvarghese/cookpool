@@ -6,7 +6,7 @@
 | CV1 — the canvas kit and a quiet frame | ✅ done | CV-2 (#239), CV-3 |
 | CV2 — Home | ✅ done | CV-4 (#241) |
 | CV3 — Kitchen | ✅ done | CV-5 (#242), CV-6 |
-| CV4 — cooking and dishes | ⬜ |  |
+| CV4 — cooking and dishes | 🟡 in progress | CV-7 |
 | CV5 — money | ⬜ |  |
 | CV6 — groups and You | ⬜ |  |
 | CV7 — community, stock check, notifications | ⬜ |  |
@@ -26,4 +26,10 @@
 10. **CV-6: To buy keeps the list page for amounts and Take off the list.** The board's sheet has no place to change a line's amount or remove a hand line, so a quiet "Amounts and the full list" link under the button opens `/pantry/list`. "Add what we need…" sits on top of the sheet (the board adds from the cook list's "+ yogurt"). With more than one pantry, each line's why names its pantry ("You · Flat 4B"), since the board draws one flat list. "Got n · add prices" opens Groceries/Bought (the list run) with the ticked lines.
 11. **CV-6: the cook list drops Explore, From a photo and Community** from Kitchen's sheet; the Cook tab (`/cook`) keeps them. "+ yogurt" puts the missing thing on your own To buy. A recipe's tile is its food icon, as the board, not its initial.
 12. **CV-6: the kit gains `CanvasPanel`**, the board's tall kitchen sheet (cream, radius 30, title 20/800 with a round close, a body that scrolls, the board's height share). The amount sheet is the kit's `cv-sheet` at the board's radius 30. Screenshots beside the boards were not taken (no signed-in preview here).
-
+13. **CV-7: the dish page is the cooking session's page** (`/cook/session`), not a morph over Kitchen: the tray's Cook (CV-6), a recipe's Start and Cook with it (`/cook?item=`, which in the new frame now puts the item in the session) all land on it. Prod keeps the old dish maker at `/cook`.
+14. **CV-7: How to split is inline radio rows**, as the board draws it (only Share with and Who ate open sheets); Who ate how much shows only for Split now, and Let them claim posts with no shares.
+15. **CV-7: the lines have no tick.** The board draws a stepper per line, so every line goes in (a missing line, or one waiting on an ask, never does). The ask (PN-9) shows under its line.
+16. **CV-7: Cook again is up to three dishes cooked before**, narrowed by the typed name, on a blank dish only: a recipe's session is already its recipe.
+17. **CV-7: "+ From pantry" opens Kitchen**, as the board does: the tray's Cook adds to the open session. The board has no place for searching every pantry or "Bought it just now?", so a quiet line under the list opens today's item picker sheet. Steps and Discard stay under the rows.
+18. **CV-7: Save recipe shows only where saving makes sense** (`finishSaveSwitch`): it is hidden on your own recipe with today's amounts unchanged. Posting lands on Cooked! (CM-9), not the board's toast and dish page; that is CV-8's.
+19. **CV-7: Served by and Makes go with the dish**: the cook write sends `servingWord` (TM-10), and Makes is the dish's size, never less than Who ate gives out. Screenshots beside the board were not taken (no signed-in preview here).

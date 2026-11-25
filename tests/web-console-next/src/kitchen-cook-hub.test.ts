@@ -80,8 +80,8 @@ describe("/cook in each frame", () => {
     expect(onHost(PROD, () => cookPageShows(newFrame(), null))).toBe("dish-maker");
   });
 
-  it("keeps Cook with it (`?item=`) on the dish maker in both frames", () => {
-    expect(cookPageShows(true, "me:itm_1")).toBe("dish-maker");
+  it("sends Cook with it (`?item=`) to the cooking session in the new frame (CV-7), the dish maker in prod", () => {
+    expect(cookPageShows(true, "me:itm_1")).toBe("session");
     expect(cookPageShows(false, "me:itm_1")).toBe("dish-maker");
   });
 

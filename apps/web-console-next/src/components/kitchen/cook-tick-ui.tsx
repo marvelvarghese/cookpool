@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Hourglass, Lock, Plus, X } from "lucide-react";
+import { Check, Hourglass, Lock, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { saveUsualUnit, useUsualUnits } from "@/lib/pantry-device";
 import type { MemberNames } from "./members";
@@ -9,7 +9,7 @@ import { RING } from "./new-home-parts-ui";
 import { TickHeader, TickRow } from "./tick-row-ui";
 import { usualUnitKey, type TickState } from "./tick-row";
 import { sessionLineAskView, tickLine, tickable, type CookSession, type SessionLine } from "./cook-session";
-import { cookLineFixed, cookLineMeta, cookTickAmount, cookTickItem, cookTickLabel, cookTickPercent, cookTickState, cookUnitChoice, setLineFromTick } from "./cook-tick";
+import { cookLineFixed, cookLineMeta, cookTickAmount, cookTickItem, cookTickLabel, cookTickState, cookUnitChoice, setLineFromTick } from "./cook-tick";
 
 /**
  * The cook session's ingredients as RV-10's tick rows (cookpool-revamp
@@ -20,15 +20,6 @@ import { cookLineFixed, cookLineMeta, cookTickAmount, cookTickItem, cookTickLabe
  * change is the session's own (`save`): the tick is the line's ticked state,
  * a typed amount or a unit is its amount. Pure parts in cook-tick.ts.
  */
-
-/** The thin bar under the header: how many of the lines are in. */
-export function CookTickBar({ session }: { session: CookSession }) {
-  return (
-    <div aria-hidden className="h-1 overflow-hidden rounded-full bg-cp-line">
-      <span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${cookTickPercent(session)}%` }} />
-    </div>
-  );
-}
 
 const lineId = (key: string) => `session-line-${key.replace(/[^A-Za-z0-9_-]/g, "-")}`;
 
@@ -211,37 +202,5 @@ function CookTickLine({
         </span>
       ) : null}
     </TickRow>
-  );
-}
-
-/** Add an ingredient, at the card's foot: today's item picker (every kitchen, or something just bought). */
-export const AddIngredientButton = React.forwardRef<HTMLButtonElement, { onClick: () => void; expanded: boolean; first: boolean }>(function AddIngredientButton(
-  { onClick, expanded, first },
-  ref,
-) {
-  return (
-    <button
-      ref={ref}
-      type="button"
-      onClick={onClick}
-      aria-haspopup="dialog"
-      aria-expanded={expanded}
-      className={cn(
-        "flex min-h-[52px] w-full items-center justify-center gap-1.5 text-[15px] font-medium text-cp-accent-text transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-        !first && "border-t border-cp-line",
-      )}
-    >
-      <Plus className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />
-      Add an ingredient
-    </button>
-  );
-});
-
-/** Under the card (the board's footnote). */
-export function CookTickNote({ forWhom }: { forWhom: string | null }) {
-  return (
-    <p className="px-2 text-center text-[13px] font-normal text-muted-foreground">
-      Tick what went in. Grey is the recipe&apos;s amount{forWhom ? ` for ${forWhom}` : ""}; type over it if you used more or less. Unticked rows aren&apos;t charged.
-    </p>
   );
 }

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "./link";
-import { Check, ChevronDown, ChevronLeft, CookingPot, Hourglass, Lock, Minus, Plus, Timer, X } from "lucide-react";
+import { Check, ChevronDown, CookingPot, Hourglass, Lock, Minus, Plus, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatMinor } from "./money";
 import { Face } from "./faces-ui";
@@ -32,102 +32,6 @@ export function useNow(ms: number): Date {
     return () => clearInterval(t);
   }, [ms]);
   return now;
-}
-
-// ── The header ────────────────────────────────────────────────────
-
-export function SessionTopBar({ elapsed, onMinimize }: { elapsed: string; onMinimize: () => void }) {
-  return (
-    <div className="flex items-center gap-2">
-      <button
-        type="button"
-        onClick={onMinimize}
-        aria-label="Minimize"
-        className="-ml-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <ChevronDown className="h-6 w-6" aria-hidden />
-      </button>
-      <span className="flex-1 text-[13px] font-medium tracking-[0.04em] text-muted-foreground">COOKING</span>
-      <span className="flex items-center gap-1.5 text-[15px] font-medium tabular-nums text-muted-foreground">
-        <Timer className="h-[18px] w-[18px]" aria-hidden />
-        <span className="sr-only">Cooking for </span>
-        {elapsed}
-      </span>
-    </div>
-  );
-}
-
-/**
- * The tick session's header in the new look (RV-16, the canvas's
- * `RvCookLines`): Back (it minimizes: the session stays), the name at 22 px
- * — or `name`, the blank session's field — with "For 4 · 3 of 7 in · 12:04"
- * under it, and a **Steps** pill (`steps`) back to step by step, or to the
- * session's checklist.
- */
-export function SessionHeader({
-  title,
-  name,
-  sub,
-  steps,
-  onMinimize,
-}: {
-  title: string;
-  /** In the title's place: the field a blank session is named in. */
-  name?: React.ReactNode;
-  sub: string;
-  steps: { label: string; onClick: () => void } | null;
-  onMinimize: () => void;
-}) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <button
-        type="button"
-        onClick={onMinimize}
-        aria-label="Back"
-        className="-ml-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <ChevronLeft className="h-[22px] w-[22px]" aria-hidden />
-      </button>
-      <div className="flex min-w-0 flex-1 flex-col">
-        {name ?? <h1 className="min-w-0 break-words text-[22px] font-medium leading-tight tracking-[-0.02em]">{title}</h1>}
-        {sub ? (
-          <span className="text-[13px] font-normal tabular-nums text-muted-foreground">{sub}</span>
-        ) : null}
-      </div>
-      {steps ? (
-        <button
-          type="button"
-          onClick={steps.onClick}
-          className="flex min-h-11 shrink-0 items-center rounded-[14px] bg-cp-accent-tint px-3.5 text-sm font-medium text-cp-accent-text transition-colors hover:bg-cp-accent-tint/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {steps.label}
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
-/** The chip ("For about 2 · ×0.45", opening the recipe) and "3 of 7 in". */
-export function SessionMeta({ chip, progress }: { chip: { label: string; href: string } | null; progress: string | null }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-2">
-      {chip ? (
-        <Link
-          href={chip.href}
-          className="-my-1 inline-flex min-h-11 items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="inline-flex min-h-[34px] items-center rounded-full px-3 text-[13px] font-medium text-cp-cook-ink" style={{ backgroundColor: INK }}>
-            {chip.label}
-          </span>
-        </Link>
-      ) : null}
-      {progress ? (
-        <span className="text-[13px] font-normal text-muted-foreground" aria-live="polite">
-          {progress}
-        </span>
-      ) : null}
-    </div>
-  );
 }
 
 // ── One line ──────────────────────────────────────────────────────
@@ -273,23 +177,6 @@ export function SessionRow({
     </li>
   );
 }
-
-/** Add an item: today's item picker (search every pantry, or something just bought). */
-export const AddItemButton = React.forwardRef<HTMLButtonElement, { onClick: () => void; expanded: boolean }>(function AddItemButton({ onClick, expanded }, ref) {
-  return (
-    <button
-      ref={ref}
-      type="button"
-      onClick={onClick}
-      aria-haspopup="dialog"
-      aria-expanded={expanded}
-      className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-muted-foreground/50 text-[15px] font-medium text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <Plus className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />
-      Add an item
-    </button>
-  );
-});
 
 /** Steps · 2 of 5: open it to tick them. */
 export function StepsCard({
