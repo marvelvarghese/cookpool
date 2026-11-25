@@ -1,0 +1,17 @@
+{
+  "name": "@saas/phone-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "cookpool-native NV-2: drives a deployed Cookpool on an emulated iPhone and Pixel and reports frame budgets. Not part of `turbo run test`: it needs a deployed app and browsers.",
+  "scripts": {
+    "phone": "playwright test",
+    "phone:report": "node src/report.mjs",
+    "phone:install": "playwright install --with-deps chromium webkit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.3"
+  }
+}
