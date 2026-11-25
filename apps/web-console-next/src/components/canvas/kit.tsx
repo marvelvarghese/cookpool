@@ -512,3 +512,60 @@ export function CanvasBackButton({ onBack, label = "Back" }: { onBack: () => voi
     </button>
   );
 }
+/** cookpool-canvas CV-17 (the pantry routes): the Main board's BOUGHT pushed screen — its header (Back, 22/800), white add field, Scan card, the bought line's stepper and ₹ box, a chip and the held button. */
+export function CanvasPushedHeader({ title, onBack, backLabel, trailing }: { title: React.ReactNode; onBack: () => void; backLabel?: string; trailing?: React.ReactNode }) {
+  return (
+    <header data-cv="pushed-header" className="flex items-center gap-3">
+      <CanvasBackButton onBack={onBack} {...(backLabel ? { label: backLabel } : {})} />
+      <h1 className="min-w-0 flex-1 truncate text-[22px] font-extrabold">{title}</h1>
+      {trailing}
+    </header>
+  );
+}
+/** The white field (the board's "Add an item"): wrap a label around an icon and its input. */
+export const CV_ADD_FIELD = "flex h-[52px] items-center gap-2.5 rounded-[18px] bg-card px-4";
+export const CV_ADD_FIELD_INPUT = "min-w-0 flex-1 border-0 bg-transparent text-[16px] font-semibold text-foreground outline-none placeholder:text-muted-foreground";
+/** The pushed screen's body: one column, 14px between pieces, room under for the held button. */
+export const CV_PUSHED = "cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-3.5 pb-36 text-foreground";
+/** A choice chip (a category, Use by): white, or brown when on. */
+export function cvChip(on: boolean): string {
+  return cx("cv-press inline-flex min-h-10 items-center justify-center rounded-[14px] px-3.5 text-[14px] font-extrabold", on ? "bg-primary text-primary-foreground" : "bg-card text-foreground");
+}
+export function CanvasScanCard({ onClick, sub = "Items, amounts and prices fill in" }: { onClick: () => void; sub?: string }) {
+  return (
+    <button type="button" onClick={onClick} data-scan-card="" className="cv-press flex h-24 w-full items-center gap-3.5 rounded-[24px] bg-card px-4 text-left">
+      <span aria-hidden="true" className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[20px] bg-[hsl(var(--cp-accent-tint))] text-primary">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2" /><path d="M8 9h8M8 12h8M8 15h5" /></svg>
+      </span>
+      <span className="flex-1"><span className="block text-[17px] font-extrabold">Scan the receipt</span><span className="block text-[13px] font-semibold text-muted-foreground">{sub}</span></span>
+    </button>
+  );
+}
+export function CanvasMiniStepper({ text, label, onLess, onMore, canLess = true, canMore = true, invalid = false, onText }: {
+  text: React.ReactNode; label: string; onLess: () => void; onMore: () => void; canLess?: boolean; canMore?: boolean; invalid?: boolean; onText?: () => void;
+}) {
+  return (
+    <span role="group" aria-label={label} data-cv="mini-stepper" className={cx("flex h-[38px] items-center rounded-[13px] bg-background", invalid && "shadow-[inset_0_0_0_2px_hsl(var(--cp-owe))]")}>
+      <button type="button" aria-label={`Less ${label}`} disabled={!canLess} onClick={onLess} className="cv-press h-[38px] w-9 text-[18px] font-extrabold disabled:opacity-40">−</button>
+      {onText
+        ? <button type="button" onClick={onText} className="cv-num min-w-16 text-center text-[14px] font-extrabold">{text}</button>
+        : <span role="status" className="cv-num min-w-16 text-center text-[14px] font-extrabold">{text}</span>}
+      <button type="button" aria-label={`More ${label}`} disabled={!canMore} onClick={onMore} className="cv-press h-[38px] w-9 text-[18px] font-extrabold disabled:opacity-40">+</button>
+    </span>
+  );
+}
+/** The ₹ price box of a bought line (40 high, radius 13, on the cream, right-aligned 16/800). */
+export function CanvasPriceBox({ prefix, value, label, onChange, placeholder, invalid = false }: {
+  prefix: string; value: string; label: string; onChange: (text: string) => void; placeholder?: string; invalid?: boolean;
+}) {
+  return (
+    <label data-cv="price-box" className={cx("flex h-10 w-[92px] shrink-0 items-center gap-0.5 rounded-[13px] bg-background px-2.5", invalid && "shadow-[inset_0_0_0_2px_hsl(var(--cp-owe))]")}>
+      <span aria-hidden="true" className="text-[14px] font-extrabold text-muted-foreground">{prefix}</span>
+      <input type="text" inputMode="decimal" autoComplete="off" aria-label={label} aria-invalid={invalid || undefined} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="cv-num w-full min-w-0 border-0 bg-transparent text-right text-[16px] font-extrabold text-foreground outline-none placeholder:text-muted-foreground" />
+    </label>
+  );
+}
+export const CV_HELD_BAR = "fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[480px] flex-col gap-2 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3";
+export function cvHeldButton(ready: boolean): string {
+  return cx("cv-press cv-num flex h-[58px] w-full items-center justify-center gap-2 rounded-[20px] px-4 text-[17px] font-extrabold transition-colors duration-300", ready ? "bg-primary text-primary-foreground" : "bg-muted-foreground/40 text-primary-foreground");
+}

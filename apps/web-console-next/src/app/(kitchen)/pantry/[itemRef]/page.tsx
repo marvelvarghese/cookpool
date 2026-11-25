@@ -14,10 +14,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton, SkeletonRow } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { useProfile } from "@/components/kitchen/data";
-import { KCard, K_BUTTON, K_BUTTON_QUIET, K_CARD, K_ROWS, K_SECTION } from "@/components/kitchen/kit";
-import { SeeAllButton, pillClass } from "@/components/kitchen/new-home-parts-ui";
+import { KCard, K_BUTTON, K_BUTTON_QUIET, K_CARD, K_SECTION } from "@/components/kitchen/kit";
+import { pillClass } from "@/components/kitchen/new-home-parts-ui";
 import { firstThree } from "@/components/kitchen/new-home-look";
-import { BackButton } from "@/components/kitchen/back-ui";
+import { BackButton, useBack } from "@/components/kitchen/back-ui";
+import { CV_CARD_FOOT, CV_HEADING, CV_PUSHED, CV_ROW_SUB, CV_ROW_TITLE, CV_TEXT_ACTION, CanvasBackButton, CanvasChoiceRows, CanvasFoodTile, CanvasMenuRow, CanvasPanel, cvRowButton } from "@/components/canvas/kit";
+import { foodIconFor, groupIconFor } from "@/components/kitchen/food-icons";
 import { useGroupRole } from "@/components/kitchen/ledger-data";
 import type { MemberNames } from "@/components/kitchen/members";
 import { useMemberNames, useMyRoles } from "@/components/kitchen/people-data";
@@ -223,42 +225,40 @@ function NewItemView(ctx: ItemCtx) {
   const parts = { itemRef, item, meId, names, roster, usual };
   // Ask before use (cookpool-pantry PN-9): "Ask Meera" when you must ask first.
   const ask = itemRef.kind === "group" ? askName(item, { names }) : null;
+  const back = useBack();
 
-  // The board (RV-3, the canvas's RvItem): the name, one muted line, then the ring, how much to use,
-  // the run-out line, Who had it, History (three, then See all), the actions, and Measures and note folded.
+  // The canvas (CV-17): one column in the Main board's pushed look — the round Back and Cook with it, the item on its
+  // food tile with whose it is, then how much is left, how much to use, the actions, History, Measures and note, and Move.
   return (
-    <div className="space-y-[22px]">
-      <header className="flex min-w-0 flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <BackButton />
-          {roleKnown ? <CookWithItPill itemRef={itemRef} item={item} canWrite={canWrite} names={names} /> : null}
-        </div>
-        <h1 className="min-w-0 break-words text-[28px] font-medium leading-tight tracking-[-0.02em]">{item.name}</h1>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <ItemOwnerChip item={item} meId={meId} names={names} />
-          {ask ? <RowTagPill tag={{ label: `Ask ${ask}`, tone: "ask" }} /> : null}
-          {stateLabel ? <span className="text-sm text-muted-foreground">{stateLabel}</span> : null}
-        </div>
+    <div data-cv="item" className={CV_PUSHED}>
+      <header className="flex items-center gap-3">
+        <CanvasBackButton onBack={back} />
+        <span className="flex-1" />
+        {roleKnown ? <CookWithItPill itemRef={itemRef} item={item} canWrite={canWrite} names={names} /> : null}
       </header>
-
-      <div className="grid gap-[22px] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,380px)] min-[900px]:items-start">
-        <div className="min-w-0 space-y-[22px]">
-          <ItemLevel item={item} moves={moves.data ?? null} />
-          {canUseHere ? <QuickUse {...parts} /> : null}
-          {roleKnown ? <ItemActionsRow {...parts} canWrite={canWrite} /> : null}
-          <HistoryCard {...ctx} fresh />
-        </div>
-
-        <div className="min-w-0 space-y-[22px]">
-          {live && roleKnown && !canWrite ? <p className="px-1 text-sm font-normal text-muted-foreground">You only view {pantryLabel(item.pantry)}.</p> : null}
-          <MeasuresAndNote ctx={ctx}>
-            <NoteCard {...ctx} />
-            {item.state === "active" ? <CountedAs item={item} canWrite={roleKnown && canWrite} bare /> : null}
-          </MeasuresAndNote>
-          {roleKnown && canWrite ? <ItemAskSetting item={item} roster={roster} meId={meId} names={names} role={ctx.role} /> : null}
-          {personal && item.state === "active" ? <MoveCard {...ctx} /> : null}
+      <div className="flex min-w-0 items-center gap-3.5">
+        <CanvasFoodTile name={foodIconFor(item.name)} size={60} />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h1 className="min-w-0 break-words text-[24px] font-extrabold leading-tight">{item.name}</h1>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <ItemOwnerChip item={item} meId={meId} names={names} />
+            {ask ? <RowTagPill tag={{ label: `Ask ${ask}`, tone: "ask" }} /> : null}
+            {stateLabel ? <span className={cn(CV_ROW_SUB, "text-muted-foreground")}>{stateLabel}</span> : null}
+          </div>
         </div>
       </div>
+
+      <ItemLevel item={item} moves={moves.data ?? null} />
+      {canUseHere ? <QuickUse {...parts} /> : null}
+      {roleKnown ? <ItemActionsRow {...parts} canWrite={canWrite} /> : null}
+      <HistoryCard {...ctx} fresh />
+      {live && roleKnown && !canWrite ? <p className={cn("mx-1 text-muted-foreground", CV_ROW_SUB)}>You only view {pantryLabel(item.pantry)}.</p> : null}
+      <MeasuresAndNote ctx={ctx}>
+        <NoteCard {...ctx} />
+        {item.state === "active" ? <CountedAs item={item} canWrite={roleKnown && canWrite} bare /> : null}
+      </MeasuresAndNote>
+      {roleKnown && canWrite ? <ItemAskSetting item={item} roster={roster} meId={meId} names={names} role={ctx.role} /> : null}
+      {personal && item.state === "active" ? <MoveCard {...ctx} canvas /> : null}
     </div>
   );
 }
@@ -285,13 +285,13 @@ function MeasuresAndNote({ ctx, children }: { ctx: ItemCtx; children: React.Reac
   const canEdit = roleKnown && ((item.state === "active" && canWrite) || canEditNote(item, { meId, role, canWrite }));
   const lines = [item.priceMinor > 0 ? costPerText(item) : null, measures.length > 0 ? measures.join(" · ") : null, note].filter((l): l is string => !!l);
   return (
-    <section className={cn(K_CARD, "overflow-hidden")}>
+    <section data-cv="rows-card" className="overflow-hidden rounded-[22px] bg-card">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-[54px] w-full items-center gap-2.5 px-4 text-left text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="cv-press flex h-[58px] w-full items-center gap-2.5 px-4 text-left text-[15px] font-extrabold"
       >
         <span className="min-w-0 flex-1 truncate">Measures and note</span>
         <ChevronDown className={cn("h-5 w-5 shrink-0 transition-transform motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
@@ -302,7 +302,7 @@ function MeasuresAndNote({ ctx, children }: { ctx: ItemCtx; children: React.Reac
             <div className="space-y-4 pb-1">{children}</div>
           ) : (
             lines.map((l, i) => (
-              <p key={i} className="break-words text-sm font-normal tabular-nums text-muted-foreground">
+              <p key={i} className={cn("cv-num break-words text-[13px] font-semibold text-muted-foreground")}>
                 {l}
               </p>
             ))
@@ -312,7 +312,7 @@ function MeasuresAndNote({ ctx, children }: { ctx: ItemCtx; children: React.Reac
               type="button"
               aria-expanded={editing}
               onClick={() => setEditing((e) => !e)}
-              className="flex min-h-11 items-center self-start rounded-lg text-sm font-medium text-cp-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(CV_TEXT_ACTION, "self-start")}
             >
               {editing ? "Done" : "Edit"}
             </button>
@@ -407,7 +407,7 @@ function ActionsCard({ itemRef, item, meId, names, roster }: ItemCtx) {
  * button, then the groups, then a one-line confirm. Nothing shows once some
  * is used, or when no group can take it (SM-15: no sentences about why).
  */
-function MoveCard({ itemRef, item }: ItemCtx) {
+function MoveCard({ itemRef, item, canvas = false }: ItemCtx & { canvas?: boolean }) {
   const { client } = useSession();
   const qc = useQueryClient();
   const router = useRouter();
@@ -451,6 +451,48 @@ function MoveCard({ itemRef, item }: ItemCtx) {
     router.replace(itemHref(r.data.item));
   };
 
+  const stop = () => {
+    setPicking(false);
+    setTarget(null);
+    setError(null);
+  };
+  // The canvas (CV-17): one menu row, and the groups and the confirm in a sheet.
+  if (canvas) {
+    return (
+      <>
+        <div data-cv="rows-card" className="rounded-[22px] bg-card px-3.5">
+          <CanvasMenuRow icon={<ArrowRightLeft className="h-[18px] w-[18px]" aria-hidden />} label="Move to a group" onClick={() => setPicking(true)} />
+        </div>
+        <CanvasPanel open={picking} onClose={stop} title={chosen ? `Move to ${chosen.name}?` : "Move to"}>
+          {chosen ? (
+            <div className="flex flex-col gap-3">
+              <p className={cn("text-muted-foreground", CV_ROW_SUB)}>{transferNote(item, chosen.name)}</p>
+              {error ? (
+                <p role="alert" className="rounded-[16px] bg-cp-expired-tint p-3 text-[13px] font-bold text-cp-expired">
+                  {error}
+                </p>
+              ) : null}
+              <div className="grid grid-cols-2 gap-2.5">
+                <button type="button" className={cn(cvRowButton(false), "h-14 rounded-[18px] bg-card text-[16px]")} onClick={() => setTarget(null)}>
+                  Back
+                </button>
+                <button type="button" className={cn(cvRowButton(true), "h-14 rounded-[18px] text-[16px]")} disabled={busy} aria-busy={busy || undefined} onClick={() => void move()}>
+                  Move
+                </button>
+              </div>
+            </div>
+          ) : (
+            <CanvasChoiceRows
+              label="Move to"
+              value={null}
+              options={open.map((t) => ({ value: t.slug, label: t.name, leading: <CanvasFoodTile name={groupIconFor(t.name)} size={42} /> }))}
+              onChange={(slug) => setTarget(slug)}
+            />
+          )}
+        </CanvasPanel>
+      </>
+    );
+  }
   if (!picking) {
     return (
       <button type="button" onClick={() => setPicking(true)} className={cn(SECONDARY, "w-full")}>
@@ -468,11 +510,7 @@ function MoveCard({ itemRef, item }: ItemCtx) {
         <button
           type="button"
           aria-label="Close"
-          onClick={() => {
-            setPicking(false);
-            setTarget(null);
-            setError(null);
-          }}
+          onClick={stop}
           className="-mr-2 grid h-11 w-11 place-items-center rounded-[14px] text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="h-5 w-5" aria-hidden />
@@ -535,7 +573,7 @@ function HistoryCard({ itemRef, item, meId, names, role, canWrite, fresh = false
 
   return (
     <section aria-labelledby="history-heading" className="space-y-2.5">
-      <h2 id="history-heading" className={fresh ? K_SECTION : "text-[17px] font-extrabold"}>
+      <h2 id="history-heading" className={fresh ? cn(CV_HEADING, "mx-1") : "text-[17px] font-extrabold"}>
         History
       </h2>
       {moves.loading ? (
@@ -551,8 +589,8 @@ function HistoryCard({ itemRef, item, meId, names, role, canWrite, fresh = false
           </Button>
         </KCard>
       ) : (
-        <div className={fresh ? K_ROWS : "overflow-hidden rounded-[18px] border bg-card"}>
-        <ul className={fresh ? "divide-y divide-cp-line" : "divide-y"}>
+        <div className={fresh ? "overflow-hidden rounded-[22px] bg-card" : "overflow-hidden rounded-[18px] border bg-card"}>
+        <ul className={fresh ? "[&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]" : "divide-y"}>
           {shown.rows.map((row) => {
             const move = byId.get(row.id);
             const can = fresh ? { meId, personal, role, canWrite, adjusts: true } : { meId, personal, role, canWrite };
@@ -563,13 +601,13 @@ function HistoryCard({ itemRef, item, meId, names, role, canWrite, fresh = false
               <SwipeRow
                 key={row.id}
                 action={swipe && move ? { label: "Undo", tone: "undo", run: () => void undo(move) } : null}
-                frontClassName={fresh ? "flex min-h-16 items-center gap-3 py-2.5 pl-3.5 pr-3" : "flex items-center gap-3 px-4 py-3"}
+                frontClassName={fresh ? "flex min-h-[62px] items-center gap-3 px-3.5 py-2" : "flex items-center gap-3 px-4 py-3"}
               >
                 {/* The board (RV-15): who it was, as a face, first; the money goes on the line under, not in a column. */}
-                {fresh ? <Face subjectId={historyFace(move, item)} meId={meId} names={names} className={cn("h-[42px] w-[42px] text-sm font-medium", row.undone && "opacity-50")} /> : null}
+                {fresh ? <Face subjectId={historyFace(move, item)} meId={meId} names={names} className={cn("h-10 w-10 text-sm font-medium", row.undone && "opacity-50")} /> : null}
                 <div className="min-w-0 flex-1">
-                  <p className={cn(fresh ? "truncate text-base font-medium" : "text-sm font-semibold", row.undone && "text-muted-foreground line-through")}>{keepAmountsTogether(row.what)}</p>
-                  <p className={cn("text-[13px] text-muted-foreground", fresh && "truncate font-normal")}>
+                  <p className={cn(fresh ? cn("truncate", CV_ROW_TITLE, "font-extrabold") : "text-sm font-semibold", row.undone && "text-muted-foreground line-through")}>{keepAmountsTogether(row.what)}</p>
+                  <p className={cn(fresh ? cn("cv-num truncate", CV_ROW_SUB) : "text-[13px]", "text-muted-foreground")}>
                     {keepAmountsTogether(row.when)}
                     {fresh && row.amount ? <span className="tabular-nums">{` · ${wholeRupees(row.amount)}`}</span> : null}
                     {row.undone ? (
@@ -589,7 +627,7 @@ function HistoryCard({ itemRef, item, meId, names, role, canWrite, fresh = false
                   <Button
                     type="button"
                     variant="ghost"
-                    className={fresh ? cn(pillClass(), "h-11") : "min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-primary"}
+                    className={fresh ? cvRowButton(false) : "min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-primary"}
                     loading={pending === move.id}
                     onClick={() => void undo(move)}
                   >
@@ -600,7 +638,11 @@ function HistoryCard({ itemRef, item, meId, names, role, canWrite, fresh = false
             );
           })}
         </ul>
-        {shown.more ? <SeeAllButton label={shown.label} all={all} onToggle={() => setAll((v) => !v)} /> : null}
+        {shown.more ? (
+          <button type="button" aria-expanded={all} onClick={() => setAll((v) => !v)} className={CV_CARD_FOOT}>
+            {shown.label}
+          </button>
+        ) : null}
         </div>
       )}
     </section>

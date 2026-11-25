@@ -2,34 +2,33 @@
 
 import * as React from "react";
 import Link from "./link";
-import { CookingPot, SlidersVertical, Timer } from "lucide-react";
+import { CookingPot, SlidersVertical } from "lucide-react";
 import type { KitchenItem, KitchenStockMove, KitchenUsual } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import type { MemberNames } from "./members";
 import type { ItemRef } from "./pantry";
 import { pantryRow } from "./pantry-list";
-import { UseSheet, scaledLeftOfBought, type UseSheetTarget } from "./use-sheet-ui";
+import { UseSheet, type UseSheetTarget } from "./use-sheet-ui";
 import { Face } from "./faces-ui";
 import { useLogUse, useWasteItem } from "./pantry-data";
 import { useBuyAgain } from "./buy-again-data";
 import { defaultConsumers } from "./quick-use";
 import { cookHref } from "./dish-maker";
 import { localIsoDay } from "./item-form";
-import { shortMoney } from "./from-before";
 import { barTone, boughtText, leftPercent, leftText } from "./pantry";
 import { StockBar } from "./pantry-ui";
 import { memberLabel } from "./members";
-import { runOutEstimate, whoHadIt } from "./item-use";
+import { runOutEstimate } from "./item-use";
 import { useAskToUse, useAsks, useCancelAsk, useMinuteNow } from "./ask-data";
 import { askButtonText, askName, askStatus } from "./ask-before-use";
 import { AskLockIcon, AskStatusLine, AskWaitBox } from "./ask-ui";
-import { canBuyAgain, canCheck, checkHref, levelRing, quickPicks, ringDash, ringLines, type RingTone } from "./item-page";
-import { K_CARD, K_SECTION } from "./kit";
+import { canBuyAgain, canCheck, checkHref, quickPicks } from "./item-page";
 import { useSetState } from "./set-row-ui";
 import { pickWrite, type AmountPick } from "./amount-picker";
 
 /**
- * The new frame's item page parts (cookpool-pantry PN-7, design §5, the
+ * The new frame's item page parts, on the canvas kit's look since
+ * cookpool-canvas CV-17 (cookpool-pantry PN-7, design §5, the
  * canvas's ItemPage; cookpool-revamp RV-15, RvItem): the level ring, the
  * use row, "Runs out Tue", Who had it, and the actions — Got more, Finish
  * it, Wasted, then Fix how much is left and Cook with it. The page (`/pantry/[itemRef]`) puts them
@@ -48,56 +47,6 @@ export interface ItemPartsCtx {
 }
 
 
-/** The ring's colour (RV-3, the board): ink while there is plenty, amber when low or use soon, red once expired. */
-const RING_STROKE: Record<RingTone, string> = { ok: "stroke-foreground", low: "stroke-cp-soon", expired: "stroke-cp-expired" };
-
-// ── The level ring ─────────────────────────────────────────────────
-
-const RING_R = 36;
-
-/**
- * How much is left (RV-15, the board): an 88 px ring in the level's colour
- * with the percent inside, then two lines — "1 L of 2 L" and "₹34 left".
- * RV-24: each amount in its own best unit ("500 ml of 2 L", never "1000 ml"),
- * and no use-by after the worth (the header's chip says it).
- */
-export function LevelRingCard({ item, usual, meId, names }: Pick<ItemPartsCtx, "item" | "usual" | "meId" | "names">) {
-  const ring = levelRing(item, { usual, meId, names });
-  const lines = ringLines(item);
-  const left = scaledLeftOfBought(item) ?? lines.left;
-  return (
-    <section aria-label="How much is left" className={cn(K_CARD, "flex items-center gap-4 p-4")}>
-      <span className="relative h-[88px] w-[88px] shrink-0" role="img" aria-label={ring.label}>
-        <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden className="block">
-          <circle cx="44" cy="44" r={RING_R} fill="none" className="stroke-cp-line" strokeWidth="9" />
-          {ring.percent > 0 ? (
-            <circle
-              cx="44"
-              cy="44"
-              r={RING_R}
-              fill="none"
-              className={RING_STROKE[ring.tone]}
-              strokeWidth="9"
-              strokeLinecap="round"
-              strokeDasharray={ringDash(ring.percent, RING_R)}
-              transform="rotate(-90 44 44)"
-            />
-          ) : null}
-        </svg>
-        <span aria-hidden className="absolute inset-0 flex items-center justify-center text-lg font-medium tabular-nums">
-          {ring.percent}%
-        </span>
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span role="status" className="text-xl font-medium leading-tight tabular-nums">
-          {left}
-        </span>
-        {lines.worth ? <span className="text-sm font-normal tabular-nums text-muted-foreground">{lines.worth}</span> : null}
-      </span>
-    </section>
-  );
-}
-
 // ── The calm top (cookpool-kitchen-calm KC-4) ───────────────────────────
 
 /**
@@ -115,9 +64,9 @@ export function ItemOwnerChip({ item, meId, names }: Pick<ItemPartsCtx, "item" |
       <span className="truncate">{label}</span>
     </>
   );
-  const cls = "flex min-h-8 max-w-full items-center gap-2 self-start rounded-full bg-card py-1 pl-1 pr-3 text-[13px] font-medium text-foreground shadow-cp-card";
+  const cls = "flex min-h-8 max-w-full items-center gap-2 self-start text-[13px] font-bold text-muted-foreground";
   return group ? (
-    <Link href={`/groups/${group.slug}`} className={cn(cls, "hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>
+    <Link href={`/groups/${group.slug}`} className={cn(cls, "cv-press")}>
       {body}
     </Link>
   ) : (
@@ -131,10 +80,10 @@ export function ItemLevel({ item, moves }: { item: KitchenItem; moves: readonly 
   const estimate = moves ? runOutEstimate(moves, item, now) : null;
   const rest = [`of ${boughtText(item)}`, estimate?.short ?? null].filter(Boolean).join(" · ");
   return (
-    <section aria-label="How much is left" className="flex flex-col gap-3 px-1">
-      <p className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
-        <span className="text-[22px] font-medium">{item.qtyLeftMilli > 0 ? leftText(item) : "None left"}</span>
-        {item.qtyLeftMilli > 0 ? <span className="text-[15px] text-muted-foreground">{rest}</span> : null}
+    <section aria-label="How much is left" data-cv="card" className="flex flex-col gap-3 rounded-[24px] bg-card p-4">
+      <p className="cv-num flex flex-wrap items-baseline gap-x-2">
+        <span className="text-[28px] font-extrabold tracking-[-0.02em]">{item.qtyLeftMilli > 0 ? leftText(item) : "None left"}</span>
+        {item.qtyLeftMilli > 0 ? <span className="text-[13px] font-bold text-muted-foreground">{rest}</span> : null}
       </p>
       <StockBar percent={leftPercent(item)} tone={barTone(item)} thick />
     </section>
@@ -145,7 +94,7 @@ export function ItemLevel({ item, moves }: { item: KitchenItem; moves: readonly 
 
 /** The use row's buttons: 48 px, on the tint; your usual on the accent. */
 const QUICK =
-  "flex min-h-12 min-w-0 items-center justify-center rounded-[14px] px-1.5 text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
+  "cv-press cv-num flex h-[46px] min-w-0 items-center justify-center rounded-[16px] px-1.5 text-[14px] font-extrabold disabled:opacity-50";
 
 /**
  * How much to use (RV-15, the board): one row of one-tap amounts — half
@@ -186,7 +135,7 @@ export function QuickUse({ itemRef, item, usual, roster, meId, names }: ItemPart
     <section aria-label={who ? `Ask ${who} for some` : "Use some"} className="flex flex-col gap-2">
       {status ? <AskStatusLine status={status} className="mt-0 px-1" /> : null}
       {who ? (
-        <p className="flex items-center gap-1.5 px-1 text-[13px] font-normal text-muted-foreground">
+        <p className="mx-1 flex items-center gap-1.5 text-[12px] font-semibold text-muted-foreground">
           <AskLockIcon className="h-3.5 w-3.5" />
           {askButtonText(who)} first
         </p>
@@ -199,7 +148,7 @@ export function QuickUse({ itemRef, item, usual, roster, meId, names }: ItemPart
             disabled={!ready}
             aria-label={who ? `${askButtonText(who)} for ${q.label}` : `Use ${q.label}`}
             onClick={() => use(q.pick)}
-            className={cn(QUICK, q.usual ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-cp-accent-tint text-cp-accent-text hover:bg-cp-accent-tint/80")}
+            className={cn(QUICK, q.usual ? "bg-primary text-primary-foreground" : "bg-card text-foreground")}
           >
             <span className="truncate">{q.label}</span>
           </button>
@@ -209,7 +158,7 @@ export function QuickUse({ itemRef, item, usual, roster, meId, names }: ItemPart
           aria-haspopup="dialog"
           aria-label="Other amount"
           onClick={() => setSheet({ row, item: { ...item, canUse: true }, usual })}
-          className={cn(QUICK, "col-start-4 bg-card text-foreground shadow-cp-card hover:bg-muted/40")}
+          className={cn(QUICK, "col-start-4 bg-background text-foreground shadow-[inset_0_0_0_2px_hsl(var(--cp-line))]")}
         >
           Other
         </button>
@@ -220,60 +169,10 @@ export function QuickUse({ itemRef, item, usual, roster, meId, names }: ItemPart
   );
 }
 
-// ── At this rate ───────────────────────────────────────────────────
-
-/** "Runs out Tue" (RV-15, the board), its rate for a screen reader; nothing without an estimate. */
-export function RunOutCard({ item, moves }: { item: KitchenItem; moves: readonly KitchenStockMove[] | null }) {
-  const now = React.useMemo(() => new Date(), []);
-  const estimate = moves ? runOutEstimate(moves, item, now) : null;
-  if (!estimate) return null;
-  return (
-    <section aria-label="At this rate" className="flex min-h-11 items-center gap-2.5 px-0.5">
-      <Timer className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-      <span className="min-w-0 truncate text-[15px] font-medium">
-        {estimate.short}
-        <span className="sr-only"> · {estimate.rate}</span>
-      </span>
-    </section>
-  );
-}
-
-// ── Who had it ─────────────────────────────────────────────────────
-
-/** A group item's people (RV-15, the board): each a face and how much they had; their part and cost for a screen reader. */
-export function WhoHadItCard({ item, moves, meId, names }: { item: KitchenItem; moves: readonly KitchenStockMove[] | null; meId: string | null; names: MemberNames }) {
-  if (item.pantry.kind !== "group" || !moves) return null;
-  const rows = whoHadIt(moves, item, { meId, names });
-  if (rows.length === 0) return null;
-  return (
-    <section aria-labelledby="who-had-it-heading" className="space-y-2.5">
-      <h2 id="who-had-it-heading" className={K_SECTION}>
-        Who had it
-      </h2>
-      <ul className="flex gap-5 overflow-x-auto pb-1">
-        {rows.map((r) => (
-          <li key={r.subjectId} className="flex min-w-[56px] shrink-0 flex-col items-center gap-1.5 text-center">
-            <Face subjectId={r.subjectId} meId={meId} names={names} className="h-12 w-12 text-[15px] font-medium" />
-            <span className="max-w-[96px] truncate text-[13px] font-medium tabular-nums">
-              <span className="sr-only">{r.name} </span>
-              {r.qtyText}
-              <span className="sr-only">
-                , {r.shareText}
-                {r.costMinor > 0 ? `, ${shortMoney(r.costMinor, item.currency)}` : ""}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 // ── The actions ────────────────────────────────────────────────────
 
 /** The second row: quieter, no card under them. */
-const SECONDARY_ACTION =
-  "flex min-h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const SECONDARY_ACTION = "cv-press flex min-h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap px-2.5 text-[13px] font-extrabold text-primary";
 
 /**
  * The board's one row (RV-15): Got more (one tap, like last time, with
@@ -335,13 +234,13 @@ export function ItemActionsRow({ itemRef, item, usual, roster, meId, names, canW
   return (
     <section aria-label="Actions" className="space-y-1.5">
       {buttons.length > 0 ? (
-        <div className={cn(K_CARD, "flex divide-x divide-border overflow-hidden")}>
+        <div data-cv="rows-card" className="flex overflow-hidden rounded-[22px] bg-card [&>*+*]:shadow-[inset_1px_0_0_hsl(var(--cp-line))]">
           {buttons.map((b) => (
             <button
               key={b.key}
               type="button"
               onClick={b.run}
-              className={cn("min-h-[52px] min-w-0 flex-1 truncate px-2 text-[15px] font-medium hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", b.tone || "text-foreground")}
+              className={cn("cv-press h-14 min-w-0 flex-1 truncate px-2 text-[15px] font-extrabold", b.tone || "text-foreground")}
             >
               {b.label}
             </button>
@@ -366,7 +265,7 @@ export function CookWithItPill({ itemRef, item, canWrite, names }: Pick<ItemPart
   const who = itemRef.kind === "group" ? askName(item, { names }) : null;
   if (!live || who) return null;
   return (
-    <Link href={cookHref(itemRef)} className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-medium text-foreground shadow-cp-card hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <Link href={cookHref(itemRef)} className="cv-press flex h-11 shrink-0 items-center gap-1.5 rounded-[22px] bg-card px-4 text-[13px] font-extrabold text-foreground">
       <CookingPot className="h-4 w-4" aria-hidden />
       Cook with it
     </Link>
