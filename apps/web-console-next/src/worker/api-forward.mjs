@@ -23,6 +23,8 @@
 // Worker's own code: wrangler bundles it as it is, and the tests import it.
 // No dependencies, no Next.
 
+import { VITALS_PATH, handleVitals } from "./vitals.mjs";
+
 /** The path prefix the console Worker forwards to api-edge. */
 export const API_PREFIX = "/api";
 
@@ -107,7 +109,10 @@ export async function forwardToApiEdge(request, binding) {
 export function createConsoleWorker(loadOpenNext) {
   return {
     async fetch(request, env, ctx) {
-      if (isApiPath(new URL(request.url).pathname)) return forwardToApiEdge(request, env.API_EDGE);
+      const { pathname } = new URL(request.url);
+      // cookpool-native NV-3: field vitals stay in this Worker (./vitals.mjs).
+      if (pathname === VITALS_PATH) return handleVitals(request, env.VITALS);
+      if (isApiPath(pathname)) return forwardToApiEdge(request, env.API_EDGE);
       const { default: openNext } = await loadOpenNext();
       return openNext.fetch(request, env, ctx);
     },

@@ -69,7 +69,10 @@
           "service": "cookpool-api-edge-stage",
           "props": { "caller": "web-console-next" }
         }
-      ]
+      ],
+      // cookpool-native NV-3: field vitals (src/worker/vitals.mjs). Analytics
+      // Engine makes the dataset on its first write; docs/vitals.md reads it.
+      "analytics_engine_datasets": [{ "binding": "VITALS", "dataset": "cookpool_vitals_stage" }]
     },
     "prod": {
       "vars": {
@@ -86,7 +89,10 @@
           "service": "cookpool-api-edge-prod",
           "props": { "caller": "web-console-next" }
         }
-      ]
+      ],
+      // cookpool-native NV-3: field vitals (src/worker/vitals.mjs). Analytics
+      // Engine makes the dataset on its first write; docs/vitals.md reads it.
+      "analytics_engine_datasets": [{ "binding": "VITALS", "dataset": "cookpool_vitals_prod" }]
     }
   }
 }

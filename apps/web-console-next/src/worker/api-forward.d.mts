@@ -9,6 +9,8 @@ export interface ApiEdgeBinding {
 /** The Worker's `env`, as far as this module reads it. */
 export interface ConsoleWorkerEnv {
   API_EDGE?: ApiEdgeBinding;
+  /** cookpool-native NV-3: the Workers Analytics Engine dataset for field vitals. */
+  VITALS?: { writeDataPoint(point: { indexes?: string[]; blobs?: string[]; doubles?: number[] }): void };
   [key: string]: unknown;
 }
 
