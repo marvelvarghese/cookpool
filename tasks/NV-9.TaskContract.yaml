@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-9
+  title: "Keyboard and forms"
+spec:
+  goal: "The keyboard never hides the field you are typing in or its Save."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - tests/spliteco-ui/**
+    - specs/epics/cookpool-native/**
+    - tasks/NV-9.TaskContract.yaml
+  doneWhen:
+    - "interactive-widget=resizes-content; sticky Save rides above the keyboard; inputmode, enterkeyhint, autocomplete on every input"
+    - "NV-2 shows the focused field and Save visible in Paid a bill, the amount sheet and Record a payment on both profiles"
+  gates: []

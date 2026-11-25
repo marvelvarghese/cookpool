@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-16
+  title: "Phone pass"
+spec:
+  goal: "The budgets are met on real phones and the harness guards them."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - .github/workflows/**
+    - specs/epics/cookpool-native/**
+    - tasks/NV-16.TaskContract.yaml
+  doneWhen:
+    - "The budgets table is filled from a real iPhone and Android phone on stage; red rows explained or ticketed"
+    - "NV-2 is a required check"
+  gates: []

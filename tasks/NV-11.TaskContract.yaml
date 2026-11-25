@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-11
+  title: "Offline shell"
+spec:
+  goal: "Every tab and the last-opened group, person and dish open in airplane mode."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-native/**
+    - tasks/NV-11.TaskContract.yaml
+  doneWhen:
+    - "The SW precaches every new-frame tab route and an offline page with Retry; uncached routes show it"
+    - "The offline banner is the kit's toast line; NV-2 runs the tab journey offline"
+  gates: []

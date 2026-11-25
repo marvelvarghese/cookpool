@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-7
+  title: "Drag to close"
+spec:
+  goal: "Every canvas sheet and panel follows the finger and closes on a drag."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - tests/spliteco-ui/**
+    - specs/epics/cookpool-native/**
+    - tasks/NV-7.TaskContract.yaml
+  doneWhen:
+    - "CanvasSheet and CanvasPanel drag from handle or top-scrolled content, rubber-band, close on distance or velocity, spring back, detents"
+    - "Listeners stay passive until a drag is claimed; NV-2 shows no frame over 32 ms in a drag on both profiles"
+  gates: []

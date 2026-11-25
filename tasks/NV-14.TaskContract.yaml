@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-14
+  title: "OS surfaces"
+spec:
+  goal: "The phone can share into Cookpool and long-press its icon for the main actions."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - public/**
+    - specs/epics/cookpool-native/**
+    - tasks/NV-14.TaskContract.yaml
+  doneWhen:
+    - "share_target: an image opens bill scan with it, text/url prefills a new expense note; launch_handler navigate-existing"
+    - "Shortcuts Scan bill, Paid a bill, Log use; theme colour matches the screen top in light and dark; screenshots refreshed"
+  gates: []

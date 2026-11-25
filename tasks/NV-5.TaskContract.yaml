@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-5
+  title: "Lighter JS"
+spec:
+  goal: "Tab routes ship a quarter less JavaScript, held by a CI ceiling."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - .github/workflows/**
+    - package.json
+    - pnpm-lock.yaml
+    - specs/epics/cookpool-native/**
+    - tasks/NV-5.TaskContract.yaml
+  doneWhen:
+    - "cmdk, Polar checkout, form libs, receipt scan and recipe photo load on demand; CI prints a per-route bundle report"
+    - "Tab-route gzip JS is 25% or more under the NV-3 baseline and CI fails above the ceiling"
+  gates: []

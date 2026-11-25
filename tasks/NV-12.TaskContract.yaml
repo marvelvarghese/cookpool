@@ -1,0 +1,28 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-12
+  title: "Outbox"
+spec:
+  goal: "Logging use, ticking To buy, adding an expense, claiming and settling work offline and sync later."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - default/cookpool/kitchen-worker
+    - default/cookpool/kitchen-worker-tests
+    - apps/kitchen-worker/**
+    - tests/kitchen-worker/**
+    - default/cookpool/spliteco-worker
+    - default/cookpool/spliteco-worker-tests
+    - apps/spliteco-worker/**
+    - tests/spliteco-worker/**
+    - packages/contracts/**
+    - default/cookpool/contracts
+    - specs/epics/cookpool-native/**
+    - tasks/NV-12.TaskContract.yaml
+  doneWhen:
+    - "IndexedDB outbox with device Idempotency-Key; replays on online, Background Sync and app open; rows show pending"
+    - "Workers dedupe the key on those writes; a failed replay becomes a Needs you row; NV-2 proves no duplicates"
+  gates: []

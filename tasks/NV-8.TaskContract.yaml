@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-8
+  title: "One motion language"
+spec:
+  goal: "Motion comes from one set of tokens and every tap answers within a frame."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - tests/spliteco-ui/**
+    - specs/epics/cookpool-native/**
+    - tasks/NV-8.TaskContract.yaml
+  doneWhen:
+    - "Spring and duration tokens in spliteco-ui/motion; a lint rule rejects raw durations; reduced motion respected"
+    - "Every kit control has a press state; morphs and sheets are interruptible; Log, To buy and Up for grabs animate rows in/out"
+  gates: []

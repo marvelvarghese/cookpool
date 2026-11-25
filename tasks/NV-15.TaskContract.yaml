@@ -1,0 +1,22 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-15
+  title: "Push, ready"
+spec:
+  goal: "Notifications carry actions and the icon badge counts what needs you."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - default/cookpool/notifications-worker
+    - default/cookpool/notifications-worker-tests
+    - apps/notifications-worker/**
+    - tests/notifications-worker/**
+    - specs/epics/cookpool-native/**
+    - tasks/NV-15.TaskContract.yaml
+  doneWhen:
+    - "Actions Claim, Settle up, Open; badge = Needs you count; opt-in asked after the first shared expense or dish"
+    - "Sending stays off until the owner stores the VAPID secret; with it on stage a posted dish arrives with Claim"
+  gates: []

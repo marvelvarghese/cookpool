@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-6
+  title: "Stable runtime"
+spec:
+  goal: "The app runs on stable React 19 and the latest Next 15 patch."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - package.json
+    - pnpm-lock.yaml
+    - packages/**
+    - specs/epics/cookpool-native/**
+    - tasks/NV-6.TaskContract.yaml
+  doneWhen:
+    - "No RC React packages in the lockfile; Next and OpenNext on compatible current patches"
+    - "pages-as-files and the service worker build-ID check pass; all suites and NV-2 green on stage"
+  gates: []

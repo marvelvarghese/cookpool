@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-2
+  title: "Phone harness"
+spec:
+  goal: "A CI job drives stage on an emulated iPhone and Pixel through five journeys and reports frame budgets."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - .github/workflows/**
+    - package.json
+    - pnpm-lock.yaml
+    - specs/epics/cookpool-native/**
+    - tasks/NV-2.TaskContract.yaml
+  doneWhen:
+    - "Playwright WebKit iPhone 15 and Chromium Pixel 7 (4x CPU, Fast 4G) run cold open, tab switch, pick and Log, Paid a bill, claim a dish"
+    - "The job uploads traces and writes long frames and tap-to-paint per journey to the job summary; advisory, not required"
+  gates: []
