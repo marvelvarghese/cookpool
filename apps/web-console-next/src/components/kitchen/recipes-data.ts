@@ -21,7 +21,7 @@ import { beginWrite, queryCacheOf } from "./optimistic-data";
 import { UNDO_MS, refusedToast, type UndoResult } from "./undo";
 import { useUndoToast } from "./undo-toast";
 import { recipeAddedPatches, recipeRemovedPatches } from "./cook-hub";
-import { recipeReadQuery } from "./guided-steps";
+import { recipeReadQuery } from "./recipes";
 
 /**
  * Recipes' reads and writes (cookpool-recipes RC-5) over the RC-4 routes:

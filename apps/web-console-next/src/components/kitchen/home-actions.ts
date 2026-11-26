@@ -9,7 +9,7 @@
  */
 
 import { boughtHref } from "./pantry-list";
-import { RECEIPT_SCAN_HREF } from "./receipt-run";
+import { RECEIPT_SCAN_HREF } from "./receipt-scan-href";
 
 export type HomeActionKey = "scan" | "cook" | "groceries" | "split";
 

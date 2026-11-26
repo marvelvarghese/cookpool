@@ -13,14 +13,10 @@
  */
 
 import * as React from "react";
-import { appConfig } from "./app-config";
 import { parseDrafts, putDraft, type UseDraft } from "@/components/kitchen/pantry-set";
 import { parseUsualUnits, putUsualUnit } from "@/components/kitchen/tick-row";
 
-const foldedKey = (): string => `${appConfig().storagePrefix}.pantry-folded`;
-const draftsKey = (): string => `${appConfig().storagePrefix}.pantry-drafts`;
-// RV-10: each food's usual unit, as the tick row's unit chips last chose it.
-const unitsKey = (): string => `${appConfig().storagePrefix}.pantry-units`;
+import { draftsKey, foldedKey, unitsKey } from "./pantry-device-keys";
 const EVENT = "cookpool:pantry-device";
 
 function storage(): Storage | null {

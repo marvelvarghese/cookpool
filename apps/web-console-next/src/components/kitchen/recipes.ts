@@ -439,3 +439,8 @@ export function haveLine(summary: Pick<RecipeMatchSummary, "lines" | "have" | "a
 export function offersSaveAsRecipe(isNewFrame: boolean, dish: { state: string }): boolean {
   return isNewFrame && dish.state !== "canceled";
 }
+
+/** A recipe read's query: the link code when there is one, and the size its learned ranges are wanted at (GC-7's `f`), when one is said. */
+export function recipeReadQuery(code?: string | null, factorMilli?: number): { code?: string; f?: number } {
+  return { ...(code ? { code } : {}), ...(factorMilli !== undefined ? { f: clampFactor(factorMilli) } : {}) };
+}

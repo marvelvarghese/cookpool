@@ -7,7 +7,7 @@
  */
 
 import { qk } from "@/lib/query-keys";
-import { cleanDisplayName } from "./sign-in";
+import { cleanDisplayName } from "./display-name";
 import { nameInitials } from "./members";
 
 export const YOU_TITLE = "You";

@@ -26,12 +26,15 @@ import { foldForSearch, groupInitials, sortGroups } from "./groups";
 import { memberLabel, memberLabelInline, type MemberNames } from "./members";
 import { dayMonthText } from "./when";
 import { isPendingId } from "@/lib/optimistic";
+import { PERSONAL_PANTRY, parseItemRef, type ItemRef } from "./item-ref";
+
+export { PERSONAL_PANTRY, parseItemRef, type ItemRef };
 
 // ── Which pantry ──────────────────────────────────────────────────
 
 /** The picker's "All pantries" and the personal pantry's key (`?pantry=` on /pantry and /pantry/new). */
 export const ALL_PANTRIES = "all";
-export const PERSONAL_PANTRY = "personal";
+
 
 /** What the app calls the caller's own pantry (the API names it "My pantry"). */
 export const PERSONAL_LABEL = "Personal";
@@ -60,10 +63,8 @@ export function parsePantryParam(raw: string | null | undefined): string {
 
 // ── An item's page: /pantry/me:itm_… or /pantry/org:org_…:itm_… ──
 
-export type ItemRef = { kind: "personal"; itemId: string } | { kind: "group"; orgId: string; itemId: string };
 
-const ITEM_ID_RE = /^itm_[A-Za-z0-9]{1,64}$/;
-const ORG_ID_RE = /^org_[A-Za-z0-9]{1,64}$/;
+
 
 export function itemRefOf(item: Pick<KitchenItem, "id" | "pantry">): ItemRef {
   return item.pantry.kind === "personal"
@@ -87,27 +88,6 @@ export function quickUseHref(item: Pick<KitchenItem, "id" | "pantry"> | ItemRef)
   return `/use?item=${itemRefParam(ref)}`;
 }
 
-/**
- * The item a `/pantry/[itemRef]` segment names, or null when it names none.
- * Tolerates a percent-encoded segment (`org%3Aorg_…`), as a router may pass it.
- */
-export function parseItemRef(raw: string | null | undefined): ItemRef | null {
-  if (!raw) return null;
-  let value = raw;
-  try {
-    value = decodeURIComponent(raw);
-  } catch {
-    return null;
-  }
-  const parts = value.split(":");
-  if (parts.length === 2 && parts[0] === "me" && ITEM_ID_RE.test(parts[1]!)) {
-    return { kind: "personal", itemId: parts[1]! };
-  }
-  if (parts.length === 3 && parts[0] === "org" && ORG_ID_RE.test(parts[1]!) && ITEM_ID_RE.test(parts[2]!)) {
-    return { kind: "group", orgId: parts[1]!, itemId: parts[2]! };
-  }
-  return null;
-}
 
 // ── Counting in words ─────────────────────────────────────────────
 

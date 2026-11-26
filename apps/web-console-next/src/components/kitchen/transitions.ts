@@ -22,7 +22,7 @@
 
 import { NEW_FRAME_TABS, activeNewFrameTab } from "./nav";
 import { NEW_FRAME_TAB_PAGES, SCREENS_WITH_PARENT, TAB_PAGES, backParent, trailStamp } from "./back";
-import { SESSION_PATH } from "./cook-session";
+import { SESSION_PATH } from "./cook-session-path";
 import { normalizePath, type TransitionKind } from "@/lib/transitions";
 import { staticPageFor } from "@/lib/static-pages.mjs";
 

@@ -45,10 +45,9 @@ export function parseDishRef(raw: string | null | undefined): string | null {
   return DISH_ID_RE.test(value) ? value : null;
 }
 
-/** The dish page: `/dishes/dsh_…` (the dish maker goes here after cooking). */
-export function dishHref(dishId: string): string {
-  return `/dishes/${encodeURIComponent(dishId)}`;
-}
+import { dishHref } from "./dish-path";
+
+export { dishHref };
 
 // ── Portions ──────────────────────────────────────────────────────
 
