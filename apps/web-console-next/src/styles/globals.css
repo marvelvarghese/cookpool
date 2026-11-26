@@ -779,3 +779,9 @@ html[data-vt]::view-transition-old(kp-share-tile):only-child {
 
 /* cookpool-masala TM-5: a picked tile's chip pops in. */
 @keyframes cp-bump { 0% { transform: translateX(-50%) scale(.7); } 100% { transform: translateX(-50%) scale(1); } }
+
+/* Startup splash: gentle calm pulse on the pot icon while tabs preload. */
+@keyframes cp-splash-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}

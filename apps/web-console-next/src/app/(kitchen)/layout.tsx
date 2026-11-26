@@ -1,7 +1,8 @@
 "use client";
 
-import { useSavedDataRestored } from "@/components/shell/saved-data";
+import { useHadSavedData, useSavedDataRestored } from "@/components/shell/saved-data";
 import { useWarmTabs } from "@/components/kitchen/warm-tabs-hook";
+import { KitchenSplash } from "@/components/kitchen/splash-ui";
 import * as React from "react";
 import "@/components/canvas/canvas.css";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -10,7 +11,6 @@ import { newFrame } from "@/lib/features";
 import { useRequireAuth } from "@/lib/use-async";
 import { markNameAsked, nameAskedFor } from "@/lib/first-run";
 import { signingOut } from "@/lib/sign-out";
-import { Skeleton } from "@/components/ui/skeleton";
 import { KitchenTabBar } from "@/components/kitchen/tab-bar";
 import dynamic from "next/dynamic";
 import type { AddAction } from "@/components/kitchen/nav";
@@ -88,6 +88,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   const signedIn = useRequireAuth({ returnHere: true, signOutOnUnauthorized: true });
   // cookpool-native NV-4: pages mount once this account's saved data is back (a few ms), so they paint with it.
   const restored = useSavedDataRestored();
+  const hadSaved = useHadSavedData();
   const ready = signedIn && restored;
   // Read only where `ready` (the browser, after hydration): the host names the environment.
   const frameNew = ready && newFrame();
@@ -186,10 +187,11 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
         )}
       >
         <PullToRefresh surface={main} enabled={ready}>
-          {ready ? children : <KitchenSkeleton />}
+          {ready ? children : null}
         </PullToRefresh>
       </main>
 
+      <KitchenSplash ready={ready} frameNew={frameNew} hadSaved={hadSaved} />
       {frameNew ? <SessionBar /> : null}
       {ready && !barHidden ? <KitchenTabBar onAdd={openAdd} addOpen={addOpen} newFrame={frameNew} onPickBill={pickBill} /> : null}
       {ready && addAsked ? <AddSheet open={addOpen} onOpenChange={onAddOpenChange} initialPick={addPick} /> : null}
@@ -249,18 +251,4 @@ function useAskForNameOnce(ready: boolean): void {
     markNameAsked(user.id);
     router.replace(to);
   }, [ready, profile.data, profile.error, router]);
-}
-
-function KitchenSkeleton() {
-  return (
-    <div className="space-y-5" aria-hidden>
-      <div className="space-y-2">
-        <Skeleton className="h-4 w-28" />
-        <Skeleton className="h-8 w-56" />
-      </div>
-      <Skeleton className="h-14 w-full rounded-2xl" />
-      <Skeleton className="h-36 w-full rounded-[20px]" />
-      <Skeleton className="h-28 w-full rounded-[20px]" />
-    </div>
-  );
 }
