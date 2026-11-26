@@ -283,10 +283,7 @@ export function stepRows(recipe: Pick<KitchenRecipe, "steps" | "guidedSteps">, f
 
 // ── The plan (design §3.5, the canvas's `GuideTimeline`) ──────────
 
-/** A recipe read's query: the link code when there is one, and the size its learned ranges are wanted at (GC-7's `f`), when one is said. */
-export function recipeReadQuery(code?: string | null, factorMilli?: number): { code?: string; f?: number } {
-  return { ...(code ? { code } : {}), ...(factorMilli !== undefined ? { f: clampFactor(factorMilli) } : {}) };
-}
+export { recipeReadQuery } from "./recipes";
 
 /** The plan's page: `/recipes/<id>/plan`, `?f=` when it is not the recipe's own size (and `?code=` for a link holder). */
 export function recipePlanHref(recipeId: string, factorMilli: number = WRITTEN_FACTOR, code?: string | null): string {

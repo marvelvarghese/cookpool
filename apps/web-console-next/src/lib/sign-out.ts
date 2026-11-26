@@ -34,8 +34,8 @@ import { clearBadgeRecord } from "./push-device";
 import { FORGET_PUSH_MS } from "./push";
 import { COOK_SESSION_CHANGE, clearSessionKeys } from "./cook-session-keys";
 import { appConfig } from "./app-config";
-import { clearLongPrep } from "./long-prep-store";
-import { clearPantryDevice } from "./pantry-device";
+import { clearLongPrepKey } from "./long-prep-key";
+import { clearPantryDeviceKeys } from "./pantry-device-keys";
 
 /** Where signing out lands. */
 export const SIGNED_OUT_PATH = "/login";
@@ -64,8 +64,8 @@ export function clearDeviceRecords(): void {
   } catch {
     // storage refused: nothing was kept
   }
-  clearLongPrep();
-  clearPantryDevice();
+  clearLongPrepKey();
+  clearPantryDeviceKeys();
 }
 
 export interface SignOutDeps {

@@ -23,7 +23,7 @@
 import { AUTH_ERROR_REASONS, type LoginStartResponse } from "@saas/contracts/auth";
 import type { JoinPreviewPublic } from "@saas/contracts/membership";
 import { nameStepPath, postLoginDestination, safeNextPath } from "@/lib/safe-next";
-import { DISPLAY_NAME_MAX } from "@/components/account/profile";
+import { NAME_MAX, cleanDisplayName } from "./display-name";
 import { normalizeJoinCode } from "./join-code";
 import { nameInitials } from "./members";
 
@@ -230,13 +230,13 @@ export const NAME_FOOTNOTE = "You can change it any time under You.";
 export const NAME_LATER = "Do this later";
 export const NAME_SAVE_FAILED_NOTICE = "Couldn't save your name. Try again, or do this later under You.";
 /** The longest name the app asks for (the admin console's limit; identity-worker allows 120). */
-export const NAME_MAX = DISPLAY_NAME_MAX;
+export { NAME_MAX };
+export { firstRunRedirect, needsName, type ProfileRead } from "./first-run-name";
+import { needsName, type ProfileRead } from "./first-run-name";
 export const NAME_INVALID_NOTICE = `That name can't be used. Keep it under ${NAME_MAX} characters.`;
 
 /** A name as it will be saved: trimmed, runs of spaces made one, at most NAME_MAX characters. */
-export function cleanDisplayName(raw: string | null | undefined): string {
-  return [...(raw ?? "").replace(/\s+/g, " ").trim()].slice(0, NAME_MAX).join("").trim();
-}
+export { cleanDisplayName };
 
 /**
  * The Name step's first guess, from the part of the email before the @
@@ -271,15 +271,9 @@ export function nameStepAction(preview: JoinPreviewPublic | null): string {
   return preview ? `Join ${preview.groupName}` : "Continue";
 }
 
-/** Whether a profile still needs a name: no `displayName`, or only spaces. */
-export function needsName(user: { displayName?: string | null } | null | undefined): boolean {
-  return !!user && cleanDisplayName(user.displayName) === "";
-}
 
-/** A profile read (`GET /v1/auth/profile`) as the first-run checks see it. */
-export type ProfileRead =
-  | { ok: true; user: { id: string; email: string; displayName: string | null } }
-  | { ok: false; status: number };
+
+
 
 /**
  * After Google's callback has the token: the Name step when the profile has
@@ -305,19 +299,6 @@ export function nameCheck(read: ProfileRead): NameCheck {
   return read.status === 401 ? { kind: "signed_out" } : { kind: "go" };
 }
 
-/**
- * The kitchen's once-only ask, for someone who signed in before the Name step
- * existed: where to send them, or null. Only a profile that was read and has
- * no name, and only if this device has not asked this person yet
- * (`askedFor`, which the caller sets before redirecting) — so a failed read,
- * a skip, or a Name step that cannot read the profile never brings them
- * back here.
- */
-export function firstRunRedirect(read: ProfileRead | null, askedFor: string | null, here: string): string | null {
-  if (!read || !read.ok || !needsName(read.user)) return null;
-  if (askedFor === read.user.id) return null;
-  return nameStepPath(here);
-}
 
 /** Why `PATCH /v1/auth/profile` did not save, in the page's words. */
 export type SaveNameOutcome = { kind: "signed_out" } | { kind: "refused"; notice: SignInNotice };

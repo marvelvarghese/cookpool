@@ -11,7 +11,7 @@
  */
 
 import { STATIC_PAGES, matchPage, staticPageFor } from "@/lib/static-pages.mjs";
-import { PERSONAL_PANTRY, parseItemRef } from "./pantry";
+import { PERSONAL_PANTRY, parseItemRef } from "./item-ref";
 
 // ── The parent map ────────────────────────────────────────────────
 

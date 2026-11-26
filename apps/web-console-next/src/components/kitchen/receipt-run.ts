@@ -31,7 +31,9 @@ export function receiptScanShows(o: { isNewFrame: boolean; status: AiStatus | nu
 }
 
 /** Where the Pantry's camera goes: the run, opening the camera at once. */
-export const RECEIPT_SCAN_HREF = "/pantry/run?scan=1";
+import { RECEIPT_SCAN_HREF } from "./receipt-scan-href";
+
+export { RECEIPT_SCAN_HREF };
 
 /** Whether the run was opened to scan straight away (`?scan=1`). */
 export function scanRequested(search: string | URLSearchParams | null | undefined): boolean {

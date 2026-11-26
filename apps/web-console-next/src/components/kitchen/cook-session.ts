@@ -78,7 +78,9 @@ import { answererWords, firstName, lapsesIn } from "./ask-before-use";
 export const SESSION_VERSION = 1;
 
 /** The session's page (design §4.2, §8). */
-export const SESSION_PATH = "/cook/session";
+import { SESSION_PATH } from "./cook-session-path";
+
+export { SESSION_PATH };
 
 /** Today's frame has no session: a visitor there goes Home (design §1.1). */
 export const SESSION_PROD_REDIRECT = "/home";

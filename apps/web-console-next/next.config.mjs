@@ -6,6 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  productionBrowserSourceMaps: !!process.env.NV17_MAPS,
   // `@saas/sdk` is a workspace-source package: its `package.json` exports
   // point at `./src/index.ts` and the file uses TS NodeNext-style `./*.js`
   // import specifiers that resolve to the sibling `.ts` source. Next's

@@ -8,7 +8,7 @@
 
 import type { CurrencyTotal, KitchenTxn, MyBalancesResponse } from "@saas/contracts/kitchen";
 import { activityRow, type ActivityRow } from "./activity";
-import { dishHref } from "./dish";
+import { dishHref } from "./dish-path";
 import { formatMinor, formatSignedMinor } from "./money";
 import type { MemberNames } from "./members";
 

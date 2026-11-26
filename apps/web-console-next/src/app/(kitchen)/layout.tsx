@@ -24,7 +24,7 @@ import { KITCHEN_NEW_LOOK_CLASS, KITCHEN_THEME_CLASSES } from "@/components/kitc
 import { useKitchenBodyTheme } from "@/components/kitchen/theme-scope";
 import { NEW_FRAME_BILL_HREF, isWideKitchenPage, moneyFlush, tabBarHidden } from "@/components/kitchen/nav";
 import { useProfile } from "@/components/kitchen/data";
-import { firstRunRedirect } from "@/components/kitchen/sign-in";
+import { firstRunRedirect } from "@/components/kitchen/first-run-name";
 
 /**
  * Cookpool, the consumer app (epic cookpool-kitchen, CP-5), beside the admin

@@ -10,10 +10,9 @@
  */
 
 import * as React from "react";
-import { appConfig } from "./app-config";
 import { parseLongPrepMemory, pruneLongPrep, type LongPrepMemory } from "@/components/kitchen/long-prep";
 
-const storageKey = (): string => `${appConfig().storagePrefix}.long-prep`;
+import { longPrepKey as storageKey } from "./long-prep-key";
 
 function storage(): Storage | null {
   if (typeof window === "undefined") return null;

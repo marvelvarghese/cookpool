@@ -39,7 +39,7 @@ import { CookListSheet } from "./cook-list-sheet-ui";
 import { ToBuySheet } from "./to-buy-sheet-ui";
 import { sessionWithPicks, type CarriedPick } from "./kitchen-sheets";
 import { cookSessions } from "@/lib/cook-session-store";
-import { SESSION_PATH } from "./cook-session";
+import { SESSION_PATH } from "./cook-session-path";
 import { UpForGrabs } from "./up-for-grabs-ui";
 import { TICK_EMPTY, tickWrite } from "./tick-row";
 import { useCookNow } from "./recipes-data";

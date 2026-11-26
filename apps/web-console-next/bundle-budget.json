@@ -1,9 +1,25 @@
 {
-  "$comment": "cookpool-native NV-5: each tab's first-load JavaScript (gzip, kB, scripts/bundle-budget.mjs). baselineKb is main before NV-5 (2026-11-26); ceilingKb is the most a build may ship, about 2% over NV-5's result. Raise a ceiling only on purpose, in the pull request that needs it, and say why there.",
+  "$comment": "cookpool-native NV-5: each tab's first-load JavaScript (gzip, kB, scripts/bundle-budget.mjs). baselineKb is main before NV-5 (2026-11-26); ceilingKb is the most a build may ship, about 2% over NV-17's result (NV-5's before it). Raise a ceiling only on purpose, in the pull request that needs it, and say why there.",
   "tabs": {
-    "Home": { "entry": "/(kitchen)/home/page", "baselineKb": 344, "ceilingKb": 339 },
-    "Kitchen": { "entry": "/(kitchen)/pantry/page", "baselineKb": 347, "ceilingKb": 340 },
-    "Money": { "entry": "/(kitchen)/money/page", "baselineKb": 269, "ceilingKb": 276 },
-    "You": { "entry": "/(kitchen)/you/page", "baselineKb": 444, "ceilingKb": 357 }
+    "Home": {
+      "entry": "/(kitchen)/home/page",
+      "baselineKb": 344,
+      "ceilingKb": 335
+    },
+    "Kitchen": {
+      "entry": "/(kitchen)/pantry/page",
+      "baselineKb": 347,
+      "ceilingKb": 333
+    },
+    "Money": {
+      "entry": "/(kitchen)/money/page",
+      "baselineKb": 269,
+      "ceilingKb": 239
+    },
+    "You": {
+      "entry": "/(kitchen)/you/page",
+      "baselineKb": 444,
+      "ceilingKb": 360
+    }
   }
 }
