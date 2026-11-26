@@ -3,13 +3,15 @@
 import { CanvasPortal, popoverStyle, useDesk, useDialogFocus, type CvAnchor } from "@/components/canvas/kit";
 import { useDragToClose } from "@/components/canvas/drag-close";
 import * as React from "react";
-import type { KitchenItem } from "@saas/contracts/kitchen";
+import type { KitchenItem, KitchenMeasure, KitchenMeasureInput } from "@saas/contracts/kitchen";
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
 import { canPickStep, pickStep } from "./amount-picker";
 import type { PickItem } from "./amount-picker";
 import { tickWrite, type TickAmount, type TickState } from "./tick-row";
 import { amountAddLabel, amountBar } from "./kitchen-sheets";
+import { measuresOf } from "./measures";
+import { SheetMeasureBoxes } from "./measure-box-ui";
 
 /**
  * How much did you use? (cookpool-canvas CV-6, exactly the Main board's
@@ -35,6 +37,10 @@ export interface AmountSheetProps {
   onRemove: () => void;
   /** The tapped tile (desktop only): the popover sits beside it. */
   anchor?: CvAnchor | null;
+  /** Add a custom measure on this item and select it at once. */
+  onAddMeasure?: ((input: KitchenMeasureInput, id: string) => void) | null;
+  /** Remove a custom measure from this item (with Undo). */
+  onRemoveMeasure?: ((measure: KitchenMeasure) => void) | null;
 }
 
 /** A count as the box takes it: "2", "0.5", "1.5". */
@@ -44,7 +50,20 @@ export function countText(count: number): string {
 
 const KEY = "cv-press h-16 w-16 rounded-[22px] bg-background text-[28px] font-bold disabled:opacity-40";
 
-export function AmountSheet({ open, onClose, name, item, amount, picked, onBox, onPick, onRemove, anchor = null }: AmountSheetProps) {
+export function AmountSheet({
+  open,
+  onClose,
+  name,
+  item,
+  amount,
+  picked,
+  onBox,
+  onPick,
+  onRemove,
+  anchor = null,
+  onAddMeasure = null,
+  onRemoveMeasure = null,
+}: AmountSheetProps) {
   const desk = useDesk();
   const ref = React.useRef<HTMLDivElement>(null);
   useDialogFocus(open && desk, ref);
@@ -91,27 +110,17 @@ export function AmountSheet({ open, onClose, name, item, amount, picked, onBox, 
           </div>
         ) : null}
 
-        {amount ? (
+        {amount && item ? (
           <>
-            {amount.units.length > 1 ? (
-              <div role="radiogroup" aria-label="Unit" className="mt-[18px] flex gap-1 rounded-2xl bg-[hsl(var(--cp-line))] p-1">
-                {amount.units.map((u) => {
-                  const on = u.id === amount.unit.id;
-                  return (
-                    <button
-                      key={u.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => onBox({ unit: u.id, typed: "" })}
-                      className={`h-10 min-w-0 flex-1 truncate rounded-xl px-2 text-[15px] font-extrabold transition-[background-color,color,box-shadow] duration-300 ${on ? "bg-card text-foreground shadow-[0_2px_8px_rgba(0,0,0,.08)]" : "text-muted-foreground"}`}
-                    >
-                      {u.one}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
+            <SheetMeasureBoxes
+              units={amount.units}
+              selectedId={amount.unit.id}
+              dimension={item.dimension}
+              existingMeasures={measuresOf(item)}
+              onPick={(unitId) => onBox({ unit: unitId, typed: "" })}
+              onAddMeasure={onAddMeasure}
+              onRemoveMeasure={onRemoveMeasure}
+            />
 
             <div className="mt-4 flex items-center justify-between">
               <button type="button" aria-label="Less" disabled={!item || !canPickStep(item, amount.pick, -1)} onClick={() => step(-1)} className={KEY}>

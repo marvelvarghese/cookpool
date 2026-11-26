@@ -56,7 +56,7 @@ describe("the pantry routes on the canvas (CV-17)", () => {
     expect(page).toContain('data-cv="add-item"');
     expect(page).toContain('<CanvasPickRow label="Put it in"');
     expect(page).toContain("cvHeldButton(true)");
-    expect(page).toContain("<MeasureDrawer");
+    expect(page).toContain("<MeasureAccordionBox");
     expect(page).toContain("<PayerPicker");
     expect(page).toContain('<h1 className={K_TITLE}>Add item</h1>');
   });

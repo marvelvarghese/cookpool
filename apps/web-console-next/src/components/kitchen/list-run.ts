@@ -24,8 +24,9 @@
  * unit-testable.
  */
 
-import type { AiReceiptResponse, PurchaseLine, ShoppingItem, StaplePantry, StaplesResponse, StapleBoughtRequest } from "@saas/contracts/kitchen";
+import type { AiReceiptResponse, KitchenDimension, KitchenMeasureInput, PurchaseLine, ShoppingItem, StaplePantry, StaplesResponse, StapleBoughtRequest } from "@saas/contracts/kitchen";
 import { PURCHASE_MAX_LINES, shoppingLines } from "@saas/contracts/kitchen";
+import { UNITS } from "@saas/kitchen-engine/units";
 import { parseMinor } from "./money";
 import { shortMoney } from "./from-before";
 import { nameKeyOf, purchaseQuantity } from "./restock";
@@ -170,12 +171,21 @@ export function adjustText(res: Pick<AiReceiptResponse, "adjustments" | "currenc
 
 // ── What the screen holds ─────────────────────────────────────────
 
-/** A row's edits: its pantry, the amount and unit typed, the price typed. */
+/** All units offered on an item row in the run (staples stay inside their own unit family). */
+export const ALL_LIST_UNITS: readonly ListUnit[] = ["pcs", "g", "kg", "ml", "L", "dozen", "pack"];
+
+function defaultQtyForUnit(unit: ListUnit): string {
+  return unit === "g" || unit === "ml" ? "250" : "1";
+}
+
+/** A row's edits: its pantry, the amount and unit typed, the price typed, and any custom measures to save. */
 export interface RowEdit {
   dest?: RunDest;
   qty?: string;
   unit?: ListUnit;
   price?: string;
+  measures?: readonly KitchenMeasureInput[];
+  measuresDimension?: KitchenDimension;
 }
 
 export interface RunInput {
@@ -216,6 +226,11 @@ export interface RunRowView {
   qtyGhost: string;
   unit: ListUnit;
   units: readonly ListUnit[];
+  dimension: KitchenDimension;
+  /** Custom measures attached to this row (saved once the item is added). */
+  measures: readonly KitchenMeasureInput[];
+  /** Item rows accept custom measures; equal-split staple rows do not. */
+  allowCustomMeasures: boolean;
   /** The price box: what was typed, else the receipt's price; empty shows `priceGhost`. */
   price: string;
   priceGhost: string;
@@ -299,15 +314,19 @@ function rowView(row: RunRow, input: RunInput, matched: Map<string, number>): Ru
   const scanned = input.receipt !== null;
   const lineIndex = matched.get(row.key);
   const receiptMinor = lineIndex !== undefined ? (input.receipt!.res.lines[lineIndex]!.priceMinor ?? null) : row.receiptPriceMinor;
-  const family = familyOf(row.unit);
-  const unit = e.unit && family.includes(e.unit) ? e.unit : row.unit;
-  const qtyGhost = amountNumber(row.qtyMilli, unit);
+  const isStaple = dest.kind === "staple";
+  const units: readonly ListUnit[] = isStaple ? familyOf(row.unit) : ALL_LIST_UNITS;
+  const unit = e.unit && units.includes(e.unit) ? e.unit : row.unit;
+  const dimension = UNITS[unit].dimension;
+  const sameDimension = dimension === UNITS[row.unit].dimension;
+  const qtyGhost = sameDimension ? amountNumber(row.qtyMilli, unit) : defaultQtyForUnit(unit);
   const typedQty = e.qty?.trim() ? parseAmount(e.qty) : null;
   const typedPrice = e.price !== undefined && e.price.trim() !== "" ? e.price : null;
   const priceMinor = typedPrice !== null ? (parseMinor(typedPrice) ?? 0) : (receiptMinor ?? row.lastPriceMinor ?? 0);
   const pk = destPantry(row, dest);
   const p = pantryOf(input.pantries, pk);
   const removable = !isList(row);
+  const measures = !isStaple && e.measures && (!e.measuresDimension || e.measuresDimension === dimension) ? e.measures : [];
   return {
     key: row.key,
     name: row.name,
@@ -317,7 +336,10 @@ function rowView(row: RunRow, input: RunInput, matched: Map<string, number>): Ru
     qty: e.qty ?? "",
     qtyGhost,
     unit,
-    units: family,
+    units,
+    dimension,
+    measures,
+    allowCustomMeasures: !isStaple,
     price: typedPrice ?? (receiptMinor !== null ? PRICE_TEXT(receiptMinor) : ""),
     priceGhost: row.lastPriceMinor !== null ? PRICE_TEXT(row.lastPriceMinor) : "0",
     removable,
@@ -363,7 +385,13 @@ export interface ClearWrite {
 
 export interface SavePlan {
   /** One purchase of every item row, in row order; null when there are none. */
-  purchase: { lines: PurchaseLine[]; keys: string[]; paidBy?: string } | null;
+  purchase: {
+    lines: PurchaseLine[];
+    keys: string[];
+    paidBy?: string;
+    /** Custom measures to save for each created purchase item (keyed by line index). */
+    measuresByIndex?: Readonly<Record<number, readonly KitchenMeasureInput[]>>;
+  } | null;
   staples: StapleWrite[];
   /** Each pantry's list lines the run saved (a staple's Bought already sets it ok; it is cleared too). */
   clears: ClearWrite[];
@@ -481,12 +509,13 @@ export function runView(input: RunInput): RunView {
 export function savePlan(
   rows: readonly RunRow[],
   dests: readonly RunDest[],
-  views: readonly Pick<RunRowView, "qtyMilli" | "unit">[],
+  views: readonly Pick<RunRowView, "qtyMilli" | "unit" | "measures">[],
   prices: readonly number[],
   ctx: Pick<RunInput, "pantries" | "meId" | "payer">,
 ): SavePlan {
   const lines: PurchaseLine[] = [];
   const keys: string[] = [];
+  const measuresByIndex: Record<number, KitchenMeasureInput[]> = {};
   const staples: StapleWrite[] = [];
   const clears = new Map<string, ClearWrite>();
   const restore: SavePlan["restore"] = { staples: [], items: [] };
@@ -518,6 +547,7 @@ export function savePlan(
     } else {
       const pk = dest.kind === "item" ? dest.pantry : PERSONAL_PANTRY;
       const p = pantryOf(ctx.pantries, pk);
+      const lineIndex = lines.length;
       lines.push({
         pantry: p && p.owner.kind === "group" ? p.owner.orgId : "personal",
         name: r.name,
@@ -528,6 +558,7 @@ export function savePlan(
         ...(p ? { currency: p.currency } : {}),
       });
       keys.push(r.key);
+      if (v.measures.length > 0) measuresByIndex[lineIndex] = [...v.measures];
     }
     if (o.kind === "staple") {
       clearOf(o.home).stapleIds.push(o.stapleId);
@@ -539,8 +570,12 @@ export function savePlan(
     }
   });
   const groupLine = lines.some((l) => l.pantry !== "personal");
+  const hasMeasures = Object.keys(measuresByIndex).length > 0;
   return {
-    purchase: lines.length > 0 ? { lines, keys, ...(someoneElse && groupLine ? { paidBy: someoneElse } : {}) } : null,
+    purchase:
+      lines.length > 0
+        ? { lines, keys, ...(someoneElse && groupLine ? { paidBy: someoneElse } : {}), ...(hasMeasures ? { measuresByIndex } : {}) }
+        : null,
     staples,
     clears: [...clears.values()],
     restore,

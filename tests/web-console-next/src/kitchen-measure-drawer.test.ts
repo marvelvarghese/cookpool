@@ -44,9 +44,9 @@ describe("the Measure drawer is where units are picked", () => {
     expect(kitchen("kitchen-tick-ui.tsx")).toMatch(/drawer=\{\{/);
   });
 
-  it("replaces Add item's unit chips, and the title is Add item", () => {
+  it("replaces Add item's unit chips with the accordion box, and the title is Add item", () => {
     const page = src("app/(kitchen)/pantry/new/page.tsx");
-    expect(page).toContain("<MeasureDrawer");
+    expect(page).toContain("<MeasureAccordionBox");
     expect(page).not.toContain("Chip key={u}");
     expect(page).toContain("Add item</h1>");
   });

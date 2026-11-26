@@ -1,0 +1,24 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TSK-4
+  title: "Custom measurements and expanded box selector"
+spec:
+  goal: "Restore dimension-aware custom measurements across Add item, Bought shopping run, and Kitchen AmountSheet using expanded box-button selectors tailored to each screen's UI."
+  affects:
+    - "apps/web-console-next/src/components/kitchen/measure-box.ts"
+    - "apps/web-console-next/src/components/kitchen/measure-box-ui.tsx"
+    - "apps/web-console-next/src/app/(kitchen)/pantry/new/page.tsx"
+    - "apps/web-console-next/src/components/kitchen/list-run.ts"
+    - "apps/web-console-next/src/components/kitchen/list-run-data.ts"
+    - "apps/web-console-next/src/components/kitchen/list-run-ui.tsx"
+    - "apps/web-console-next/src/components/kitchen/amount-sheet-ui.tsx"
+    - "apps/web-console-next/src/components/kitchen/pantry-new-ui.tsx"
+    - "tests/web-console-next/src/**"
+    - "tasks/**"
+  doneWhen:
+    - "Add item (/pantry/new) uses MeasureAccordionBox with inline dimension-aware custom measures (g/kg, ml/L, pcs, pack) and no small pill chips."
+    - "Bought shopping run (ListRun) lets item rows pick across all unit dimensions, add/remove custom measures in RowMeasureBox, and saves custom measures after purchase creation."
+    - "Kitchen AmountSheet renders SheetMeasureBoxes with inline custom measure creation and removal wired to useSetMeasures."
+    - "Typecheck, lint, and tests/web-console-next unit tests pass."
+  gates: []

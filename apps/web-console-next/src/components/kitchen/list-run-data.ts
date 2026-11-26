@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { PurchaseResponse, RestockResponse, StapleBoughtResponse, StaplesResponse } from "@saas/contracts/kitchen";
+import type { ItemScope, KitchenMeasureInput, PurchaseResponse, RestockResponse, StapleBoughtResponse, StaplesResponse } from "@saas/contracts/kitchen";
 import { wrap, type ApiResult } from "@/lib/api";
 import { qk } from "@/lib/query";
 import { useSession } from "@/lib/session";
 import type { CachePatch } from "@/lib/optimistic";
 import { beginWrite } from "./optimistic-data";
 import { refreshPantry } from "./pantry-data";
+import { MAX_MEASURES, measureInputs, measuresOf } from "./measures";
 import { refusedToast, type UndoResult } from "./undo";
 import { useUndoToast } from "./undo-toast";
 import { purchaseRefusal, undoPurchaseResult, nameKeyOf } from "./restock";
@@ -46,6 +47,19 @@ function listWithout(plan: SavePlan): CachePatch {
   };
 }
 
+function mergeMeasureInputs(existing: readonly KitchenMeasureInput[], added: readonly KitchenMeasureInput[]): KitchenMeasureInput[] {
+  const seen = new Set<string>();
+  const out: KitchenMeasureInput[] = [];
+  for (const m of [...existing, ...added]) {
+    const key = m.one.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(m);
+    if (out.length >= MAX_MEASURES) break;
+  }
+  return out;
+}
+
 export interface ListRunSaved {
   purchase: ApiResult<PurchaseResponse> | null;
   staples: { name: string; result: ApiResult<StapleBoughtResponse> }[];
@@ -69,14 +83,27 @@ export function useListRunSave() {
         ),
       );
       const saved: Promise<ListRunSaved> = Promise.all([sentPurchase, sentStaples]).then(([p, s]) => ({ purchase: p, staples: s }));
-      // Clear what was saved: every line when everything went in; only the staples that did when the purchase was refused.
+      // Clear what was saved and save any custom measures defined on the run's item rows.
       const cleared = saved.then(async (r) => {
         const okStaples = new Set(plan.staples.filter((_s, i) => r.staples[i]!.result.ok).map((s) => s.stapleId));
         const itemsOk = !r.purchase || r.purchase.ok;
         const sends = plan.clears
           .map((c) => ({ ...c, itemIds: itemsOk ? c.itemIds : [], stapleIds: c.stapleIds.filter((id) => itemsOk || okStaples.has(id)) }))
           .filter((c) => c.itemIds.length > 0 || c.stapleIds.length > 0);
-        await Promise.all(sends.map((c) => write.track(wrap(() => k.clearShopping(c.pantry, { itemIds: c.itemIds, stapleIds: c.stapleIds })))));
+        const measureWrites: Promise<unknown>[] = [];
+        if (r.purchase?.ok && purchase?.measuresByIndex) {
+          for (const [idxStr, added] of Object.entries(purchase.measuresByIndex)) {
+            const created = r.purchase.data.items[Number(idxStr)];
+            if (!created || added.length === 0) continue;
+            const scope: ItemScope = created.pantry.kind === "group" ? { kind: "group", orgId: created.pantry.orgId } : { kind: "personal" };
+            const merged = mergeMeasureInputs(measureInputs(measuresOf(created)), added);
+            measureWrites.push(write.track(wrap(() => k.setMeasures(scope, created.id, merged))));
+          }
+        }
+        await Promise.all([
+          ...sends.map((c) => write.track(wrap(() => k.clearShopping(c.pantry, { itemIds: c.itemIds, stapleIds: c.stapleIds })))),
+          ...measureWrites,
+        ]);
       });
       const refresh = () => {
         void qc.invalidateQueries({ queryKey: qk.kitchenStaples() });

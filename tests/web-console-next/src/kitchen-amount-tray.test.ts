@@ -27,9 +27,12 @@ describe("the amount sheet (TM-6)", () => {
     expect(countText(1 / 3)).toBe("0.333");
   });
 
-  it("has one unit switch, − number +, Update and Remove once picked, and no presets", () => {
+  it("has a box unit selector with custom measures, − number +, Update and Remove once picked, and no presets", () => {
     const ui = readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/amount-sheet-ui.tsx`, "utf8");
-    expect(ui).toContain('role="radiogroup" aria-label="Unit"');
+    const boxes = readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/measure-box-ui.tsx`, "utf8");
+    expect(ui).toContain("<SheetMeasureBoxes");
+    expect(boxes).toContain('role="radiogroup"');
+    expect(boxes).toContain('aria-label="Unit"');
     expect(ui).toContain('aria-label="Less"');
     expect(ui).toContain('aria-label="More"');
     expect(ui).toContain("{amountAddLabel(picked)}");
