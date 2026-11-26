@@ -10,10 +10,16 @@ import { SAVE_DEBOUNCE_MS, accountKey, restore, save } from "@/lib/saved-data";
 export const RESTORE_WAIT_MS = 400;
 
 const Restored = React.createContext(true);
+const HadSaved = React.createContext(false);
 
 /** True once this account's saved data is back in the cache (or there was none, or it took too long). */
 export function useSavedDataRestored(): boolean {
   return React.useContext(Restored);
+}
+
+/** True when IndexedDB restored a usable saved copy for this session (warm launch vs cold boot). */
+export function useHadSavedData(): boolean {
+  return React.useContext(HadSaved);
 }
 
 /**
@@ -27,12 +33,15 @@ export function SavedData({ children }: { children: React.ReactNode }) {
   const { token } = useSession();
   const qc = useQueryClient();
   const [restored, setRestored] = React.useState(false);
+  const [hadSaved, setHadSaved] = React.useState(false);
 
   React.useEffect(() => {
     if (!token) {
+      setHadSaved(false);
       setRestored(true);
       return;
     }
+    setHadSaved(false);
     setRestored(false);
     const buster = pageBuildId() ?? "local";
     let key: string | null = null;
@@ -57,7 +66,8 @@ export function SavedData({ children }: { children: React.ReactNode }) {
       .then(async (k) => {
         if (!live) return;
         key = k;
-        await restore(qc, k, buster);
+        const ok = await restore(qc, k, buster);
+        if (live) setHadSaved(ok);
       })
       .catch(() => undefined)
       .finally(() => {
@@ -82,5 +92,9 @@ export function SavedData({ children }: { children: React.ReactNode }) {
     };
   }, [token, qc]);
 
-  return <Restored.Provider value={restored}>{children}</Restored.Provider>;
+  return (
+    <Restored.Provider value={restored}>
+      <HadSaved.Provider value={hadSaved}>{children}</HadSaved.Provider>
+    </Restored.Provider>
+  );
 }

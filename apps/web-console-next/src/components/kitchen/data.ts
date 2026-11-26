@@ -28,10 +28,15 @@ export function useGroups(): AsyncState<PublicOrganization[]> & { fetching: bool
   return { ...state, fetching };
 }
 
+/** Your profile (`qk.profile()`); the cold-boot splash reads it the same way. */
+export function loadProfile(client: Client) {
+  return wrap(async () => (await client.auth.getProfile()).user);
+}
+
 /** The signed-in person. `enabled: false` holds the read (the kitchen layout, until the session is ready). */
 export function useProfile(opts?: { enabled?: boolean }): AsyncState<AuthUser> {
   const { client } = useSession();
-  return useApiQuery(qk.profile(), () => wrap(async () => (await client.auth.getProfile()).user), opts);
+  return useApiQuery(qk.profile(), () => loadProfile(client), opts);
 }
 
 /**

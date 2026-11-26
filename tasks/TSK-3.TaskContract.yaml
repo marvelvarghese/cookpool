@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TSK-3
+  title: "Cookpool startup splash screen with four-tab preload"
+spec:
+  goal: "Cookpool opens with a branded Tamarind splash screen that preloads all four tabs in parallel and matches the refreshed Tamarind launch assets."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - tasks/**
+  doneWhen:
+    - "Opening Cookpool in the new frame shows the Tamarind splash screen and preloads all four tabs in parallel with a 3s cap"
+    - "Root entry and pre-hydration kitchen layout paint the branded splash surface with no bare Loading text or gray skeleton"
+    - "Manifest background_color, light themeColor, icons, and all 11 iPhone splash PNGs use Tamarind"
+    - "web-console-next typecheck, lint, static build, and all web-console-next-tests pass"
+  gates: []
