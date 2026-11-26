@@ -6,12 +6,7 @@
  * Dependency-free of React so it is unit-testable.
  */
 
-import type {
-  SplitecoExpenseRequest,
-  SplitecoGroupResponse,
-  SplitecoReceivedPaymentRequest,
-  SplitecoSettlementRequest,
-} from "@saas/contracts/spliteco";
+import type { SplitecoExpenseRequest, SplitecoGroupResponse, SplitecoReceivedPaymentRequest, SplitecoSettlementRequest, SplitecoGroupSummary, SplitecoBalancesResponse } from "@saas/contracts/spliteco";
 import { settlementBody, type PaymentRequest, type SettleApi } from "@saas/spliteco-ui/settle-box";
 import type { ExpenseGroup } from "@saas/spliteco-ui/expense";
 
@@ -125,3 +120,14 @@ export function createExpenseFor(client: MoneyWriteClient, keys = idempotencyKey
     return res;
   };
 }
+
+// ── Money's two first reads (raw SDK results, not wrap()) ──────────
+
+type SplitecoClient = { spliteco: { groups(): Promise<{ groups: SplitecoGroupSummary[] }>; balances(): Promise<SplitecoBalancesResponse> } };
+
+/** Money's balances key (there is no qk helper for it). */
+export const MONEY_BALANCES_KEY = ["money", "balances"] as const;
+/** Money's group list (`qk.moneyGroups()`); the tab warm-up reads it the same way. */
+export const loadMoneyGroups = async (client: SplitecoClient) => (await client.spliteco.groups()).groups;
+/** Money's people and balances (`MONEY_BALANCES_KEY`). */
+export const loadMoneyBalances = (client: SplitecoClient) => client.spliteco.balances();

@@ -4,8 +4,8 @@
 |---|---|---|
 | NV0 — the spec | ✅ done | NV-1 (#268) |
 | NV1 — measured on a phone | ✅ done | NV-2 (#271): the phone harness; NV-3 (this PR): field vitals |
-| NV2 — instant | ⏳ planned | |
-| NV3 — follows the finger | 🟡 in progress | NV-7 (this PR): canvas sheets, panels and the amount sheet drag down to close |
+| NV2 — instant | 🟡 in progress | NV-4 (this PR): the app opens with your data and warms the tabs |
+| NV3 — follows the finger | 🟡 in progress | NV-7 (#278): canvas sheets, panels and the amount sheet drag down to close |
 | NV4 — you can feel it | ⏳ planned | |
 | NV5 — works with no network | ⏳ planned | |
 | NV6 — part of the phone | ⏳ planned | |
@@ -39,6 +39,10 @@
 9. **NV-7 came before NV2,** at the owner's request (2026-11-26: "the drawers should drag down to close; now I have to touch elsewhere"). The plan's order (NV2 before NV3) was so motion is judged on a fast app; NV-7 reuses PW-7's gesture rules, so it doesn't depend on NV2.
 10. **NV-7 has no detents yet** (half / full for the tall panels): a drag closes or springs back. Detents wait for a panel that needs them.
 11. **NV-7's frame budget is checked by NV-2's harness only once it has a session** (`PHONE_TOKEN`); until then the behaviour is covered by `canvas-drag-close.test.ts` (synthetic touches).
+
+12. **NV-4 also warms the tabs** (the owner, 2026-11-26: "load everything at the splash so there are no flickers"). Holding the splash until every page loaded would make every launch slower, so instead: the saved copy paints the first screen, and once it is up and the phone is idle, the four tabs' first reads are fetched three at a time (`warm-tabs.ts`, using the tabs' own loaders, now exported beside each hook). Left out: reads keyed by another read's answer, the time-of-day usuals, anything about sign-in.
+13. **NV-4 saves an allow-list, not everything:** only the kitchen's and Money's own keys (`SAVE` in `lib/saved-data.ts`), never searches, link codes, blocks or follow requests, sign-in, push, assistants, admin, billing or secrets. Per account by a hash of the token; dropped for another build, after a week, over 3 MB, and on sign-out.
+14. **NV-4 has no "Updating" line** for data over a day old: the refresh is quick and quiet, and a line would be the kind of banner the canvas removed. The pages wait at most 400 ms for the saved copy.
 
 ## First harness run (2026-11-26, local, signed out, stage)
 

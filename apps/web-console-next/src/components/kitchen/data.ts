@@ -14,11 +14,16 @@ import { NAME_READS } from "./you";
  */
 
 /** The person's groups (organizations), plus whether a refetch is running. */
+/** Your groups (`qk.orgs()`); the tab warm-up (warm-tabs.ts) reads it the same way. */
+type Client = ReturnType<typeof useSession>["client"];
+
+export function loadGroups(client: Client) {
+  return wrap(async () => (await client.organizations.list()).organizations);
+}
+
 export function useGroups(): AsyncState<PublicOrganization[]> & { fetching: boolean } {
   const { client } = useSession();
-  const state = useApiQuery(qk.orgs(), () =>
-    wrap(async () => (await client.organizations.list()).organizations),
-  );
+  const state = useApiQuery(qk.orgs(), () => loadGroups(client));
   const fetching = useIsFetching({ queryKey: qk.orgs() }) > 0;
   return { ...state, fetching };
 }

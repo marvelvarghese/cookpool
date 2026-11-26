@@ -47,11 +47,17 @@ import { cookAskRequest, lineAskOf, lineAskTake, syncLineAsks, withLineAsk, type
 /** While one of your asks waits, it is read again this often (the answer comes as a push to the buyer, not to you). */
 export const ASKS_POLL_MS = 20_000;
 
+type Client = ReturnType<typeof useSession>["client"];
+
+export function loadAsks(client: Client) {
+  return wrap(() => client.kitchen.asks());
+}
+
 /** The asks you answer and your own from the last day; read only in the new frame. */
 export function useAsks(enabled: boolean = newFrame()) {
   const { client } = useSession();
   const qc = useQueryClient();
-  const asks = useApiQuery<AsksResponse>(qk.kitchenAsks(), () => wrap(() => client.kitchen.asks()), { enabled });
+  const asks = useApiQuery<AsksResponse>(qk.kitchenAsks(), () => loadAsks(client), { enabled });
   const waitingKey = (asks.data?.mine ?? []).filter((a) => a.state === "pending").map((a) => a.id).join(",");
   // An answer to one of yours moved stock: read the pantry again when one stops waiting.
   const seen = React.useRef<string>("");

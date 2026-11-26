@@ -86,9 +86,13 @@ function refusalWhy(error: ApiErrorBody): string {
 // ── Reads ─────────────────────────────────────────────────────────
 
 /** Your public profile (`GET /v1/kitchen/me/profile`): null until HandleSetup saves one. */
+export function loadMyCommunityProfile(client: ReturnType<typeof useSession>["client"]) {
+  return wrap(() => client.kitchen.myProfile());
+}
+
 export function useMyCommunityProfile(opts?: { enabled?: boolean }): AsyncState<MyProfileResponse> {
   const { client } = useSession();
-  return useApiQuery(qk.kitchenMyProfile(), () => wrap(() => client.kitchen.myProfile()), opts);
+  return useApiQuery(qk.kitchenMyProfile(), () => loadMyCommunityProfile(client), opts);
 }
 
 /** Is this handle free (`GET /v1/kitchen/handles/{handle}`)? Your own counts as free to you. */

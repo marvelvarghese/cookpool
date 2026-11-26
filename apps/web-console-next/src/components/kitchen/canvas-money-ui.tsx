@@ -11,7 +11,7 @@ import { useSession } from "@/lib/session";
 import { CanvasMorph, CanvasPanel, CanvasSplit, CanvasRadioRows, CanvasSegmented, CanvasSheet, CanvasToast, CanvasFace, morphFromElement, type MorphFrom } from "../canvas/kit";
 import { useGroups, useProfile } from "./data";
 import { isKitchenGroup } from "./money-manage";
-import { idempotencyKeys, settleApiFor } from "./money-native";
+import { MONEY_BALANCES_KEY, idempotencyKeys, loadMoneyBalances, loadMoneyGroups, settleApiFor } from "./money-native";
 import { GroupSettingsDrawer } from "./canvas-group-ui";
 import { MoneyManageGroup } from "./money-manage-ui";
 import { JoinGroupPanel, NewGroupPanel } from "./canvas-group-ui";
@@ -91,8 +91,8 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
   const keys = React.useMemo(() => idempotencyKeys(), []);
   const api = React.useMemo(() => settleApiFor(client, keys), [client, keys]);
 
-  const groups = useQuery({ queryKey: qk.moneyGroups(), queryFn: async () => (await client.spliteco.groups()).groups });
-  const balances = useQuery({ queryKey: ["money", "balances"], queryFn: () => client.spliteco.balances() });
+  const groups = useQuery({ queryKey: qk.moneyGroups(), queryFn: () => loadMoneyGroups(client) });
+  const balances = useQuery({ queryKey: MONEY_BALANCES_KEY, queryFn: () => loadMoneyBalances(client) });
   const people = React.useMemo(() => balances.data?.people ?? [], [balances.data]);
 
   const [list, setList] = React.useState<MoneyList>(firstList);

@@ -63,9 +63,13 @@ const ITEMS_PAGE = 100;
 const ITEMS_MAX_PAGES = 10;
 
 /** Every pantry the caller can reach (their own first, then each group by name), with totals. */
+export function loadPantries(client: Client) {
+  return wrap(async () => (await client.kitchen.pantries()).pantries);
+}
+
 export function usePantries() {
   const { client } = useSession();
-  return useApiQuery<Pantry[]>(qk.kitchenPantries(), () => wrap(async () => (await client.kitchen.pantries()).pantries));
+  return useApiQuery<Pantry[]>(qk.kitchenPantries(), () => loadPantries(client));
 }
 
 export interface LoadedItems {
@@ -75,7 +79,7 @@ export interface LoadedItems {
 }
 
 /** Read the items of one choice ("all", "personal" or a group's `org_…`), soonest use-by first, every page. */
-function loadPantryItems(client: Client, pantry: string): Promise<ApiResult<LoadedItems>> {
+export function loadPantryItems(client: Client, pantry: string): Promise<ApiResult<LoadedItems>> {
   return wrap(async () => {
     const items: ReachableItem[] = [];
     let cursor: string | null = null;

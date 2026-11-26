@@ -22,9 +22,15 @@ import { itemRestockKey, purchaseRefusal, restockBoughtPatch, undoPurchaseResult
  */
 
 /** What to restock: `{ finished, runningLow, usual }` across every pantry you reach (under `kitchenPantry()`). */
+type Client = ReturnType<typeof useSession>["client"];
+
+export function loadRestock(client: Client) {
+  return wrap(() => client.kitchen.restock());
+}
+
 export function useRestock(enabled = true) {
   const { client } = useSession();
-  return useApiQuery<RestockResponse>(qk.kitchenRestock(), () => wrap(() => client.kitchen.restock()), { enabled });
+  return useApiQuery<RestockResponse>(qk.kitchenRestock(), () => loadRestock(client), { enabled });
 }
 
 export interface ShoppingRunInput {

@@ -22,9 +22,15 @@ import type { CachePatch } from "@/lib/optimistic";
  * bill), add and remove a staple, add a line to the list.
  */
 
+type Client = ReturnType<typeof useSession>["client"];
+
+export function loadStaples(client: Client) {
+  return wrap(() => client.kitchen.staples());
+}
+
 export function useStaples() {
   const { client } = useSession();
-  return useApiQuery<StaplesResponse>(qk.kitchenStaples(), () => wrap(() => client.kitchen.staples()), { enabled: newFrame() });
+  return useApiQuery<StaplesResponse>(qk.kitchenStaples(), () => loadStaples(client), { enabled: newFrame() });
 }
 
 type Patch = (pantry: StaplePantry) => StaplePantry;
