@@ -27,10 +27,9 @@ export interface SessionStorageLike {
   key?(index: number): string | null;
 }
 
-/** The key a person's draft is kept under. */
-export function sessionKey(prefix: string, accountId: string): string {
-  return `${prefix}.session.${accountId}`;
-}
+import { COOK_SESSION_CHANGE, clearSessionKeys, sessionKey } from "./cook-session-keys";
+
+export { sessionKey };
 
 export interface CookSessionStore {
   read(accountId: string): CookSession | null;
@@ -57,6 +56,8 @@ export function createCookSessionStore(opts: {
   const cache = new Map<string, { raw: string | null; value: CookSession | null }>();
   const notify = () => {
     for (const l of [...listeners]) l();
+    // The kitchen layout's light check (cook-session-keys.ts) hears it too.
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") window.dispatchEvent(new Event(COOK_SESSION_CHANGE));
   };
   const storage = () => {
     try {
@@ -109,15 +110,8 @@ export function createCookSessionStore(opts: {
     clearAll() {
       const s = storage();
       if (!s) return;
-      const prefix = `${opts.prefix()}.session.`;
       try {
-        const keys: string[] = [];
-        const n = typeof s.length === "number" ? s.length : 0;
-        for (let i = 0; i < n; i++) {
-          const k = s.key?.(i);
-          if (k && k.startsWith(prefix)) keys.push(k);
-        }
-        for (const k of keys) s.removeItem(k);
+        clearSessionKeys(s, opts.prefix());
       } catch {
         return;
       }

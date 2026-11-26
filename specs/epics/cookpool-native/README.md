@@ -27,7 +27,7 @@
 |---|---|---|
 | NV0 — the spec | NV-1 | this doc set and tasks/NV-1..NV-16 are on main |
 | NV1 — measured on a phone | NV-2, NV-3 | a CI job drives stage on an emulated iPhone and Pixel through five journeys; per-route p75 LCP/INP/CLS from real phones |
-| NV2 — instant | NV-4, NV-5, NV-6 | warm launch paints last-known data, no skeleton; JS budget met; stable React/Next |
+| NV2 — instant | NV-4, NV-5, NV-6, NV-17 | warm launch paints last-known data, no skeleton; JS budget met; stable React/Next |
 | NV3 — follows the finger | NV-7, NV-8, NV-9 | sheets drag to close; every tap has a press state; the keyboard never hides a field or Save |
 | NV4 — you can feel it | NV-10 | haptics on Android and iOS 18+, a switch in You |
 | NV5 — works with no network | NV-11, NV-12, NV-13 | every tab opens offline; writes queue and sync; no reload mid-task |

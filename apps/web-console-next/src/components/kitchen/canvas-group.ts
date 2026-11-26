@@ -8,7 +8,6 @@
 
 import type { WastePolicy } from "@saas/contracts/kitchen";
 import { formatShort } from "@saas/spliteco-ui/money";
-import type { FoodIconName } from "./food-icons";
 import type { GroupRole } from "./groups";
 import type { JoinFailure } from "./join-code";
 

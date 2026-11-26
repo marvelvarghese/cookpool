@@ -3,13 +3,16 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { PathOverride } from "@/lib/page-param";
-import DishPage from "@/app/(kitchen)/dishes/[dishRef]/page";
 import { CanvasMorph, useDesk } from "../canvas/kit";
 import { parseSplitOpen, type SplitOpen } from "../canvas/split";
 import { PaneBack } from "./back-ui";
-import { PostScreen } from "./community-post-ui";
-import { PersonProfileScreen } from "./community-profile-ui";
+import dynamic from "next/dynamic";
 import { deskTargetOf, deskTargetPath, type DeskKind } from "./desk-pane";
+
+// cookpool-native NV-5: what the pane shows only shows from 1024px, so a phone never loads it.
+const DishPage = dynamic(() => import("@/app/(kitchen)/dishes/[dishRef]/page"), { ssr: false });
+const PostScreen = dynamic(() => import("./community-post-ui").then((m) => m.PostScreen), { ssr: false });
+const PersonProfileScreen = dynamic(() => import("./community-profile-ui").then((m) => m.PersonProfileScreen), { ssr: false });
 
 /**
  * cookpool-desktop DK-10: Community (feed | post) and Notifications (list |

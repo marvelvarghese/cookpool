@@ -1,59 +1,45 @@
 "use client";
 
 import * as React from "react";
-import { usePathname } from "next/navigation";
-import { useCookSession } from "@/lib/cook-session-store";
+import dynamic from "next/dynamic";
+import { appConfig } from "@/lib/app-config";
+import { COOK_SESSION_CHANGE, sessionKey } from "@/lib/cook-session-keys";
 import { useProfile } from "./data";
-import { SessionBarCard, useNow } from "./cook-session-ui";
-import { opensKeyboard, sessionBarShows, sessionBarView } from "./cook-session";
-import { homeShowsResume } from "./new-home-look";
 
 /**
- * The cooking session's bar (cookpool-recipes RC-6, design §4.4): while a
- * session is open on this device and you are not on it, every tab shows a
- * dark bar — the pot, the dish's name, "Cooking · 12 min · 3 of 7 in" and
- * Resume — just above the tab bar (mounted by the kitchen layout in the new
- * frame, at every width: the new frame has no sidebar, CV-17). It stays off
- * the session itself and off the forms whose own main button sits there, and
- * it hides while a field has the keyboard up.
+ * The cooking session's bar (session-bar-body.tsx), behind a light check.
  *
- * From 1024px (cookpool-desktop DK-2) it sits in the desktop rail's foot
- * instead (`rail`), and the phone's floating bar is hidden.
+ * cookpool-native NV-5: the kitchen layout mounts this on every tab, and the
+ * bar itself needs the whole cooking engine (cook-session.ts and what it
+ * imports). So the layout only asks "is a session kept for this person?"
+ * (a storage key, cook-session-keys.ts), and the bar's chunk loads when the
+ * answer is yes.
  */
-export function SessionBar({ rail = false }: { rail?: boolean } = {}) {
-  const profile = useProfile();
-  const session = useCookSession(profile.data?.id ?? null);
-  const pathname = usePathname();
-  const now = useNow(30_000);
-  const typing = useKeyboardUp();
-  if (!sessionBarShows(pathname, session)) return null;
-  const view = sessionBarView(session, now);
-  if (!view) return null;
-  // Home shows the session as its own resume strip (RV-3), so the phone bar stays off it.
-  if (typing || homeShowsResume(pathname)) return null;
-  return (
-    <>
-      <SessionBarCard view={view} rail={rail} />
-      {/* Room at the end of the page, so the bar never covers its last row (none in the desktop rail). */}
-      {rail ? null : <div aria-hidden className="h-[4.5rem] min-[1024px]:hidden" />}
-    </>
-  );
-}
+const SessionBarBody = dynamic(() => import("./session-bar-body").then((m) => m.SessionBarBody), { ssr: false });
 
-/** A field that brings up the keyboard has focus. */
-function useKeyboardUp(): boolean {
-  const [up, setUp] = React.useState(false);
-  React.useEffect(() => {
-    const check = () => setUp(opensKeyboard(document.activeElement as HTMLInputElement | null));
-    // Focus moving between fields: the new one has focus once this turn ends.
-    const later = () => window.setTimeout(check, 0);
-    document.addEventListener("focusin", check);
-    document.addEventListener("focusout", later);
-    check();
+/** Whether a cooking session is kept on this device for `accountId` (re-reads on this page's and other tabs' changes). */
+export function useHasCookSession(accountId: string | null): boolean {
+  const subscribe = React.useCallback((onChange: () => void) => {
+    window.addEventListener(COOK_SESSION_CHANGE, onChange);
+    window.addEventListener("storage", onChange);
     return () => {
-      document.removeEventListener("focusin", check);
-      document.removeEventListener("focusout", later);
+      window.removeEventListener(COOK_SESSION_CHANGE, onChange);
+      window.removeEventListener("storage", onChange);
     };
   }, []);
-  return up;
+  const get = React.useCallback(() => {
+    if (!accountId) return false;
+    try {
+      return window.localStorage.getItem(sessionKey(appConfig().storagePrefix, accountId)) !== null;
+    } catch {
+      return false;
+    }
+  }, [accountId]);
+  return React.useSyncExternalStore(subscribe, get, () => false);
+}
+
+export function SessionBar({ rail = false }: { rail?: boolean } = {}) {
+  const profile = useProfile();
+  const kept = useHasCookSession(profile.data?.id ?? null);
+  return kept ? <SessionBarBody rail={rail} /> : null;
 }

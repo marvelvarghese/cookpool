@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-17
+  title: "A lighter shared kitchen chunk"
+spec:
+  goal: "Home, Kitchen and Money ship a quarter less JavaScript than before NV-5, by slimming what the kitchen layout carries to every tab."
+  affects:
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - default/cookpool/sdk
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - packages/sdk/**
+    - specs/epics/cookpool-native/**
+    - tasks/NV-17.TaskContract.yaml
+  doneWhen:
+    - "A module-level report of the kitchen layout's shared chunk (what each module costs gzip, and who imports it) is in docs"
+    - "Home, Kitchen and Money are 25% or more under bundle-budget.json's baselineKb, and their ceilings are lowered to match"
+  gates: []

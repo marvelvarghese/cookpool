@@ -4,7 +4,7 @@
 |---|---|---|
 | NV0 — the spec | ✅ done | NV-1 (#268) |
 | NV1 — measured on a phone | ✅ done | NV-2 (#271): the phone harness; NV-3 (this PR): field vitals |
-| NV2 — instant | 🟡 in progress | NV-4 (this PR): the app opens with your data and warms the tabs |
+| NV2 — instant | 🟡 in progress | NV-4 (#284): the app opens with your data and warms the tabs; NV-5 (this PR): lighter tabs and a JS budget. NV-6, NV-17 to go |
 | NV3 — follows the finger | 🟡 in progress | NV-7 (#278): canvas sheets, panels and the amount sheet drag down to close |
 | NV4 — you can feel it | ⏳ planned | |
 | NV5 — works with no network | ⏳ planned | |
@@ -22,7 +22,7 @@
 | Tap → response | ≤ 16 ms | | | | |
 | Longest frame in a drag/transition | ≤ 32 ms | | | | |
 | Tab switch → painted | ≤ 300 ms | | | | |
-| Tab-route JS (gzip) | baseline −25% | | | | |
+| Tab-route JS (gzip) | baseline −25% | Home 344, Kitchen 347, Money 269, You 444 kB | Home 332, Kitchen 333, Money 271, You 350 kB (NV-5) | | |
 
 ## Departures from design.md
 
@@ -43,6 +43,10 @@
 12. **NV-4 also warms the tabs** (the owner, 2026-11-26: "load everything at the splash so there are no flickers"). Holding the splash until every page loaded would make every launch slower, so instead: the saved copy paints the first screen, and once it is up and the phone is idle, the four tabs' first reads are fetched three at a time (`warm-tabs.ts`, using the tabs' own loaders, now exported beside each hook). Left out: reads keyed by another read's answer, the time-of-day usuals, anything about sign-in.
 13. **NV-4 saves an allow-list, not everything:** only the kitchen's and Money's own keys (`SAVE` in `lib/saved-data.ts`), never searches, link codes, blocks or follow requests, sign-in, push, assistants, admin, billing or secrets. Per account by a hash of the token; dropped for another build, after a week, over 3 MB, and on sign-out.
 14. **NV-4 has no "Updating" line** for data over a day old: the refresh is quick and quiet, and a line would be the kind of banner the canvas removed. The pages wait at most 400 ms for the saved copy.
+
+15. **NV-5 cuts You by 21% (444 → 350 kB), short of its −25%; Home −3%, Kitchen −4%, Money +1%.** Each tab now downloads only its own frame's screens (today's Home, Kitchen and You are chunks prod fetches as the page runs), and what only some moments need loads then: the cooking bar's body, today's + Add sheet and sidebar, the badge's to-do count, the desktop pane's screens, the tab warm-up, the admin ⌘K palette (out of every page into the admin layout). But most of Home, Kitchen and Money is the kitchen layout's shared chunk (the SDK client, the data hooks, the canvas kit, gestures and transitions) that every tab really uses at launch; cutting a quarter of it is NV-17's, with a module-level report first. Money's +1% is `next/dynamic`'s loader now in the shared chunk, with nothing of Money's own to shed. Of the first done-when line: Polar checkout and the form libraries (react-hook-form, zod) were already only on admin console pages, never a Cookpool tab; ⌘K's `cmdk` now is too; receipt scan and recipe photo still load with their screens (they are small, and part of NV-17's report).
+16. **NV-5's budget runs in the build, not a separate CI job:** `next build && node scripts/bundle-budget.mjs && …` prints the four tabs' gzip first-load and fails the build (so CI's verify) above `bundle-budget.json`'s ceilings, set about 2% over NV-5's result. Measured from `.next/app-build-manifest.json` with gzip level 9, so its kB are not Next's "First Load JS" figures (which run a few kB higher); the baseline is main before NV-5 measured the same way.
+17. **NV-5 fixed a lint error #283 left on main** (`canvas-group.ts`'s unused `FoodIconName` import): CI does not lint web-console-next, which is how it merged.
 
 ## First harness run (2026-11-26, local, signed out, stage)
 

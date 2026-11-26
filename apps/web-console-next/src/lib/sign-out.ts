@@ -32,7 +32,8 @@ import { clearRecentGroups } from "./recent-groups";
 import { clearLastOrgSlug } from "./last-org";
 import { clearBadgeRecord } from "./push-device";
 import { FORGET_PUSH_MS } from "./push";
-import { clearCookSessions } from "./cook-session-store";
+import { COOK_SESSION_CHANGE, clearSessionKeys } from "./cook-session-keys";
+import { appConfig } from "./app-config";
 import { clearLongPrep } from "./long-prep-store";
 import { clearPantryDevice } from "./pantry-device";
 
@@ -56,7 +57,13 @@ export function clearDeviceRecords(): void {
   clearRecentGroups();
   clearLastOrgSlug();
   clearBadgeRecord();
-  clearCookSessions();
+  // By key, without the cooking engine (cookpool-native NV-5).
+  try {
+    clearSessionKeys(window.localStorage, appConfig().storagePrefix);
+    window.dispatchEvent(new Event(COOK_SESSION_CHANGE));
+  } catch {
+    // storage refused: nothing was kept
+  }
   clearLongPrep();
   clearPantryDevice();
 }

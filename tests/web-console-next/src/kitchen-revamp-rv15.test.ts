@@ -109,7 +109,8 @@ describe("Home's order (the board)", () => {
     const fresh = field.slice(field.indexOf("export function HomeUseField"));
     expect(fresh).not.toMatch(/SayIt|useUsuals|doItAgainRows/);
     // Prod's Home keeps its field, usuals and Say it.
-    expect(app("home/page.tsx")).toContain("<QuickUse meId={meId} />");
+    // (its own chunk since cookpool-native NV-5, today-home-page.tsx)
+    expect(kitchen("today-home-page.tsx")).toContain("<QuickUse meId={meId} />");
   });
 });
 

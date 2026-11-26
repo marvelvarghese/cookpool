@@ -7,7 +7,6 @@ import { isSignInPath } from "@/lib/sign-in-path";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider, useSession } from "@/lib/session";
 import { ToastProvider } from "@/components/ui/toast";
-import { CommandPaletteProvider } from "@/components/shell/command-palette";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Vitals } from "@/components/shell/vitals";
 import { SavedData } from "@/components/shell/saved-data";
@@ -84,9 +83,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
             <Vitals />
             <SavedData>
               <ToastProvider>
-                <TooltipProvider delayDuration={200}>
-                  <CommandPaletteProvider>{children}</CommandPaletteProvider>
-                </TooltipProvider>
+                {/* The admin console's ⌘K palette lives in its own layout ((app)/layout.tsx), not around every page (NV-5). */}
+                <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
               </ToastProvider>
             </SavedData>
           </SessionProvider>

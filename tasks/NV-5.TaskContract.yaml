@@ -15,6 +15,7 @@ spec:
     - pnpm-lock.yaml
     - specs/epics/cookpool-native/**
     - tasks/NV-5.TaskContract.yaml
+    - tasks/NV-17.TaskContract.yaml
   doneWhen:
     - "cmdk, Polar checkout, form libs, receipt scan and recipe photo load on demand; CI prints a per-route bundle report"
     - "Tab-route gzip JS is 25% or more under the NV-3 baseline and CI fails above the ceiling"
