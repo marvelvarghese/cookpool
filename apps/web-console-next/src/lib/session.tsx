@@ -12,6 +12,7 @@ import {
 } from "./api";
 import { appConfig } from "./app-config";
 import { tellWorkerSignedOut } from "./sw-client";
+import { forgetAll as forgetSavedData } from "./saved-data";
 import { dropThisDevicePush } from "./push-device";
 
 // Keys are built per call, not at import: the storage prefix is part of the app
@@ -105,6 +106,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     if (!t) {
       tellWorkerSignedOut();
       dropThisDevicePush();
+      // cookpool-native NV-4: and the data kept on the phone for instant launches.
+      void forgetSavedData();
     }
     if (typeof window !== "undefined") {
       try {

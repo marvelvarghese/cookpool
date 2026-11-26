@@ -32,7 +32,8 @@ export interface MyDishes {
   reload: () => void;
 }
 
-async function page(client: ReturnType<typeof useSession>["client"], cursor: string | null): Promise<DishesPage> {
+/** One page of your dishes (`qk.kitchenMyDishes()`, an infinite query); the tab warm-up reads the first. */
+export async function loadDishesPage(client: ReturnType<typeof useSession>["client"], cursor: string | null): Promise<DishesPage> {
   const r = await wrap(() => client.kitchen.myDishes(cursor ? { cursor, limit: PAGE } : { limit: PAGE }));
   if (!r.ok) throw r.error;
   return r.data;
@@ -43,7 +44,7 @@ export function useMyDishes(days: number): MyDishes {
   const qc = useQueryClient();
   const q = useInfiniteQuery<DishesPage, ApiErrorBody>({
     queryKey: qk.kitchenMyDishes(),
-    queryFn: ({ pageParam }) => afterWrites(qc, qk.kitchenMyDishes(), () => page(client, typeof pageParam === "string" ? pageParam : null))(),
+    queryFn: ({ pageParam }) => afterWrites(qc, qk.kitchenMyDishes(), () => loadDishesPage(client, typeof pageParam === "string" ? pageParam : null))(),
     initialPageParam: null as string | null,
     getNextPageParam: (last, pages) => (pages.length < MAX_PAGES ? (last.nextCursor ?? undefined) : undefined),
   });

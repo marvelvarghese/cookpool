@@ -49,7 +49,7 @@ function loadMatch(client: Client, recipeId: string, factorMilli: number, code?:
   return wrap(() => client.kitchen.recipeMatch(recipeId, code ? { f: factorMilli, code } : { f: factorMilli }));
 }
 
-function loadCookNow(client: Client) {
+export function loadCookNow(client: Client) {
   return wrap(async () => (await client.kitchen.cookNow()).recipes);
 }
 

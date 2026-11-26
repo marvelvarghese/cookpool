@@ -1,5 +1,7 @@
 "use client";
 
+import { useSavedDataRestored } from "@/components/shell/saved-data";
+import { useWarmTabs } from "@/components/kitchen/warm-tabs";
 import * as React from "react";
 import "@/components/canvas/canvas.css";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -84,7 +86,10 @@ import { firstRunRedirect } from "@/components/kitchen/sign-in";
  * (globals.css). Below 1024px nothing changes.
  */
 export default function KitchenLayout({ children }: { children: React.ReactNode }) {
-  const ready = useRequireAuth({ returnHere: true, signOutOnUnauthorized: true });
+  const signedIn = useRequireAuth({ returnHere: true, signOutOnUnauthorized: true });
+  // cookpool-native NV-4: pages mount once this account's saved data is back (a few ms), so they paint with it.
+  const restored = useSavedDataRestored();
+  const ready = signedIn && restored;
   // Read only where `ready` (the browser, after hydration): the host names the environment.
   const frameNew = ready && newFrame();
   const pathname = usePathname();
@@ -94,6 +99,8 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   const [search, setSearch] = React.useState("");
   const barHidden = tabBarHidden(frameNew, pathname, search);
   useAskForNameOnce(ready);
+  // cookpool-native NV-4: the other tabs' data, fetched once the phone is idle.
+  useWarmTabs(ready);
   const [addOpen, setAddOpen] = React.useState(false);
   const openAdd = React.useCallback(() => setAddOpen(true), []);
   // TM-4: the + menu's Paid a bill opens the sheet straight at its group picker.

@@ -17,9 +17,13 @@ import { mergeNames, namesFromBalances } from "./people";
  * invalidates, so a payment anywhere refreshes them.
  */
 
+export function loadMyBalances(client: Client) {
+  return wrap(() => client.kitchen.myBalances());
+}
+
 export function useMyBalances() {
   const { client } = useSession();
-  return useApiQuery<MyBalancesResponse>(qk.kitchenMyBalances(), () => wrap(() => client.kitchen.myBalances()));
+  return useApiQuery<MyBalancesResponse>(qk.kitchenMyBalances(), () => loadMyBalances(client));
 }
 
 type Client = ReturnType<typeof useSession>["client"];

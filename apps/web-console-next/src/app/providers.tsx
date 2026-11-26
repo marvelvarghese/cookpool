@@ -10,6 +10,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { CommandPaletteProvider } from "@/components/shell/command-palette";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Vitals } from "@/components/shell/vitals";
+import { SavedData } from "@/components/shell/saved-data";
 
 function makeQueryClient(): QueryClient {
   return new QueryClient({
@@ -81,11 +82,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <SessionProvider>
             <CacheResetOnAuthChange />
             <Vitals />
-            <ToastProvider>
-              <TooltipProvider delayDuration={200}>
-                <CommandPaletteProvider>{children}</CommandPaletteProvider>
-              </TooltipProvider>
-            </ToastProvider>
+            <SavedData>
+              <ToastProvider>
+                <TooltipProvider delayDuration={200}>
+                  <CommandPaletteProvider>{children}</CommandPaletteProvider>
+                </TooltipProvider>
+              </ToastProvider>
+            </SavedData>
           </SessionProvider>
         </QueryClientCtx.Provider>
       </QueryClientProvider>
