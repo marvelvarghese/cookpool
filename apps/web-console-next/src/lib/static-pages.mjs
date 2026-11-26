@@ -171,16 +171,21 @@ export function staticPageFor(pathname, pages = STATIC_PAGES) {
 }
 
 /**
- * Workers Static Assets `_redirects`: every value of a dynamic segment serves
- * the page prerendered for `_` (a 200 proxy, so the address stays). A page
- * without params that a dynamic rule would also catch (`/pantry/new`) is
- * pinned to itself first: static rules win, then the first matching one.
+ * Workers Static Assets `_redirects`: each page's address serves its HTML file
+ * (a 200 proxy, so the address stays), and every value of a dynamic segment
+ * serves the page prerendered for `_`. Exact pages come first, so one a
+ * dynamic rule would also catch (`/pantry/new`) keeps its own file: the first
+ * matching rule wins.
  */
 export function redirectRules(pages = STATIC_PAGES) {
+  // cookpool-native NV-6: every rule names its HTML file. OpenNext 1.20 needs the assets'
+  // `html_handling: "none"` (wrangler.jsonc), so `/home` no longer finds `home.html` by itself.
+  // Exact pages first (a page a dynamic pattern also matches, such as `/pantry/new`, must win),
+  // then the dynamic ones, deepest first.
   const dynamic = pages.filter((p) => p.split("/").some(isParam));
-  const pinned = pages.filter((p) => !dynamic.includes(p) && dynamic.some((d) => matchPage(d, p)));
+  const exact = pages.filter((p) => !dynamic.includes(p));
   const deepestFirst = [...dynamic].sort((a, b) => b.split("/").length - a.split("/").length);
-  return [...pinned.map((p) => `${p} ${p} 200`), ...deepestFirst.map((p) => `${p} ${prerenderedRoute(p)} 200`)];
+  return [...exact.map((p) => `${p} ${htmlFile(p)} 200`), ...deepestFirst.map((p) => `${p} ${htmlFile(p)} 200`)];
 }
 
 /**

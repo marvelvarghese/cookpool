@@ -424,7 +424,7 @@ describe("the plan exists only in the new frame", () => {
   it("is the recipe's static shell, and goes back to its recipe", () => {
     expect(staticPageFor("/recipes/rcp_1/plan")).toBe("/recipes/:recipeId/plan");
     expect(pathParam("/recipes/:recipeId", "recipeId", "/recipes/rcp_1/plan")).toBe("rcp_1");
-    expect(redirectRules()).toContain("/recipes/:recipeId/plan /recipes/_/plan 200");
+    expect(redirectRules()).toContain("/recipes/:recipeId/plan /recipes/_/plan.html 200");
     expect(backParent("/recipes/rcp_1/plan", {}, { newFrame: true })).toBe("/recipes/rcp_1");
   });
 });

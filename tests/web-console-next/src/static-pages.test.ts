@@ -73,33 +73,33 @@ describe("_redirects: one file serves every value", () => {
 
   it("proxies each dynamic page to its `_` file, the address staying (200)", () => {
     for (const rule of [
-      "/dishes/:dishRef /dishes/_ 200",
-      "/pantry/:itemRef /pantry/_ 200",
-      "/people/:subjectId /people/_ 200",
-      "/groups/:orgSlug /groups/_ 200",
-      "/groups/:orgSlug/expense /groups/_/expense 200",
-      "/join/:code /join/_ 200",
-      "/recipes/:recipeId /recipes/_ 200",
-      "/recipes/:recipeId/edit /recipes/_/edit 200",
-      "/recipes/:recipeId/plan /recipes/_/plan 200",
-      "/r/:code /r/_ 200",
-      "/u/:handle /u/_ 200",
-      "/p/:postId /p/_ 200",
+      "/dishes/:dishRef /dishes/_.html 200",
+      "/pantry/:itemRef /pantry/_.html 200",
+      "/people/:subjectId /people/_.html 200",
+      "/groups/:orgSlug /groups/_.html 200",
+      "/groups/:orgSlug/expense /groups/_/expense.html 200",
+      "/join/:code /join/_.html 200",
+      "/recipes/:recipeId /recipes/_.html 200",
+      "/recipes/:recipeId/edit /recipes/_/edit.html 200",
+      "/recipes/:recipeId/plan /recipes/_/plan.html 200",
+      "/r/:code /r/_.html 200",
+      "/u/:handle /u/_.html 200",
+      "/p/:postId /p/_.html 200",
     ]) {
       expect(rules).toContain(rule);
     }
   });
 
   it("pins /pantry/new to itself before the item rule could catch it", () => {
-    expect(rules[0]).toBe("/pantry/new /pantry/new 200");
-    expect(rules.indexOf("/pantry/new /pantry/new 200")).toBeLessThan(rules.indexOf("/pantry/:itemRef /pantry/_ 200"));
+    expect(rules.indexOf("/pantry/new /pantry/new.html 200")).toBeLessThan(rules.indexOf("/pantry/:itemRef /pantry/_.html 200"));
     // One rule per dynamic page (SM-11 added a group's settings, RC-5 a recipe and its edit page, RC-8 a recipe's link, GC-6 a recipe's plan, PN-7 an item's stock check), plus the pins.
-    expect(rules).toHaveLength(19); // …and MY-21's person page in Money; …and PN-6's shopping run, a third pin; CM-5 a profile and a post; RV-21's shopping list, a fourth pin.
+    // cookpool-native NV-6: one rule per page, exact pages first, each naming its .html (html_handling "none").
+    expect(rules).toHaveLength(STATIC_PAGES.length);
   });
 
   it("serves an item's stock check from its own file, before the item's rule (PN-7)", () => {
-    expect(rules).toContain("/pantry/:itemRef/check /pantry/_/check 200");
-    expect(rules.indexOf("/pantry/:itemRef/check /pantry/_/check 200")).toBeLessThan(rules.indexOf("/pantry/:itemRef /pantry/_ 200"));
+    expect(rules).toContain("/pantry/:itemRef/check /pantry/_/check.html 200");
+    expect(rules.indexOf("/pantry/:itemRef/check /pantry/_/check.html 200")).toBeLessThan(rules.indexOf("/pantry/:itemRef /pantry/_.html 200"));
     expect(staticPageFor("/pantry/me:itm_1/check")).toBe("/pantry/:itemRef/check");
     expect(staticPageFor("/pantry/me:itm_1")).toBe("/pantry/:itemRef");
     expect(pathParam("/pantry/:itemRef", "itemRef", "/pantry/org:org_1:itm_1/check")).toBe("org:org_1:itm_1");
@@ -108,8 +108,8 @@ describe("_redirects: one file serves every value", () => {
   });
 
   it("pins /recipes/new to itself before the recipe rule could catch it (RC-5)", () => {
-    expect(rules.indexOf("/recipes/new /recipes/new 200")).toBeGreaterThanOrEqual(0);
-    expect(rules.indexOf("/recipes/new /recipes/new 200")).toBeLessThan(rules.indexOf("/recipes/:recipeId /recipes/_ 200"));
+    expect(rules.indexOf("/recipes/new /recipes/new.html 200")).toBeGreaterThanOrEqual(0);
+    expect(rules.indexOf("/recipes/new /recipes/new.html 200")).toBeLessThan(rules.indexOf("/recipes/:recipeId /recipes/_.html 200"));
     expect(staticPageFor("/recipes/new")).toBe("/recipes/new");
     expect(staticPageFor("/recipes/rcp_1")).toBe("/recipes/:recipeId");
     expect(staticPageFor("/recipes/rcp_1/edit")).toBe("/recipes/:recipeId/edit");
@@ -118,8 +118,8 @@ describe("_redirects: one file serves every value", () => {
 
   it("pins /pantry/run to itself before the item rule could catch it (PN-6)", () => {
     expect(STATIC_PAGES).toContain("/pantry/run");
-    expect(rules.indexOf("/pantry/run /pantry/run 200")).toBeGreaterThanOrEqual(0);
-    expect(rules.indexOf("/pantry/run /pantry/run 200")).toBeLessThan(rules.indexOf("/pantry/:itemRef /pantry/_ 200"));
+    expect(rules.indexOf("/pantry/run /pantry/run.html 200")).toBeGreaterThanOrEqual(0);
+    expect(rules.indexOf("/pantry/run /pantry/run.html 200")).toBeLessThan(rules.indexOf("/pantry/:itemRef /pantry/_.html 200"));
     expect(staticPageFor("/pantry/run")).toBe("/pantry/run");
     expect(staticPageFor("/pantry/me:itm_1")).toBe("/pantry/:itemRef");
   });

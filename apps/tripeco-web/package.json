@@ -28,8 +28,8 @@
     "@saas/eslint-config": "workspace:*",
     "@saas/tsconfig": "workspace:*",
     "@types/node": "^22.9.0",
-    "@types/react": "npm:types-react@19.0.0-rc.1",
-    "@types/react-dom": "npm:types-react-dom@19.0.0-rc.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.7",
     "eslint": "^9.27.0",
     "typescript": "^5.8.3",
     "wrangler": "^4.14.0"

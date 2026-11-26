@@ -10,6 +10,11 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
+    // cookpool-native NV-6: OpenNext 1.20 requires exact file matching with run_worker_first
+    // (so nothing can reach a page around Next's middleware). Pages are served as files by
+    // explicit `_redirects` rules to their .html (scripts/pages-as-files.mjs), not by guessing.
+    "html_handling": "none",
+    "not_found_handling": "none",
     // The API is never a file, and SM-2's `_redirects` never sees it: these
     // paths go straight to the Worker.
     "run_worker_first": ["/api/*"]
