@@ -17,7 +17,6 @@ import {
 import { MESSAGE } from "@/service-worker/protocol.mjs";
 import { SERVICE_WORKER } from "@/service-worker/switch.mjs";
 import { useInbox } from "./inbox-data";
-import { homeTodoCount } from "./inbox";
 
 /** This build registers the worker that shows notifications: a production build with the kill switch on (PW-4). */
 export const WORKER_ON = process.env.NODE_ENV === "production" && SERVICE_WORKER === "on";
@@ -63,7 +62,17 @@ function useAppBadge(): void {
   React.useEffect(() => setSupported(badgeSupported()), []);
   // Read only while the badge needs it; Home reads the same key anyway.
   const inbox = useInbox({ enabled: on && supported });
-  const count = inbox.data ? homeTodoCount(inbox.data) : null;
+  // cookpool-native NV-5: Home's to-do builder (inbox.ts) loads only when the badge has something to count.
+  const [count, setCount] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    const data = inbox.data;
+    if (!data) return setCount(null);
+    let live = true;
+    void import("./inbox").then((m) => live && setCount(m.homeTodoCount(data)));
+    return () => {
+      live = false;
+    };
+  }, [inbox.data]);
   React.useEffect(() => {
     applyBadge(badgeAction({ on, supported, count }));
   }, [on, supported, count]);

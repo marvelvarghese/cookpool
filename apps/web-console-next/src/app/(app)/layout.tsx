@@ -4,6 +4,7 @@ import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
+import { CommandPaletteProvider } from "@/components/shell/command-palette";
 import { BottomTabs } from "@/components/shell/bottom-tabs";
 import { LastOrgRecorder } from "@/components/shell/last-org-recorder";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,7 +26,9 @@ import { wrap } from "@/lib/api";
  */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const ready = useRequireAuth();
+  // The ⌘K palette is the admin console's only (cookpool-native NV-5: Cookpool's pages don't ship it).
   return (
+    <CommandPaletteProvider>
     <div className="flex min-h-dvh bg-background">
       {ready ? (
         <Sidebar />
@@ -52,6 +55,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {ready && <LastOrgRecorder />}
       {ready && <OnboardingGate />}
     </div>
+    </CommandPaletteProvider>
   );
 }
 

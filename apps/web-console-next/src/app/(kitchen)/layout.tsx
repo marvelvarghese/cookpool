@@ -1,7 +1,7 @@
 "use client";
 
 import { useSavedDataRestored } from "@/components/shell/saved-data";
-import { useWarmTabs } from "@/components/kitchen/warm-tabs";
+import { useWarmTabs } from "@/components/kitchen/warm-tabs-hook";
 import * as React from "react";
 import "@/components/canvas/canvas.css";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -11,9 +11,8 @@ import { useRequireAuth } from "@/lib/use-async";
 import { markNameAsked, nameAskedFor } from "@/lib/first-run";
 import { signingOut } from "@/lib/sign-out";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KitchenSidebar } from "@/components/kitchen/sidebar";
 import { KitchenTabBar } from "@/components/kitchen/tab-bar";
-import { AddSheet } from "@/components/kitchen/add-sheet";
+import dynamic from "next/dynamic";
 import type { AddAction } from "@/components/kitchen/nav";
 import { SessionBar } from "@/components/kitchen/session-bar";
 import { DesktopRail } from "@/components/kitchen/desktop-rail";
@@ -102,6 +101,9 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   // cookpool-native NV-4: the other tabs' data, fetched once the phone is idle.
   useWarmTabs(ready);
   const [addOpen, setAddOpen] = React.useState(false);
+  // The sheet mounts (and its chunk loads) the first time it is asked for, then stays for its closing slide.
+  const [addAsked, setAddAsked] = React.useState(false);
+  if (addOpen && !addAsked) setAddAsked(true);
   const openAdd = React.useCallback(() => setAddOpen(true), []);
   // TM-4: the + menu's Paid a bill opens the sheet straight at its group picker.
   const [addPick, setAddPick] = React.useState<AddAction | null>(null);
@@ -190,7 +192,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
 
       {frameNew ? <SessionBar /> : null}
       {ready && !barHidden ? <KitchenTabBar onAdd={openAdd} addOpen={addOpen} newFrame={frameNew} onPickBill={pickBill} /> : null}
-      {ready ? <AddSheet open={addOpen} onOpenChange={onAddOpenChange} initialPick={addPick} /> : null}
+      {ready && addAsked ? <AddSheet open={addOpen} onOpenChange={onAddOpenChange} initialPick={addPick} /> : null}
       {ready ? <AppNotify /> : null}
       {ready ? <EdgeSwipeBack frame={frame} page={main} /> : null}
       {/* Swiping between the five tabs on a phone (RV-9), in the new frame only. */}
@@ -227,6 +229,13 @@ function useNewLook(): boolean {
  * leaving, so the step's own checks — a failed read sends the person straight
  * back — can never loop; a failed read here asks nothing.
  */
+// cookpool-native NV-5: today's frame's pieces (the + Add sheet, the 900px
+// sidebar) are their own chunks. The new frame never draws the sidebar and
+// never opens this sheet (its + is the tab bar's menu), so it never loads
+// them; today's frame loads the sheet the first time + is tapped.
+const KitchenSidebar = dynamic(() => import("@/components/kitchen/sidebar").then((m) => m.KitchenSidebar), { ssr: false });
+const AddSheet = dynamic(() => import("@/components/kitchen/add-sheet").then((m) => m.AddSheet), { ssr: false });
+
 function useAskForNameOnce(ready: boolean): void {
   const router = useRouter();
   const profile = useProfile({ enabled: ready });

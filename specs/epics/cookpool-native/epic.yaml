@@ -16,7 +16,7 @@ spec:
       tasks: [NV-2, NV-3]
     - name: "NV2 — instant"
       exitCriteria: ["a warm launch paints last-known data with no skeleton; tab routes meet the JS budget; the app runs on stable React and Next"]
-      tasks: [NV-4, NV-5, NV-6]
+      tasks: [NV-4, NV-5, NV-6, NV-17]
     - name: "NV3 — follows the finger"
       exitCriteria: ["every canvas sheet and panel drags to close; every tap shows a press state within a frame; the keyboard never hides the field or its Save"]
       tasks: [NV-7, NV-8, NV-9]

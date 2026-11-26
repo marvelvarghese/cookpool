@@ -13,12 +13,10 @@
  * Left out on purpose: reads keyed by what another read returns (a recipe by
  * id, a profile by handle), the time-of-day usuals, and anything about sign-in.
  */
-import * as React from "react";
-import { useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
+import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { qk } from "@/lib/query";
 import type { ApiResult } from "@/lib/api";
-import { useSession } from "@/lib/session";
-import { newFrame } from "@/lib/features";
+import type { useSession } from "@/lib/session";
 import { loadGroups } from "./data";
 import { loadMyBalances } from "./people-data";
 import { loadPantries, loadPantryItems } from "./pantry-data";
@@ -33,8 +31,6 @@ import { MONEY_BALANCES_KEY, loadMoneyBalances, loadMoneyGroups } from "./money-
 
 type Client = ReturnType<typeof useSession>["client"];
 
-/** How long after the first screen the warm-up waits for the phone to be idle. */
-export const WARM_AFTER_MS = 1200;
 /** Reads in flight at once. */
 export const WARM_AT_ONCE = 3;
 
@@ -97,19 +93,11 @@ export async function warm(qc: QueryClient, reads: readonly WarmRead[], atOnce =
   await Promise.all(Array.from({ length: Math.min(atOnce, queue.length) }, lane));
 }
 
-/** Warm the tabs once per session, after the first screen, when the phone is idle (new frame only). */
-export function useWarmTabs(ready: boolean): void {
-  const { client, token } = useSession();
-  const qc = useQueryClient();
-  React.useEffect(() => {
-    if (!ready || !token || !newFrame()) return;
-    let live = true;
-    const start = () => void warm(qc, warmReads(client), WARM_AT_ONCE, () => live);
-    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    const timer = setTimeout(() => (idle ? idle(start, { timeout: 2000 }) : start()), WARM_AFTER_MS);
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
-  }, [ready, token, client, qc]);
+/** Warm the four tabs now (warm-tabs-hook.ts calls this once the phone is idle). Returns the stop. */
+export function startWarmTabs(qc: QueryClient, client: Client): () => void {
+  let live = true;
+  void warm(qc, warmReads(client), WARM_AT_ONCE, () => live);
+  return () => {
+    live = false;
+  };
 }

@@ -19,7 +19,7 @@ import { useBlocks, useMyCommunityProfile, usePersonProfile } from "./community-
 import { BlockedList, FollowRequests } from "./community-ui";
 import { HandleSetup } from "./community-setup-ui";
 import { countText, profileHref } from "./community";
-import { MeCard, useSignOut } from "./you-settings-ui";
+import { MeCard, useSignOut } from "./you-me-ui";
 import { AiSettingsBody, aiUsedValue, useAiView } from "./ai-settings-ui";
 import { AssistantsBody, useAssistantsValue } from "./assistants-ui";
 import { useMyDishes } from "./cooks-data";

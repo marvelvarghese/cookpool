@@ -19,6 +19,9 @@ Sequencing: NV1 before everything (every later task cites its numbers). NV2 befo
 - **NV-6 Stable runtime.** React 19 stable, Next 15 latest patch, OpenNext compatible version; the pages-as-files and SW build steps still pass.
   *Done when:* no RC packages in the lockfile; all suites and NV-2 green on stage.
 
+- **NV-17 A lighter shared kitchen chunk** (added by NV-5, which cut You by 21% but Home, Kitchen and Money by 4% at most). First a module-level report of what the kitchen layout's shared chunk costs (gzip) and who imports each module; then slim it: the SDK client split by domain, data hooks that pull whole engines for one helper, gestures and transitions loaded after the first frame.
+  *Done when:* the report is in docs; Home, Kitchen and Money are ≥ 25% under `bundle-budget.json`'s baselines and their ceilings are lowered.
+
 ## NV3 — follows the finger
 - **NV-7 Drag to close.** `CanvasSheet` and `CanvasPanel` follow the finger from the handle or from content scrolled to top, rubber-band past the top, close on distance or velocity, spring back otherwise; detents for the tall sheets (half / full). Passive listeners until a drag is claimed (#263's rule).
   *Done when:* every canvas sheet/panel drags to close on both NV-2 profiles with no frame over 32 ms.
