@@ -257,6 +257,7 @@ describe("Can't sign in?", () => {
     expect(STATIC_PAGES).toContain("/login/help");
     expect(staticPageFor("/login/help")).toBe("/login/help");
     expect(staticPageFor("/login/help/")).toBe("/login/help");
-    expect(redirectRules().some((r) => r.startsWith("/login"))).toBe(false);
+    // cookpool-native NV-6: its own exact rule to its file (html_handling "none"), no dynamic rule.
+    expect(redirectRules().filter((r) => r.startsWith("/login/help"))).toEqual(["/login/help /login/help.html 200"]);
   });
 });

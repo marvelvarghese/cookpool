@@ -14,6 +14,10 @@ spec:
     - pnpm-lock.yaml
     - packages/**
     - specs/epics/cookpool-native/**
+    - default/cookpool/spliteco-ui-tests
+    - tests/spliteco-ui/**
+    - apps/spliteco-web/package.json
+    - apps/tripeco-web/package.json
     - tasks/NV-6.TaskContract.yaml
   doneWhen:
     - "No RC React packages in the lockfile; Next and OpenNext on compatible current patches"

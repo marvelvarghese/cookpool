@@ -301,7 +301,7 @@ describe("Community's pages: Cook's, files, new frame only", () => {
     expect(staticPageFor("/u/meeracooks")).toBe("/u/:handle");
     expect(staticPageFor("/p/pst_1")).toBe("/p/:postId");
     expect(staticPageFor("/community/search")).toBe("/community/search");
-    expect(redirectRules()).toEqual(expect.arrayContaining(["/u/:handle /u/_ 200", "/p/:postId /p/_ 200"]));
+    expect(redirectRules()).toEqual(expect.arrayContaining(["/u/:handle /u/_.html 200", "/p/:postId /p/_.html 200"]));
   });
 
   it("count as the Kitchen tab, where cooking lives (TM-4; HandleSetup as You), never a sibling prefix", () => {

@@ -554,7 +554,7 @@ describe("Explore and /r/<code> exist only in the new frame", () => {
     expect(STATIC_PAGES).toContain("/r/:code");
     expect(staticPageFor("/r/7kq2mxAb3Z")).toBe("/r/:code");
     expect(staticPageFor("/explore")).toBe("/explore");
-    expect(redirectRules()).toContain("/r/:code /r/_ 200");
+    expect(redirectRules()).toContain("/r/:code /r/_.html 200");
   });
 
   it("are Cook's, and go back to Cook", () => {
