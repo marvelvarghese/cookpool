@@ -41,9 +41,12 @@ import { sessionWithPicks, type CarriedPick } from "./kitchen-sheets";
 import { cookSessions } from "@/lib/cook-session-store";
 import { SESSION_PATH } from "./cook-session-path";
 import { UpForGrabs } from "./up-for-grabs-ui";
-import { TICK_EMPTY, tickWrite } from "./tick-row";
+import { TICK_EMPTY, tickWrite, usualUnitKey } from "./tick-row";
 import { useCookNow } from "./recipes-data";
 import { cookNowCounts } from "./cook-hub";
+import { measureInputs, measuresOf } from "./measures";
+import { useSetMeasures } from "./measures-data";
+import { saveUsualUnit } from "@/lib/pantry-device";
 
 type Row = PantryRow & { item: ReachableItem };
 
@@ -104,6 +107,7 @@ export function NewPantry() {
   const usuals = useUsuals();
   const ticks = useKitchenTicks();
   const logPicks = useLogPicks(ticks, { meId, names });
+  const setMeasures = useSetMeasures();
   // The cooking bar (RC-6) sits where the Log button would: the button goes above it while it shows.
   const cookSession = useCookSession(meId);
   const sessionUp = sessionBarShows(pathname, cookSession);
@@ -386,7 +390,32 @@ export function NewPantry() {
         item={sheetRow?.item ?? null}
         amount={sheetRow ? kitchenTickAmount(sheetRow, ticks) : null}
         picked={sheetRow ? ticks.picked.has(sheetRow.id) : false}
-        onBox={(next) => sheetRow && ticks.setBox(sheetRow.id, next)}
+        onBox={(next) => {
+          if (!sheetRow) return;
+          ticks.setBox(sheetRow.id, next);
+          if (next.unit) saveUsualUnit(usualUnitKey(sheetRow.item), next.unit);
+        }}
+        onAddMeasure={
+          sheetRow && !sheetRow.pending
+            ? (input, id) => {
+                const item = sheetRow.item;
+                void setMeasures({ item, measures: [...measureInputs(measuresOf(item)), input] });
+                ticks.setBox(sheetRow.id, { unit: id, typed: "" });
+                saveUsualUnit(usualUnitKey(item), id);
+              }
+            : null
+        }
+        onRemoveMeasure={
+          sheetRow && !sheetRow.pending
+            ? (measure) => {
+                const item = sheetRow.item;
+                const nextMeasures = measuresOf(item).filter((m) => m.id !== measure.id);
+                void setMeasures({ item, measures: measureInputs(nextMeasures) });
+                const cur = ticks.boxes.get(sheetRow.id);
+                if (cur?.unit === `m:${measure.one.toLowerCase()}`) ticks.setBox(sheetRow.id, { unit: null, typed: "" });
+              }
+            : null
+        }
         onPick={() => {
           if (!sheetRow) return;
           const id = sheetRow.id;

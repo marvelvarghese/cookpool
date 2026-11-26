@@ -2,9 +2,12 @@
 
 import * as React from "react";
 import type { StaplePantry } from "@saas/contracts/kitchen";
+import { UNITS } from "@saas/kitchen-engine/units";
 import { foodIconFor, groupIconFor } from "./food-icons";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CanvasChoiceRows, CanvasFace, CanvasFoodTile, CanvasPanel, CanvasPickRow, CanvasSegmented, CanvasUnitSwitch } from "../canvas/kit";
+import { CanvasChoiceRows, CanvasFace, CanvasFoodTile, CanvasPanel, CanvasPickRow, CanvasSegmented } from "../canvas/kit";
+import { measureEquivalence } from "./measure-box";
+import { RowMeasureBox } from "./measure-box-ui";
 import { useProfile } from "./data";
 import { useBack } from "./back-ui";
 import { useMemberNames, useMyRoles } from "./people-data";
@@ -214,8 +217,8 @@ export function ListRun() {
               onUnits={() => setUnitsFor((k) => (k === r.key ? null : r.key))}
               onEdit={(e) => {
                 edit(r.key, e);
-                if (e.unit) setUnitsFor(null);
               }}
+              onCloseUnits={() => setUnitsFor(null)}
               onRemove={() => setRemoved((x) => new Set([...x, r.key]))}
             />
           ))}
@@ -331,6 +334,7 @@ function BoughtLine({
   onDest,
   unitsOpen,
   onUnits,
+  onCloseUnits,
   onEdit,
   onRemove,
 }: {
@@ -341,10 +345,18 @@ function BoughtLine({
   onDest: () => void;
   unitsOpen: boolean;
   onUnits: () => void;
+  onCloseUnits: () => void;
   onEdit: (e: RowEdit) => void;
   onRemove: () => void;
 }) {
   const qtyText = `${row.qty.trim() || row.qtyGhost} ${row.unit}`;
+  const canOpenUnit = row.units.length > 1 || row.allowCustomMeasures;
+  const measureNote =
+    row.measures.length === 1
+      ? measureEquivalence(row.measures[0]!, row.dimension)
+      : row.measures.length > 1
+        ? `${row.measures.length} custom measures`
+        : null;
   return (
     <div className="cv-rise flex flex-col gap-2.5 rounded-[20px] bg-card px-3 py-2.5">
       <div className="flex items-center gap-3">
@@ -356,6 +368,7 @@ function BoughtLine({
             {row.note ? ` · ${row.note}` : ""}
             {away ? <span className="text-primary">{` → ${away}`}</span> : null}
           </button>
+          {measureNote ? <span className="block truncate text-[12px] font-semibold text-cp-accent-text">{measureNote}</span> : null}
         </span>
         <label className="flex h-10 w-[92px] shrink-0 items-center gap-0.5 rounded-[13px] bg-background px-2.5">
           <span aria-hidden="true" className="text-[14px] font-extrabold text-muted-foreground">₹</span>
@@ -372,9 +385,9 @@ function BoughtLine({
         </label>
       </div>
       <div className="flex items-center gap-2 pl-14">
-        <span role="group" aria-label={`Amount of ${row.name}`} className={`flex h-[38px] items-center rounded-[13px] bg-background ${row.qtyInvalid ? "shadow-[inset_0_0_0_2px_hsl(var(--cp-owe))]" : ""}`}>
+        <span role="group" aria-label={`Amount of ${row.name}`} className={`flex h-[38px] items-center rounded-[13px] bg-background ${row.qtyInvalid ? "shadow-[inset_0_0_0_2px_hsl(var(--cp-owe))]" : unitsOpen ? "shadow-[inset_0_0_0_2px_hsl(var(--primary))]" : ""}`}>
           <button type="button" aria-label="Less" onClick={() => onEdit({ qty: steppedQty(row.qtyMilli, row.unit, -1) })} className="cv-press h-[38px] w-9 text-[18px] font-extrabold">−</button>
-          <button type="button" aria-expanded={unitsOpen} aria-label={`${qtyText}, change the unit`} disabled={row.units.length < 2} onClick={onUnits} className="cv-num min-w-16 text-center text-[14px] font-extrabold">
+          <button type="button" aria-expanded={unitsOpen} aria-label={`${qtyText}, change the unit`} disabled={!canOpenUnit} onClick={onUnits} className="cv-num min-w-16 px-1 text-center text-[14px] font-extrabold">
             {qtyText}
           </button>
           <button type="button" aria-label="More" onClick={() => onEdit({ qty: steppedQty(row.qtyMilli, row.unit, 1) })} className="cv-press h-[38px] w-9 text-[18px] font-extrabold">+</button>
@@ -385,8 +398,27 @@ function BoughtLine({
         </button>
       </div>
       {unitsOpen ? (
-        <div className="pl-14">
-          <CanvasUnitSwitch units={row.units} value={row.unit} onChange={(u) => onEdit({ unit: u as ListUnit, qty: "" })} />
+        <div className="-mx-3">
+          <RowMeasureBox
+            itemName={row.name}
+            unit={row.unit}
+            units={row.units}
+            dimension={row.dimension}
+            measures={row.measures}
+            allowCustom={row.allowCustomMeasures}
+            onPickUnit={(nextUnit) => {
+              const nextDim = UNITS[nextUnit].dimension;
+              const dropMeasures = nextDim !== row.dimension;
+              onEdit({
+                unit: nextUnit as ListUnit,
+                qty: "",
+                ...(dropMeasures ? { measures: [], measuresDimension: nextDim } : {}),
+              });
+            }}
+            onAddMeasure={(input) => onEdit({ measures: [...row.measures, input], measuresDimension: row.dimension })}
+            onRemoveMeasure={(one) => onEdit({ measures: row.measures.filter((m) => m.one !== one), measuresDimension: row.dimension })}
+            onClose={onCloseUnits}
+          />
         </div>
       ) : null}
     </div>

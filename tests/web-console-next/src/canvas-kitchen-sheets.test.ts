@@ -24,7 +24,8 @@ describe("the amount sheet (CV-6)", () => {
     expect(ui).toContain("tile={60}");
     expect(ui).toContain("{bar.left} → ");
     expect(ui).toContain("data-amount-bar");
-    expect(ui).toContain('role="radiogroup" aria-label="Unit"');
+    expect(ui).toContain("<SheetMeasureBoxes");
+    expect(read("kitchen/measure-box-ui.tsx")).toContain('aria-label="Unit"');
     expect(ui).toContain("h-16 w-16 rounded-[22px]");
     expect(ui).toContain("text-5xl font-extrabold");
     expect(amountAddLabel(true)).toBe("Update");

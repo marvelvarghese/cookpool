@@ -3,12 +3,12 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { addFormName } from "@/components/kitchen/say-it";
-import { ChevronDown, History, Plus } from "lucide-react";
+import { History } from "lucide-react";
 import type { KitchenItem, KitchenMeasureInput, Pantry } from "@saas/contracts/kitchen";
 import { UNITS } from "@saas/kitchen-engine/units";
-import { MeasureDrawer } from "@/components/kitchen/measure-drawer-ui";
+import { MeasureAccordionBox } from "@/components/kitchen/measure-box-ui";
 import { PayerPicker } from "@/components/kitchen/payer-picker-ui";
-import { measureInputs, measureRow, measuresOf } from "@/components/kitchen/measures";
+import { measureInputs, measuresOf } from "@/components/kitchen/measures";
 import { useSetMeasures } from "@/components/kitchen/measures-data";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "@/components/kitchen/data";
 import { KCard, K_BUTTON_QUIET, K_INPUT, K_TITLE } from "@/components/kitchen/kit";
 import { BackButton, useBack } from "@/components/kitchen/back-ui";
-import { CV_HELD_BAR, CV_PUSHED, CV_ROW_SUB, CV_TEXT_ACTION, CanvasChoiceRows, CanvasFoodTile, CanvasPanel, CanvasPickRow, CanvasPushedHeader, cvChip, cvHeldButton } from "@/components/canvas/kit";
+import { CV_HELD_BAR, CV_PUSHED, CV_ROW_SUB, CanvasChoiceRows, CanvasFoodTile, CanvasPanel, CanvasPickRow, CanvasPushedHeader, cvChip, cvHeldButton } from "@/components/canvas/kit";
 import { groupIconFor } from "@/components/kitchen/food-icons";
 import { Chip } from "@/components/kitchen/ledger-ui";
 import { currencyPrefix } from "@/components/kitchen/money";
@@ -153,8 +153,7 @@ function AddItemForm({
     from ? historyFill(historyEntryOfItem(from, meId), initialItemForm({ today, pantry: start, meId }), { today, pantries, fallbackPantry: start, meId }) : null,
   );
   const [form, setForm] = React.useState<ItemForm>(() => startFill?.form ?? { ...initialItemForm({ today, pantry: start, meId }), ...(name ? { name } : {}) });
-  const [unitsOpen, setUnitsOpen] = React.useState(false);
-  // Measures added here (KC-3), saved for the item once it is added.
+  // Measures added here, saved for the item once it is added.
   const [newMeasures, setNewMeasures] = React.useState<KitchenMeasureInput[]>([]);
   const unitDimension = UNITS[form.unit].dimension;
   const [showErrors, setShowErrors] = React.useState(false);
@@ -186,6 +185,7 @@ function AddItemForm({
     const fill = historyFill(entry, form, { today, pantries, fallbackPantry: start, meId });
     setServerFields({});
     setServerError(null);
+    if (UNITS[fill.form.unit].dimension !== unitDimension) setNewMeasures([]);
     setForm(fill.form);
     setFilled(true);
     setDateOpen(false);
@@ -401,48 +401,19 @@ function AddItemForm({
         </div>
         <FieldError id="item-qty-error" message={err("quantity")} />
         <FieldError id="item-price-error" message={err("price")} />
-        {/* The unit is one button; the Measure drawer (KC-3) has the units, the measures and New measure. */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={`Unit: ${form.unit}, change`}
-            onClick={() => setUnitsOpen(true)}
-            className={notes ? cn(cvChip(true), "gap-1.5") : "flex min-h-11 items-center gap-1.5 rounded-[14px] bg-cp-accent-tint px-4 text-[15px] font-medium text-cp-accent-text hover:bg-cp-accent-tint/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"}
-          >
-            {form.unit}
-            <ChevronDown className="h-4 w-4" strokeWidth={2.2} aria-hidden />
-          </button>
-          {newMeasures.map((m) => (
-            <span key={m.one} className="rounded-full bg-card px-3 py-2 text-[13px] text-muted-foreground shadow-cp-card">
-              1 {m.one} = {measureRow({ ...m, id: m.one }, unitDimension).size}
-            </span>
-          ))}
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => setUnitsOpen(true)}
-            className={notes ? cn(CV_TEXT_ACTION, "flex items-center gap-1.5 px-2") : "flex min-h-11 items-center gap-1.5 rounded-[14px] px-2 text-[15px] font-medium text-cp-accent-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"}
-          >
-            <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden />
-            Measure
-          </button>
-        </div>
-        <MeasureDrawer
-          open={unitsOpen}
-          onOpenChange={setUnitsOpen}
-          units={[...MAIN_UNITS, ...MORE_UNITS].map((u) => ({ id: u, label: u }))}
-          measures={newMeasures.map((m) => ({ id: `m:${m.one}`, label: m.one, size: measureRow({ ...m, id: m.one }, unitDimension).size }))}
-          chosen={form.unit}
-          onPick={(id) => {
-            const unit = [...MAIN_UNITS, ...MORE_UNITS].find((u) => u === id);
-            if (!unit) return;
+        {/* Unit & custom measurements in an expandable Accordion Box (no small chips). */}
+        <MeasureAccordionBox
+          unit={form.unit}
+          units={[...MAIN_UNITS, ...MORE_UNITS]}
+          dimension={unitDimension}
+          measures={newMeasures}
+          onPickUnit={(unit) => {
             // A measure counts against one dimension: a switch to another drops the ones added here.
             if (UNITS[unit].dimension !== unitDimension) setNewMeasures([]);
             update({ unit });
           }}
-          add={{ dimension: unitDimension, measures: newMeasures, onAdd: (input) => setNewMeasures((ms) => [...ms, input]) }}
-          saveLabel="Add measure"
+          onAddMeasure={(input) => setNewMeasures((ms) => [...ms, input])}
+          onRemoveMeasure={(one) => setNewMeasures((ms) => ms.filter((m) => m.one !== one))}
         />
         {/* Numbers only, once they read (no "Enter a quantity and price…" before). */}
         {preview.perUnit ? (
