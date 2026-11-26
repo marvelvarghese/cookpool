@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The app's own viewport and status bar (src/app/layout.tsx), so this page launches the way Cookpool does. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gap probe">
+<meta name="theme-color" content="#FBF6F0">
+<title>Gap probe</title>
+<!--
+  Cookpool: the installed iPhone app's launch gap (the tab bar floats above the
+  bottom on a cold launch). Add this page to the Home Screen, open it from its
+  icon (a cold launch), and screenshot. Each coloured bar is pinned a different
+  way, 14px from the bottom like Cookpool's tab bar; the one that sits on the
+  real bottom edge is the technique the app should use. The numbers are what
+  iOS reports, re-read on every resize and at 0, 0.5, 1, 3 and 6 seconds.
+  No data leaves the phone. Delete the icon afterwards.
+-->
+<style>
+  :root { color-scheme: light; font: 13px/1.35 -apple-system, system-ui, sans-serif; }
+  html { background: #FBF6F0; }
+  body { margin: 0; background: #FBF6F0; color: #2B1D14; }
+  @media (display-mode: standalone) {
+    html.lvh, html.lvh body { height: 100lvh; }
+    html.vh, html.vh body { height: 100vh; }
+  }
+  .top { padding: calc(env(safe-area-inset-top) + 8px) 14px 0; }
+  h1 { font-size: 15px; margin: 0 0 6px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  td { padding: 2px 4px; border-bottom: 1px solid #0001; }
+  td:last-child { text-align: right; font-weight: 700; }
+  .log { margin-top: 8px; font-size: 11px; white-space: pre-wrap; color: #6b5a4e; }
+  .controls { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .controls button { font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid #0002; background: #fff; }
+  /* The bars: five columns along the bottom, each 14px off its own idea of the bottom. */
+  .bar { position: fixed; height: 44px; width: 18%; border-radius: 12px; color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 12px; text-align: center; line-height: 1.1; }
+  #a { left: 1%; bottom: 14px; background: #C0392B; }                       /* A: today's tab bar */
+  #b { left: 21%; bottom: calc(14px + env(safe-area-inset-bottom)); background: #8E44AD; }
+  #c { left: 41%; top: calc(100lvh - 14px - 44px); background: #2471A3; }    /* C: from the top, by the large viewport */
+  #d { left: 61%; top: calc(100vh - 14px - 44px); background: #1E8449; }     /* D: from the top, by 100vh */
+  #e { left: 81%; top: calc(var(--screen-h, 100vh) - 14px - 44px); background: #B9770E; } /* E: from the top, by screen.height (JS) */
+  /* Rulers: the real bottom edge of each unit, as thin lines across the screen. */
+  .rule { position: fixed; left: 0; right: 0; height: 0; border-top: 2px dashed; pointer-events: none; }
+  #r-lvh { top: calc(100lvh - 2px); border-color: #2471A3; }
+  #r-vh { top: calc(100vh - 2px); border-color: #1E8449; }
+  #r-dvh { top: calc(100dvh - 2px); border-color: #7f8c8d; }
+  .probe { position: absolute; left: -9999px; top: 0; width: 1px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Cookpool launch-gap probe</h1>
+  <div>Open from the Home Screen icon, then screenshot. Which bar sits nearest the bottom?</div>
+  <table id="t"></table>
+  <div class="controls">
+    <button id="root-lvh">html/body 100lvh</button>
+    <button id="root-vh">html/body 100vh</button>
+    <button id="root-none">html/body auto</button>
+  </div>
+  <div class="log" id="log"></div>
+</div>
+<div class="bar" id="a">A<br>fixed<br>bottom</div>
+<div class="bar" id="b">B<br>bottom<br>+inset</div>
+<div class="bar" id="c">C<br>top<br>100lvh</div>
+<div class="bar" id="d">D<br>top<br>100vh</div>
+<div class="bar" id="e">E<br>top<br>screen</div>
+<div class="rule" id="r-lvh"></div><div class="rule" id="r-vh"></div><div class="rule" id="r-dvh"></div>
+<div class="probe" id="p-vh" style="height:100vh"></div>
+<div class="probe" id="p-lvh" style="height:100lvh"></div>
+<div class="probe" id="p-svh" style="height:100svh"></div>
+<div class="probe" id="p-dvh" style="height:100dvh"></div>
+<div class="probe" id="p-pct" style="position:fixed;height:100%"></div>
+<div class="probe" id="p-inset" style="padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"></div>
+<script>
+(function () {
+  var t0 = performance.now(), last = "";
+  var $ = function (id) { return document.getElementById(id); };
+  var h = function (id) { return Math.round($(id).getBoundingClientRect().height); };
+  function inset(side) { return parseFloat(getComputedStyle($("p-inset"))["padding" + side]) || 0; }
+  function read() {
+    document.documentElement.style.setProperty("--screen-h", screen.height + "px");
+    var vv = window.visualViewport;
+    var rows = [
+      ["standalone", matchMedia("(display-mode: standalone)").matches || navigator.standalone === true ? "yes" : "no"],
+      ["screen.height", screen.height],
+      ["innerHeight", innerHeight],
+      ["outerHeight", outerHeight],
+      ["documentElement.clientHeight", document.documentElement.clientHeight],
+      ["visualViewport.height", vv ? Math.round(vv.height) : "—"],
+      ["visualViewport.offsetTop", vv ? Math.round(vv.offsetTop) : "—"],
+      ["100vh", h("p-vh")], ["100lvh", h("p-lvh")], ["100svh", h("p-svh")], ["100dvh", h("p-dvh")],
+      ["fixed 100%", h("p-pct")],
+      ["inset top", inset("Top")], ["inset bottom", inset("Bottom")],
+      ["bar A bottom gap", Math.round(screen.height - $("a").getBoundingClientRect().bottom)],
+      ["bar C bottom gap", Math.round(screen.height - $("c").getBoundingClientRect().bottom)],
+      ["root", document.documentElement.className || "auto"],
+    ];
+    $("t").innerHTML = rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+    var sig = innerHeight + "/" + h("p-dvh") + "/" + h("p-lvh") + "/" + document.documentElement.clientHeight;
+    if (sig !== last) {
+      last = sig;
+      $("log").textContent += (performance.now() - t0).toFixed(0) + "ms  inner/dvh/lvh/client = " + sig + "\n";
+    }
+  }
+  function root(cls) { document.documentElement.className = cls; setTimeout(read, 50); }
+  $("root-lvh").onclick = function () { root("lvh"); };
+  $("root-vh").onclick = function () { root("vh"); };
+  $("root-none").onclick = function () { root(""); };
+  addEventListener("resize", read);
+  if (window.visualViewport) visualViewport.addEventListener("resize", read);
+  [0, 500, 1000, 3000, 6000].forEach(function (ms) { setTimeout(read, ms); });
+})();
+</script>
+</body>
+</html>
