@@ -1,0 +1,24 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SF-2
+  title: "Fixed header and scrollable content container"
+spec:
+  goal: "Only the content scrolls inside the new kitchen frame while a single shared TabHeader stays fixed across Home, Kitchen, Money and You."
+  affects:
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - tests/spliteco-ui/**
+    - specs/epics/cookpool-steady/**
+    - tasks/SF-2.TaskContract.yaml
+  doneWhen:
+    - "KitchenLayout uses an h-dvh shell with a fixed TabHeader and <main> as the overflow-y-auto scroller in the new frame"
+    - "Home and Kitchen share one TabHeader with the same synced kitchen switcher and data-vt-keep='tab-header'"
+    - "Money pins its Groups | People switch below the header while lists scroll beneath it"
+    - "PullToRefresh, PageTransitions scroll restore and pushed-screen Back headers work with <main> scrolling"
+    - "Typecheck, lint and tests pass"
+  gates: []
