@@ -34,11 +34,14 @@ describe("cookpool-steady: fixed headers and inner scroll (SF-2)", () => {
   });
 });
 
-describe("cookpool-steady: compact density (SF-3)", () => {
-  it("uses compact Kitchen tiles, cook strip, and floating tab bar while keeping >= 44px tap targets", () => {
+describe("cookpool-steady: compact density and standalone nav bar (SF-3)", () => {
+  it("uses compact Kitchen tiles, cook strip, and symmetric floating tab bar while keeping >= 44px tap targets", () => {
     expect(grid).toContain("max-w-[84px]");
     expect(grid).toContain("h-[56px]");
     expect(tabBar).toContain("h-[44px]");
+    expect(tabBar).toContain("rounded-[22px] bg-cp-nav-bg px-2");
     expect(globals).toContain("--cp-bar-h: 60px;");
+    expect(globals).toContain("--cp-bar-bottom: 14px;");
+    expect(globals).toContain("height: 100lvh;");
   });
 });

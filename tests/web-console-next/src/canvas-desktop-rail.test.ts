@@ -53,10 +53,10 @@ describe("the phone frame below 1024px is unchanged (DK-2, compacted by SF-2)", 
   it("keeps the floating bar's phone classes, with only a 1024px hide added", () => {
     const bar = read("components/kitchen/tab-bar.tsx");
     expect(bar).toContain(
-      'className="fixed bottom-[var(--cp-bar-bottom)] left-3 min-[1024px]:hidden right-[calc(12px+var(--cp-bar-h)+8px)] z-40 mx-auto box-border h-[var(--cp-bar-h)] max-w-lg rounded-[20px] bg-cp-nav-bg px-1.5 shadow-[0_10px_30px_rgba(43,29,20,.10)]"',
+      'className="fixed bottom-[var(--cp-bar-bottom)] left-3 min-[1024px]:hidden right-[calc(12px+var(--cp-bar-h)+8px)] z-40 mx-auto box-border h-[var(--cp-bar-h)] max-w-lg rounded-[22px] bg-cp-nav-bg px-2 shadow-[0_10px_30px_rgba(43,29,20,.10)]"',
     );
     expect(bar).toContain(
-      'className="fixed bottom-[var(--cp-bar-bottom)] right-3 z-50 grid min-[1024px]:hidden h-[var(--cp-bar-h)] w-[var(--cp-bar-h)] place-items-center rounded-[20px] bg-primary',
+      'className="fixed bottom-[var(--cp-bar-bottom)] right-3 z-50 grid min-[1024px]:hidden h-[var(--cp-bar-h)] w-[var(--cp-bar-h)] place-items-center rounded-[22px] bg-primary',
     );
     expect(bar).toContain('style={{ bottom: "calc(var(--cp-bar-top) + 12px)" }}');
   });
