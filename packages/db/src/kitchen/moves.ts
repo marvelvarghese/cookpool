@@ -15,8 +15,9 @@ import type { KitchenStockMoveKind, KitchenStockMoveRecord, KitchenStockMoveVia 
  * back — the partial unique index on `reverses` makes that a one-row lookup.
  */
 export const MOVE_COLUMNS = `m.id, m.item_id, m.kind, m.qty_milli, m.cost_minor, m.actor, m.txn_id, m.dish_id,
-  m.consumers, m.unit, m.label, m.reverses, m.idem_key, m.created_at, m.via,
-  (SELECT r.id FROM kitchen_stock_moves r WHERE r.reverses = m.id) AS undone_by`;
+  m.consumers, m.weights, m.unit, m.label, m.reverses, m.revises, m.idem_key, m.created_at, m.via,
+  (SELECT r.id FROM kitchen_stock_moves r WHERE r.reverses = m.id) AS undone_by,
+  (SELECT e.id FROM kitchen_stock_moves e WHERE e.revises = m.id) AS replaced_by`;
 
 type Row = Record<string, unknown>;
 
@@ -30,6 +31,12 @@ function consumersOf(value: unknown): string[] | null {
   return Array.isArray(parsed) ? parsed.map(String) : null;
 }
 
+function weightsOf(value: unknown): number[] | null {
+  if (typeof value !== "string") return null;
+  const parsed: unknown = JSON.parse(value);
+  return Array.isArray(parsed) ? parsed.map(Number) : null;
+}
+
 export function mapMove(row: Row): KitchenStockMoveRecord {
   return {
     id: row.id as string,
@@ -41,10 +48,13 @@ export function mapMove(row: Row): KitchenStockMoveRecord {
     txnId: nullableString(row.txn_id),
     dishId: nullableString(row.dish_id),
     consumers: consumersOf(row.consumers),
+    weights: weightsOf(row.weights),
     unit: nullableString(row.unit),
     label: nullableString(row.label),
     reverses: nullableString(row.reverses),
+    revises: nullableString(row.revises),
     undoneBy: nullableString(row.undone_by),
+    replacedBy: nullableString(row.replaced_by),
     idemKey: nullableString(row.idem_key),
     createdAt: new Date(row.created_at as string),
     via: viaOf(row.via),
@@ -90,11 +100,14 @@ export function reversalRecord(
     txnId: reversal.txnId,
     dishId: null,
     consumers: null,
+    weights: null,
     unit: move.unit,
     // It puts back what the move took, in the same words ("2 onions").
     label: move.label,
     reverses: move.id,
+    revises: null,
     undoneBy: null,
+    replacedBy: null,
     idemKey: reversal.idemKey,
     createdAt: reversal.now,
     // An undo is an undo, whatever wrote the move it puts back.

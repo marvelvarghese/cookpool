@@ -2,6 +2,7 @@ import {
   DEFAULT_KITCHEN_CURRENCY,
   KITCHEN_ERROR_REASONS,
   USUALS_DAYS,
+  type EditMoveResponse,
   type KitchenUsual,
   type MovesResponse,
   type StockMoveResponse,
@@ -46,6 +47,7 @@ import {
   parseUse,
   parseWaste,
   quantityOf,
+  restoredItem,
   stockErrorResponse,
   takeStock,
   toStockMove,
@@ -362,6 +364,86 @@ export async function handleUndoMyMove(ctx: RequestContext, request: Request, pa
       authorize: () => Promise.resolve(null),
     });
     return result instanceof Response ? result : moved(ctx, repo, result);
+  });
+}
+
+export async function handleEditMyMove(ctx: RequestContext, request: Request, params: readonly string[]): Promise<Response> {
+  const moveId = parsePublicId("mov", params[0]!);
+  if (!moveId) return notFound(ctx.requestId);
+  const idem = requestIdempotencyKey(request, ctx.requestId);
+  if (!idem.ok) return idem.response;
+  const body = await readJsonObject(request);
+  if (!body) return validationError(ctx.requestId, { body: ["Must be a JSON object"] });
+  const parsed = parseUse(body, { group: false });
+  if (!parsed.ok) return validationError(ctx.requestId, parsed.fields);
+  const use = parsed.value;
+  const actor = ctx.actor.subjectId;
+
+  return withKitchenRepo(ctx, async (repo) => {
+    for (let attempt = 0; ; attempt += 1) {
+      const read = await ctx.timings.measure("db", () => repo.getMove(owner(ctx), moveId));
+      if (!read.ok) return stockErrorResponse(ctx.requestId, read.error);
+      const { move, item } = read.value;
+
+      if (move.kind !== "use") return stockErrorResponse(ctx.requestId, { kind: "not_reversible" });
+      if (move.undoneBy) {
+        const prior = await ctx.timings.measure("db", () => repo.getMoveByIdemKey(owner(ctx), item.id as Uuid, idem.key));
+        if (prior.ok && prior.value && prior.value.revises === move.id && prior.value.actor === actor) {
+          const measures = await readMeasures(ctx, repo, [item]);
+          if (!measures) return unavailable(ctx.requestId);
+          return successResponse<EditMoveResponse>(
+            {
+              item: toKitchenItem(item, personalPantryRef(), null, isoDay(ctx.now()), measures(item)),
+              move: toStockMove(prior.value, item),
+              txn: null,
+              replaced: toStockMove(move, item),
+            },
+            ctx.requestId,
+            200,
+          );
+        }
+        return stockErrorResponse(ctx.requestId, { kind: "already_undone", undoneBy: move.undoneBy });
+      }
+
+      const restored = restoredItem(item, move);
+      let measures: MeasureBook | null = null;
+      const qty = await useAmount(ctx.requestId, restored, use, async () => (measures = await readMeasures(ctx, repo, [item])));
+      if (qty instanceof Response) return qty;
+
+      const take = planPersonalUse(ctx, restored, { ...qty, idemKey: idem.key, via: move.via });
+      const result = await ctx.timings.measure("db", () =>
+        repo.editUse({
+          owner: owner(ctx),
+          original: move,
+          originalTxn: null,
+          expectedVersion: item.version,
+          reversal: {
+            moveId: asUuid(crypto.randomUUID()),
+            txnId: asUuid(crypto.randomUUID()),
+            title: "",
+            txnIdemKey: `edit_rev:${idem.key}`,
+          },
+          take,
+        }),
+      );
+      if (result.ok) {
+        if (result.value.replayed && result.value.move.actor !== actor) return idempotencyKeyReused(ctx.requestId);
+        const m = measures ?? (await readMeasures(ctx, repo, [result.value.item]));
+        if (!m) return unavailable(ctx.requestId);
+        return successResponse<EditMoveResponse>(
+          {
+            item: toKitchenItem(result.value.item, personalPantryRef(), null, isoDay(ctx.now()), m(result.value.item)),
+            move: toStockMove(result.value.move, result.value.item),
+            txn: null,
+            replaced: toStockMove(result.value.replaced, result.value.item),
+          },
+          ctx.requestId,
+          200,
+        );
+      }
+      if (result.error.kind === "stale" && attempt === 0) continue;
+      return stockErrorResponse(ctx.requestId, result.error);
+    }
   });
 }
 

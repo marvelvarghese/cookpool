@@ -836,15 +836,24 @@ export interface KitchenStockMove {
   actor: string;
   /** For a use: who had it (`usr_…`), in the order they were named. Null for every other kind. */
   consumers: string[] | null;
+  /**
+   * For a use shared unevenly (IU-1, migration 630): each consumer's weight,
+   * in `consumers`' order; null for equal shares and every other kind.
+   */
+  weights?: number[] | null;
   /** The ledger transaction it belongs to (`txn_…`), when it moved money. */
   txnId: string | null;
   /** For a reversal: the `mov_…` it put back. */
   reverses: string | null;
+  /** For a use written by an edit (IU-1): the `mov_…` it replaced. */
+  revises?: string | null;
   at: string;
   /** True once a reversal has put it back. */
   undone: boolean;
   /** That reversal's `mov_…`. */
   undoneBy: string | null;
+  /** The `mov_…` an edit replaced this use with, if any (IU-1). */
+  replacedBy?: string | null;
   /**
    * What wrote it, when it was not logged directly (cookpool-pantry PN-4,
    * migration 410): `check` on the use, waste or adjust a stock check wrote
@@ -928,6 +937,22 @@ export type UseItemResponse = StockMoveResponse;
 export type WasteItemResponse = StockMoveResponse;
 export type TransferItemResponse = StockMoveResponse;
 export type UndoMoveResponse = StockMoveResponse;
+
+/**
+ * PATCH /v1/organizations/{org}/kitchen/moves/{mov} (`kitchen.item.use`, IU-1):
+ * edit a live `use` move's amount (unit or measure), consumers and optional
+ * weights. Append-only: reverses the old move (and its transaction, if any)
+ * and writes a new `use` move that `revises` it in one batch.
+ */
+export type EditGroupMoveRequest = UseGroupItemRequest;
+
+/** PATCH /v1/kitchen/me/moves/{mov} (IU-1): edit a live personal `use` move's amount. */
+export type EditPersonalMoveRequest = UsePersonalItemRequest;
+
+/** 200 from PATCH …/moves/{mov}: the item now, the new use, its transaction (or null) and the replaced move. */
+export interface EditMoveResponse extends StockMoveResponse {
+  replaced: KitchenStockMove;
+}
 
 /**
  * GET /v1/organizations/{org}/kitchen/items/{itm}/moves (`kitchen.pantry.read`)

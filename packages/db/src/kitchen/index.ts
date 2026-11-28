@@ -48,6 +48,8 @@ export type {
   StockMoved,
   TransferItemInput,
   UndoMoveInput,
+  EditUseInput,
+  EditedUse,
   KitchenMoveRead,
   KitchenUsualRecord,
   KitchenUsualBucketRecord,

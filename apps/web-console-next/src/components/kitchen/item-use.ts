@@ -189,13 +189,15 @@ export function shareBreakdown(input: {
   item: StockFields & Pick<KitchenItem, "paidBy">;
   qtyMilli: number;
   consumers: readonly string[];
+  weights?: readonly number[] | null | undefined;
   meId: string | null;
   names?: MemberNames | null;
 }): ShareBreakdown {
-  const { item, consumers, meId, names } = input;
+  const { item, consumers, weights, meId, names } = input;
   const costMinor = amountCost(item, input.qtyMilli);
   if (consumers.length === 0) return { costMinor, lines: [], posts: false };
-  const splits = buildUse({ costMinor, buyerId: item.paidBy, consumers });
+  const useWeights = weights && weights.length === consumers.length ? weights : undefined;
+  const splits = buildUse({ costMinor, buyerId: item.paidBy, consumers, ...(useWeights ? { weights: useWeights } : {}) });
   const owed = new Map(splits.map((s) => [s.subjectId, s.owedMinor] as const));
   const buyer = item.paidBy;
   const lines: ShareLine[] = consumers.map((c) => {
@@ -239,12 +241,14 @@ export function logRequest(
   qtyMilli: number,
   consumers: readonly string[],
   counted: { measure: Pick<KitchenMeasure, "one">; quantity: number } | null = null,
+  weights: readonly number[] | null = null,
 ): UseGroupItemRequest | UsePersonalItemRequest {
   const amount = counted
     ? { quantity: countDecimal(counted.quantity), measure: counted.measure.one }
     : { quantity: milliToDecimal(qtyMilli), unit: amountStep(item).unit };
   if (item.pantry.kind === "personal") return amount;
-  return { ...amount, consumers: [...consumers] };
+  const useWeights = weights && weights.length === consumers.length ? [...weights] : undefined;
+  return { ...amount, consumers: [...consumers], ...(useWeights ? { weights: useWeights } : {}) };
 }
 
 // ── Mark wasted ───────────────────────────────────────────────────
@@ -364,7 +368,16 @@ export function historyRows(
   const { item, meId, names, now } = ctx;
   const who = (id: string) => memberLabel(id, meId, names);
   const byId = new Map(moves.map((m) => [m.id, m] as const));
-  const rows: HistoryRow[] = moves.map((m) => {
+  // Hide superseded uses (replaced by an edit) and their internal edit-reversals; user-initiated undos stay visible.
+  const visible = moves.filter((m) => {
+    if (m.replacedBy) return false;
+    if (m.kind === "reversal" && m.reverses) {
+      const orig = byId.get(m.reverses);
+      if (orig?.replacedBy) return false;
+    }
+    return true;
+  });
+  const rows: HistoryRow[] = visible.map((m) => {
     const qty = formatQuantity(m.qtyMilli, item.dimension, m.unit);
     // Given in a measure (SM-14): its words lead ("2 onions"), and the amount it took goes under them.
     const said = m.label ?? null;
@@ -376,12 +389,16 @@ export function historyRows(
       return { id: m.id, kind: m.kind, what: check.what, when: check.by ? `${check.by} · ${when}` : when, amount, undone: m.undone };
     }
     let what: string;
+    let uneven = false;
     switch (m.kind) {
       case "use": {
         const consumers = m.consumers && m.consumers.length > 0 ? m.consumers : [m.actor];
         const had = capitalize(joinNames(consumers.map((c) => memberLabelInline(c, meId, names))));
         const logged = consumers.includes(m.actor) ? "" : ` · logged by ${memberLabelInline(m.actor, meId, names)}`;
         what = `${had} · ${words}${logged}`;
+        if (m.weights && m.weights.length === consumers.length && m.weights.length >= 2 && new Set(m.weights).size > 1) {
+          uneven = true;
+        }
         break;
       }
       case "dish":
@@ -403,7 +420,8 @@ export function historyRows(
         what = `${who(m.actor)} adjusted it by ${qty}`;
     }
     const when = relativeWhen(m.at, now);
-    return { id: m.id, kind: m.kind, what, when: said ? `${qty} · ${when}` : when, amount, undone: m.undone };
+    const subParts = [said ? qty : null, uneven ? "Uneven split" : null, m.revises ? "Edited" : null, when].filter(Boolean);
+    return { id: m.id, kind: m.kind, what, when: subParts.join(" · "), amount, undone: m.undone };
   });
   const paid = item.paidBy === item.createdBy ? "" : ` · ${memberLabelInline(item.paidBy, meId, names)} paid`;
   const addedWhen = item.boughtOn ? (item.boughtOn === item.createdAt.slice(0, 10) ? relativeWhen(item.createdAt, now) : dayMonth(item.boughtOn)) : "";
@@ -528,6 +546,20 @@ export function canSwipeUndoMove(
   return ctx.meId !== null && move.actor === ctx.meId && canUndoMove(move, moves, ctx);
 }
 
+/**
+ * Whether a live `use` move can be edited from the item page (IU-1):
+ * any non-viewer member on trust (`canWrite`), except on ask-first items when
+ * the caller must ask first.
+ */
+export function canEditUseMove(
+  move: Pick<KitchenStockMove, "id" | "kind" | "undone" | "replacedBy">,
+  ctx: { personal: boolean; canWrite: boolean; mustAsk?: boolean | undefined },
+): boolean {
+  if (!ctx.canWrite || isPendingId(move.id)) return false;
+  if (move.kind !== "use" || move.undone || move.replacedBy) return false;
+  return ctx.personal || !ctx.mustAsk;
+}
+
 // ── Move a personal item to a group ───────────────────────────────
 
 /** Nothing used yet: all of it left and nothing charged (what transfer, edits and removal need). */
@@ -637,6 +669,7 @@ export function loggedText(input: {
   /** The amount in words: "2 onions", "1 glass", "100 g". */
   what: string;
   consumers: readonly string[];
+  weights?: readonly number[] | null | undefined;
   meId: string | null;
   names?: MemberNames | null;
   /** What the use cost (the move's cost). */
@@ -648,6 +681,8 @@ export function loggedText(input: {
   if (people.length === 0 || (people.length === 1 && people[0] === meId)) return `Logged ${what} · ${cost}`;
   const ordered = faceOrder(people, meId, names);
   if (people.length === 1) return `${forWhom(ordered, meId, names)} · ${what} · ${cost}`;
+  const useWeights = input.weights && input.weights.length === input.consumers.length ? input.weights : undefined;
+  if (useWeights && new Set(useWeights).size > 1) return `${forWhom(ordered, meId, names)} · ${what} · ${cost}`;
   const owed = new Map(buildUse({ costMinor, buyerId: item.paidBy, consumers: people }).map((x) => [x.subjectId, x.owedMinor] as const));
   const each = eachText(ordered.map((id) => owed.get(id) ?? 0), item.currency);
   return `${forWhom(ordered, meId, names)} · ${what} · ${each ?? cost}`;
@@ -834,10 +869,15 @@ export function whoHadIt(
   for (const m of moves) {
     if (m.undone || m.kind !== "use" || m.qtyMilli <= 0) continue;
     const people = m.consumers && m.consumers.length > 0 ? [...m.consumers] : [m.actor];
+    const useWeights = m.weights && m.weights.length === people.length ? m.weights : null;
+    const sumW = useWeights ? useWeights.reduce((a, b) => a + b, 0) : people.length;
     total += m.qtyMilli;
-    for (const p of people) qty.set(p, (qty.get(p) ?? 0) + m.qtyMilli / people.length);
+    people.forEach((p, idx) => {
+      const part = useWeights ? (m.qtyMilli * useWeights[idx]!) / sumW : m.qtyMilli / people.length;
+      qty.set(p, (qty.get(p) ?? 0) + part);
+    });
     if (m.costMinor > 0) {
-      for (const s of buildUse({ costMinor: m.costMinor, buyerId: item.paidBy, consumers: people })) {
+      for (const s of buildUse({ costMinor: m.costMinor, buyerId: item.paidBy, consumers: people, ...(useWeights ? { weights: useWeights } : {}) })) {
         if (s.owedMinor > 0 || people.includes(s.subjectId)) cost.set(s.subjectId, (cost.get(s.subjectId) ?? 0) + s.owedMinor);
       }
     }

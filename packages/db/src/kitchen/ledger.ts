@@ -311,9 +311,9 @@ export function txnStatements({ record, audit, extra }: TxnWrite): SqlStatement[
     {
       text: `INSERT INTO kitchen_txns (
                id, org_id, kind, title, total_minor, currency, occurred_at, created_by,
-               source_kind, source_id, reverses, method, note, idem_key, created_at, bucket
+               source_kind, source_id, reverses, revises, method, note, idem_key, created_at, bucket
              )
-             SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16
+             SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17
              WHERE EXISTS (SELECT 1 FROM kitchen_group_settings WHERE org_id = $2 AND currency = $6)
              RETURNING id`,
       params: [
@@ -328,6 +328,7 @@ export function txnStatements({ record, audit, extra }: TxnWrite): SqlStatement[
         record.sourceKind,
         record.sourceId,
         record.reverses,
+        record.revises ?? null,
         record.method,
         record.note,
         record.idemKey,

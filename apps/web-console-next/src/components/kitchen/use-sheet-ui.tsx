@@ -30,6 +30,8 @@ import { AskLockIcon, AskWaitBox } from "./ask-ui";
 import { shortMoney } from "./from-before";
 import { formatQuantity } from "@saas/kitchen-engine/units";
 import { leftInMeasure } from "./measures";
+import { DEFAULT_WEIGHT, requestWeights, type ShareMode } from "./edit-use";
+import { ShareSplitControl } from "./edit-use-sheet-ui";
 
 type PickWrite = ReturnType<typeof pickWrite>;
 
@@ -130,6 +132,8 @@ function SheetBody({
   const logUse = useLogUse();
   const wasteItem = useWasteItem();
   const [wasting, setWasting] = React.useState(false);
+  const [shareMode, setShareMode] = React.useState<ShareMode>("equal");
+  const [weightsById, setWeightsById] = React.useState<Record<string, number>>({});
   const personal = item.pantry.kind === "personal";
   // Ask before use (cookpool-pantry PN-9): who you must ask first, and your ask while it waits.
   const askToUse = useAskToUse();
@@ -140,9 +144,19 @@ function SheetBody({
   const waiting = askStatus(item.id, asks.data?.mine ?? null, { now, names });
   const { pick, write } = set;
   const consumers = set.consumers;
+  const weights = personal ? null : requestWeights(shareMode, consumers, weightsById);
   const ready = write !== null && (personal || consumers.length > 0);
-  const breakdown = !personal && write ? shareBreakdown({ item, qtyMilli: write.qtyMilli, consumers, meId, names }) : null;
-  const whoText = personal || !write ? null : whoLine({ ids: faceOrder(consumers, meId, names), meId, names, amounts: breakdown?.lines.map((l) => l.amountMinor) ?? null, currency: item.currency });
+  const breakdown = !personal && write ? shareBreakdown({ item, qtyMilli: write.qtyMilli, consumers, weights, meId, names }) : null;
+  const whoText =
+    personal || !write
+      ? null
+      : whoLine({
+          ids: faceOrder(consumers, meId, names),
+          meId,
+          names,
+          amounts: weights ? null : (breakdown?.lines.map((l) => l.amountMinor) ?? null),
+          currency: item.currency,
+        });
   const cost = write ? formatMinor(amountCost(item, write.qtyMilli), item.currency) : null;
   const facts = [pantryLabel(item.pantry), personal ? null : `${memberLabel(item.paidBy, meId, names)} paid ${shortMoney(item.priceMinor, item.currency)}`, expiryText(item)]
     .filter(Boolean)
@@ -155,6 +169,7 @@ function SheetBody({
         item,
         ...w,
         consumers,
+        weights,
         idempotencyKey: crypto.randomUUID(),
         meId,
         names,
@@ -170,6 +185,7 @@ function SheetBody({
         item,
         ...w,
         consumers,
+        weights,
         idempotencyKey: crypto.randomUUID(),
         meId,
         names,
@@ -222,15 +238,29 @@ function SheetBody({
           </section>
 
           {personal ? null : (
-            <section aria-label="Who had it" className="space-y-2">
+            <section aria-label="Who had it" className="space-y-3">
               <FaceRow
                 legend="Who had it"
                 people={roster}
                 chosen={new Set(consumers)}
-                onToggle={(id) => set.people([...toggleFace(new Set(consumers), id)])}
+                onToggle={(id) => {
+                  set.people([...toggleFace(new Set(consumers), id)]);
+                  setWeightsById((prev) => (prev[id] ? prev : { ...prev, [id]: DEFAULT_WEIGHT }));
+                }}
                 meId={meId}
                 names={names}
                 className="[&>legend]:text-[15px] [&>legend]:font-medium [&>legend]:normal-case [&>legend]:tracking-normal [&>legend]:text-foreground"
+              />
+              <ShareSplitControl
+                mode={shareMode}
+                onMode={setShareMode}
+                consumers={consumers}
+                weightsById={weightsById}
+                onWeight={(id, w) => setWeightsById((prev) => ({ ...prev, [id]: w }))}
+                lines={breakdown?.lines ?? []}
+                currency={item.currency}
+                meId={meId}
+                names={names}
               />
             </section>
           )}

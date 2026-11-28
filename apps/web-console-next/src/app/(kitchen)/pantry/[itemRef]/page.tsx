@@ -61,7 +61,8 @@ import {
   expiryText,
   type ItemRef,
 } from "@/components/kitchen/pantry";
-import { canSwipeUndoMove, canUndoMove, costPerText, historyRows, isUnused, itemFacts, keepAmountsTogether, transferNote, transferTargets } from "@/components/kitchen/item-use";
+import { canEditUseMove, canSwipeUndoMove, canUndoMove, costPerText, historyRows, isUnused, itemFacts, keepAmountsTogether, transferNote, transferTargets } from "@/components/kitchen/item-use";
+import { EditUseSheet } from "@/components/kitchen/edit-use-sheet-ui";
 import { historyFace } from "@/components/kitchen/item-page";
 import { Face } from "@/components/kitchen/faces-ui";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
@@ -552,6 +553,7 @@ function HistoryCard({ itemRef, item, meId, names, role, canWrite, fresh = false
   const { toast } = useToast();
   const moves = useItemMoves(itemRef);
   const [pending, setPending] = React.useState<string | null>(null);
+  const [editing, setEditing] = React.useState<KitchenStockMove | null>(null);
   const personal = item.pantry.kind === "personal";
   const now = new Date();
   // The new frame (PN-7) reads a stock check's moves as the check, and lets its raise be undone.
@@ -595,6 +597,7 @@ function HistoryCard({ itemRef, item, meId, names, role, canWrite, fresh = false
             const move = byId.get(row.id);
             const can = fresh ? { meId, personal, role, canWrite, adjusts: true } : { meId, personal, role, canWrite };
             const undoable = move && moves.data ? canUndoMove(move, moves.data, can) : false;
+            const editable = move ? canEditUseMove(move, { personal, canWrite, mustAsk: item.mustAsk }) : false;
             // Your own use or waste swipes left to the same Undo (PW-8); the button stays.
             const swipe = move && moves.data && pending !== move.id && canSwipeUndoMove(move, moves.data, can);
             return (
@@ -623,6 +626,16 @@ function HistoryCard({ itemRef, item, meId, names, role, canWrite, fresh = false
                     {row.amount}
                   </span>
                 ) : null}
+                {editable && move ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className={fresh ? cvRowButton(false) : "min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-primary"}
+                    onClick={() => setEditing(move)}
+                  >
+                    Edit
+                  </Button>
+                ) : null}
                 {undoable && move ? (
                   <Button
                     type="button"
@@ -645,6 +658,11 @@ function HistoryCard({ itemRef, item, meId, names, role, canWrite, fresh = false
         ) : null}
         </div>
       )}
+      <EditUseSheet
+        target={editing ? { ref: itemRef, item, move: editing } : null}
+        onClose={() => setEditing(null)}
+        meId={meId}
+      />
     </section>
   );
 }

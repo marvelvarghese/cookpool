@@ -17,6 +17,7 @@ import { handleItemHistory, handleRecipes } from "./handlers/from-before.js";
 import { handleSetGroupMeasures, handleSetMyMeasures } from "./handlers/measures.js";
 import { handleCreateMyItem, handleGetMyItem, handleRemoveMyItem, handleUpdateMyItem } from "./handlers/my-items.js";
 import {
+  handleEditMyMove,
   handleMyItemMoves,
   handleTransferMyItem,
   handleUndoMyMove,
@@ -28,7 +29,7 @@ import { handleMyItems, handleMyPantries, handleSearch } from "./handlers/pantri
 import { handleCreateSettlement } from "./handlers/settlements.js";
 import { handleGetSettings, handleUpdateSettings } from "./handlers/settings.js";
 import { handleFlagTxn, handleReverseTxn } from "./handlers/txns.js";
-import { handleGroupItemMoves, handleUndoGroupMove, handleUseGroupItem, handleWasteGroupItem } from "./handlers/uses.js";
+import { handleEditGroupMove, handleGroupItemMoves, handleUndoGroupMove, handleUseGroupItem, handleWasteGroupItem } from "./handlers/uses.js";
 import {
   handleCancelDish,
   handleCookDish,
@@ -229,6 +230,11 @@ const ORG_ROUTES: readonly OrgRoute[] = [
     pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/moves\/([^/]+)\/undo$/,
     methods: { POST: handleUndoGroupMove },
   },
+  {
+    name: "kitchen.move",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/moves\/([^/]+)$/,
+    methods: { PATCH: handleEditGroupMove },
+  },
   // Dishes (CP-14).
   {
     name: "kitchen.dishes",
@@ -387,6 +393,11 @@ const ME_ROUTES: readonly MeRoute[] = [
     name: "kitchen.me.move.undo",
     pattern: /^\/v1\/kitchen\/me\/moves\/([^/]+)\/undo$/,
     methods: { POST: handleUndoMyMove },
+  },
+  {
+    name: "kitchen.me.move",
+    pattern: /^\/v1\/kitchen\/me\/moves\/([^/]+)$/,
+    methods: { PATCH: handleEditMyMove },
   },
   {
     name: "kitchen.me.usuals",

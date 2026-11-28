@@ -82,6 +82,7 @@ export interface AskToUseInput {
   item: KitchenItem;
   qtyMilli: number;
   consumers: readonly string[];
+  weights?: readonly number[] | null;
   idempotencyKey: string;
   /** The amount in words ("1 pinch"); the amount itself by default. */
   what?: string;
@@ -112,7 +113,7 @@ export function useAskToUse() {
     (input: AskToUseInput): Promise<AskToUseResult> => {
       const { ref, item, qtyMilli, meId } = input;
       const counted = input.measure !== undefined ? input.measure : countedWords(item, input.what, qtyMilli);
-      const body = askRequest(item, qtyMilli, input.consumers, counted, input.source ?? "pantry");
+      const body = askRequest(item, qtyMilli, input.consumers, counted, input.source ?? "pantry", input.weights ?? null);
       const label = counted ? measureLabel(counted.quantity, counted.measure) : null;
       const amount = label ?? input.what ?? amountText(qtyMilli, item);
       const shown = meId
@@ -165,6 +166,7 @@ export function useAskToUse() {
               item: { ...item, mustAsk: false },
               qtyMilli,
               consumers: input.consumers,
+              ...(input.weights ? { weights: input.weights } : {}),
               idempotencyKey: crypto.randomUUID(),
               ...(input.what !== undefined ? { what: input.what } : {}),
               measure: counted,
