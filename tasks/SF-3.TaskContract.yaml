@@ -1,0 +1,23 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SF-3
+  title: "Compact density across Cookpool screens"
+spec:
+  goal: "Every new-frame Cookpool screen uses one compact density scale while keeping tap targets >= 44px and Spliteco/Tripeco defaults unchanged."
+  affects:
+    - default/cookpool/spliteco-ui
+    - packages/spliteco-ui/**
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - tests/spliteco-ui/**
+    - specs/epics/cookpool-steady/**
+    - tasks/SF-3.TaskContract.yaml
+  doneWhen:
+    - "Compact scale applied to Home, Kitchen, Money (density='compact'), You, tab bar and pushed screens"
+    - "All interactive buttons and rows remain >= 44px tall and phone inputs >= 16px"
+    - "tests/spliteco-ui/src/board-parity.test.tsx passes unchanged for Spliteco and Tripeco"
+    - "Typecheck, lint and tests pass"
+  gates: []

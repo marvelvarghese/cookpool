@@ -1,0 +1,14 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SF-1
+  title: "Cookpool Steady: the spec"
+spec:
+  goal: "The cookpool-steady epic doc set and SF-1..SF-3 task contracts are in the repository."
+  affects:
+    - specs/epics/cookpool-steady/**
+    - tasks/SF-*.TaskContract.yaml
+  doneWhen:
+    - "specs/epics/cookpool-steady has README, design, implementation-plan, risks-and-open-questions and IMPLEMENTATION-STATUS"
+    - "tasks/SF-1..SF-3 contracts exist and each doneWhen line is 200 chars or less"
+  gates: []
