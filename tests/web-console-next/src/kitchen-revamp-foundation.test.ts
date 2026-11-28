@@ -174,7 +174,7 @@ describe("the floating tab bar (design §3)", () => {
     expect(nav).toContain("right-[calc(12px+var(--cp-bar-h)+8px)]");
     expect(nav).toContain("bottom-[var(--cp-bar-bottom)]");
     expect(nav).toContain("h-[var(--cp-bar-h)]");
-    expect(nav).toContain("rounded-[20px]");
+    expect(nav).toContain("rounded-[22px]");
     expect(nav).toContain("bg-cp-nav-bg");
     const plus = html.match(/<button[^>]*data-plus=""[^>]*>/)![0];
     expect(plus).toContain('aria-label="Add"');

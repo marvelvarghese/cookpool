@@ -221,7 +221,7 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
 
   return (
     <CanvasSplit open={detail ? `${detail.kind}:${detail.id}` : null} label="Details" empty="Pick a person or a group">
-    <main data-cv="screen" data-money="canvas" className="mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-background text-foreground min-[1024px]:h-full">
+    <main data-cv="screen" data-money="canvas" className="mx-auto flex h-full w-full max-w-[480px] flex-col overflow-hidden bg-background text-foreground min-[1024px]:h-full">
       <div data-money="sticky-top" className="cv-rise shrink-0 flex flex-col gap-2.5 px-4 pb-1.5 pt-2.5">
         <MoneyTitle groups={list === "groups"} onJoin={() => setGroupSheet("join")} onNew={() => setGroupSheet("new")} />
         <BalanceCard view={card} />
