@@ -1,5 +1,6 @@
 import {
   KITCHEN_ERROR_REASONS,
+  type EditMoveResponse,
   type MovesResponse,
   type StockMoveResponse,
 } from "@saas/contracts/kitchen";
@@ -11,6 +12,7 @@ import type {
   KitchenRepository,
   KitchenSplit,
   KitchenStockMoveVia,
+  KitchenTxnRecord,
   StockMoved,
   TakeStockInput,
 } from "@saas/db/kitchen";
@@ -33,7 +35,7 @@ import {
 } from "../http.js";
 import { requestIdempotencyKey } from "../idempotency.js";
 import { parsePublicId, toPublicId } from "../ids.js";
-import { ledgerAudit, toKitchenTxn } from "../ledger.js";
+import { idempotencyKeyReused, ledgerAudit, toKitchenTxn } from "../ledger.js";
 import { readMeasures, type MeasureBook } from "../measures.js";
 import {
   groupPantryRef,
@@ -51,6 +53,8 @@ import {
   parseUse,
   parseWaste,
   quantityOf,
+  restoredItem,
+  stockErrorResponse,
   takeStock,
   toStockMove,
   undoMove,
@@ -183,7 +187,20 @@ export function planGroupUse(ctx: OrgContext, item: KitchenItemRecord, use: Grou
     owner: owner(ctx),
     itemId: item.id as Uuid,
     expectedVersion: item.version,
-    move: { id: moveId, kind: "use", qtyMilli, costMinor, unit, label, consumers, actor, idemKey, now, via },
+    move: {
+      id: moveId,
+      kind: "use",
+      qtyMilli,
+      costMinor,
+      unit,
+      label,
+      consumers,
+      weights: use.weights ? [...use.weights] : null,
+      actor,
+      idemKey,
+      now,
+      via,
+    },
     txn: posts
       ? {
           txn: {
@@ -499,5 +516,128 @@ export async function handleUndoGroupMove(ctx: OrgContext, request: Request, par
     });
     if (result instanceof Response) return result;
     return moved(ctx, repo, here.group, settings.value, result);
+  });
+}
+
+export async function handleEditGroupMove(ctx: OrgContext, request: Request, params: readonly string[]): Promise<Response> {
+  const denied = await requireGroupAction(ctx, "kitchen.item.use");
+  if (denied) return denied;
+  const moveId = parsePublicId("mov", params[0]!);
+  if (!moveId) return notFound(ctx.requestId);
+
+  const idem = requestIdempotencyKey(request, ctx.requestId);
+  if (!idem.ok) return idem.response;
+  const body = await readJsonObject(request);
+  if (!body) return validationError(ctx.requestId, { body: ["Must be a JSON object"] });
+  const parsed = parseUse(body, { group: true });
+  if (!parsed.ok) return validationError(ctx.requestId, parsed.fields);
+  const use = parsed.value;
+
+  const actor = ctx.actor.subjectId;
+  const consumers = use.consumers ?? [actor];
+  if (consumers.some((c) => c !== actor)) {
+    const roster = await ctx.timings.measure("roster", () => ctx.roster.members(ctx.orgId));
+    if (!roster.ok) return unavailable(ctx.requestId);
+    const outsiders = notInGroup(roster.members, consumers);
+    if (outsiders.length > 0) {
+      return unprocessable(ctx.requestId, "Everyone who had it must be in the group", KITCHEN_ERROR_REASONS.NOT_IN_GROUP, {
+        subjectIds: outsiders,
+      });
+    }
+  }
+  const here = await thisGroup(ctx);
+  if (!here.ok) return here.response;
+
+  return withKitchenRepo(ctx, async (repo) => {
+    const settings = await ctx.timings.measure("db", () => repo.getGroupSettings(ctx.orgId));
+    if (!settings.ok) return unavailable(ctx.requestId);
+
+    for (let attempt = 0; ; attempt += 1) {
+      const read = await ctx.timings.measure("db", () => repo.getMove(owner(ctx), moveId));
+      if (!read.ok) return stockErrorResponse(ctx.requestId, read.error);
+      const { move, item } = read.value;
+
+      if (move.kind !== "use") return stockErrorResponse(ctx.requestId, { kind: "not_reversible" });
+      if (move.undoneBy) {
+        const prior = await ctx.timings.measure("db", () => repo.getMoveByIdemKey(owner(ctx), item.id as Uuid, idem.key));
+        if (prior.ok && prior.value && prior.value.revises === move.id && prior.value.actor === actor) {
+          let txn: KitchenTxnRecord | null = null;
+          if (prior.value.txnId) {
+            const foundTxn = await ctx.timings.measure("db", () => repo.getTxn(ctx.orgId, prior.value!.txnId as Uuid));
+            if (!foundTxn.ok) return stockErrorResponse(ctx.requestId, foundTxn.error);
+            txn = foundTxn.value;
+          }
+          const data = await movedData(ctx, repo, here.group, settings.value, { item, move: prior.value, txn, replayed: true });
+          if (!data) return unavailable(ctx.requestId);
+          return successResponse<EditMoveResponse>({ ...data, replaced: toStockMove(move, item) }, ctx.requestId, 200);
+        }
+        return stockErrorResponse(ctx.requestId, { kind: "already_undone", undoneBy: move.undoneBy });
+      }
+
+      const refused = await askFirstRefusal(ctx, repo, item);
+      if (refused) return refused;
+
+      let originalTxn: KitchenTxnRecord | null = null;
+      if (move.txnId) {
+        const foundTxn = await ctx.timings.measure("db", () => repo.getTxn(ctx.orgId, move.txnId as Uuid));
+        if (!foundTxn.ok) return stockErrorResponse(ctx.requestId, foundTxn.error);
+        originalTxn = foundTxn.value;
+      }
+
+      const restored = restoredItem(item, move);
+      let measures: MeasureBook | null = null;
+      const qty = await useAmount(ctx.requestId, restored, use, async () => (measures = await readMeasures(ctx, repo, [item])));
+      if (qty instanceof Response) return qty;
+
+      const take = planGroupUse(ctx, restored, {
+        ...qty,
+        consumers,
+        weights: use.weights,
+        idemKey: idem.key,
+        via: move.via,
+      });
+      if (take.audit) {
+        take.audit = {
+          ...take.audit,
+          event: {
+            ...take.audit.event,
+            type: "kitchen.item.use_edited",
+            payload: { ...take.audit.event.payload, revises: toPublicId("mov", move.id) },
+          },
+          audit: {
+            ...take.audit.audit,
+            description: `Edit ${toPublicId("mov", move.id)} → ${take.audit.audit.description}`,
+          },
+        };
+      }
+
+      const result = await ctx.timings.measure("db", () =>
+        repo.editUse({
+          owner: owner(ctx),
+          original: move,
+          originalTxn,
+          expectedVersion: item.version,
+          reversal: {
+            moveId: asUuid(crypto.randomUUID()),
+            txnId: asUuid(crypto.randomUUID()),
+            title: originalTxn ? `Reversal: ${originalTxn.title}` : "",
+            txnIdemKey: `edit_rev:${idem.key}`,
+          },
+          take,
+        }),
+      );
+      if (result.ok) {
+        if (result.value.replayed && result.value.move.actor !== actor) return idempotencyKeyReused(ctx.requestId);
+        const data = await movedData(ctx, repo, here.group, settings.value, result.value, measures);
+        if (!data) return unavailable(ctx.requestId);
+        return successResponse<EditMoveResponse>(
+          { ...data, replaced: toStockMove(result.value.replaced, result.value.item) },
+          ctx.requestId,
+          200,
+        );
+      }
+      if (result.error.kind === "stale" && attempt === 0) continue;
+      return stockErrorResponse(ctx.requestId, result.error);
+    }
   });
 }

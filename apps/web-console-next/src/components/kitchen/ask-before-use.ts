@@ -391,8 +391,9 @@ export function askRequest(
   consumers: readonly string[],
   counted: { measure: Pick<KitchenMeasure, "one">; quantity: number } | null = null,
   source: AskSource = "pantry",
+  weights: readonly number[] | null = null,
 ): AskToUseRequest {
-  const body = logRequest(item, qtyMilli, consumers, counted) as AskToUseRequest;
+  const body = logRequest(item, qtyMilli, consumers, counted, weights) as AskToUseRequest;
   return source === "pantry" ? body : { ...body, source };
 }
 

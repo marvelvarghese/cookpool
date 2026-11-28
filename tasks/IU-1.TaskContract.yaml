@@ -1,0 +1,36 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: IU-1
+  title: "Edit item usage and uneven shares"
+spec:
+  goal: "Migration 630, atomic move-edit routes (PATCH …/moves/{mov}), uneven shares in UseSheet, and a reusable EditUseSheet wired into Item History let members edit any live item usage so stock, cost and balances update together."
+  affects:
+    - default/cookpool/db
+    - default/cookpool/db-tests
+    - default/cookpool/db-migrate
+    - default/cookpool/contracts
+    - default/cookpool/sdk
+    - default/cookpool/kitchen-worker
+    - default/cookpool/kitchen-worker-tests
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - packages/db/**
+    - tests/db/**
+    - packages/contracts/**
+    - packages/sdk/**
+    - apps/kitchen-worker/**
+    - tests/kitchen-worker/**
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/item-usage-splits/**
+    - tasks/IU-1.TaskContract.yaml
+    - tasks/IU-2.TaskContract.yaml
+    - tasks/IU-3.TaskContract.yaml
+  doneWhen:
+    - "Migration 630_kitchen_move_edits adds weights and revises (with partial unique index) to kitchen_stock_moves"
+    - "PATCH /v1/organizations/{org}/kitchen/moves/{mov} and PATCH /v1/kitchen/me/moves/{mov} atomically edit a live use move, updating stock, cost and balances in one D1 batch"
+    - "UseSheet supports Equal and uneven Shares with live cost preview and sends weights"
+    - "Item History lets eligible members edit any live use move in EditUseSheet and refreshes stock and balances"
+    - "Typecheck, lint, unit tests, static build and Orun checks pass"
+  gates: []

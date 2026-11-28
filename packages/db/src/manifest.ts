@@ -552,5 +552,14 @@ export const manifest: MigrationManifest = {
       description:
         "Dishes are served by a measure: kitchen_dishes.serving_word (portion | bowl | plate | piece | g, default portion) and serving_per_half_milli (how much of it one step is, in thousandths; default 500, half a portion). Claims and shares still count in steps. Additive (cookpool-masala TM-10)",
     },
+    {
+      id: "630_kitchen_move_edits",
+      context: "kitchen",
+      path: "630_kitchen_move_edits/up.sql",
+      checksum:
+        "e0f0bb6253d04229c4cc90a127a560a39948e380a19bfe27e2e8b6c3ba1a0856",
+      description:
+        "A use's shares and editing a use: kitchen_stock_moves.weights (JSON array, one positive weight per consumer; NULL for equal shares) and kitchen_stock_moves.revises (the use an edit replaces; a partial unique index means a use is edited at most once). An edit is a reversal plus a new use in one batch. Additive (item-usage-splits IU-1)",
+    },
   ],
 };

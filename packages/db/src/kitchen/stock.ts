@@ -35,18 +35,20 @@ import { readUsuals } from "./usuals.js";
 import { askUndoneStatements } from "./ask-undo.js";
 import type { Uuid } from "../ids/index.js";
 import type {
+  EditedUse,
   KitchenItemRecord,
   KitchenPantryOwner,
   KitchenRepository,
   KitchenResult,
   KitchenStockMoveRecord,
+  KitchenTxnRecord,
   StockMoved,
 } from "./types.js";
 
 /** The stock part of the kitchen repository. */
 export type StockRepository = Pick<
   KitchenRepository,
-  "takeStock" | "adjustStock" | "transferItem" | "undoMove" | "getMove" | "getMoveByIdemKey" | "listMoves" | "usuals"
+  "takeStock" | "adjustStock" | "transferItem" | "undoMove" | "editUse" | "getMove" | "getMoveByIdemKey" | "listMoves" | "usuals"
 >;
 
 function internal(err: unknown): KitchenResult<never> {
@@ -82,7 +84,7 @@ export function takeStockStatements(
   const m = new Params();
   const insert: SqlStatement = {
     text: `INSERT INTO kitchen_stock_moves (
-             id, item_id, kind, qty_milli, cost_minor, actor, txn_id, dish_id, consumers, unit, label, idem_key, created_at, via
+             id, item_id, kind, qty_milli, cost_minor, actor, txn_id, dish_id, consumers, weights, unit, label, revises, idem_key, created_at, via
            ) VALUES (
              ${m.add(move.id)},
              (SELECT id FROM kitchen_items
@@ -90,7 +92,8 @@ export function takeStockStatements(
                 AND ${ownerClause(m, owner)}),
              ${m.add(move.kind)}, ${m.add(move.qtyMilli)}, ${m.add(move.costMinor)}, ${m.add(move.actor)},
              ${m.add(move.txnId)}, ${m.add(move.dishId)}, ${m.add(move.consumers ? JSON.stringify(move.consumers) : null)},
-             ${m.add(move.unit)}, ${m.add(move.label)}, ${m.add(move.idemKey)}, ${m.add(move.createdAt)},
+             ${m.add(move.weights ? JSON.stringify(move.weights) : null)},
+             ${m.add(move.unit)}, ${m.add(move.label)}, ${m.add(move.revises ?? null)}, ${m.add(move.idemKey)}, ${m.add(move.createdAt)},
              ${m.add(move.via)}
            )`,
     params: m.values,
@@ -229,10 +232,13 @@ export function createStockRepository(executor: SqlExecutor): StockRepository {
         txnId: txnRecord?.id ?? null,
         dishId: null,
         consumers: move.consumers ? [...move.consumers] : null,
+        weights: move.weights ? [...move.weights] : null,
         unit: move.unit,
         label: move.label ?? null,
         reverses: null,
+        revises: null,
         undoneBy: null,
+        replacedBy: null,
         idemKey: move.idemKey,
         createdAt: move.now,
         via: move.via ?? null,
@@ -449,6 +455,125 @@ export function createStockRepository(executor: SqlExecutor): StockRepository {
             // What an adjust added is no longer all there.
             if (move.kind === "adjust") return fail({ kind: "insufficient_stock", qtyLeftMilli: current.qtyLeftMilli });
             return fail({ kind: "invalid", reason: "restock_out_of_range" });
+          }
+        } catch (followUp) {
+          return internal(followUp);
+        }
+        return internal(err);
+      }
+    },
+
+    async editUse({ owner, original, originalTxn, expectedVersion, reversal, take }) {
+      const newTxnRecord: KitchenTxnRecord | null = take.txn
+        ? { ...txnRecordOf(take.txn.txn, take.txn.splits), revises: originalTxn?.id ?? null }
+        : null;
+      if (newTxnRecord) {
+        const problem = splitsProblem(newTxnRecord.totalMinor, newTxnRecord.splits);
+        if (problem) return fail({ kind: "invalid", reason: problem });
+      }
+      const revMove = reversalRecord(original, {
+        id: reversal.moveId,
+        actor: take.move.actor,
+        txnId: originalTxn ? reversal.txnId : null,
+        idemKey: null,
+        now: take.move.now,
+      });
+      const newMove: KitchenStockMoveRecord = {
+        id: take.move.id,
+        itemId: original.itemId,
+        kind: "use",
+        qtyMilli: take.move.qtyMilli,
+        costMinor: take.move.costMinor,
+        actor: take.move.actor,
+        txnId: newTxnRecord?.id ?? null,
+        dishId: null,
+        consumers: take.move.consumers ? [...take.move.consumers] : null,
+        weights: take.move.weights ? [...take.move.weights] : null,
+        unit: take.move.unit,
+        label: take.move.label ?? null,
+        reverses: null,
+        revises: original.id,
+        undoneBy: null,
+        replacedBy: null,
+        idemKey: take.move.idemKey,
+        createdAt: take.move.now,
+        via: take.move.via ?? null,
+      };
+
+      const statements: SqlStatement[] = [];
+      if (originalTxn) {
+        const revTxnRecord: KitchenTxnRecord = {
+          id: reversal.txnId,
+          orgId: originalTxn.orgId,
+          kind: "reversal",
+          title: reversal.title,
+          totalMinor: originalTxn.totalMinor,
+          currency: originalTxn.currency,
+          occurredAt: take.move.now,
+          createdBy: take.move.actor,
+          sourceKind: null,
+          sourceId: null,
+          reverses: originalTxn.id,
+          reversedBy: null,
+          method: null,
+          note: null,
+          idemKey: reversal.txnIdemKey,
+          createdAt: take.move.now,
+          splits: originalTxn.splits.map((s) => ({ subjectId: s.subjectId, paidMinor: s.owedMinor, owedMinor: s.paidMinor })),
+          bucket: originalTxn.bucket ?? "kitchen",
+        };
+        statements.push(...txnStatements({ record: revTxnRecord, audit: undefined }));
+      }
+      // Put the old use back at expectedVersion (bumping to expectedVersion + 1 and waking a used-up item).
+      statements.push(...restockStatements(original, revMove, "id", expectedVersion));
+      if (newTxnRecord) statements.push(...txnStatements({ record: newTxnRecord, audit: undefined }));
+      const updateAt = statements.length + 1;
+      statements.push(...takeStockStatements(owner, expectedVersion + 1, newMove));
+      // Keep an approved ask pointing at the live revised move/txn so a later undo still finds it.
+      if (original.via === "ask") {
+        statements.push({
+          text: `UPDATE kitchen_asks SET move_id = $1, txn_id = $2
+                 WHERE item_id = $3 AND state = 'approved' AND move_id = $4`,
+          params: [newMove.id, newMove.txnId, original.itemId, original.id],
+        });
+      }
+      if (take.audit) statements.push(...eventWithAuditStatements(take.audit));
+
+      try {
+        const results = await executeBatch(executor, statements);
+        const row = results[updateAt]?.rows[0];
+        if (!row) return internal("kitchen: edit-use update returned no row");
+        const replaced: KitchenStockMoveRecord = { ...original, undoneBy: revMove.id, replacedBy: newMove.id };
+        return {
+          ok: true,
+          value: { item: mapItem(row), move: newMove, txn: newTxnRecord, replaced, replayed: false } satisfies EditedUse,
+        };
+      } catch (err) {
+        try {
+          if (isUniqueViolation(err)) {
+            const existing = await findMoveByIdem(owner, original.itemId, take.move.idemKey);
+            if (existing && existing.revises === original.id) {
+              const r = await replay(owner, existing);
+              if (!r.ok) return r;
+              const orig = await executor.execute(`SELECT ${MOVE_COLUMNS} FROM kitchen_stock_moves m WHERE m.id = $1`, [original.id]);
+              const replaced = orig.rows[0] ? mapMove(orig.rows[0]) : { ...original, replacedBy: existing.id };
+              return { ok: true, value: { ...r.value, replaced } };
+            }
+            const undone = await executor.execute("SELECT id FROM kitchen_stock_moves WHERE reverses = $1", [original.id]);
+            const undoneBy = undone.rows[0]?.id;
+            if (typeof undoneBy === "string") return fail({ kind: "already_undone", undoneBy });
+            return fail({ kind: "conflict", entity: "kitchen_stock_move" });
+          }
+          if (isForeignKeyViolation(err) && newTxnRecord) {
+            const currency = await groupCurrency(newTxnRecord.orgId);
+            return currency ? fail({ kind: "currency_mismatch", currency }) : internal(err);
+          }
+          if (isCheckViolation(err)) {
+            const current = await findItem(owner, original.itemId);
+            if (!current) return NOT_FOUND;
+            if (current.version !== expectedVersion) return fail({ kind: "stale" });
+            const restoredLeft = Math.min(current.qtyBoughtMilli, current.qtyLeftMilli + original.qtyMilli);
+            return fail({ kind: "insufficient_stock", qtyLeftMilli: restoredLeft });
           }
         } catch (followUp) {
           return internal(followUp);

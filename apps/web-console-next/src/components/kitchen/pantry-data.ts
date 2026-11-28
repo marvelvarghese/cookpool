@@ -5,6 +5,7 @@ import { useQueries, useQueryClient, type QueryClient } from "@tanstack/react-qu
 import type {
   CreateGroupItemRequest,
   CreatePersonalItemRequest,
+  EditMoveResponse,
   KitchenItem,
   KitchenMeasure,
   KitchenMember,
@@ -345,6 +346,8 @@ export interface LogUseInput {
   qtyMilli: number;
   /** Who had it, in the order sent (ignored for your own pantry's item). */
   consumers: readonly string[];
+  /** Optional positive weights (one per consumer) for uneven shares (IU-1). */
+  weights?: readonly number[] | null;
   idempotencyKey: string;
   /** The amount in words for the toast ("1 glass", "2 onions"); the amount itself by default. */
   what?: string;
@@ -467,13 +470,14 @@ export function useLogUse() {
     (input: LogUseInput): Promise<LogUseResult> => {
       const { ref, item, qtyMilli, meId, names } = input;
       const consumers = item.pantry.kind === "personal" ? [] : [...input.consumers];
+      const weights = item.pantry.kind === "personal" ? null : (input.weights ?? null);
       const counted = input.measure !== undefined ? input.measure : countedWords(item, input.what, qtyMilli);
-      const body = logRequest(item, qtyMilli, consumers, counted);
+      const body = logRequest(item, qtyMilli, consumers, counted, weights);
       const label = counted ? measureLabel(counted.quantity, counted.measure) : null;
       const what = label ?? input.what ?? amountText(qtyMilli, item);
       // What it takes: `measureTakeMilli` of the measure (the caller's amount), as the server will.
       const change: StockChange = { itemId: item.id, kind: "use", qtyMilli, costMinor: amountCost(item, qtyMilli) };
-      const textFor = (costMinor: number) => loggedText({ item, what, consumers, meId, names: names ?? null, costMinor });
+      const textFor = (costMinor: number) => loggedText({ item, what, consumers, weights, meId, names: names ?? null, costMinor });
       const opts = { idempotencyKey: input.idempotencyKey };
       return stockWrite({
         ref,
@@ -522,6 +526,47 @@ function askFirstText(error: ApiErrorBody, names: MemberNames | null | undefined
   if (error.reason !== "ask_first") return null;
   const answerer = error.details?.["answerer"];
   return `Ask ${answererWords(typeof answerer === "string" ? answerer : null, names)} first`;
+}
+
+export interface EditMoveInput {
+  ref: ItemRef;
+  item: KitchenItem;
+  moveId: string;
+  qtyMilli: number;
+  consumers: readonly string[];
+  weights?: readonly number[] | null;
+  measure?: { measure: KitchenMeasure; quantity: number } | null;
+  idempotencyKey: string;
+}
+
+/**
+ * Edit a live `use` move (IU-1): PATCH …/moves/{mov}, then refresh the item,
+ * its history, the group's ledger, and Money views.
+ */
+export function useEditMove() {
+  const { client } = useSession();
+  const qc = useQueryClient();
+  return React.useCallback(
+    async (input: EditMoveInput): Promise<ApiResult<EditMoveResponse>> => {
+      const { ref, item, moveId, qtyMilli } = input;
+      const consumers = ref.kind === "personal" ? [] : [...input.consumers];
+      const weights = ref.kind === "personal" ? null : (input.weights ?? null);
+      const body = logRequest(item, qtyMilli, consumers, input.measure ?? null, weights);
+      const opts = { idempotencyKey: input.idempotencyKey };
+      const r = await wrap(() =>
+        ref.kind === "group"
+          ? client.kitchen.editGroupMove(ref.orgId, moveId, body, opts)
+          : client.kitchen.editPersonalMove(moveId, body, opts),
+      );
+      if (r.ok) {
+        qc.setQueryData(qk.kitchenItem(itemRefParam(ref)), r.data.item);
+        refreshPantry(qc, ref.kind === "group" ? ref.orgId : null);
+        void qc.invalidateQueries({ queryKey: ["money"] });
+      }
+      return r;
+    },
+    [client, qc],
+  );
 }
 
 /**

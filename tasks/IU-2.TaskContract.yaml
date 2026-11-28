@@ -1,0 +1,27 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: IU-2
+  title: "Item splits on Group Activity and Person Why"
+spec:
+  goal: "Attach structured item-usage details to KitchenTxn and PersonLine and display them on Group Activity and Person Why with tap-to-edit in EditUseSheet."
+  affects:
+    - default/cookpool/db
+    - default/cookpool/contracts
+    - default/cookpool/kitchen-worker
+    - default/cookpool/kitchen-worker-tests
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - packages/db/**
+    - packages/contracts/**
+    - apps/kitchen-worker/**
+    - tests/kitchen-worker/**
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/item-usage-splits/**
+    - tasks/IU-2.TaskContract.yaml
+  doneWhen:
+    - "Group Activity and Person Why responses carry structured itemUsage metadata for item-usage transactions"
+    - "Usage rows on /groups/[slug] and /people/[id] display food icon, item name, amount used, buyer and sharers"
+    - "Tapping an editable usage row opens EditUseSheet and refreshes Activity, Why and balances"
+  gates: []

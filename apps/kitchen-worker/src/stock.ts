@@ -65,7 +65,22 @@ export function toStockMove(record: KitchenStockMoveRecord, item: KitchenItemRec
     undoneBy: record.undoneBy ? toPublicId("mov", record.undoneBy) : null,
     // Only on a move a stock check (PN-4) or an approved ask (PN-8) wrote.
     ...(record.via ? { via: record.via } : {}),
+    // Only on a move with uneven shares or edit lineage (IU-1).
+    ...(record.weights ? { weights: record.weights } : {}),
+    ...(record.revises ? { revises: toPublicId("mov", record.revises) } : {}),
+    ...(record.replacedBy ? { replacedBy: toPublicId("mov", record.replacedBy) } : {}),
   };
+}
+
+/**
+ * The item as it stands once `original` is put back (IU-1): used to validate
+ * and price the replacement use of an edit, matching `restockStatements`.
+ */
+export function restoredItem(item: KitchenItemRecord, original: KitchenStockMoveRecord): KitchenItemRecord {
+  const qtyLeftMilli = Math.min(item.qtyBoughtMilli, item.qtyLeftMilli + original.qtyMilli);
+  const costTakenMinor = Math.max(0, item.costTakenMinor - original.costMinor);
+  const state = item.state === "used_up" || item.state === "wasted" ? "active" : item.state;
+  return { ...item, qtyLeftMilli, costTakenMinor, state };
 }
 
 // ── Request bodies ─────────────────────────────────────────

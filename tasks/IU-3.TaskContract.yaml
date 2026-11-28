@@ -1,0 +1,27 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: IU-3
+  title: "Item splits on Money Group and Person views"
+spec:
+  goal: "Attach structured item-usage details to SplitecoExpenseSummary and show editable item-marked splits on Money's Group and Person views within the Money bundle budget."
+  affects:
+    - default/cookpool/db
+    - default/cookpool/contracts
+    - default/cookpool/spliteco-worker
+    - default/cookpool/spliteco-worker-tests
+    - default/cookpool/web-console-next
+    - default/cookpool/web-console-next-tests
+    - packages/db/**
+    - packages/contracts/**
+    - apps/spliteco-worker/**
+    - tests/spliteco-worker/**
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/item-usage-splits/**
+    - tasks/IU-3.TaskContract.yaml
+  doneWhen:
+    - "SplitecoExpenseSummary carries structured itemUsage details for Cookpool item-usage expenses"
+    - "CanvasMoney Group and Person views list item-usage splits with item details and edit them inline via lazy-loaded EditUseSheet"
+    - "/money stays under its 239 kB first-load JS bundle budget"
+  gates: []

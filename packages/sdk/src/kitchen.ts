@@ -4,6 +4,9 @@ import type {
   BalancesResponse,
   CreateGroupItemRequest,
   CreatePersonalItemRequest,
+  EditGroupMoveRequest,
+  EditMoveResponse,
+  EditPersonalMoveRequest,
   GroupItemsQuery,
   ItemsPage,
   ItemsQuery,
@@ -558,6 +561,25 @@ export class KitchenClient {
     );
   }
 
+  /**
+   * PATCH /v1/organizations/:orgId/kitchen/moves/:moveId
+   *
+   * Edit a live group `use` move's amount, who had it and their shares (IU-1).
+   * Any non-viewer member (`kitchen.item.use`), except on ask-first items when
+   * the caller must ask (`ForbiddenError`, `reason: "ask_first"`).
+   */
+  editGroupMove(
+    orgId: string,
+    moveId: string,
+    body: EditGroupMoveRequest,
+    opts: RequestOptions = {},
+  ): Promise<EditMoveResponse> {
+    return this.transport.request<EditMoveResponse>(
+      { method: "PATCH", path: this.groupPath(orgId, `moves/${encodeURIComponent(moveId)}`), body },
+      opts,
+    );
+  }
+
   // -------------------------------------------------------------------------
   // The stock check (PN-4)
   //
@@ -642,6 +664,14 @@ export class KitchenClient {
   undoPersonalMove(moveId: string, opts: RequestOptions = {}): Promise<StockMoveResponse> {
     return this.transport.request<StockMoveResponse>(
       { method: "POST", path: this.mePath(`moves/${encodeURIComponent(moveId)}/undo`), body: {} },
+      opts,
+    );
+  }
+
+  /** PATCH /v1/kitchen/me/moves/:moveId — edit a live personal `use` move's amount (IU-1). */
+  editPersonalMove(moveId: string, body: EditPersonalMoveRequest, opts: RequestOptions = {}): Promise<EditMoveResponse> {
+    return this.transport.request<EditMoveResponse>(
+      { method: "PATCH", path: this.mePath(`moves/${encodeURIComponent(moveId)}`), body },
       opts,
     );
   }

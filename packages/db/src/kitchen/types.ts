@@ -113,6 +113,8 @@ export interface KitchenTxnRecord {
   app?: "cookpool" | "spliteco";
   /** Item rows to write beside it (SE3): the "why" Spliteco shows for a use, dish or waste. */
   items?: readonly KitchenTxnItem[];
+  /** For an edit (a use edited, IU-1; Spliteco's own edits): the version it replaces. Written when set. */
+  revises?: string | null;
 }
 
 /** The two balances of a kitchen group (cookpool-spliteco design §0.11). */
@@ -520,6 +522,16 @@ export interface KitchenStockMoveRecord {
    * reversal, and every move written before.
    */
   via: KitchenStockMoveVia | null;
+  /**
+   * For a use shared unevenly (IU-1, migration 630): each consumer's weight,
+   * in `consumers`' order; null for equal shares. Every read sets it;
+   * optional so records typed before IU-1 still check.
+   */
+  weights?: number[] | null;
+  /** For a use an edit wrote (IU-1): the use it replaces. */
+  revises?: string | null;
+  /** The use an edit replaced this one with, if any. Read by join, never stored. */
+  replacedBy?: string | null;
 }
 
 /** What every move a request writes carries. */
@@ -557,10 +569,50 @@ export interface TakeStockInput {
     label?: string | null;
     /** What wrote it (`check`: a stock check, PN-4); absent or null when it was logged directly. */
     via?: KitchenStockMoveVia | null;
+    /** A use's weights, one per consumer (IU-1); absent or null for equal shares. */
+    weights?: readonly number[] | null;
   };
   /** The transaction the move posts: a group use, or waste split equally. Its id becomes the move's txn_id. */
   txn?: { txn: NewKitchenTxn; splits: readonly KitchenSplit[] } | null;
   audit?: AppendEventWithAuditInput;
+}
+
+/**
+ * Edit a use (IU-1) in ONE batch, append-only: the reversal of the old use's
+ * transaction (when it moved money), a `reversal` move that puts the old use
+ * back — its item_id read only while the item is at `expectedVersion` — then
+ * the new use (`take`, planned from the item as the old use put back would
+ * leave it) at `expectedVersion + 1`, revising the old move and, when it
+ * posts money, with a transaction that revises the old one. The partial
+ * unique indexes on `reverses` and `revises` mean a use is edited (or undone)
+ * once: a second edit is `already_undone`. More than the restored stock is
+ * `insufficient_stock`; a moved item is `stale`. Nothing is written on any
+ * refusal. A repeated idempotency key answers the edit it made.
+ */
+export interface EditUseInput {
+  owner: KitchenPantryOwner;
+  /** The use being edited, as `getMove` read it. */
+  original: KitchenStockMoveRecord;
+  /** Its transaction, as `getTxn` read it; null when it moved no money. */
+  originalTxn: KitchenTxnRecord | null;
+  expectedVersion: number;
+  reversal: {
+    /** The reversal move's id. */
+    moveId: Uuid;
+    /** The reversal transaction's id (used only when the old use moved money). */
+    txnId: Uuid;
+    /** The reversal transaction's title. */
+    title: string;
+    /** Its idempotency key in the group's ledger (unique per group). */
+    txnIdemKey: string;
+  };
+  /** The new use: its move's idemKey is the request's key. */
+  take: TakeStockInput;
+}
+
+/** An edit that landed: the item now, the new use and its transaction, and the old use as it now reads. */
+export interface EditedUse extends StockMoved {
+  replaced: KitchenStockMoveRecord;
 }
 
 /** A write that moved stock: the item as it is now, the move, and the transaction it posted. */
@@ -810,6 +862,8 @@ export interface KitchenRepository extends AsksRepository, CommunityRepository, 
    * idempotency key answers the reversal it wrote (`replayed: true`).
    */
   undoMove(input: UndoMoveInput): Promise<KitchenResult<StockMoved>>;
+  /** Edit a use: its amount, who had it and their shares, in ONE append-only batch (see `EditUseInput`; IU-1). */
+  editUse(input: EditUseInput): Promise<KitchenResult<EditedUse>>;
   /** One move of an item in the pantry, with the item and its latest move still in effect; `not_found` outside it. */
   getMove(owner: KitchenPantryOwner, moveId: Uuid): Promise<KitchenResult<KitchenMoveRead>>;
   /** The move a request with this idempotency key made on the pantry's item, if any. */

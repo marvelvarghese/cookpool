@@ -140,8 +140,9 @@ describe("410_kitchen_moves_via (PN-4)", () => {
       db.prepare("INSERT INTO kitchen_stock_moves (id, item_id, kind, qty_milli, cost_minor, actor) VALUES (?, ?, 'use', 100, 6, 'usr_rahul')")
         .run(randomUUID(), item.id);
       apply(db, ID);
-      const moves = await createKitchenRepository(createSqlExecutor(d1Over(db))).listMoves(me, item.id as never, 10);
-      expect(moves.ok && moves.value.map((m) => m.via)).toEqual([null]);
+      // Read by hand: the repository's move columns are today's (630 adds weights and revises, IU-1).
+      const rows = db.prepare("SELECT via FROM kitchen_stock_moves WHERE item_id = ?").all(item.id) as Array<{ via: unknown }>;
+      expect(rows.map((r) => r.via)).toEqual([null]);
       db.close();
     });
   });
