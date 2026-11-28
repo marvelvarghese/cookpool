@@ -52,7 +52,7 @@ describe("630_kitchen_move_edits", () => {
          qty_bought_milli, qty_left_milli, price_minor, cost_taken_minor, currency, paid_by, bought_on,
          state, version, created_by, idem_key, created_at, updated_at)
        VALUES ('itm1', 'user', 'usr_1', NULL, 'Milk', 'Dairy', 'volume', 'L', 1000000, 1000000, 6000, 0, 'INR', 'usr_1', '2026-11-28',
-         'active', 0, 'usr_1', 'k1', ?, ?)`,
+         'active', 1, 'usr_1', 'k1', ?, ?)`,
     ).run(now, now);
 
     // Invalid weights (not an array) fails CHECK.

@@ -58,16 +58,17 @@ export function toStockMove(record: KitchenStockMoveRecord, item: KitchenItemRec
     costMinor: record.costMinor,
     actor: record.actor,
     consumers: record.consumers,
-    weights: record.weights ?? null,
     txnId: record.txnId ? toPublicId("txn", record.txnId) : null,
     reverses: record.reverses ? toPublicId("mov", record.reverses) : null,
-    revises: record.revises ? toPublicId("mov", record.revises) : null,
     at: record.createdAt.toISOString(),
     undone: record.undoneBy !== null,
     undoneBy: record.undoneBy ? toPublicId("mov", record.undoneBy) : null,
-    replacedBy: record.replacedBy ? toPublicId("mov", record.replacedBy) : null,
     // Only on a move a stock check (PN-4) or an approved ask (PN-8) wrote.
     ...(record.via ? { via: record.via } : {}),
+    // Only on a move with uneven shares or edit lineage (IU-1).
+    ...(record.weights ? { weights: record.weights } : {}),
+    ...(record.revises ? { revises: toPublicId("mov", record.revises) } : {}),
+    ...(record.replacedBy ? { replacedBy: toPublicId("mov", record.replacedBy) } : {}),
   };
 }
 

@@ -219,13 +219,13 @@ describe("IU-1: uneven weights and atomic move edits", () => {
     expect(devEdit.status).toBe(403);
     expect(devEdit.body.error.details?.reason).toBe("ask_first");
 
-    // VIEWER cannot edit -> 403 forbidden.
+    // VIEWER lacks kitchen.item.use -> opaque 404 from requireGroupAction.
     const viewerEdit = await call<EditMoveResponse>("PATCH", groupPath(flat, `moves/${moveId}`), VIEWER, {
       quantity: "500",
       unit: "ml",
       consumers: [ANU],
     });
-    expect(viewerEdit.status).toBe(403);
+    expect(viewerEdit.status).toBe(404);
 
     // Over-draw (> 1000 ml restored) -> 409 insufficient_stock.
     const over = await call<EditMoveResponse>("PATCH", groupPath(flat, `moves/${moveId}`), ANU, {
