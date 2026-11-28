@@ -38,15 +38,15 @@ export function NewHome() {
   const asks = useHomeAsks(inbox.data?.asks ?? null);
 
   return (
-    <div data-home="canvas" className="cv-rise mx-auto flex max-w-[480px] flex-col gap-[18px] min-[1024px]:grid min-[1024px]:max-w-[1120px] min-[1024px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1024px]:items-start min-[1024px]:gap-8">
-      <div data-home-col="left" className="contents min-[1024px]:flex min-[1024px]:flex-col min-[1024px]:gap-[18px]">
+    <div data-home="canvas" className="cv-rise mx-auto flex max-w-[480px] flex-col gap-3 min-[1024px]:grid min-[1024px]:max-w-[1120px] min-[1024px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1024px]:items-start min-[1024px]:gap-6">
+      <div data-home-col="left" className="contents min-[1024px]:flex min-[1024px]:flex-col min-[1024px]:gap-3">
         <HomeKitchenSwitch initials={user ? personInitials(user) : ""} />
         <HomeSearch />
         <HomeQuickActions />
         <ResumeStrip meId={meId} />
         <HomeCookTonight />
       </div>
-      <div data-home-col="right" className="contents min-[1024px]:flex min-[1024px]:flex-col min-[1024px]:gap-[18px]">
+      <div data-home-col="right" className="contents min-[1024px]:flex min-[1024px]:flex-col min-[1024px]:gap-3">
         <UpForGrabs meId={meId} names={names} />
         <NeedsYou inbox={inbox} meId={meId} names={names} asks={asks} caughtUp cards />
       </div>

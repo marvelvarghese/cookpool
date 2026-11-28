@@ -273,7 +273,7 @@ function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         data-toast-above=""
         data-vt-keep="tabs"
         data-gestures="off"
-        className="fixed bottom-[var(--cp-bar-bottom)] left-3 min-[1024px]:hidden right-[calc(12px+var(--cp-bar-h)+8px)] z-40 mx-auto box-border h-[var(--cp-bar-h)] max-w-lg rounded-[24px] bg-cp-nav-bg px-2 shadow-[0_10px_30px_rgba(43,29,20,.10)]"
+        className="fixed bottom-[var(--cp-bar-bottom)] left-3 min-[1024px]:hidden right-[calc(12px+var(--cp-bar-h)+8px)] z-40 mx-auto box-border h-[var(--cp-bar-h)] max-w-lg rounded-[20px] bg-cp-nav-bg px-1.5 shadow-[0_10px_30px_rgba(43,29,20,.10)]"
       >
         <ul ref={list} className="relative flex h-full items-center gap-0.5">
           {tabs.map((item, i) => {
@@ -291,16 +291,16 @@ function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
                   aria-current={i === active ? "page" : undefined}
                   aria-label={item.label}
                   className={cn(
-                    "flex h-[50px] items-center justify-center overflow-hidden rounded-[25px] transition-colors duration-300",
+                    "flex h-[44px] items-center justify-center overflow-hidden rounded-[22px] transition-colors duration-300",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                    on ? "gap-2 bg-cp-accent-tint text-primary" : "gap-0 text-cp-nav-ink",
+                    on ? "gap-1.5 bg-cp-accent-tint text-primary" : "gap-0 text-cp-nav-ink",
                   )}
                 >
-                  <Icon className="h-[22px] w-[22px] shrink-0" strokeWidth={2} aria-hidden />
+                  <Icon className="h-[20px] w-[20px] shrink-0" strokeWidth={2} aria-hidden />
                   <span
                     aria-hidden
                     className={cn(
-                      "overflow-hidden whitespace-nowrap text-[14px] font-bold transition-[max-width,opacity] duration-[550ms] ease-[cubic-bezier(.3,1.25,.5,1)] motion-reduce:transition-none",
+                      "overflow-hidden whitespace-nowrap text-[13px] font-bold transition-[max-width,opacity] duration-[550ms] ease-[cubic-bezier(.3,1.25,.5,1)] motion-reduce:transition-none",
                       on ? "max-w-[80px] opacity-100" : "max-w-0 opacity-0",
                     )}
                   >
@@ -320,10 +320,10 @@ function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         aria-expanded={menu}
         aria-controls="plus-menu"
         onClick={() => setMenu((m) => !m)}
-        className="fixed bottom-[var(--cp-bar-bottom)] right-3 z-50 grid min-[1024px]:hidden h-[var(--cp-bar-h)] w-[var(--cp-bar-h)] place-items-center rounded-[24px] bg-primary text-primary-foreground shadow-[0_10px_26px_hsl(var(--primary)/0.32)] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="fixed bottom-[var(--cp-bar-bottom)] right-3 z-50 grid min-[1024px]:hidden h-[var(--cp-bar-h)] w-[var(--cp-bar-h)] place-items-center rounded-[20px] bg-primary text-primary-foreground shadow-[0_10px_26px_hsl(var(--primary)/0.32)] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <Plus
-          className={cn("h-7 w-7 transition-transform duration-[550ms] ease-[cubic-bezier(.3,1.3,.5,1)] motion-reduce:transition-none", menu ? "rotate-[135deg]" : "")}
+          className={cn("h-6 w-6 transition-transform duration-[550ms] ease-[cubic-bezier(.3,1.3,.5,1)] motion-reduce:transition-none", menu ? "rotate-[135deg]" : "")}
           strokeWidth={2.6}
           aria-hidden
         />

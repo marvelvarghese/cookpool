@@ -69,10 +69,10 @@ const FLAT = {
 } as unknown as SplitecoGroupResponse;
 
 describe("the Money screen", () => {
-  it("draws Money in 26/800, and Join and + New on the Groups side only", () => {
+  it("draws Money in 22/800, and Join and + New on the Groups side only", () => {
     expect(html(React.createElement(MoneyTitle, { groups: false, onJoin: none, onNew: none }))).not.toContain("+ New");
     const out = html(React.createElement(MoneyTitle, { groups: true, onJoin: none, onNew: none }));
-    expect(out).toContain('text-[26px] font-extrabold tracking-[-0.02em]">Money<');
+    expect(out).toContain('text-[22px] font-extrabold tracking-[-0.02em]">Money<');
     expect(out).toContain(">Join<");
     expect(out).toContain("bg-primary px-3.5 text-[14px] font-extrabold text-primary-foreground\">+ New<");
   });
@@ -84,11 +84,11 @@ describe("the Money screen", () => {
     expect(balanceCard([person({ subjectId: "u", name: "T", balances: [{ currency: "USD", amountMinor: 1200 }] })], "INR").also).toBe("Also +$12");
   });
 
-  it("draws the card 176 tall at radius 28 with the 44/800 figure and the floating coins", () => {
+  it("draws the compact card 132 tall at radius 22 with the 34/800 figure and the floating coins", () => {
     const out = html(React.createElement(BalanceCard, { view: balanceCard([ANU, JOEL], "INR") }));
-    expect(out).toContain("h-[176px] overflow-hidden rounded-[28px] bg-card p-5");
+    expect(out).toContain("h-[132px] overflow-hidden rounded-[22px] bg-card p-3.5");
     expect(out).toContain(">OVERALL, YOU GET BACK<");
-    expect(out).toContain("text-[44px] font-extrabold");
+    expect(out).toContain("text-[34px] font-extrabold");
     expect(out).toContain(">YOU GET<");
     expect(out).toContain(">YOU OWE<");
     expect(out).toContain("cv-float");
@@ -112,11 +112,11 @@ describe("the Money screen", () => {
     ]);
   });
 
-  it("draws a row 68 tall at radius 20, the 48 tile, 16/800 and the amount in its colour", () => {
+  it("draws a compact row 54 tall at radius 16, the 40 tile, 15/800 and the amount in its colour", () => {
     const out = html(React.createElement(MoneyRow, { row: personRows([JOEL])[0]!, onOpen: none }));
-    expect(out).toContain("h-[68px] w-full items-center gap-3.5 rounded-[20px] px-2");
-    expect(out).toContain("width:48px;height:48px");
-    expect(out).toContain('text-[16px] font-extrabold">Joel<');
+    expect(out).toContain("h-[54px] w-full items-center gap-3 rounded-[16px] px-2");
+    expect(out).toContain("width:40px;height:40px");
+    expect(out).toContain('text-[15px] font-extrabold leading-tight">Joel<');
     expect(out).toContain('text-[hsl(var(--cp-owe))]">₹220<');
   });
 });

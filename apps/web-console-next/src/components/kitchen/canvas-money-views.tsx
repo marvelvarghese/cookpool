@@ -30,55 +30,55 @@ export function MoneyBack({ onClick, onCard = false }: { onClick: () => void; on
   );
 }
 
-/** The head: Money (26/800), and Join and + New on the Groups side. */
+/** The head: Money (22/800 compact), and Join and + New on the Groups side. */
 export function MoneyTitle({ groups, onJoin, onNew }: { groups: boolean; onJoin: () => void; onNew: () => void }) {
   return (
     <header className="flex min-h-11 items-center justify-between">
-      <h1 className="text-[26px] font-extrabold tracking-[-0.02em]">Money</h1>
+      <h1 className="text-[22px] font-extrabold tracking-[-0.02em]">Money</h1>
       {groups ? (
         <div className="cv-bump flex gap-2">
-          <button type="button" onClick={onJoin} className="cv-press h-10 rounded-[14px] bg-card px-3.5 text-[14px] font-extrabold">Join</button>
-          <button type="button" onClick={onNew} className="cv-press h-10 rounded-[14px] bg-primary px-3.5 text-[14px] font-extrabold text-primary-foreground">+ New</button>
+          <button type="button" onClick={onJoin} className="cv-press h-11 rounded-[12px] bg-card px-3.5 text-[14px] font-extrabold">Join</button>
+          <button type="button" onClick={onNew} className="cv-press h-11 rounded-[12px] bg-primary px-3.5 text-[14px] font-extrabold text-primary-foreground">+ New</button>
         </div>
       ) : null}
     </header>
   );
 }
 
-/** The balance card: 176 tall, radius 28, the 44/800 figure, YOU GET and YOU OWE, and the coins floating off its corner. */
+/** The balance card: compact 132 tall, radius 22, the 34/800 figure, YOU GET and YOU OWE, and the coins floating off its corner. */
 export function BalanceCard({ view }: { view: BalanceCardView }) {
   return (
-    <section data-money="balance" className="relative h-[176px] overflow-hidden rounded-[28px] bg-card p-5">
-      <div className="text-[13px] font-extrabold text-muted-foreground">{view.label}</div>
-      <div className="cv-num text-[44px] font-extrabold leading-tight tracking-[-0.03em]">{view.net}</div>
-      <div className="relative z-[1] mt-3 flex gap-2">
-        <div className="cv-num rounded-[14px] bg-background px-3 py-2"><div className="text-[11px] font-bold text-muted-foreground">YOU GET</div><div className="text-[16px] font-extrabold text-[hsl(var(--cp-owed))]">{view.get}</div></div>
-        <div className="cv-num rounded-[14px] bg-background px-3 py-2"><div className="text-[11px] font-bold text-muted-foreground">YOU OWE</div><div className="text-[16px] font-extrabold text-[hsl(var(--cp-owe))]">{view.owe}</div></div>
+    <section data-money="balance" className="relative h-[132px] overflow-hidden rounded-[22px] bg-card p-3.5">
+      <div className="text-[11px] font-extrabold text-muted-foreground">{view.label}</div>
+      <div className="cv-num text-[34px] font-extrabold leading-tight tracking-[-0.03em]">{view.net}</div>
+      <div className="relative z-[1] mt-2 flex gap-2">
+        <div className="cv-num rounded-[12px] bg-background px-2.5 py-1.5"><div className="text-[10px] font-bold text-muted-foreground">YOU GET</div><div className="text-[14px] font-extrabold text-[hsl(var(--cp-owed))]">{view.get}</div></div>
+        <div className="cv-num rounded-[12px] bg-background px-2.5 py-1.5"><div className="text-[10px] font-bold text-muted-foreground">YOU OWE</div><div className="text-[14px] font-extrabold text-[hsl(var(--cp-owe))]">{view.owe}</div></div>
       </div>
-      {view.also ? <div className="relative z-[1] mt-1.5 text-[12px] font-semibold text-muted-foreground">{view.also}</div> : null}
-      <span className="cv-float absolute -bottom-[18px] -right-2.5"><FoodIcon name="coins" size={120} /></span>
+      {view.also ? <div className="relative z-[1] mt-1 text-[11px] font-semibold text-muted-foreground">{view.also}</div> : null}
+      <span className="cv-float absolute -bottom-[14px] -right-2"><FoodIcon name="coins" size={92} /></span>
     </section>
   );
 }
 
-/** The 48 tile of a row: a group's food icon on its tint, a person's initial. */
-function RowTile({ row, size = 48 }: { row: Pick<MoneyRowView, "name" | "icon">; size?: number }) {
+/** The 40 tile of a compact row: a group's food icon on its tint, a person's initial. */
+function RowTile({ row, size = 40 }: { row: Pick<MoneyRowView, "name" | "icon">; size?: number }) {
   if (row.icon) return <FoodIcon name={row.icon} tile={size} size={Math.round(size * 0.62)} />;
   return (
-    <span aria-hidden="true" style={{ width: size, height: size, borderRadius: Math.round(size / 3) }} className="flex shrink-0 items-center justify-center bg-[hsl(var(--cp-accent-tint))] text-[18px] font-extrabold text-[hsl(var(--cp-accent-text))]">
+    <span aria-hidden="true" style={{ width: size, height: size, borderRadius: Math.round(size / 3) }} className="flex shrink-0 items-center justify-center bg-[hsl(var(--cp-accent-tint))] text-[16px] font-extrabold text-[hsl(var(--cp-accent-text))]">
       {row.name.charAt(0).toUpperCase()}
     </span>
   );
 }
 
-/** A row of People or Groups: 68 tall, radius 20, the tile, 16/800 name, 13/600 caption, the amount and its word in its colour. */
+/** A row of People or Groups: compact 54 tall, radius 16, the 40 tile, 15/800 name, 12/600 caption, the amount and its word in its colour. */
 export function MoneyRow({ row, onOpen }: { row: MoneyRowView; onOpen: (el: HTMLElement) => void }) {
   const ink = TONE_INK[row.tone];
   return (
-    <button type="button" data-money-row={row.id} onClick={(e) => onOpen(e.currentTarget)} className="cv-press flex h-[68px] w-full items-center gap-3.5 rounded-[20px] px-2 text-left">
+    <button type="button" data-money-row={row.id} onClick={(e) => onOpen(e.currentTarget)} className="cv-press flex h-[54px] w-full items-center gap-3 rounded-[16px] px-2 text-left">
       <RowTile row={row} />
-      <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-extrabold">{row.name}</span><span className="mt-0.5 block truncate text-[13px] font-semibold text-muted-foreground">{row.sub}</span></span>
-      <span className="cv-num text-right"><span className={cx("block text-[16px] font-extrabold", ink)}>{row.amount}</span><span className={cx("mt-0.5 block text-[12px] font-bold", ink)}>{row.word}</span></span>
+      <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-extrabold leading-tight">{row.name}</span><span className="mt-0.5 block truncate text-[12px] font-semibold text-muted-foreground">{row.sub}</span></span>
+      <span className="cv-num text-right"><span className={cx("block text-[15px] font-extrabold leading-tight", ink)}>{row.amount}</span><span className={cx("mt-0.5 block text-[11px] font-bold", ink)}>{row.word}</span></span>
     </button>
   );
 }

@@ -22,8 +22,8 @@ describe("Home on the canvas (CV-4)", () => {
     expect(ui).toContain("`/pantry?q=${encodeURIComponent(t)}`");
   });
 
-  it("draws Cook tonight as the tall white card with its dish floating", () => {
-    expect(ui).toContain("relative block h-[150px] overflow-hidden rounded-[26px] bg-card p-5");
+  it("draws Cook tonight as the compact white card with its dish floating", () => {
+    expect(ui).toContain("relative block h-[116px] overflow-hidden rounded-[22px] bg-card p-4");
     expect(ui).toContain(">COOK TONIGHT</span>");
     expect(ui).toContain('className="cv-float absolute -bottom-3.5 -right-2"');
     expect(read("../canvas/canvas.css")).toContain("@keyframes cv-float");

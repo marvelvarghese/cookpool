@@ -33,7 +33,7 @@ describe("the desktop rail (DK-2)", () => {
 
   it("is mounted by the new frame, which lays out as a row from 1024px with the page capped at 1280px", () => {
     expect(layout).toContain("<DesktopRail onPickBill={pickBill} />");
-    expect(layout).toContain('frameNew ? "min-[1024px]:flex" : "min-[900px]:flex"');
+    expect(layout).toContain("min-[1024px]:flex-row");
     expect(layout).toContain('"max-w-lg min-[1024px]:max-w-[1280px] min-[1024px]:flex-1"');
   });
 
@@ -49,14 +49,14 @@ describe("the desktop rail (DK-2)", () => {
   });
 });
 
-describe("the phone frame below 1024px is unchanged (DK-2)", () => {
+describe("the phone frame below 1024px is unchanged (DK-2, compacted by SF-2)", () => {
   it("keeps the floating bar's phone classes, with only a 1024px hide added", () => {
     const bar = read("components/kitchen/tab-bar.tsx");
     expect(bar).toContain(
-      'className="fixed bottom-[var(--cp-bar-bottom)] left-3 min-[1024px]:hidden right-[calc(12px+var(--cp-bar-h)+8px)] z-40 mx-auto box-border h-[var(--cp-bar-h)] max-w-lg rounded-[24px] bg-cp-nav-bg px-2 shadow-[0_10px_30px_rgba(43,29,20,.10)]"',
+      'className="fixed bottom-[var(--cp-bar-bottom)] left-3 min-[1024px]:hidden right-[calc(12px+var(--cp-bar-h)+8px)] z-40 mx-auto box-border h-[var(--cp-bar-h)] max-w-lg rounded-[20px] bg-cp-nav-bg px-1.5 shadow-[0_10px_30px_rgba(43,29,20,.10)]"',
     );
     expect(bar).toContain(
-      'className="fixed bottom-[var(--cp-bar-bottom)] right-3 z-50 grid min-[1024px]:hidden h-[var(--cp-bar-h)] w-[var(--cp-bar-h)] place-items-center rounded-[24px] bg-primary',
+      'className="fixed bottom-[var(--cp-bar-bottom)] right-3 z-50 grid min-[1024px]:hidden h-[var(--cp-bar-h)] w-[var(--cp-bar-h)] place-items-center rounded-[20px] bg-primary',
     );
     expect(bar).toContain('style={{ bottom: "calc(var(--cp-bar-top) + 12px)" }}');
   });
@@ -65,8 +65,9 @@ describe("the phone frame below 1024px is unchanged (DK-2)", () => {
     const css = read("styles/globals.css");
     expect(css).toContain('[data-tabbar="shown"] {\n    --cp-tabbar-space: calc(var(--cp-bar-top) + 8px);');
     expect(css).toContain("--cp-bar-h: 68px;");
+    expect(css).toContain("--cp-bar-h: 60px;");
     const layout = read("app/(kitchen)/layout.tsx");
-    expect(layout).toContain("px-[var(--cp-gutter)] pt-[calc(env(safe-area-inset-top)+18px)] [--cp-gutter:18px]");
+    expect(layout).toContain("px-[var(--cp-gutter)] pt-[calc(env(safe-area-inset-top)+8px)] [--cp-gutter:14px]");
     expect(layout).toContain("{ready && !barHidden ? <KitchenTabBar");
   });
 

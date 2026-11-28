@@ -13,7 +13,7 @@ const add = read("app/(kitchen)/money/add-group/page.tsx");
 
 describe("Money at desktop (DK-8)", () => {
   it("keeps the phone classes and adds desktop ones only behind 1024px", () => {
-    expect(money).toContain('className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background pb-[110px] text-foreground min-[1024px]:');
+    expect(money).toContain('className="mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-background text-foreground min-[1024px]:');
     expect(views).toContain('<div className="flex h-[250px] flex-col bg-card p-5 min-[1024px]:');
     expect(money).toContain("CanvasSplit");
     expect(money).toContain("<CanvasPanel open={!!openView}");

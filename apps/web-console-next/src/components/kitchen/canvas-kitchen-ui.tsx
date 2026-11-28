@@ -15,6 +15,7 @@ import { FoodIcon } from "./food-icon-ui";
 import { groupIconFor } from "./food-icons";
 import { pantryKey } from "./pantry";
 import { ALL_VIEW, kitchenTitle, stapleKey } from "./kitchen-staples";
+import { kitchenSub } from "./canvas-home-ui";
 
 /** The board's names under the title: "All pantries", "Mine", or the group's. */
 export function cookFromName(view: string, pantries: readonly Pantry[] | null | undefined): string {
@@ -38,7 +39,7 @@ export function cookFromOptions(pantries: readonly Pantry[], staples: StaplesRes
   ];
 }
 
-/** The board's header: the title that opens Cook from, and the basket (To buy) with its count. */
+/** The unified header (SF-2): matches Home's kitchen switcher pixel-for-pixel so Home ↔ Kitchen has zero translation, with the basket (To buy) on the right. */
 export function KitchenHeader({ view, pantries, staples, buyCount, onPick, onBuy }: {
   view: string;
   pantries: readonly Pantry[] | null;
@@ -49,19 +50,22 @@ export function KitchenHeader({ view, pantries, staples, buyCount, onPick, onBuy
   onBuy: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
+  const title = kitchenTitle(view, pantries);
+  const people = staples?.pantries.find((p) => stapleKey(p.owner) === view)?.splitAmong.length ?? 0;
   const options = cookFromOptions(pantries ?? [], staples).map((o) => ({ value: o.value, label: o.label, caption: o.caption, leading: <FoodIcon name={o.icon} size={26} tile={42} /> }));
   return (
-    <header data-kitchen="header" className="flex items-center gap-2.5">
-      <h1 className="min-w-0 flex-1">
-        <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className="cv-press flex w-full flex-col text-left">
-          <span className="text-[26px] font-extrabold leading-tight tracking-[-0.02em]">Kitchen</span>
-          <span className="truncate text-[13px] font-bold text-muted-foreground">{cookFromName(view, pantries)} ▾</span>
-        </button>
-      </h1>
-      <button type="button" onClick={onBuy} aria-haspopup="dialog" aria-label={buyCount > 0 ? `To buy, ${buyCount}` : "To buy"} className="cv-press relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card">
-        <FoodIcon name="basket" size={26} />
+    <header data-kitchen="header" data-vt-keep="kitchen-header" className="flex items-center justify-between gap-2">
+      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className="cv-press flex min-h-11 min-w-0 items-center gap-2 text-left">
+        <FoodIcon name="house" size={22} tile={36} />
+        <span className="min-w-0">
+          <span className="block truncate text-[17px] font-extrabold leading-tight">{title} ▾</span>
+          <span className="block truncate text-[12px] text-muted-foreground">{kitchenSub(view, pantries?.length ?? 0, people)}</span>
+        </span>
+      </button>
+      <button type="button" onClick={onBuy} aria-haspopup="dialog" aria-label={buyCount > 0 ? `To buy, ${buyCount}` : "To buy"} className="cv-press relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-card">
+        <FoodIcon name="basket" size={24} />
         {buyCount > 0 ? (
-          <span aria-hidden className="cv-num cv-bump absolute -right-1 -top-1 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-cp-owe px-1.5 text-xs font-extrabold text-primary-foreground shadow-[0_0_0_3px_hsl(var(--background))]">
+          <span aria-hidden className="cv-num cv-bump absolute -right-1 -top-1 flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-cp-owe px-1 text-[11px] font-extrabold text-primary-foreground shadow-[0_0_0_2px_hsl(var(--background))]">
             {buyCount}
           </span>
         ) : null}
@@ -74,7 +78,7 @@ export function KitchenHeader({ view, pantries, staples, buyCount, onPick, onBuy
   );
 }
 
-/** The board's one search: 52px, radius 18, white; a round clear once something is typed. Say what you used rides in it as the ✦. */
+/** Compact search: 44px, radius 14, white; a round clear once something is typed. Say what you used rides in it as the ✦. */
 export function KitchenSearch({ inputRef, value, onChange, onClear, say, onKeyDown, busy }: {
   inputRef: React.Ref<HTMLInputElement>;
   value: string;
@@ -87,7 +91,7 @@ export function KitchenSearch({ inputRef, value, onChange, onClear, say, onKeyDo
 }) {
   const label = say.on ? "Say what you used" : "Find in the kitchen";
   return (
-    <label data-kitchen="search" className={`flex h-[52px] items-center gap-2.5 rounded-[18px] pl-4 pr-2 focus-within:ring-2 focus-within:ring-ring ${say.on ? "bg-cp-accent-tint" : "bg-card"}`}>
+    <label data-kitchen="search" className={`flex h-[44px] items-center gap-2 rounded-[14px] pl-3.5 pr-1.5 focus-within:ring-2 focus-within:ring-ring ${say.on ? "bg-cp-accent-tint" : "bg-card"}`}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted-foreground"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
       <input
         id="kitchen-field"

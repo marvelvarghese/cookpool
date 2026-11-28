@@ -18,8 +18,8 @@ describe("Home (TM-17, rebuilt by cookpool-canvas CV-4)", () => {
     expect(parts).not.toContain("export function HomeQuickActions");
   });
 
-  it("draws the quick actions as 70px round food icons on their tints", () => {
+  it("draws the quick actions as 56px compact round food icons on their tints", () => {
     expect(canvas).toContain('const ACTION_FOOD: Record<HomeActionKey, FoodIconName> = { scan: "receipt", cook: "pot", groceries: "basket", split: "coins" };');
-    expect(canvas).toContain('<span className="grid h-[70px] w-[70px] place-items-center rounded-full" style={{ background: ACTION_TINT[a.key] }}>');
+    expect(canvas).toContain('<span className="grid h-14 w-14 place-items-center rounded-full" style={{ background: ACTION_TINT[a.key] }}>');
   });
 });

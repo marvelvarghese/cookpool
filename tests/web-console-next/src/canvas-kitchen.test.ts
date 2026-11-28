@@ -10,9 +10,9 @@ describe("Kitchen on the canvas (CV-5)", () => {
   const screen = read("pantry-new-ui.tsx");
   const grid = read("kitchen-grid-ui.tsx");
 
-  it("heads with Kitchen over the pantry ▾, which opens Cook from on the kept choice Home shares", () => {
-    expect(ui).toContain('text-[26px] font-extrabold leading-tight tracking-[-0.02em]">Kitchen</span>');
-    expect(ui).toContain("{cookFromName(view, pantries)} ▾</span>");
+  it("heads with the unified kitchen switcher (shared with Home), which opens Cook from on the kept choice Home shares", () => {
+    expect(ui).toContain('data-vt-keep="kitchen-header"');
+    expect(ui).toContain("{title} ▾</span>");
     expect(ui).toContain('title="Cook from"');
     expect(ui).toContain('"All pantries", caption: "Everything you can cook from"');
     expect(ui).toContain("Cook with items from any of them — each one is charged to its own pantry.");
@@ -20,14 +20,14 @@ describe("Kitchen on the canvas (CV-5)", () => {
     expect(read("canvas-home-ui.tsx")).toContain('import { useKitchenView } from "./kitchen-view";');
   });
 
-  it("draws the basket, 48 and radius 16, with its count in red", () => {
-    expect(ui).toContain("relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card");
+  it("draws the basket, 44 and radius 16, with its count in red", () => {
+    expect(ui).toContain("relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-card");
     expect(ui).toContain("bg-cp-owe");
     expect(screen).toContain("buyCount={listCount}");
   });
 
-  it("has one search, 52 and radius 18, with a round clear", () => {
-    expect(ui).toContain("h-[52px] items-center gap-2.5 rounded-[18px]");
+  it("has one search, compact 44 and radius 14, with a round clear", () => {
+    expect(ui).toContain("h-[44px] items-center gap-2 rounded-[14px]");
     expect(ui).toContain('aria-label="Clear"');
     expect(ui).toContain('"Find in the kitchen"');
   });
@@ -43,7 +43,7 @@ describe("Kitchen on the canvas (CV-5)", () => {
   });
 
   it("draws three-across tiles with the dot, the picked chip and, on All, the pantry", () => {
-    expect(grid).toContain("grid grid-cols-3 gap-x-2.5 gap-y-3.5");
+    expect(grid).toContain("grid grid-cols-3 gap-x-2 gap-y-2.5");
     expect(grid).toContain('chip ? "shadow-[0_0_0_3px_hsl(var(--primary))]" : "shadow-none"');
     expect(grid).toContain("data-low");
     expect(grid).toContain("data-pick-chip");

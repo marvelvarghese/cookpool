@@ -47,12 +47,12 @@ export function HomeKitchenSwitch({ initials }: { initials: string }) {
     ...(list ?? []).map((p) => ({ value: pantryKey(p), label: kitchenTitle(pantryKey(p), list) })),
   ];
   return (
-    <header data-home="switch" className="flex items-center justify-between">
-      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className="cv-press flex min-h-11 items-center gap-2 text-left">
-        <FoodIcon name="house" size={24} tile={40} />
+    <header data-home="switch" data-vt-keep="kitchen-header" className="sticky top-0 z-20 -mx-[var(--cp-gutter,14px)] flex items-center justify-between bg-background px-[var(--cp-gutter,14px)] py-1.5">
+      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className="cv-press flex min-h-11 min-w-0 items-center gap-2 text-left">
+        <FoodIcon name="house" size={22} tile={36} />
         <span className="min-w-0">
-          <span className="block truncate text-[18px] font-extrabold">{title} ▾</span>
-          <span className="block text-[13px] text-muted-foreground">{kitchenSub(view, list?.length ?? 0, people)}</span>
+          <span className="block truncate text-[17px] font-extrabold leading-tight">{title} ▾</span>
+          <span className="block truncate text-[12px] text-muted-foreground">{kitchenSub(view, list?.length ?? 0, people)}</span>
         </span>
       </button>
       <Link href="/you" aria-label="You" className="cv-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-foreground text-[17px] font-extrabold text-background">
@@ -65,7 +65,7 @@ export function HomeKitchenSwitch({ initials }: { initials: string }) {
   );
 }
 
-/** One search, 50px, white: Enter searches the Kitchen. */
+/** One search, 44px compact, white: Enter searches the Kitchen. */
 export function HomeSearch() {
   const router = useRouter();
   const [q, setQ] = React.useState("");
@@ -78,9 +78,9 @@ export function HomeSearch() {
         const t = q.trim();
         router.push(t ? `/pantry?q=${encodeURIComponent(t)}` : "/pantry");
       }}
-      className="flex h-[50px] items-center gap-2.5 rounded-[16px] bg-card px-4 shadow-[0_4px_16px_rgba(42,30,23,.05)]"
+      className="flex h-[44px] items-center gap-2 rounded-[14px] bg-card px-3.5 shadow-[0_4px_16px_rgba(42,30,23,.05)]"
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes, groceries, people" aria-label="Search" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground" />
     </form>
   );
@@ -90,15 +90,15 @@ export function HomeSearch() {
 const ACTION_FOOD: Record<HomeActionKey, FoodIconName> = { scan: "receipt", cook: "pot", groceries: "basket", split: "coins" };
 const ACTION_TINT: Record<HomeActionKey, string> = { scan: FOOD_TINT_VAR.t1, cook: FOOD_TINT_VAR.t2, groceries: FOOD_TINT_VAR.get, split: FOOD_TINT_VAR.t2 };
 
-/** Four round food actions, 70px circles on their tints, the label under each. */
+/** Four round food actions, 56px compact circles on their tints, the label under each. */
 export function HomeQuickActions() {
   const actions = homeQuickActions(useReceiptScanShows());
   return (
     <nav aria-label="Quick actions" data-home="actions" className={actions.length === 4 ? "grid grid-cols-4 gap-2" : "grid grid-cols-3 gap-2"}>
       {actions.map((a) => (
-        <Link key={a.key} href={a.href} className="cv-press flex flex-col items-center gap-2 text-[13px] font-bold">
-          <span className="grid h-[70px] w-[70px] place-items-center rounded-full" style={{ background: ACTION_TINT[a.key] }}>
-            <FoodIcon name={ACTION_FOOD[a.key]} size={38} />
+        <Link key={a.key} href={a.href} className="cv-press flex flex-col items-center gap-1.5 text-[12px] font-bold">
+          <span className="grid h-14 w-14 place-items-center rounded-full" style={{ background: ACTION_TINT[a.key] }}>
+            <FoodIcon name={ACTION_FOOD[a.key]} size={30} />
           </span>
           <span className="max-w-full truncate">{a.label}</span>
         </Link>
@@ -107,7 +107,7 @@ export function HomeQuickActions() {
   );
 }
 
-/** Cook tonight: the first thing you can make, as the board's tall white card with its dish floating. */
+/** Cook tonight: compact white card with its dish floating. */
 export function HomeCookTonight() {
   const cookNow = useCookNow();
   const prefetch = usePrefetchRecipe();
@@ -120,13 +120,13 @@ export function HomeCookTonight() {
       {...pressIn(() => prefetch(first.recipe.id))}
       href={recipeHref(first.recipe.id)}
       data-home="cook-tonight"
-      className="cv-press relative block h-[150px] overflow-hidden rounded-[26px] bg-card p-5 text-left text-foreground"
+      className="cv-press relative block h-[116px] overflow-hidden rounded-[22px] bg-card p-4 text-left text-foreground"
     >
-      <span className="block text-[13px] font-extrabold text-primary">COOK TONIGHT</span>
-      <span className="mt-1.5 block max-w-[190px] text-[26px] font-extrabold leading-[1.1]">{first.recipe.name}</span>
-      <span className="mt-1.5 block max-w-[200px] truncate text-[14px] font-semibold text-muted-foreground">{tag.text}</span>
+      <span className="block text-[12px] font-extrabold text-primary">COOK TONIGHT</span>
+      <span className="mt-1 block max-w-[200px] truncate text-[20px] font-extrabold leading-[1.1]">{first.recipe.name}</span>
+      <span className="mt-1 block max-w-[200px] truncate text-[13px] font-semibold text-muted-foreground">{tag.text}</span>
       <span aria-hidden="true" className="cv-float absolute -bottom-3.5 -right-2">
-        <svg width="140" height="140" viewBox="0 0 24 24">{FOOD_ICONS[icon].shapes.map((s, i) => <path key={i} d={s.d} fill={s.f} />)}</svg>
+        <svg width="110" height="110" viewBox="0 0 24 24">{FOOD_ICONS[icon].shapes.map((s, i) => <path key={i} d={s.d} fill={s.f} />)}</svg>
       </span>
     </Link>
   );

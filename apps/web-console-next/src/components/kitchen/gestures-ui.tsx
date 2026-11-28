@@ -46,8 +46,12 @@ const OFFLINE_LINE_MS = 1800;
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
-/** The page's own scroll: a pull starts only at its very top. */
-function pageScrollTop(): number {
+/** The page's own scroll: a pull starts only at its very top (`<main>` in the steady frame, else document). */
+function pageScrollTop(surface: HTMLElement | null): number {
+  if (surface) {
+    const oy = typeof getComputedStyle === "function" ? getComputedStyle(surface).overflowY : "";
+    if (oy === "auto" || oy === "scroll") return surface.scrollTop;
+  }
   return document.scrollingElement?.scrollTop ?? window.scrollY;
 }
 
@@ -138,7 +142,7 @@ export function PullToRefresh({
     if (!on || !el) return;
     return listenForDrags(el, {
       begin(_start, target) {
-        return busy.current ? null : pullRule(target, el, pageScrollTop);
+        return busy.current ? null : pullRule(target, el, () => pageScrollTop(el));
       },
       move(_dx, dy) {
         paint(pullDistance(dy), false);
