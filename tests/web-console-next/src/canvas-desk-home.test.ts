@@ -22,7 +22,7 @@ describe("Home on the desk (DK-5)", () => {
   });
 
   it("at 375px is the one column it was: the wrappers are display: contents, every desk class is behind min-[1024px]", () => {
-    expect(home).toContain('className="cv-rise mx-auto flex max-w-[480px] flex-col gap-[18px] min-[1024px]:');
+    expect(home).toContain('className="cv-rise mx-auto flex max-w-[480px] flex-col gap-3 min-[1024px]:');
     const cols = home.match(/data-home-col="\w+" className="([^"]+)"/g) ?? [];
     expect(cols).toHaveLength(2);
     for (const c of cols) {

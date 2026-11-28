@@ -14,6 +14,7 @@ import { FromYourGroups } from "./groups-cooked-ui";
 import { useMemberNames, useMyRoles } from "./people-data";
 import { usePantries, usePantryItems, useUsuals } from "./pantry-data";
 import { useKitchenView } from "./kitchen-view";
+import { scrollKitchenMain } from "./scroll-main";
 import { usualFor } from "./quick-use";
 import { PERSONAL_PANTRY, pantryChipLabel, pantryKey } from "./pantry";
 import { useKitchenRouter } from "./transition-ui";
@@ -165,7 +166,7 @@ export function NewPantry() {
     setOpenId(null);
     const qs = showParams({ kind: "all" }, new URLSearchParams(window.location.search)).toString();
     window.history.replaceState(window.history.state, "", `${pathname ?? "/pantry"}${qs ? `?${qs}` : ""}`);
-    window.scrollTo({ top: 0 });
+    scrollKitchenMain(0);
   };
 
   const loaded = items.data?.items ?? null;
@@ -277,45 +278,47 @@ export function NewPantry() {
   };
 
   return (
-    <div data-kitchen="screen" className="flex flex-col gap-4">
-      <KitchenHeader view={view} pantries={list ?? null} staples={staples.data} buyCount={listCount} onPick={choose} onBuy={() => setBuyOpen(true)} />
+    <div data-kitchen="screen" className="flex flex-col gap-2.5">
+      {/* cookpool-steady SF-2: pin the kitchen switcher header and search while only the items scroll. */}
+      <div data-kitchen="sticky-top" className="sticky top-0 z-20 -mx-[var(--cp-gutter,14px)] flex flex-col gap-2 bg-background px-[var(--cp-gutter,14px)] pb-1.5 pt-1.5">
+        <KitchenHeader view={view} pantries={list ?? null} staples={staples.data} buyCount={listCount} onPick={choose} onBuy={() => setBuyOpen(true)} />
+        <KitchenSearch
+          inputRef={searchRef}
+          value={sayMode ? said : query}
+          busy={say.reading}
+          onChange={(v) => {
+            if (sayMode) setSaid(v);
+            else {
+              setQuery(v);
+              setOpenId(null);
+            }
+          }}
+          onClear={() => {
+            if (sayMode) setSaid("");
+            else setQuery("");
+            searchRef.current?.focus();
+          }}
+          onKeyDown={(e) => {
+            if (!sayMode) return;
+            if (e.key === "Enter" && !say.reading) void say.go(said).then((ok) => ok && setSaid(""));
+            if (e.key === "Escape") {
+              setSayMode(false);
+              setSaid("");
+            }
+          }}
+          say={{
+            shows: sayShows,
+            on: sayMode,
+            toggle: () => {
+              setSayMode((m) => !m);
+              setSaid("");
+              setQuery("");
+              window.setTimeout(() => searchRef.current?.focus(), 0);
+            },
+          }}
+        />
+      </div>
       <ToBuySheet open={buyOpen} onClose={closeBuy} />
-
-      <KitchenSearch
-        inputRef={searchRef}
-        value={sayMode ? said : query}
-        busy={say.reading}
-        onChange={(v) => {
-          if (sayMode) setSaid(v);
-          else {
-            setQuery(v);
-            setOpenId(null);
-          }
-        }}
-        onClear={() => {
-          if (sayMode) setSaid("");
-          else setQuery("");
-          searchRef.current?.focus();
-        }}
-        onKeyDown={(e) => {
-          if (!sayMode) return;
-          if (e.key === "Enter" && !say.reading) void say.go(said).then((ok) => ok && setSaid(""));
-          if (e.key === "Escape") {
-            setSayMode(false);
-            setSaid("");
-          }
-        }}
-        say={{
-          shows: sayShows,
-          on: sayMode,
-          toggle: () => {
-            setSayMode((m) => !m);
-            setSaid("");
-            setQuery("");
-            window.setTimeout(() => searchRef.current?.focus(), 0);
-          },
-        }}
-      />
 
       {searching ? null : <CookStrip can={canMake} onOpen={() => setCookOpen(true)} />}
       <CookListSheet open={cookOpen} onClose={closeCook} onNeed={addNeed} />

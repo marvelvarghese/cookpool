@@ -6,6 +6,8 @@ import { POPSTATE_HOOK } from "@/lib/app-shell";
 import { newFrame } from "@/lib/features";
 import { normalizePath, transitions, type ShareSource, type TransitionKind } from "@/lib/transitions";
 import { trailStamp } from "./back";
+import { kitchenMainScrollTop, scrollKitchenMain } from "./scroll-main";
+import { KITCHEN_MAIN_ID } from "./tab-preview";
 import { popDirection, transitionKind, type Direction } from "./transitions";
 
 /**
@@ -147,7 +149,7 @@ export function PageTransitions() {
     entryKey = entryKeyOf(window.history.state);
     if (!popped) return;
     popped = false;
-    if (ownScroll) window.scrollTo(0, scrolls.get(entryKey) ?? 0);
+    if (ownScroll) scrollKitchenMain(scrolls.get(entryKey) ?? 0);
   }, [pathname]);
 
   // The history entry of the page shown: a pop compares its count with the one it lands on.
@@ -172,9 +174,11 @@ export function PageTransitions() {
     hooks[POPSTATE_HOOK] = onPop;
 
     const remember = () => {
-      if (entryKey !== null) scrolls.set(entryKey, window.scrollY);
+      if (entryKey !== null) scrolls.set(entryKey, kitchenMainScrollTop());
     };
+    const mainEl = document.getElementById(KITCHEN_MAIN_ID);
     window.addEventListener("scroll", remember, { passive: true });
+    mainEl?.addEventListener("scroll", remember, { passive: true });
     const manual = () => {
       window.history.scrollRestoration = "manual";
     };
@@ -191,6 +195,7 @@ export function PageTransitions() {
     return () => {
       if (hooks[POPSTATE_HOOK] === onPop) delete hooks[POPSTATE_HOOK];
       window.removeEventListener("scroll", remember);
+      mainEl?.removeEventListener("scroll", remember);
       if (ownScroll) {
         auto();
         window.removeEventListener("pagehide", auto);

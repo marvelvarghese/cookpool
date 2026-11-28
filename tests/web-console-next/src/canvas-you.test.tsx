@@ -33,9 +33,9 @@ describe("You (CV-13)", () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 
-  it("draws the avatar 96px on the accent tint with the pencil, the name 24/800", () => {
-    expect(you).toContain("h-24 w-24 items-center justify-center rounded-full bg-[hsl(var(--cp-accent-tint))] text-[38px] font-extrabold text-primary");
-    expect(you).toContain("text-[24px] font-extrabold");
+  it("draws the compact avatar 64px on the accent tint with the pencil, the name 20/800", () => {
+    expect(you).toContain("h-16 w-16 items-center justify-center rounded-full bg-[hsl(var(--cp-accent-tint))] text-[26px] font-extrabold text-primary");
+    expect(you).toContain("text-[20px] font-extrabold");
     expect(you).toContain("Public profile ›");
   });
 

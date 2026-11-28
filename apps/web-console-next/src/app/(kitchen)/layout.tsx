@@ -137,7 +137,14 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
     <div
       ref={frame}
       data-tabbar={frameNew ? (barHidden ? "hidden" : "shown") : undefined}
-      className={cn(...KITCHEN_THEME_CLASSES, newLook && KITCHEN_NEW_LOOK_CLASS, "min-h-dvh overflow-x-clip bg-background text-foreground", frameNew ? "min-[1024px]:flex" : "min-[900px]:flex")}
+      data-steady={frameNew ? "true" : undefined}
+      className={cn(
+        ...KITCHEN_THEME_CLASSES,
+        newLook && KITCHEN_NEW_LOOK_CLASS,
+        frameNew
+          ? "flex h-dvh flex-col overflow-hidden bg-background text-foreground min-[1024px]:flex-row"
+          : "min-h-dvh overflow-x-clip bg-background text-foreground min-[900px]:flex",
+      )}
     >
       <React.Suspense fallback={null}>
         <SearchProbe onSearch={setSearch} />
@@ -164,15 +171,15 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
         id="kitchen-main"
         className={cn(
           "mx-auto w-full min-w-0 max-w-2xl",
-          // The boards' page edge (RV-23): an 18 px gutter and 18 px on top in the new frame,
-          // kept in `--cp-gutter` so a full-bleed strip can match it; today's 16/20 otherwise.
-          // Money's shared pages carry the board's padding themselves (MY-21): no second one here,
-          // only the top safe area; the page's own end padding (`--cp-page-end`) clears the bar and the button.
+          frameNew && "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+          // The boards' page edge (RV-23 / SF-3): a compact 14 px gutter in the new frame,
+          // kept in `--cp-gutter` so sticky headers and full-bleed strips match it; today's 16/20 otherwise.
+          // Money's shared pages carry their own edges (`moneyFlush`): no second padding here.
           flush
             ? "pt-[env(safe-area-inset-top)] pb-0 [--cp-gutter:0px]"
             : cn(
                 frameNew
-                  ? "px-[var(--cp-gutter)] pt-[calc(env(safe-area-inset-top)+18px)] [--cp-gutter:18px]"
+                  ? "px-[var(--cp-gutter)] pt-[calc(env(safe-area-inset-top)+8px)] [--cp-gutter:14px]"
                   : "px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)]",
                 "pb-[var(--cp-main-bottom,calc(env(safe-area-inset-bottom)+6.5rem))]",
               ),

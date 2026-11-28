@@ -221,13 +221,13 @@ export function CanvasMoney({ list: firstList = "people", personId = null, settl
 
   return (
     <CanvasSplit open={detail ? `${detail.kind}:${detail.id}` : null} label="Details" empty="Pick a person or a group">
-    <main data-cv="screen" data-money="canvas" className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background pb-[110px] text-foreground min-[1024px]:min-h-full min-[1024px]:pb-8">
-      <div className="cv-rise flex flex-col gap-4 px-5 pt-5">
+    <main data-cv="screen" data-money="canvas" className="mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-background text-foreground min-[1024px]:h-full">
+      <div data-money="sticky-top" className="cv-rise shrink-0 flex flex-col gap-2.5 px-4 pb-1.5 pt-2.5">
         <MoneyTitle groups={list === "groups"} onJoin={() => setGroupSheet("join")} onNew={() => setGroupSheet("new")} />
         <BalanceCard view={card} />
         <CanvasSegmented label="Money" options={[{ value: "people", label: "People" }, { value: "groups", label: "Groups" }]} value={list} onChange={setList} />
       </div>
-      <div className="mt-2.5 flex flex-col px-3">
+      <div data-money="list" className="min-h-0 flex-1 overflow-y-auto overscroll-contain flex flex-col px-2.5 pb-[var(--cp-main-bottom,104px)] pt-1 min-[1024px]:pb-8">
         {(list === "people" ? balances.isError : groups.isError) ? (
           <div className="p-5 text-center text-[14px] font-semibold text-muted-foreground">
             Couldn&apos;t load your money.{" "}

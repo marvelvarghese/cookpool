@@ -84,16 +84,16 @@ export function CanvasYou() {
 
   return (
     <CanvasSplit open={paneOpen} label="Settings" empty="Pick a setting">
-    <main data-cv="screen" data-you="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-4 pb-[120px] pt-5 text-foreground min-[1024px]:px-5 min-[1024px]:pb-8">
+    <main data-cv="screen" data-you="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-3 pb-[100px] pt-2.5 text-foreground min-[1024px]:px-5 min-[1024px]:pb-8">
       <div className="cv-rise">
-        <header className="flex flex-col items-center pt-2.5 text-center">
-          <button type="button" onClick={() => setSheet("edit")} aria-label="Edit profile" className="cv-press relative flex h-24 w-24 items-center justify-center rounded-full bg-[hsl(var(--cp-accent-tint))] text-[38px] font-extrabold text-primary">
-            {user ? name.charAt(0).toUpperCase() : <Skeleton className="h-24 w-24 rounded-full" />}
-            <span aria-hidden className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background shadow-[0_0_0_3px_hsl(var(--background))]">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
+        <header className="flex flex-col items-center pt-1 text-center">
+          <button type="button" onClick={() => setSheet("edit")} aria-label="Edit profile" className="cv-press relative flex h-16 w-16 items-center justify-center rounded-full bg-[hsl(var(--cp-accent-tint))] text-[26px] font-extrabold text-primary">
+            {user ? name.charAt(0).toUpperCase() : <Skeleton className="h-16 w-16 rounded-full" />}
+            <span aria-hidden className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background shadow-[0_0_0_2px_hsl(var(--background))]">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
             </span>
           </button>
-          {profile.loading ? <Skeleton className="mt-3 h-7 w-40" /> : <h1 className="mt-3 max-w-full truncate text-[24px] font-extrabold">{name}</h1>}
+          {profile.loading ? <Skeleton className="mt-2 h-6 w-36" /> : <h1 className="mt-2 max-w-full truncate text-[20px] font-extrabold">{name}</h1>}
           {pub ? (
             <span className="max-w-full truncate text-[14px] font-bold text-muted-foreground">@{pub.handle}</span>
           ) : user ? (

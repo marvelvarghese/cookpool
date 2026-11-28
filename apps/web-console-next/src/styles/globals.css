@@ -436,6 +436,17 @@
     --cp-page-end: calc(var(--cp-fab-bottom) + var(--cp-fab-h) + 12px);
   }
 
+  /* cookpool-steady SF-3: compact floating bar dimensions in the new frame. */
+  .cookpool-new {
+    --cp-bar-h: 60px;
+    --cp-bar-bottom: 10px;
+    --cp-bar-top: calc(var(--cp-bar-bottom) + var(--cp-bar-h));
+    --cp-fab-h: 48px;
+    --cp-fab-gap: 10px;
+    --cp-fab-bottom: calc(var(--cp-bar-top) + var(--cp-fab-gap));
+    --cp-page-end: calc(var(--cp-fab-bottom) + var(--cp-fab-h) + 10px);
+  }
+
   /*
    * The floating tab bar's room (RV-19), from the kitchen layout's
    * `data-tabbar` (new frame only). `--cp-tabbar-space`: what the bar takes
@@ -742,22 +753,26 @@ html[data-vt="swipe-next"]::view-transition-new(root) { animation-name: kp-vt-fr
 html[data-vt="swipe-prev"]::view-transition-old(root) { animation-name: kp-vt-out-right; }
 html[data-vt="swipe-prev"]::view-transition-new(root) { animation-name: kp-vt-in-left; }
 
-/* What stays put: the bars have their own names and no animation; the new one shows at once. */
+/* What stays put: the bars and the shared kitchen header have their own names and no animation; the new one shows at once. */
 html[data-vt] [data-vt-keep="tabs"] { view-transition-name: kp-tabs; }
+html[data-vt] [data-vt-keep="kitchen-header"] { view-transition-name: kp-kitchen-header; }
 html[data-vt] [data-vt-keep="sidebar"] { view-transition-name: kp-sidebar; }
 html[data-vt] [data-vt-keep="rail"] { view-transition-name: kp-rail; }
 html[data-vt] [data-vt-keep="session-bar"] { view-transition-name: kp-session-bar; }
 html[data-vt]::view-transition-group(kp-tabs),
+html[data-vt]::view-transition-group(kp-kitchen-header),
 html[data-vt]::view-transition-group(kp-sidebar),
 html[data-vt]::view-transition-group(kp-rail),
 html[data-vt]::view-transition-group(kp-session-bar),
 html[data-vt]::view-transition-new(kp-tabs),
+html[data-vt]::view-transition-new(kp-kitchen-header),
 html[data-vt]::view-transition-new(kp-sidebar),
 html[data-vt]::view-transition-new(kp-rail),
 html[data-vt]::view-transition-new(kp-session-bar) {
   animation: none;
 }
 html[data-vt]::view-transition-old(kp-tabs),
+html[data-vt]::view-transition-old(kp-kitchen-header),
 html[data-vt]::view-transition-old(kp-sidebar),
 html[data-vt]::view-transition-old(kp-rail),
 html[data-vt]::view-transition-old(kp-session-bar) {
