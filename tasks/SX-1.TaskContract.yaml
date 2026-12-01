@@ -10,5 +10,5 @@ spec:
     - tasks/SX-*.TaskContract.yaml
   doneWhen:
     - "specs/epics/cookpool-on-spliteco has epic.yaml, README, design, plan, risks and status"
-    - "tasks/SX-1..SX-8 contracts exist"
+    - "tasks/SX-1..SX-7 contracts exist"
   gates: []

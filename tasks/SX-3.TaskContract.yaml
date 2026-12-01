@@ -2,18 +2,19 @@ apiVersion: orun.io/v1
 kind: TaskContract
 metadata:
   name: SX-3
-  title: "Kitchens are SplitEco groups"
+  title: "Continue with SplitEco"
 spec:
-  goal: "A kitchen links to one SplitEco group, imported or created, and reads its members and roles from SplitEco."
+  goal: "Cookpool signs people in only with SplitEco (OIDC code + PKCE) and holds SplitEco tokens server-side."
   affects:
-    - apps/kitchen-worker/**
-    - apps/membership-worker/**
-    - apps/web-console-next/**
+    - apps/identity-worker/**
+    - apps/api-edge/**
+    - apps/web-console-next/src/app/login/**
+    - apps/web-console-next/src/app/auth/**
     - packages/contracts/src/**
     - packages/db/src/**
     - tasks/SX-3.TaskContract.yaml
   doneWhen:
-    - "Start a kitchen offers Import a SplitEco group and Create new; both work on stage"
-    - "members and roles come from SplitEco; adding or removing someone in Cookpool changes the SplitEco group"
-    - "kitchen-worker typecheck, lint and tests pass"
+    - "the stage login page has only Continue with SplitEco and it lands a signed-in Cookpool session"
+    - "SplitEco tokens are stored encrypted server-side; a 401 from SplitEco ends the Cookpool session"
+    - "Google, magic-link and passkey sign-in code is deleted; identity-worker and api-edge tests pass"
   gates: []

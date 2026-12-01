@@ -5,40 +5,41 @@ metadata:
   key: SX
 spec:
   title: "Cookpool on SplitEco: SplitEco's sign-in, SplitEco's groups, finalized bills, and Cookpool's own live kitchen"
-  summary: "Cookpool becomes a SplitEco partner app (SplitEco epic spliteco-hub, HB). People sign in with SplitEco; a kitchen is a SplitEco group, imported or created; receipts scan through SplitEco's AI; who used what stays live in Cookpool, with its own real-time updates and notifications; a finished cook or grocery run goes to SplitEco as one finalized itemized expense. Cookpool's ledger, settle up and in-repo Spliteco go away."
+  summary: "Cookpool becomes a SplitEco partner app (SplitEco epic spliteco-hub, HB). First Tripeco, in-repo Spliteco, Cookpool's ledger and the cooking AI go. Then people sign in with SplitEco; a kitchen is a SplitEco group, imported or created; who used what stays live in Cookpool with its own real-time updates and notifications; a finished cook or grocery run goes to SplitEco as one finalized itemized expense; balances and receipt scanning come from SplitEco."
   state: backlog
   milestones:
     - name: "SX0 — the spec"
       exitCriteria:
         - "this doc set and the SX task contracts are on main"
       tasks: [SX-1]
-    - name: "SX1 — Continue with SplitEco"
+    - name: "SX1 — the clean-up"
+      exitCriteria:
+        - "tripeco-web, tripeco-worker, spliteco-web, spliteco-worker and spliteco-ui are deleted and nothing deploys them"
+        - "Cookpool has no Money pages, ledger or settle up; stove help, recipe drafts and photos and transcription are switched off"
+        - "Cookpool still signs in, and kitchens, cooking, dishes, pantry and You work on stage"
+      tasks: [SX-2]
+    - name: "SX2 — Continue with SplitEco"
       exitCriteria:
         - "on stage the login page has one button, Continue with SplitEco, and it lands you signed in to Cookpool"
         - "Cookpool's own Google sign-in and passkeys are gone; Disconnect in SplitEco signs Cookpool out"
-      tasks: [SX-2]
-    - name: "SX2 — kitchens are SplitEco groups"
+      tasks: [SX-3]
+    - name: "SX3 — kitchens are SplitEco groups"
       exitCriteria:
         - "Start a kitchen offers Import a SplitEco group or Create new; the new one appears in the SplitEco app as a plain group"
         - "adding or removing someone in either app shows in the other on next open"
-      tasks: [SX-3]
-    - name: "SX3 — the live kitchen"
+      tasks: [SX-4]
+    - name: "SX4 — the live kitchen"
       exitCriteria:
         - "two phones on one kitchen: a claim, a new dish or a finished cook on one appears on the other within two seconds"
         - "people get push and inbox notes for cook started, dish ready, you used X and about to finalize"
-      tasks: [SX-4]
-    - name: "SX4 — finalized bills go to SplitEco"
+      tasks: [SX-5]
+    - name: "SX5 — finalized bills go to SplitEco"
       exitCriteria:
         - "finishing a cook or grocery run puts one itemized expense in the SplitEco group with each person's share"
         - "editing it in Cookpool updates it in SplitEco; once changed in SplitEco, Cookpool shows Changed in SplitEco"
-      tasks: [SX-5]
-    - name: "SX5 — money lives in SplitEco"
-      exitCriteria:
-        - "Cookpool shows each kitchen's balances read from SplitEco with Open in SplitEco; there is no settle up in Cookpool"
-        - "receipt scan works through SplitEco's AI; Cookpool's ledger tables and money pages are gone"
       tasks: [SX-6]
-    - name: "SX6 — in-repo Spliteco retired"
+    - name: "SX6 — balances and scanning from SplitEco"
       exitCriteria:
-        - "Tripeco signs in with SplitEco and posts finalized rides into SplitEco groups"
-        - "spliteco-web and spliteco-worker are deleted and nothing deploys them"
-      tasks: [SX-7, SX-8]
+        - "each kitchen shows its SplitEco balances with Open in SplitEco"
+        - "receipt scan on a grocery run works through SplitEco's AI"
+      tasks: [SX-7]

@@ -2,17 +2,18 @@ apiVersion: orun.io/v1
 kind: TaskContract
 metadata:
   name: SX-5
-  title: "Finalized bills go to SplitEco"
+  title: "The live kitchen"
 spec:
-  goal: "A closed cook or grocery run becomes one finalized itemized expense in its SplitEco group."
+  goal: "Kitchen screens update live through a per-kitchen hub, and Cookpool sends its own in-progress notifications."
   affects:
     - apps/kitchen-worker/**
+    - apps/notifications-worker/**
+    - apps/api-edge/**
     - apps/web-console-next/**
     - packages/contracts/src/**
-    - packages/db/src/**
     - tasks/SX-5.TaskContract.yaml
   doneWhen:
-    - "closing a run, or 12 hours idle, posts one finalized itemized expense after a 10-minute undo"
-    - "retries never duplicate it; Cookpool edits update it"
-    - "an edit made in SplitEco marks the run Changed in SplitEco and Cookpool stops writing to it"
+    - "a KitchenHub Durable Object fans kitchen writes out to open screens within two seconds on stage"
+    - "push and inbox send cook started, dish ready, you used X, claim needed, about to finalize, sent to SplitEco"
+    - "each event has a preference toggle; Cookpool sends no money notifications"
   gates: []

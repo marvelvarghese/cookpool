@@ -2,18 +2,18 @@ apiVersion: orun.io/v1
 kind: TaskContract
 metadata:
   name: SX-4
-  title: "The live kitchen"
+  title: "Kitchens are SplitEco groups"
 spec:
-  goal: "Kitchen screens update live through a per-kitchen hub, and Cookpool sends its own in-progress notifications."
+  goal: "A kitchen links to one SplitEco group, imported or created, and reads its members and roles from SplitEco."
   affects:
     - apps/kitchen-worker/**
-    - apps/notifications-worker/**
-    - apps/api-edge/**
+    - apps/membership-worker/**
     - apps/web-console-next/**
     - packages/contracts/src/**
+    - packages/db/src/**
     - tasks/SX-4.TaskContract.yaml
   doneWhen:
-    - "a KitchenHub Durable Object fans kitchen writes out to open screens within two seconds on stage"
-    - "push and inbox send cook started, dish ready, you used X, claim needed, about to finalize, sent to SplitEco"
-    - "each event has a preference toggle; Cookpool sends no money notifications"
+    - "Start a kitchen offers Import a SplitEco group and Create new; both work on stage"
+    - "members and roles come from SplitEco; adding or removing someone in Cookpool changes the SplitEco group"
+    - "kitchen-worker typecheck, lint and tests pass"
   gates: []

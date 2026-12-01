@@ -17,6 +17,21 @@
 
 ## Decisions
 
+**§0 Clean-up first.** Before anything new, SX1 deletes tripeco-web,
+tripeco-worker, spliteco-web, spliteco-worker and packages/spliteco-ui, with
+their api-edge facades, MCP tools, service bindings and component entries.
+It also deletes Cookpool's money: the ledger (`ledger.ts`, `split.ts`,
+`split-later.ts`, kitchen transactions and flags), settle up, the Money pages,
+receipt scanning and the odometer task. Migration 630 drops the Spliteco
+ledger, settle-up, live-split, assistant and Tripeco tables (530–560, 610)
+with no conversion. The cooking AI (stove help, recipe drafts and photos,
+uses, transcription) is switched off: its routes answer 404, its buttons are
+hidden, and `ANTHROPIC_API_KEY` is removed from Cookpool. The code stays so it
+can be turned back on later. Between SX1 and SX5 Cookpool has no money at all,
+which is fine because it is unreleased.
+*Why (owner):* Tripeco and in-repo Spliteco are no longer needed, and the
+cooking AI is paused for now.
+
 **§1 Sign-in is SplitEco's.** Cookpool's login page has one button. api-edge
 runs the code + PKCE flow against SplitEco (HB1), keys the Cookpool user on
 the id token's `sub`, and keeps the app and refresh tokens server-side,
@@ -62,21 +77,10 @@ the same expense. If SplitEco reports the expense was edited there (its
 the run "Changed in SplitEco" and stops writing to it.
 *Why:* one expense per run, safe to retry, never overwrites a person's edit.
 
-**§6 Money lives in SplitEco.** The Money page shows each kitchen's balances
-from `GET /groups/{id}/balances` with an Open in SplitEco link. Settle up, the
-ledger (`ledger.ts`, `split.ts`, `split-later.ts`, kitchen transactions and
-flags) and their tables are removed. Migration 630 drops them, with no
-conversion.
-
-**§7 AI.** Receipt scanning calls SplitEco's `/scan` with the app token;
-`receipt-task.ts` goes. The cooking AI (stove help, recipe drafts and photos,
-uses, transcription, odometer for Tripeco) stays on Cookpool's own key for now,
-because SplitEco has no such endpoints (open question Q1).
-
-**§8 Retiring in-repo Spliteco.** Tripeco posts rides into in-repo Spliteco
-groups today, so it moves first: Tripeco signs in with SplitEco and posts
-finalized ride expenses through the same partner API (SX-7). Then
-spliteco-web, spliteco-worker and their deploy entries are deleted (SX-8).
+**§6 Balances and scanning come from SplitEco.** The kitchen shows its
+balances from `GET /groups/{id}/balances` with an Open in SplitEco link; there
+is no settle up in Cookpool. Receipt scanning on a grocery run calls
+SplitEco's `/scan` with the app token.
 
 ## Alternatives rejected
 - **Open splits in SplitEco, updated live.** Owner chose finalized-only.
@@ -86,11 +90,13 @@ spliteco-web, spliteco-worker and their deploy entries are deleted (SX-8).
   per kitchen.
 - **Keep Cookpool's ledger as a cache of SplitEco.** Two ledgers would
   disagree; Cookpool just reads balances.
+- **Move Tripeco onto SplitEco.** The owner no longer needs Tripeco; it is deleted.
 
 ## Conflicts with epics in flight
 - **cookpool-masala (TM, planning):** its one-screen bill, Splitwise-style
   settle up and groups with roles are replaced by §5–§6 and §2. Its Kitchen,
-  cooking, dish and You screens stay. TM's money tasks should be dropped when
+  cooking, dish and You screens stay; its AI-driven pieces wait until the
+  cooking AI is switched back on. TM's money tasks should be dropped when
   this lands.
-- **money-native (MY, started):** the Money pages it restyles are removed in
-  SX5; the shared `spliteco-ui` package goes with in-repo Spliteco in SX6.
+- **money-native (MY, started):** the Money pages it restyles and the shared
+  `spliteco-ui` package are removed in SX1; MY should be closed.

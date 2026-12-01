@@ -2,15 +2,17 @@ apiVersion: orun.io/v1
 kind: TaskContract
 metadata:
   name: SX-7
-  title: "Tripeco on SplitEco"
+  title: "Balances and scanning from SplitEco"
 spec:
-  goal: "Tripeco signs in with SplitEco and posts finalized rides into SplitEco groups."
+  goal: "Each kitchen shows its SplitEco balances, and grocery receipts scan through SplitEco's AI."
   affects:
-    - apps/tripeco-web/**
-    - apps/tripeco-worker/**
+    - apps/kitchen-worker/**
+    - apps/web-console-next/**
     - packages/contracts/src/**
+    - specs/epics/cookpool-on-spliteco/**
     - tasks/SX-7.TaskContract.yaml
   doneWhen:
-    - "Tripeco on stage signs in with SplitEco and lists the person's SplitEco groups"
-    - "saving a ride posts one finalized itemized expense tagged tripeco into the chosen group"
+    - "each kitchen shows its SplitEco balances with Open in SplitEco; there is no settle up in Cookpool"
+    - "receipt scan on a grocery run calls SplitEco /scan and fills the run's items"
+    - "IMPLEMENTATION-STATUS.md is filled in as built"
   gates: []
