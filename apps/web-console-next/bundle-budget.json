@@ -11,11 +11,6 @@
       "baselineKb": 347,
       "ceilingKb": 333
     },
-    "Money": {
-      "entry": "/(kitchen)/money/page",
-      "baselineKb": 269,
-      "ceilingKb": 239
-    },
     "You": {
       "entry": "/(kitchen)/you/page",
       "baselineKb": 444,

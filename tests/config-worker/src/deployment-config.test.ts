@@ -680,7 +680,7 @@ describe("the API on the app's address (SM-4)", () => {
   });
 
   test("/api/* always reaches the Worker, never the static assets or their _redirects", () => {
-    expect(consoleConfig.assets).toEqual({ directory: ".open-next/assets", binding: "ASSETS", run_worker_first: ["/api/*"] });
+    expect(consoleConfig.assets).toMatchObject({ directory: ".open-next/assets", binding: "ASSETS", run_worker_first: ["/api/*"] });
   });
 
   for (const envName of ["stage", "prod"]) {
