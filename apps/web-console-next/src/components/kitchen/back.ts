@@ -4,7 +4,7 @@
  * tab has one back control in its header (`BackButton`, back-ui.tsx). It goes
  * back when the app has history of its own behind the screen, and otherwise
  * replaces the screen with its parent: a screen opened straight from a link,
- * a home-screen shortcut, a join link, an email or a notification has nothing
+ * a home-screen shortcut, an email or a notification has nothing
  * to go back to, and `history.back()` would leave the app (or do nothing,
  * installed). No React here, so both rules — the parent map and "has the app
  * history of its own" — are unit-tested.
@@ -88,8 +88,6 @@ const PARENTS: Readonly<Record<string, ParentRule>> = {
   // A group: Groups; its Settings: the group.
   "/groups/:orgSlug": () => "/groups",
   "/groups/:orgSlug/settings": ({ orgSlug }) => `/groups/${orgSlug}`,
-  // A join link: Groups.
-  "/join/:code": () => "/groups",
   // A person: People.
   "/people/:subjectId": () => "/people",
 };
@@ -122,8 +120,8 @@ function itemParent(raw: string | undefined): string {
 /**
  * The screen a back control replaces this one with when the app has no
  * history of its own behind it: a dish → its group if shared, else Home; an
- * item → Pantry; a group's Settings → the group; a group and a
- * join link → Groups; a person → People; Use, Bought, Cook and You → Home.
+ * item → Pantry; a group's Settings → the group; a group → Groups;
+ * a person → People; Use, Bought, Cook and You → Home.
  * Null for a tab (it has no back control); Home for an address it does not
  * know.
  *

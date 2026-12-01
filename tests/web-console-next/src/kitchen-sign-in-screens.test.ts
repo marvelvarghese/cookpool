@@ -1,11 +1,10 @@
-import type { JoinPreviewPublic } from "@saas/contracts/membership";
 import { DEFAULT_HEADLINE, SPLITECO_BUTTON } from "@web-console-next/components/kitchen/sign-in";
 import * as screens from "@web-console-next/components/kitchen/sign-in-screens";
 import {
   HELP_PATH,
   helpItems,
   helpPathFor,
-  heroTitle,
+  WELCOME_HEADLINE,
   privacyMailHref,
   writeToUsHref,
 } from "@web-console-next/components/kitchen/sign-in-screens";
@@ -14,12 +13,10 @@ import { STATIC_PAGES, redirectRules, staticPageFor } from "@web-console-next/li
 // cookpool-passkeys PK-3, SX-3: the getting-in screens. Since SX-3 there is
 // one way in, Continue with SplitEco, and Can't sign in? is about SplitEco.
 
-const flat4b: JoinPreviewPublic = { groupName: "Flat 4B", inviterFirstName: "Anu", memberCount: 4 };
 
 describe("Sign in (SX-3)", () => {
-  it("has the pitch as its headline; a join link names who you are joining", () => {
-    expect(heroTitle(null)).toBe(DEFAULT_HEADLINE);
-    expect(heroTitle(flat4b)).toBe("Sign in to join Anu and the others");
+  it("has the pitch as its headline", () => {
+    expect(WELCOME_HEADLINE).toBe(DEFAULT_HEADLINE);
   });
 
   it("has no tabs, remembered account or code screen any more", () => {
@@ -57,7 +54,7 @@ describe("Can't sign in?", () => {
 
   it("carries a safe next there and back, and nothing else", () => {
     expect(helpPathFor(null)).toBe(HELP_PATH);
-    expect(helpPathFor("/join/KTCH2345")).toBe("/login/help?next=%2Fjoin%2FKTCH2345");
+    expect(helpPathFor("/groups/flat-4b")).toBe("/login/help?next=%2Fgroups%2Fflat-4b");
     expect(helpPathFor("//evil.example")).toBe(HELP_PATH);
     expect(helpPathFor("/home")).toBe(HELP_PATH);
   });

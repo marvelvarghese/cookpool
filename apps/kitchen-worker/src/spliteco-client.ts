@@ -48,6 +48,8 @@ export type SplitecoErrorKind =
   | "invalid"
   /** A precondition SplitEco enforces (e.g. a member with a balance cannot be removed). */
   | "conflict"
+  /** SplitEco's own limit (429), e.g. scans per hour (SX-7). */
+  | "rate_limited"
   | "unavailable";
 
 export interface SplitecoError {
@@ -77,6 +79,52 @@ export interface SplitecoExpense {
   /** Who last changed it; null until it was first edited. */
   updatedBy: string | null;
   deletedAt: string | null;
+  /** Who paid what (SplitEco subs). */
+  payers: Array<{ userId: string; paidCents: number }>;
+  /** What each person owes (SplitEco subs). */
+  shares: Array<{ userId: string; owedCents: number }>;
+}
+
+/** One member's net in a group, per currency: positive is owed to them, negative they owe (SX-7). */
+export interface SplitecoMemberBalance {
+  userId: string;
+  displayName: string;
+  balances: Array<{ currency: string; amountCents: number }>;
+}
+
+/** GET …/groups/{id}/balances, as Cookpool reads it (SX-7). */
+export interface SplitecoGroupBalances {
+  members: SplitecoMemberBalance[];
+  /** Who pays whom to settle, as SplitEco suggests. */
+  transfers: Array<{ fromUserId: string; toUserId: string; currency: string; amountCents: number }>;
+}
+
+/** One item SplitEco's /scan read off a receipt (SX-7). */
+export interface SplitecoScanItem {
+  name: string;
+  quantity: number;
+  unitCents: number | null;
+  totalCents: number;
+}
+
+/** POST …/splits/scan's receipt, as Cookpool reads it (SX-7); null fields were not printed. */
+export interface SplitecoScanReceipt {
+  merchant: string | null;
+  date: string | null;
+  currency: string | null;
+  items: SplitecoScanItem[];
+  taxCents: number | null;
+  taxLabel: string | null;
+  serviceCents: number | null;
+  discountCents: number | null;
+  tipCents: number | null;
+  totalCents: number | null;
+}
+
+/** The SplitEco organization calls go through: its id, and its slug for links into the app. */
+export interface SplitecoHome {
+  id: string;
+  slug: string | null;
 }
 
 /** An itemized expense as Cookpool posts it: finalized, so it counts in balances at once. */
@@ -112,6 +160,15 @@ export interface SplitecoSession {
   renameGroup(groupId: string, name: string): Promise<SplitecoResult<SplitecoGroup>>;
   addMember(groupId: string, member: AddSplitecoMember): Promise<SplitecoResult<SplitecoGroup>>;
   removeMember(groupId: string, splitecoUserId: string): Promise<SplitecoResult<SplitecoGroup>>;
+  /** GET …/groups/{id}/balances (SX-7). */
+  groupBalances(groupId: string): Promise<SplitecoResult<SplitecoGroupBalances>>;
+  /**
+   * POST …/splits/scan (SX-7): one photo, base64 without a prefix. Null when
+   * the photo is not a receipt. SplitEco's own AI reads it; Cookpool has none.
+   */
+  scanReceipt(image: string, mediaType: string): Promise<SplitecoResult<SplitecoScanReceipt | null>>;
+  /** The person's SplitEco organization (the first one), for links into the app. */
+  home(): Promise<SplitecoResult<SplitecoHome>>;
 }
 
 export interface Spliteco {
@@ -148,6 +205,58 @@ export function parseSplitecoExpense(value: unknown): SplitecoExpense | null {
     updatedAt: s(value.updatedAt) ?? "",
     updatedBy: s(value.updatedBy),
     deletedAt: s(value.deletedAt),
+    payers: (Array.isArray(value.payers) ? value.payers : []).flatMap((p) =>
+      isRecord(p) && typeof p.userId === "string" && typeof p.paidCents === "number" ? [{ userId: p.userId, paidCents: p.paidCents }] : [],
+    ),
+    shares: (Array.isArray(value.shares) ? value.shares : []).flatMap((p) =>
+      isRecord(p) && typeof p.userId === "string" && typeof p.owedCents === "number" ? [{ userId: p.userId, owedCents: p.owedCents }] : [],
+    ),
+  };
+}
+
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+
+export function parseSplitecoBalances(value: unknown): SplitecoGroupBalances | null {
+  if (!isRecord(value) || !Array.isArray(value.members)) return null;
+  const amounts = (v: unknown) =>
+    (Array.isArray(v) ? v : []).flatMap((a) =>
+      isRecord(a) && typeof a.currency === "string" && num(a.amountCents) !== null ? [{ currency: a.currency, amountCents: a.amountCents as number }] : [],
+    );
+  return {
+    members: value.members.flatMap((m) =>
+      isRecord(m) && typeof m.userId === "string"
+        ? [{ userId: m.userId, displayName: typeof m.displayName === "string" ? m.displayName : "", balances: amounts(m.balances) }]
+        : [],
+    ),
+    transfers: (Array.isArray(value.transfers) ? value.transfers : []).flatMap((t) =>
+      isRecord(t) && typeof t.fromUserId === "string" && typeof t.toUserId === "string" && typeof t.currency === "string" && num(t.amountCents) !== null
+        ? [{ fromUserId: t.fromUserId, toUserId: t.toUserId, currency: t.currency, amountCents: t.amountCents as number }]
+        : [],
+    ),
+  };
+}
+
+/** SplitEco's scan answer (`{ scan }`): its receipt, or null when the photo is not one. */
+export function parseSplitecoScan(value: unknown): SplitecoScanReceipt | null {
+  if (!isRecord(value) || value.kind !== "receipt" || !isRecord(value.receipt)) return null;
+  const r = value.receipt;
+  const items = (Array.isArray(r.items) ? r.items : []).flatMap((i): SplitecoScanItem[] => {
+    if (!isRecord(i) || typeof i.name !== "string" || num(i.totalCents) === null) return [];
+    const quantity = num(i.quantity);
+    return [{ name: i.name, quantity: quantity !== null && quantity > 0 ? quantity : 1, unitCents: num(i.unitCents), totalCents: i.totalCents as number }];
+  });
+  return {
+    merchant: str(r.merchant),
+    date: str(r.date),
+    currency: str(r.currency),
+    items,
+    taxCents: num(r.taxCents),
+    taxLabel: str(r.taxLabel),
+    serviceCents: num(r.serviceCents),
+    discountCents: num(r.discountCents),
+    tipCents: num(r.tipCents),
+    totalCents: num(r.totalCents),
   };
 }
 
@@ -173,6 +282,7 @@ function kindForStatus(status: number): SplitecoErrorKind {
   if (status === 404) return "not_found";
   if (status === 400 || status === 422) return "invalid";
   if (status === 409 || status === 412) return "conflict";
+  if (status === 429) return "rate_limited";
   return "unavailable";
 }
 
@@ -206,7 +316,7 @@ export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps =
   const http: typeof fetch =
     deps.fetcher ?? (bound ? (input, init) => bound.fetch(input as RequestInfo, init) : (input, init) => fetch(input, init));
   const tokens = new Map<string, Promise<SplitecoResult<string>>>();
-  const homes = new Map<string, Promise<SplitecoResult<string>>>();
+  const homes = new Map<string, Promise<SplitecoResult<SplitecoHome>>>();
 
   async function fetchToken(userId: string): Promise<SplitecoResult<string>> {
     if (!env.IDENTITY_WORKER) return fail("unavailable", "Identity is not bound");
@@ -280,15 +390,17 @@ export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps =
       return data ? { ok: true, value: data } : fail("unavailable", "Bad SplitEco answer");
     }
 
-    function home(): Promise<SplitecoResult<string>> {
+    function home(): Promise<SplitecoResult<SplitecoHome>> {
       let pending = homes.get(userId);
       if (!pending) {
-        pending = (async (): Promise<SplitecoResult<string>> => {
+        pending = (async (): Promise<SplitecoResult<SplitecoHome>> => {
           const r = await call("GET", "/v1/organizations");
           if (!r.ok) return r;
           const orgs = Array.isArray(r.value.organizations) ? r.value.organizations : [];
-          const first = orgs.find((o): o is { id: string } => isRecord(o) && typeof o.id === "string");
-          return first ? { ok: true, value: first.id } : fail("not_found", "No SplitEco organization");
+          const first = orgs.find((o): o is { id: string; slug?: unknown } => isRecord(o) && typeof o.id === "string");
+          return first
+            ? { ok: true, value: { id: first.id, slug: typeof first.slug === "string" && first.slug !== "" ? first.slug : null } }
+            : fail("not_found", "No SplitEco organization");
         })();
         homes.set(userId, pending);
       }
@@ -298,7 +410,7 @@ export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps =
     async function splits(method: string, rest: string, body?: unknown, idempotencyKey?: string): Promise<SplitecoResult<Record<string, unknown>>> {
       const org = await home();
       if (!org.ok) return org;
-      return call(method, `/v1/organizations/${encodeURIComponent(org.value)}/splits${rest}`, body, idempotencyKey);
+      return call(method, `/v1/organizations/${encodeURIComponent(org.value.id)}/splits${rest}`, body, idempotencyKey);
     }
 
     async function expenseCall(method: string, rest: string, body?: unknown, key?: string): Promise<SplitecoResult<SplitecoExpense>> {
@@ -333,6 +445,18 @@ export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps =
       renameGroup: (id, name) => groupCall("PATCH", g(id), { name }),
       addMember: (id, member) => groupCall("POST", `${g(id)}/members`, member),
       removeMember: (id, member) => groupCall("DELETE", `${g(id)}/members/${encodeURIComponent(member)}`),
+      home,
+      async groupBalances(id) {
+        const r = await splits("GET", `${g(id)}/balances`);
+        if (!r.ok) return r;
+        const balances = parseSplitecoBalances(r.value);
+        return balances ? { ok: true, value: balances } : fail("unavailable", "Bad SplitEco balances");
+      },
+      async scanReceipt(image, mediaType) {
+        const r = await splits("POST", "/scan", { image, mediaType, hint: "receipt" });
+        if (!r.ok) return r;
+        return { ok: true, value: parseSplitecoScan(r.value.scan) };
+      },
       createExpense: (body, key) => expenseCall("POST", "/expenses", body, key),
       getExpense: (id) => expenseCall("GET", e(id)),
       updateExpense: (id, body, key) => expenseCall("PATCH", e(id), body, key),

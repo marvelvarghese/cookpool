@@ -9,6 +9,8 @@ import type { KitchenDish, KitchenDishIngredient, KitchenDishShare } from "@saas
 import { formatMinor } from "@saas/kitchen-engine/money";
 import {
   CLAIM_CHOICES,
+  chargedDish,
+  chargedMinor,
   claimCount,
   claimOwedMinor,
   claimRefusal,
@@ -847,3 +849,21 @@ describe("a group's dishes (SM-11: one row each, a status word, not a button-lik
   });
 });
 
+
+describe("the dish screen's money is what SplitEco is sent (SX-7)", () => {
+  it("charges what the cook brought plus extras, not what came from a group's pantry", () => {
+    const dish = paneer();
+    // Paneer, butter and cream (₹153.00) + ₹15.00 extras; tomatoes, onions and flour are in their groups' groceries.
+    expect(chargedMinor(dish)).toBe(16800);
+    const shown = chargedDish(dish);
+    expect(shown.totalMinor).toBe(16800);
+    expect(shown.amounts.reduce((sum, a) => sum + a.owedMinor, 0)).toBe(16800);
+    expect(shown.amounts.find((a) => a.subjectId === ANU)?.owedMinor).toBe(4200);
+    expect(shown.amounts.find((a) => a.subjectId === MEERA)?.owedMinor).toBe(2100);
+  });
+
+  it("leaves a dish made only of the cook's own things as it is", () => {
+    const dish = eggRice();
+    expect(chargedDish(dish)).toBe(dish);
+  });
+});

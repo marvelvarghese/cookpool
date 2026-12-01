@@ -84,7 +84,6 @@ export const STATIC_PAGES = Object.freeze([
   "/groups",
   "/groups/:orgSlug",
   "/groups/:orgSlug/settings",
-  "/join/:code",
 ]);
 
 const isParam = (segment) => segment.charAt(0) === ":";

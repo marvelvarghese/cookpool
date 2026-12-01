@@ -38,13 +38,14 @@ describe("the cooking AI's off switch (SX-2)", () => {
       ["POST", "ai/check-step"],
       ["POST", "ai/rescue"],
       ["POST", "ai/recipe-photo"],
-      ["POST", "ai/receipt"],
       ["POST", "ai/odometer"],
     ] as const) {
       const res = await w.call(method, me(path), RAHUL, method === "POST" ? {} : undefined);
       expect([path, res.status]).toEqual([path, 404]);
     }
     expect(w.ai.sent).toHaveLength(0);
+    // Scan a receipt is SplitEco's AI (SX-7), not behind the switch: a bad body is 422, not 404.
+    expect((await w.call("POST", me("ai/receipt"), RAHUL, {})).status).toBe(422);
     w.close();
   });
 });

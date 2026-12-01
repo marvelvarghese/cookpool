@@ -1,4 +1,4 @@
-import type { AiReceiptLine, AiReceiptResponse, AiStatus } from "@saas/contracts/kitchen";
+import type { AiReceiptLine, AiReceiptResponse } from "@saas/contracts/kitchen";
 import { frameRedirect } from "@web-console-next/lib/features";
 import { aiSwitchOn, parseAiSwitches } from "@web-console-next/lib/ai-switches";
 import { boughtHref } from "@web-console-next/components/kitchen/pantry-list";
@@ -318,16 +318,18 @@ describe("answering a CHECK question", () => {
   });
 });
 
-describe("refusals", () => {
-  it("hides Scan a receipt when AI isn't set up", () => {
-    expect(receiptError({ code: "internal_error", reason: "ai_unavailable" }, 503).kind).toBe("unavailable");
-    expect(receiptError({ code: "internal_error", details: { reason: "ai_unavailable" } }, 503).kind).toBe("unavailable");
-    expect(receiptError({ code: "internal_error" }, 503).kind).toBe("unavailable");
+describe("refusals (SplitEco reads the photo, SX-7)", () => {
+  it("says to try later at SplitEco's limit", () => {
+    expect(receiptError({ code: "rate_limited", reason: "spliteco_limit" }, 429)).toEqual({ kind: "limit", title: "That's a lot of scans this hour · try again later" });
+    expect(receiptError({ code: "rate_limited" }, 429).kind).toBe("limit");
   });
 
-  it("says to come back tomorrow after today's limit", () => {
-    expect(receiptError({ code: "rate_limited", reason: "ai_daily_limit" }, 429)).toEqual({ kind: "limit", title: "You've used today's AI scans · try tomorrow" });
-    expect(receiptError({ code: "rate_limited" }, 429).kind).toBe("limit");
+  it("says SplitEco can't be reached, without hiding the button", () => {
+    expect(receiptError({ code: "service_unavailable" }, 503)).toEqual({ kind: "failed", title: "Can't reach SplitEco · Retake or add by hand" });
+  });
+
+  it("says a photo that is not a receipt is not one", () => {
+    expect(receiptError({ code: "validation_failed", details: { reason: "not_a_receipt" } }, 422).title).toBe("That doesn't look like a receipt · Retake or add by hand");
   });
 
   it("offers Retake or adding by hand when the read failed", () => {
@@ -339,18 +341,9 @@ describe("refusals", () => {
 });
 
 describe("where Scan a receipt shows", () => {
-  const status = (o: Partial<AiStatus> & { receipt?: boolean } = {}): AiStatus => ({
-    available: o.available ?? true,
-    features: { sayIt: true, receipt: o.receipt ?? true, import: false, voice: false, swaps: false },
-    today: { actions: 3, actionsLimit: 50, voiceSeconds: 0, voiceSecondsLimit: 1800 },
-  });
-
-  it("shows in the new frame with AI available, the server reading receipts and the switch on", () => {
-    expect(receiptScanShows({ isNewFrame: true, status: status(), switchOn: true })).toBe(true);
-    expect(receiptScanShows({ isNewFrame: true, status: status({ available: false }), switchOn: true })).toBe(false);
-    expect(receiptScanShows({ isNewFrame: true, status: status({ receipt: false }), switchOn: true })).toBe(false);
-    expect(receiptScanShows({ isNewFrame: true, status: status(), switchOn: false })).toBe(false);
-    expect(receiptScanShows({ isNewFrame: true, status: undefined, switchOn: true })).toBe(false);
+  it("shows in the new frame with the switch on, whatever Cookpool's own AI says (SX-7)", () => {
+    expect(receiptScanShows({ isNewFrame: true, switchOn: true })).toBe(true);
+    expect(receiptScanShows({ isNewFrame: true, switchOn: false })).toBe(false);
   });
 
   it("the switch is on until turned off on this device", () => {
@@ -371,7 +364,7 @@ describe("where Scan a receipt shows", () => {
   });
 
   it("with newFrame false nothing changes: no scan, the run sends to the Pantry, + Groceries goes to the run (RV-24: the list's)", () => {
-    expect(receiptScanShows({ isNewFrame: false, status: status(), switchOn: true })).toBe(false);
+    expect(receiptScanShows({ isNewFrame: false, switchOn: true })).toBe(false);
     expect(frameRedirect("/pantry/run", false)).toBe("/pantry");
     expect(boughtHref()).toBe("/pantry/run?from=list");
   });

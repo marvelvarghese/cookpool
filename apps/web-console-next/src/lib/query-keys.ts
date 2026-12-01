@@ -28,10 +28,9 @@ export const qk = {
   entitlements: (orgId: string) => ["entitlements", orgId] as const,
   invoices: (orgId: string) => ["invoices", orgId] as const,
   // Cookpool (CP-5): a group's kitchen settings, its join code (owners and
-  // admins), and the preview a join link shows.
+  // admins).
   kitchenSettings: (orgId: string) => ["kitchenSettings", orgId] as const,
   joinCode: (orgId: string) => ["joinCode", orgId] as const,
-  joinPreview: (code: string) => ["joinPreview", code] as const,
   // Cookpool's ledger (CP-8), per group: the activity feed (paged), the whole
   // feed (for the debts behind a settle plan), balances and the settle plan.
   // Each starts with `kitchenLedger(orgId)`, so one invalidation of that
@@ -133,6 +132,8 @@ export const qk = {
   kitchenDish: (dishId: string) => ["kitchenDishes", "dish", dishId] as const,
   // A run's way to SplitEco (SX-6): under `kitchenDishes()`, so a dish write refreshes it.
   kitchenRun: (orgId: string, runId: string) => ["kitchenDishes", "run", orgId, runId] as const,
+  /** A kitchen's balances, read from SplitEco (SX-7). */
+  kitchenSplitecoBalances: (orgId: string) => ["kitchenDishes", "balances", orgId] as const,
   kitchenGroupDishes: (orgId: string) => ["kitchenDishes", "group", orgId] as const,
   // The dishes you cooked or that were shared with your groups (cookpool-recipes
   // RC-2: Home's "From your groups", your page and a person's cooks), paged.

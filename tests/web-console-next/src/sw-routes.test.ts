@@ -26,7 +26,6 @@ describe("pages and their payloads: network first, then this build's copy", () =
     expect(nav("/dishes/dsh_x")).toEqual({ strategy: "network-first", fallback: "/dishes/_" });
     expect(nav("/pantry/me:itm_1")).toEqual({ strategy: "network-first", fallback: "/pantry/_" });
     expect(nav("/groups/flat-4b/settings")).toEqual({ strategy: "network-first", fallback: "/groups/_/settings" });
-    expect(nav("/join/KTCH2345")).toEqual({ strategy: "network-first", fallback: "/join/_" });
   });
 
   it("payloads fall back to themselves; a client navigation the shim missed, to its page's payload", () => {

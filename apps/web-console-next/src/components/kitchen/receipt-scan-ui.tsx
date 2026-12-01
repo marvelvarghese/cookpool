@@ -17,8 +17,8 @@ import type { ReceiptCard, ReceiptError } from "./receipt-run";
  * (`shopping-run-ui.tsx`).
  */
 
-/** The ✨ Cookpool AI chip. */
-export function AiChip({ className }: { className?: string }) {
+/** The ✨ chip: "Cookpool AI", or whose AI read it (Scan a receipt is SplitEco's since SX-7). */
+export function AiChip({ className, label = "Cookpool AI" }: { className?: string; label?: string }) {
   return (
     <span
       className={cn(
@@ -26,10 +26,13 @@ export function AiChip({ className }: { className?: string }) {
         className,
       )}
     >
-      <span aria-hidden>✨</span> Cookpool AI
+      <span aria-hidden>✨</span> {label}
     </span>
   );
 }
+
+/** Scan a receipt's chip: SplitEco's AI reads the photo (SX-7). */
+export const SCAN_CHIP = "SplitEco scan";
 
 /** The thin accent-to-cook-colour edge on anything AI made (a 1.5 px gradient border; all green in dark, where the cook colour is the accent). */
 export const AI_EDGE =
@@ -139,7 +142,7 @@ export function ReceiptReading({ photoUrl, text, onCancel }: { photoUrl: string 
     <div className="flex flex-col gap-3.5" aria-busy="true">
       <ScanStyles />
       <div className="flex items-center gap-2">
-        <AiChip />
+        <AiChip label={SCAN_CHIP} />
         <h1 className="min-w-0 flex-1 truncate text-[17px] font-medium">Reading your receipt…</h1>
       </div>
       <div className="relative h-[260px] overflow-hidden rounded-[20px] bg-muted">
@@ -178,7 +181,7 @@ export function ReceiptProblem({
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center gap-2">
-        <AiChip />
+        <AiChip label={SCAN_CHIP} />
         <h1 className="min-w-0 flex-1 truncate text-[17px] font-medium">Scan a receipt</h1>
       </div>
       <div className="relative h-[180px] overflow-hidden rounded-[20px] bg-muted opacity-60">
@@ -240,7 +243,7 @@ export function ScanReceiptButton({ onClick }: { onClick: () => void }) {
       <Camera className="h-5 w-5 shrink-0 text-cp-accent-text" strokeWidth={2.2} aria-hidden />
       {/* One helper line on the run (RV-19): its footer's, so this says only what it does. */}
       <span className="min-w-0 flex-1 text-[15px] font-medium">Scan a receipt</span>
-      <AiChip className="hidden min-[360px]:inline-flex" />
+      <AiChip label={SCAN_CHIP} className="hidden min-[360px]:inline-flex" />
     </button>
   );
 }

@@ -12,7 +12,7 @@
  * Dependency-free, so it is unit-testable.
  */
 
-import { AI_RECEIPT_NOT_FOOD, type AiReceiptLine, type AiReceiptResponse, type AiStatus, type Pantry, type PantryRef, type RestockLine, type RestockResponse } from "@saas/contracts/kitchen";
+import { AI_RECEIPT_NOT_FOOD, type AiReceiptLine, type AiReceiptResponse, type Pantry, type PantryRef, type RestockLine, type RestockResponse } from "@saas/contracts/kitchen";
 import { dimensionOf, formatQuantity, isUnit, toMilli, type UnitKey } from "@saas/kitchen-engine/units";
 import { shortMoney } from "./from-before";
 import { PERSONAL_PANTRY, pantryChipLabel, pantryKey } from "./pantry";
@@ -23,11 +23,12 @@ import { pantryRefOf, startStep, type RunLine, type RunPicks, type TickedLine } 
 
 /**
  * Scan a receipt (the run's button, the Pantry's camera beside + Bought)
- * shows only in the new frame, once `GET /me/ai` says AI is available and
- * the server reads receipts, and while this device's switch is on.
+ * shows in the new frame while this device's switch is on. Since SX-7 the
+ * photo is read by SplitEco's AI through kitchen-worker, so it no longer
+ * waits for Cookpool's AI status (the cooking AI stays off).
  */
-export function receiptScanShows(o: { isNewFrame: boolean; status: AiStatus | null | undefined; switchOn: boolean }): boolean {
-  return o.isNewFrame && o.switchOn && o.status?.available === true && o.status.features?.receipt === true;
+export function receiptScanShows(o: { isNewFrame: boolean; switchOn: boolean }): boolean {
+  return o.isNewFrame && o.switchOn;
 }
 
 /** Where the Pantry's camera goes: the run, opening the camera at once. */
@@ -53,18 +54,16 @@ export interface ReceiptError {
 }
 
 /**
- * A refusal of the read, by its `details.reason` (design §1): no key on the
- * server hides Scan a receipt, and so does the month's budget spent
- * (`budget`, AI-13: "resting until the 1st"); today's limit says to come back tomorrow;
- * anything else (the model failed, the network, a photo that couldn't be
- * shrunk) offers Retake or adding by hand.
+ * A refusal of the read (SX-7: SplitEco reads the photo). SplitEco's own
+ * hourly limit says to try later; SplitEco out of reach and a photo that is
+ * not a receipt offer Retake or adding by hand, as does anything else (the
+ * network, a photo that couldn't be shrunk). None of them hides the button.
  */
 export function receiptError(error: { code?: string; reason?: string | undefined; details?: Record<string, unknown> | undefined } | null, status = 0): ReceiptError {
   const reason = error?.reason ?? (typeof error?.details?.["reason"] === "string" ? (error.details["reason"] as string) : undefined);
-  // The month's AI budget is spent (AI-13): AI is off for everyone until the 1st, so Scan a receipt hides as it does without a key.
-  if (reason === "budget") return { kind: "unavailable", title: "Cookpool AI is resting until the 1st · add by hand" };
-  if (reason === "ai_unavailable" || (status === 503 && reason === undefined)) return { kind: "unavailable", title: "AI isn't set up yet · add by hand" };
-  if (reason === "ai_daily_limit" || error?.code === "rate_limited") return { kind: "limit", title: "You've used today's AI scans · try tomorrow" };
+  if (error?.code === "rate_limited" || status === 429) return { kind: "limit", title: "That's a lot of scans this hour · try again later" };
+  if (status === 503) return { kind: "failed", title: "Can't reach SplitEco · Retake or add by hand" };
+  if (reason === "not_a_receipt") return { kind: "failed", title: "That doesn't look like a receipt · Retake or add by hand" };
   return { kind: "failed", title: "Couldn't read this receipt · Retake or add by hand" };
 }
 

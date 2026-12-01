@@ -67,8 +67,8 @@ describe("the new frame's active tab", () => {
     expect(activeNewFrameTab("/you/notifications")).toBe("you");
   });
 
-  it("puts people, groups and joining under Groups (Money went, SX-2)", () => {
-    for (const path of ["/people", "/people/usr_1", "/groups", "/groups/flat-4b", "/groups/flat-4b/settings", "/join/KTCH2345"]) {
+  it("puts people and groups under Groups (Money went, SX-2; join links, SX-7)", () => {
+    for (const path of ["/people", "/people/usr_1", "/groups", "/groups/flat-4b", "/groups/flat-4b/settings"]) {
       expect([path, activeNewFrameTab(path)]).toEqual([path, "groups"]);
     }
   });
@@ -91,7 +91,7 @@ describe("the new frame's active tab", () => {
   it("leaves today's matching as it was with newFrame() false", () => {
     expect(isTabActiveIn(false, "people", "/people/usr_1")).toBe(true);
     expect(isTabActiveIn(false, "money", "/people/usr_1")).toBe(false);
-    expect(isTabActiveIn(false, "groups", "/join/KTCH2345")).toBe(true);
+    expect(isTabActiveIn(false, "groups", "/groups/flat-4b")).toBe(true);
     expect(activeKitchenTab("/cook")).toBeNull();
     expect(isTabActiveIn(true, "groups", "/people/usr_1")).toBe(true);
     expect(isTabActiveIn(true, "add", "/home")).toBe(false);
@@ -104,8 +104,8 @@ describe("Back in the new frame", () => {
     expect(NEW_FRAME_TAB_PAGES).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/cook"]);
   });
 
-  it("takes People, a group and a join link back to Groups, a tab (SX-2)", () => {
-    for (const path of ["/people", "/groups/flat-4b", "/join/KTCH2345"]) {
+  it("takes People and a group back to Groups, a tab (SX-2)", () => {
+    for (const path of ["/people", "/groups/flat-4b"]) {
       expect([path, backParent(path, {}, { newFrame: true })]).toEqual([path, "/groups"]);
     }
     expect(backParent("/groups", {}, { newFrame: true })).toBeNull();

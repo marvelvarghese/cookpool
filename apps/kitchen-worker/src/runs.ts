@@ -73,7 +73,8 @@ import { createKitchenDirectory, type KitchenDirectory } from "./kitchen-groups.
 import { notifyRunFinalizing } from "./live.js";
 import { isoDay } from "./pantry.js";
 import { inSplitOrder, splitDish } from "./split.js";
-import { type Spliteco, type SplitecoError, type SplitecoExpenseBody } from "./spliteco-client.js";
+import { type Spliteco, type SplitecoError, type SplitecoExpense, type SplitecoExpenseBody } from "./spliteco-client.js";
+import { splitecoGroupUrl } from "./spliteco-links.js";
 
 export const RUN_IDLE_MS = RUN_IDLE_HOURS * 60 * 60 * 1000;
 export const RUN_UNDO_MS = RUN_UNDO_MINUTES * 60 * 1000;
@@ -221,6 +222,29 @@ export function expenseBody(
   };
 }
 
+/**
+ * Whether SplitEco's copy carries exactly the money `body` sends: the same
+ * amount, the same payers and the same share per person (SX-7). Labels and
+ * notes are not compared; a person's edit in SplitEco that changes no money
+ * is still told apart by who made it.
+ */
+export function sameMoney(expense: Pick<SplitecoExpense, "amountCents" | "payers" | "shares">, body: Pick<SplitecoExpenseBody, "amountCents" | "payers" | "participants">): boolean {
+  if (expense.amountCents !== body.amountCents) return false;
+  const tally = (rows: Array<[string, number]>) => {
+    const m = new Map<string, number>();
+    for (const [id, cents] of rows) if (cents !== 0) m.set(id, (m.get(id) ?? 0) + cents);
+    return m;
+  };
+  const same = (a: Map<string, number>, b: Map<string, number>) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
+  return (
+    same(tally(expense.payers.map((p) => [p.userId, p.paidCents])), tally(body.payers.map((p) => [p.userId, p.paidCents]))) &&
+    same(
+      tally(expense.shares.map((p) => [p.userId, p.owedCents])),
+      tally(body.participants.map((p) => [p.userId, p.items.reduce((sum, i) => sum + i.amountCents, 0)])),
+    )
+  );
+}
+
 // ── The run as the API shows it ───────────────────────────
 
 export function runStatusOf(run: KitchenRunRecord | null): KitchenRunStatus {
@@ -237,8 +261,9 @@ export function toKitchenRun(
   startedBy: string,
   run: KitchenRunRecord | null,
   groupId: string | null,
+  /** The viewer's SplitEco org slug, for the link (SX-7); null opens their splits. */
+  orgSlug: string | null = null,
 ): KitchenRun {
-  const app = env.SPLITECO_APP_URL?.replace(/\/+$/, "") ?? "";
   const expenseId = run?.splitecoExpenseId ?? null;
   const status = runStatusOf(run);
   return {
@@ -248,10 +273,8 @@ export function toKitchenRun(
     startedBy: run?.startedBy ?? startedBy,
     closesAt: run?.state === "pending" ? run.closesAt : null,
     splitecoExpenseId: expenseId,
-    splitecoUrl:
-      app && expenseId && groupId && status !== "deleted"
-        ? `${app}/splits?group=${encodeURIComponent(groupId)}&expense=${encodeURIComponent(expenseId)}`
-        : null,
+    // SplitEco has no link to one expense: the run opens its kitchen's group there.
+    splitecoUrl: expenseId && groupId && status !== "deleted" ? splitecoGroupUrl(env, orgSlug, groupId) : null,
     lastError: status === "waiting" ? run?.lastError ?? null : null,
     nextAttemptAt: status === "waiting" ? run?.nextAttemptAt ?? null : null,
   };
@@ -380,8 +403,14 @@ async function subjectOf(ctx: OrgContext, kitchen: KitchenRepository, runs: Kitc
 
 async function runAnswer(ctx: OrgContext, subject: RunSubject, run: KitchenRunRecord | null): Promise<Response> {
   const link = await ctx.directory.kitchen(ctx.orgId);
+  // The viewer's SplitEco org, for the link: read only once there is an expense to open.
+  let orgSlug: string | null = null;
+  if (run?.splitecoExpenseId && link) {
+    const home = await ctx.directory.spliteco.as(ctx.actor.subjectId).home();
+    orgSlug = home.ok ? home.value.slug : null;
+  }
   return successResponse<KitchenRunResponse>(
-    { run: toKitchenRun(ctx.env, subject.kind, subject.sourceId, subject.startedBy, run, link?.splitecoGroupId ?? null) },
+    { run: toKitchenRun(ctx.env, subject.kind, subject.sourceId, subject.startedBy, run, link?.splitecoGroupId ?? null, orgSlug) },
     ctx.requestId,
   );
 }
@@ -687,6 +716,26 @@ async function work(
       current.value.deletedAt !== null ||
       current.value.updatedAt !== run.splitecoUpdatedAt ||
       (current.value.updatedBy ?? null) !== (run.splitecoUpdatedBy ?? null);
+    if (theirs && current.ok && current.value.deletedAt === null && !run.deleteWanted) {
+      // Cookpool's own PATCH may have landed with its answer lost (SX-7): the
+      // starter's sub wrote it and its money is what Cookpool sends now. Then
+      // it is Cookpool's write, not a person's edit: adopt it.
+      const subs = await directory.subsOf([run.startedBy]);
+      const sub = subs?.get(run.startedBy) ?? null;
+      if (sub !== null && current.value.updatedBy === sub) {
+        const built = await build();
+        if (built.ok && built.body && sameMoney(current.value, built.body)) {
+          return {
+            splitecoUpdatedAt: current.value.updatedAt,
+            splitecoUpdatedBy: current.value.updatedBy,
+            syncedVersion: run.version,
+            attempts: 0,
+            nextAttemptAt: null,
+            lastError: null,
+          };
+        }
+      }
+    }
     if (theirs) {
       // A delete Cookpool wanted anyway is done, whoever did it.
       if (run.deleteWanted && (!current.ok || current.value.deletedAt !== null)) {

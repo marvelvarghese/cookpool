@@ -84,6 +84,7 @@ import { handleCancelTimer, handleCreateTimer, handleListTimers } from "./handle
 // Restocking and shopping runs (PN-3).
 import { handleCreatePurchase, handleUndoPurchase } from "./handlers/purchases.js";
 import { handleCloseRun, handleGetRun, handleUndoRun } from "./runs.js";
+import { handleSplitecoBalances } from "./handlers/spliteco-balances.js";
 import { handleRestock } from "./handlers/restock.js";
 
 // The stock check (PN-4).
@@ -260,6 +261,12 @@ const ORG_ROUTES: readonly OrgRoute[] = [
     name: "kitchen.run.close",
     pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/runs\/([^/]+)\/close$/,
     methods: { POST: handleCloseRun },
+  },
+  // The kitchen's balances, read from SplitEco (SX-7); settling up is SplitEco's.
+  {
+    name: "kitchen.spliteco.balances",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/spliteco\/balances$/,
+    methods: { GET: handleSplitecoBalances },
   },
   {
     name: "kitchen.run.undo",

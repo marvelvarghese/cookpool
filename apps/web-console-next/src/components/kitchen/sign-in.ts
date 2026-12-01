@@ -1,6 +1,6 @@
 /**
  * The sign-in page's model (Cookpool SI-5, SX-3): one way in, Continue with
- * SplitEco (an OIDC round trip through identity-worker), the join-link card,
+ * SplitEco (an OIDC round trip through identity-worker),
  * where sign-in returns to, and the Name step after sign-in for a profile
  * with no name (SI-6). Pure (types and constants only) so it is
  * unit-testable; `app/login/page.tsx` wires it to the API.
@@ -11,10 +11,8 @@
  * with `#token=…` or `#error=…`).
  */
 
-import type { JoinPreviewPublic } from "@saas/contracts/membership";
 import { nameStepPath, postLoginDestination, safeNextPath } from "@/lib/safe-next";
 import { NAME_MAX, cleanDisplayName } from "./display-name";
-import { normalizeJoinCode } from "./join-code";
 import { nameInitials } from "./members";
 
 // ── Copy ───────────────────────────────────────────────────────────
@@ -122,10 +120,8 @@ export function nameExample(draft: string): string {
   return `It shows next to what you buy, use and cook, like "${first} paid ₹60.00".`;
 }
 
-/** "Continue", or "Join Flat 4B" when sign-in came from a join link whose group was found. */
-export function nameStepAction(preview: JoinPreviewPublic | null): string {
-  return preview ? `Join ${preview.groupName}` : "Continue";
-}
+/** The Name step's button. */
+export const NAME_STEP_ACTION = "Continue";
 
 
 
@@ -223,32 +219,12 @@ export function signInReducer(state: SignInState, event: SignInEvent): SignInSta
   }
 }
 
-/** Whether Continue (or "Join Flat 4B") can save now: a name to save, and nothing in flight. */
+/** Whether Continue can save now: a name to save, and nothing in flight. */
 export function canSaveName(state: SignInState): boolean {
   return state.step === "name" && state.busy === null && cleanDisplayName(state.name) !== "";
 }
 
-// ── Where sign-in goes, and the join link ──────────────────────────
-
-/**
- * The join code when `next` is a join link (`/join/{code}`), else null. Only
- * a same-origin path counts (`safeNextPath`), and only the join page itself —
- * not `/groups/join/…` or anything else with "join" in it.
- */
-export function joinCodeFromNext(rawNext: string | null | undefined): string | null {
-  const next = safeNextPath(rawNext);
-  if (!next) return null;
-  const pathname = next.split(/[?#]/, 1)[0] ?? "";
-  const match = /^\/join\/([^/]+)\/?$/.exec(pathname);
-  if (!match) return null;
-  let segment = match[1] ?? "";
-  try {
-    segment = decodeURIComponent(segment);
-  } catch {
-    return null;
-  }
-  return normalizeJoinCode(segment);
-}
+// ── Where sign-in goes ──────────────────────────
 
 /**
  * SplitEco's `returnTo`: this console's `/auth/callback`, carrying a safe `next`
@@ -261,48 +237,3 @@ export function oauthReturnTo(origin: string, rawNext: string | null | undefined
   return next ? `${base}?next=${encodeURIComponent(next)}` : base;
 }
 
-export interface JoinCard {
-  groupName: string;
-  /** "Sign in to join Flat 4B"; on the Name step (SI-6) "You're joining Flat 4B". */
-  title: string;
-  /** "Anu invited you · 5 people are in", or null when there is nothing to say. */
-  subtitle: string | null;
-}
-
-/**
- * The group card a join link shows above the form, from SI-4's signed-out
- * preview. `joining` (SI-6): the person has signed in and is on the Name
- * step, on their way into the group.
- */
-export function joinCard(preview: JoinPreviewPublic, opts: { joining?: boolean } = {}): JoinCard {
-  const parts: string[] = [];
-  const inviter = preview.inviterFirstName?.trim();
-  if (inviter) parts.push(`${inviter} invited you`);
-  const n = Math.floor(preview.memberCount);
-  if (n === 1) parts.push("1 person is in");
-  else if (n > 1) parts.push(`${n} people are in`);
-  return {
-    groupName: preview.groupName,
-    title: opts.joining ? `You're joining ${preview.groupName}` : `Sign in to join ${preview.groupName}`,
-    subtitle: parts.length > 0 ? parts.join(" · ") : null,
-  };
-}
-
-/**
- * The page's headline: the pitch, or — from a join link whose group was
- * found — who you are joining ("Sign in to join Anu and the others").
- */
-export function startHeadline(preview: JoinPreviewPublic | null): string {
-  if (!preview) return DEFAULT_HEADLINE;
-  const inviter = preview.inviterFirstName?.trim();
-  if (!inviter) return `Sign in to join ${preview.groupName}`;
-  const others = Math.floor(preview.memberCount) - 1;
-  if (others <= 0) return `Sign in to join ${inviter}`;
-  if (others === 1) return `Sign in to join ${inviter} and one other`;
-  return `Sign in to join ${inviter} and the others`;
-}
-
-/** The form's title beside the desktop panel: "Sign in", or the join headline. */
-export function desktopTitle(preview: JoinPreviewPublic | null): string {
-  return preview ? startHeadline(preview) : DESKTOP_TITLE;
-}

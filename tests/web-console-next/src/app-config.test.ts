@@ -37,6 +37,7 @@ describe("resolveAppConfig", () => {
       supportEmail: "help@acme.dev",
       customDomains: DEFAULT_APP_CONFIG.customDomains,
       mcpPublicUrls: DEFAULT_APP_CONFIG.mcpPublicUrls,
+      splitecoAppUrls: DEFAULT_APP_CONFIG.splitecoAppUrls,
       deployEnv: "stage",
     });
   });

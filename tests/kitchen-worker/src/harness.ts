@@ -171,6 +171,10 @@ export interface Harness {
   splitecoExpensesDown: boolean;
   /** The next expense write is applied but its answer is lost (a 503 after the write). */
   splitecoDropNextAnswer: boolean;
+  /** SplitEco's `/scan` answer (SX-7): `scan` as its `data.scan`, or a status to fail with. */
+  splitecoScan: { scan: unknown } | { status: number };
+  /** SplitEco's group balances answer (SX-7): its `data`, or a status to fail with. */
+  splitecoBalances: { data: unknown } | { status: number };
   /** Someone edits (or deletes) an expense in SplitEco itself. */
   editInSpliteco(expenseId: string, by: string, change?: "edit" | "delete"): void;
   /** Every `usr_…` identity was told to disconnect from SplitEco. */
@@ -260,6 +264,10 @@ export function createHarness(options: HarnessOptions = {}): Harness {
   let rosterCalls = 0;
   let groupsCalls = 0;
   const state = { failGroups: false, unauthorized: false, expensesDown: false, dropNextAnswer: false };
+  const sx7: { scan: Harness["splitecoScan"]; balances: Harness["splitecoBalances"] } = {
+    scan: { scan: { kind: "other", confidence: 0, receipt: null, odometer: null, summary: "" } },
+    balances: { data: { groupId: "", simplifyDebts: true, members: [], transfers: [], totalSpent: [] } },
+  };
   const splitecoExpenses: FakeSplitecoExpense[] = [];
   const idempotent = new Map<string, Response>();
   let tick = 0;
@@ -298,7 +306,9 @@ export function createHarness(options: HarnessOptions = {}): Harness {
       const memo = key ? `${as}|${key}` : null;
       if (memo && method !== "GET" && idempotent.has(memo)) return idempotent.get(memo)!.clone();
       const answer = (status: number, e: FakeSplitecoExpense) => {
-        const res = Response.json({ data: { expense: { ...e } }, meta: { requestId: "r", cursor: null } }, { status });
+        // SplitEco answers each person's share as `shares` (owedCents), as its API does.
+        const shares = e.participants.map((p) => ({ userId: p.userId, owedCents: p.items.reduce((a, i) => a + i.amountCents, 0), shareInput: null }));
+        const res = Response.json({ data: { expense: { ...e, shares } }, meta: { requestId: "r", cursor: null } }, { status });
         if (memo && method !== "GET") idempotent.set(memo, res.clone());
         if (method !== "GET" && state.dropNextAnswer) {
           state.dropNextAnswer = false;
@@ -348,6 +358,18 @@ export function createHarness(options: HarnessOptions = {}): Harness {
         return answer(200, e);
       }
       return splitecoError(405, "unsupported");
+    }
+    // Scan (SX-7): SplitEco's AI reads the photo.
+    if (rest === "/scan" && method === "POST") {
+      if ("status" in sx7.scan) return splitecoError(sx7.scan.status, sx7.scan.status === 429 ? "rate_limited" : "unavailable");
+      return Response.json({ data: { scan: sx7.scan.scan }, meta: { requestId: "r", cursor: null } });
+    }
+    const bm = rest.match(/^\/groups\/([^/]+)\/balances$/);
+    if (bm && method === "GET") {
+      const g = splitecoGroups.get(decodeURIComponent(bm[1]!));
+      if (!g || !g.members.some((x) => x.userId === me)) return splitecoError(404, "not_found");
+      if ("status" in sx7.balances) return splitecoError(sx7.balances.status, "unavailable");
+      return Response.json({ data: sx7.balances.data, meta: { requestId: "r", cursor: null } });
     }
     if (rest === "/groups" && method === "GET") {
       groupsCalls += 1;
@@ -532,6 +554,18 @@ export function createHarness(options: HarnessOptions = {}): Harness {
     },
     set splitecoDropNextAnswer(value: boolean) {
       state.dropNextAnswer = value;
+    },
+    get splitecoScan() {
+      return sx7.scan;
+    },
+    set splitecoScan(value) {
+      sx7.scan = value;
+    },
+    get splitecoBalances() {
+      return sx7.balances;
+    },
+    set splitecoBalances(value) {
+      sx7.balances = value;
     },
     editInSpliteco(expenseId, by, change = "edit") {
       const e = splitecoExpenses.find((x) => x.id === expenseId);

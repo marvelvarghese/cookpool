@@ -21,16 +21,6 @@ describe("only the canvas (CV-17)", () => {
     expect(read("components/kitchen/cook-session-ui.tsx")).not.toContain('placement === "sidebar"');
   });
 
-  it("draws a join link's page as the Main board's Join, joining at once after sign-in", () => {
-    const page = read("app/(kitchen)/join/[code]/page.tsx");
-    expect(page).toContain("if (newFrame()) return <NewFrameJoin code={code} />;");
-    expect(page).toContain("<CanvasJoinScreen code={code} auto={fromSignIn} />");
-    const ui = read("components/kitchen/canvas-group-ui.tsx");
-    expect(ui).toContain("export function CanvasJoinScreen");
-    expect(ui).toContain('<h1 className={CV_SCREEN_TITLE}>Join a group</h1>');
-    expect(ui).toContain("if (auto) router.replace(groupPageHref(r.data.slug));");
-  });
-
   it("draws Explore with the canvas kit", () => {
     const views = read("components/kitchen/explore-views.tsx");
     expect(views).toContain('data-explore="canvas"');

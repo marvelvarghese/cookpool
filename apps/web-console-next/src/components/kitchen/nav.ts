@@ -41,11 +41,8 @@ export const KITCHEN_NAV_LINKS: readonly KitchenNavLink[] = KITCHEN_TABS.filter(
   (t): t is KitchenNavLink => t.kind === "link",
 );
 
-// Paths that belong to a tab besides its own: opening a join link is part of
-// Groups.
-const EXTRA_PREFIXES: Partial<Record<KitchenNavLink["id"], readonly string[]>> = {
-  groups: ["/join"],
-};
+// Paths that belong to a tab besides its own (none since join links went, SX-7).
+const EXTRA_PREFIXES: Partial<Record<KitchenNavLink["id"], readonly string[]>> = {};
 
 function underPrefix(prefix: string, pathname: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -93,13 +90,13 @@ export function kitchenTabs(newFrame: boolean): readonly KitchenNavItem[] {
 
 // Paths that belong to a new-frame tab besides its own. Use is Home's first
 // field; a dish, and the recipe and session screens still to come, are
-// cooking; people and joining are Groups'. Community lives in Cook (cookpool-community CM-5, design
+// cooking; people are Groups'. Community lives in Cook (cookpool-community CM-5, design
 // §4): the feed, people search, Activity, a profile (`/u/…`) and a post (`/p/…`).
 const NEW_FRAME_PREFIXES: Partial<Record<KitchenNavLink["id"], readonly string[]>> = {
   home: ["/use"],
   // cookpool-masala TM-4: cooking lives in Kitchen (design §5, §7), so Cook's paths are Kitchen's.
   pantry: ["/cook", "/dishes", "/recipes", "/explore", "/r", "/community", "/u", "/p"],
-  groups: ["/people", "/join"],
+  groups: ["/people"],
   // The consent page an assistant opens (cookpool-mcp MC-4) is You's, beside Connected assistants.
   you: ["/connect"],
 };

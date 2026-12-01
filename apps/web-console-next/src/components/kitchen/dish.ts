@@ -289,6 +289,32 @@ export function sameShares(a: readonly ShareDraft[], b: readonly ShareDraft[]): 
   return key(a) === key(b);
 }
 
+/**
+ * What a dish charges in SplitEco (cookpool-on-spliteco SX-6/SX-7): what the
+ * cook brought (their own ingredients, from no group's pantry) plus extras.
+ * What came from a group's pantry is already in that group's groceries, so it
+ * is not charged again. The dish screen's money follows this, not the full
+ * cost (`totalMinor`).
+ */
+export function chargedMinor(dish: Pick<KitchenDish, "ingredients" | "extrasMinor">): number {
+  return dish.ingredients.reduce((sum, i) => sum + (i.orgId === null && i.costMinor > 0 ? i.costMinor : 0), 0) + Math.max(0, dish.extrasMinor);
+}
+
+/**
+ * The dish as its screen shows it (SX-7): `totalMinor` is what SplitEco is
+ * sent (`chargedMinor`), and each person's amount and the leftovers' worth
+ * are the engine's split of that, as kitchen-worker posts it.
+ */
+export function chargedDish(dish: KitchenDish): KitchenDish {
+  const total = chargedMinor(dish);
+  if (total === dish.totalMinor) return dish;
+  const base: KitchenDish = { ...dish, totalMinor: total };
+  if (dish.state === "canceled" || dish.shares.length === 0) return base;
+  const split = previewSplit(base, sharesOf(dish));
+  if (split.over || split.amounts.length === 0) return base;
+  return { ...base, amounts: split.amounts, unclaimedMinor: split.unclaimedMinor };
+}
+
 /** What the screen shows about a split: the API's, or the engine's preview of shares not yet sent. */
 export interface SplitView {
   claimedHalf: number;

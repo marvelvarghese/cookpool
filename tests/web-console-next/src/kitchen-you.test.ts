@@ -17,8 +17,6 @@ import {
   nameAskedFor,
 } from "@web-console-next/lib/first-run";
 import {
-  joinAfterSignInPending,
-  rememberJoinAfterSignIn,
   rememberLoginNext,
 } from "@web-console-next/lib/login-return";
 import { recordRecentGroup } from "@web-console-next/lib/recent-groups";
@@ -120,8 +118,7 @@ describe("what this device remembers, and signing out", () => {
   const seedSignedIn = () => {
     local.set("cookpool.next.token", "tok_si6");
     local.set("cookpool.next.target", "stage");
-    rememberJoinAfterSignIn("KTCH2345", Date.now());
-    rememberLoginNext("/join/KTCH2345");
+    rememberLoginNext("/groups/flat-4b-k3x9");
     markNameAsked("usr_1");
     recordRecentGroup("flat-4b-k3x9");
     writeLastOrgSlug("flat-4b-k3x9");
@@ -130,9 +127,8 @@ describe("what this device remembers, and signing out", () => {
 
   it("forgets everything it remembers for the person, keeping the device's API target", () => {
     seedSignedIn();
-    expect(joinAfterSignInPending("KTCH2345")).toBe(true);
+    expect(session.size).toBeGreaterThan(0);
     clearDeviceRecords();
-    expect(joinAfterSignInPending("KTCH2345")).toBe(false);
     expect(session.size).toBe(0);
     expect(nameAskedFor()).toBeNull();
     expect(readLastOrgSlug()).toBeNull();
@@ -159,7 +155,6 @@ describe("what this device remembers, and signing out", () => {
       clearCache: () => steps.push("cache"),
       go: (path) => {
         // By the time the page leaves, nothing of the person is left behind.
-        expect(joinAfterSignInPending("KTCH2345")).toBe(false);
         expect(session.size).toBe(0);
         expect([...local.keys()]).toEqual(["cookpool.next.target"]);
         steps.push(`go:${path}`);
@@ -181,7 +176,7 @@ describe("what this device remembers, and signing out", () => {
       go: (path) => steps.push(`go:${path}`),
     });
     expect(steps).toEqual(["token", "cache", "go:/login"]);
-    expect(joinAfterSignInPending("KTCH2345")).toBe(false);
+    expect(session.size).toBe(0);
   });
 
   it("removes this device's push subscription first, once, while the session still works (PW-6)", async () => {

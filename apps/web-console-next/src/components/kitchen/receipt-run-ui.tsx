@@ -24,7 +24,7 @@ import {
   type ReceiptRun,
   type ReceiptState,
 } from "./receipt-run";
-import { AI_EDGE, AiChip, ReceiptCardView, TickButton } from "./receipt-scan-ui";
+import { AI_EDGE, AiChip, ReceiptCardView, SCAN_CHIP, TickButton } from "./receipt-scan-ui";
 import { ReceiptAdjustCard } from "./receipt-adjust-ui";
 import type { AdjustCard, ReceiptAdjustChoice } from "./receipt-adjust";
 
@@ -288,7 +288,7 @@ function ReceiptRow({
 export function ReceiptHeading() {
   return (
     <span className="flex min-w-0 flex-1 items-center gap-2">
-      <AiChip />
+      <AiChip label={SCAN_CHIP} />
       <h1 className="min-w-0 truncate text-[22px] font-extrabold">Shopping run</h1>
     </span>
   );

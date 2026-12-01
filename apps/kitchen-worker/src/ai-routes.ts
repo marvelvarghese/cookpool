@@ -1,6 +1,7 @@
 import { handleAiStatus, handleAiUses } from "./handlers/ai.js";
 import { handleAiAskStep, handleAiCheckStep, handleAiRescue, handleAiTranscribe } from "./handlers/ai-stove.js";
 import { handleAiRecipePhoto } from "./handlers/ai-recipe-photo.js";
+import { handleReceiptScan } from "./handlers/receipt-scan.js";
 import type { Env } from "./env.js";
 import { routeNotFound } from "./http.js";
 import type { MeHandler, MeRoute } from "./router.js";
@@ -16,8 +17,10 @@ import type { MeHandler, MeRoute } from "./router.js";
 // (ask-step, check-step, rescue), recipe drafts from a photo, AI uses,
 // transcription and the AI status read. The handlers and ./ai/ stay so the
 // feature can come back by setting COOKING_AI to "on" (and storing an
-// ANTHROPIC_API_KEY again). Receipt scanning and the odometer read were
-// deleted outright (money and Tripeco).
+// ANTHROPIC_API_KEY again). The odometer read was deleted outright (Tripeco).
+//
+// Receipt scanning came back in SX-7 on SplitEco's AI, not Cookpool's: its
+// route is NOT switched (./handlers/receipt-scan.ts).
 export function cookingAiOn(env: Pick<Env, "COOKING_AI">): boolean {
   return env.COOKING_AI === "on";
 }
@@ -67,9 +70,17 @@ const COOKING_AI_ROUTES: readonly MeRoute[] = [
   },
 ];
 
-export const AI_ROUTES: readonly MeRoute[] = COOKING_AI_ROUTES.map((route) => ({
-  ...route,
-  methods: Object.fromEntries(
-    Object.entries(route.methods).map(([method, handler]) => [method, switched(handler as MeHandler)]),
-  ) as MeRoute["methods"],
-}));
+export const AI_ROUTES: readonly MeRoute[] = [
+  ...COOKING_AI_ROUTES.map((route) => ({
+    ...route,
+    methods: Object.fromEntries(
+      Object.entries(route.methods).map(([method, handler]) => [method, switched(handler as MeHandler)]),
+    ) as MeRoute["methods"],
+  })),
+  // Scan a receipt (SX-7): read by SplitEco's /scan, so on whatever COOKING_AI says.
+  {
+    name: "kitchen.me.ai.receipt",
+    pattern: /^\/v1\/kitchen\/me\/ai\/receipt$/,
+    methods: { POST: handleReceiptScan },
+  },
+];
