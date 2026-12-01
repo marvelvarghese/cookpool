@@ -6,23 +6,13 @@ import { cacheApiStore, bearerToken } from "./actor-cache";
 const LOGOUT_PATH = "/v1/auth/logout";
 
 const AUTH_ROUTES: Record<string, string> = {
-  "/v1/auth/login/start": "POST",
-  "/v1/auth/login/complete": "POST",
   "/v1/auth/session": "GET",
   "/v1/auth/resolve": "GET",
   "/v1/auth/logout": "POST",
   "/v1/auth/security-events": "GET",
-  // Passkeys (Cookpool PK-2). register/* and the list take a session;
-  // login/* take nobody and share the auth family's per-IP limit with
-  // login/start. A delegated token is refused on all of them (index.ts).
-  "/v1/auth/passkeys/register/options": "POST",
-  "/v1/auth/passkeys/register/verify": "POST",
-  "/v1/auth/passkeys/login/options": "POST",
-  "/v1/auth/passkeys/login/verify": "POST",
-  "/v1/auth/passkeys": "GET",
   // One tap from Cookpool into Spliteco (cookpool-spliteco SE-4): make a
   // one-time code with a session; exchange it from the app it opens, with
-  // nobody signed in (the auth family's per-IP limit, as login/*).
+  // nobody signed in (the auth family's per-IP limit).
   "/v1/auth/handoff": "POST",
   "/v1/auth/handoff/exchange": "POST",
 };
@@ -38,11 +28,7 @@ const AUTH_MULTI_METHOD_ROUTES: Record<string, Set<string>> = {
 // SE-6): change what it may do, within what was allowed at connect.
 const DELEGATION_ID_RE = /^\/v1\/auth\/delegations\/[^/]+$/;
 
-// DELETE /v1/auth/passkeys/{pky} (PK-2): remove one. Matched after the exact
-// passkey paths above, so register/… and login/… are never taken for an id.
-const PASSKEY_ID_RE = /^\/v1\/auth\/passkeys\/pky_[^/]+$/;
-
-// OAuth sign-in routes (all GET). `start` and `callback` are browser-redirect
+// Sign in with SplitEco (SX-3; all GET; the only provider is `spliteco`). `start` and `callback` are browser-redirect
 // navigations; `providers` is a JSON read. The `:provider` segment is dynamic,
 // so these are matched by pattern rather than the static route map.
 const OAUTH_PROVIDERS_PATH = "/v1/auth/oauth/providers";
@@ -63,8 +49,7 @@ const FORWARDED_HEADERS = [
   "x-request-id",
   "traceparent",
   "idempotency-key",
-  // Names a passkey the person did not name (PK-2) and fills the security
-  // events' user agent.
+  // Fills the security events' user agent.
   "user-agent",
   // Forwarded so the OAuth callback can read the state cookie set by `start`
   // (double-submit CSRF defense). Cookies are first-party to api-edge.
@@ -79,8 +64,7 @@ export function isAuthRoute(pathname: string): boolean {
     pathname in AUTH_ROUTES ||
     pathname in AUTH_MULTI_METHOD_ROUTES ||
     isOAuthRoute(pathname) ||
-    DELEGATION_ID_RE.test(pathname) ||
-    PASSKEY_ID_RE.test(pathname)
+    DELEGATION_ID_RE.test(pathname)
   );
 }
 
@@ -93,10 +77,9 @@ export async function handleAuthRoute(
   const expectedMethod = AUTH_ROUTES[pathname];
   const allowedMethods = AUTH_MULTI_METHOD_ROUTES[pathname];
   const oauth = isOAuthRoute(pathname);
-  // Both take one DELETE: revoke a delegation (MC-2), remove a passkey (PK-2);
-  // a delegation also takes PATCH (SE-6).
+  // Revoke a delegation with DELETE (MC-2), change it with PATCH (SE-6).
   const delegationId = DELEGATION_ID_RE.test(pathname);
-  const delegation = delegationId || PASSKEY_ID_RE.test(pathname);
+  const delegation = delegationId;
 
   if (!expectedMethod && !allowedMethods && !oauth && !delegation) {
     return errorResponse("not_found", `Route not found: ${pathname}`, 404, requestId);

@@ -46,7 +46,7 @@
 //     Rationale: org-scope by URL path keeps the lookup work synchronous
 //     and avoids dragging `resolveActor` ahead of the KV touch (Stripe's
 //     replay is identity-agnostic — the key itself is the principal).
-//     Anon scope handles `/v1/auth/login/start` which has no org. Route
+//     Anon scope handles `/v1/auth/handoff/exchange` which has no org. Route
 //     canonicalisation prevents `org_a/.../foo` and `org_b/.../foo`
 //     colliding when callers reuse keys but lets `/foo` and `/bar`
 //     coexist. SHA-256 fallback guarantees we stay under the 512-byte

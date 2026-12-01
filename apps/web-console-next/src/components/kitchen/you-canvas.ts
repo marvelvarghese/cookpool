@@ -4,14 +4,13 @@
  * unit-testable; `canvas-you-ui.tsx` draws it.
  */
 
-export const YOU_SHEETS = ["edit", "cooking", "security", "appearance", "ai", "assistants", "blocked", "signout"] as const;
+export const YOU_SHEETS = ["edit", "cooking", "appearance", "ai", "assistants", "blocked", "signout"] as const;
 export type YouSheet = (typeof YOU_SHEETS)[number];
 
 /** The board's `pTitle`, and the words of the sheets it has no title for. */
 export const YOU_SHEET_TITLE: Record<YouSheet, string> = {
   edit: "Your public profile",
   cooking: "Your cooking",
-  security: "Sign-in & passkeys",
   appearance: "Appearance",
   ai: "AI",
   assistants: "Assistants",
@@ -23,7 +22,6 @@ export const YOU_SHEET_TITLE: Record<YouSheet, string> = {
 export const YOU_SHEET_HEIGHT: Record<YouSheet, string> = {
   edit: "86%",
   cooking: "78%",
-  security: "78%",
   appearance: "34%",
   ai: "78%",
   assistants: "78%",
@@ -40,7 +38,7 @@ export function youSheetHref(sheet: YouSheet): string {
   return `/you?sheet=${sheet}`;
 }
 
-export const SIGN_OUT_BODY = "You can sign back in with Google or a passkey.";
+export const SIGN_OUT_BODY = "You can sign back in with SplitEco.";
 
 /** The cooking card's eight bars: each week's share of the tallest, never under 8%, this week in the accent. */
 export function weekBars(weeks: readonly number[]): { pct: number; now: boolean }[] {
@@ -52,13 +50,6 @@ export function weekBars(weeks: readonly number[]): { pct: number; now: boolean 
 export function cookLine(row: { when: string; where: string; portions: string }): string {
   const when = row.when ? row.when.charAt(0).toUpperCase() + row.when.slice(1) : "";
   return [when, row.where, row.portions].filter(Boolean).join(" · ");
-}
-
-/** The Sign-in row's value: "2 passkeys", "1 passkey"; "Email" where passkeys don't run. */
-export function signInValue(runs: boolean | null, passkeys: number | null): string | null {
-  if (runs === false) return "Email";
-  if (runs === null || passkeys === null) return null;
-  return passkeys === 1 ? "1 passkey" : `${passkeys} passkeys`;
 }
 
 /** The Blocked people row's value: the count, else "None". */

@@ -15,7 +15,7 @@ describe("You at desktop (DK-9)", () => {
   });
   it("keeps the phone's one sheet with every body", () => {
     expect(you).toContain('<CanvasPanel open={sheet !== null} onClose={close} title={sheet ? YOU_SHEET_TITLE[sheet] : ""}');
-    for (const body of ["<EditSheet", "<CookingSheet", "<SecurityBody", "<AppearanceSheet", "<AiSettingsBody", "<AssistantsBody", "<BlockedList", "<SignOutSheet"]) expect(you).toContain(body);
+    for (const body of ["<EditSheet", "<CookingSheet", "<AppearanceSheet", "<AiSettingsBody", "<AssistantsBody", "<BlockedList", "<SignOutSheet"]) expect(you).toContain(body);
     expect(you).toContain('className="mx-auto flex w-full max-w-[480px] flex-col gap-3 pb-[100px] pt-2.5 text-foreground min-[1024px]:');
   });
 });

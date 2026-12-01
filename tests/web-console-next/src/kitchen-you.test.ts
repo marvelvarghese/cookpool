@@ -13,17 +13,13 @@ import {
 import { frameRedirect } from "@web-console-next/lib/features";
 import {
   clearNameAsked,
-  lastSignInMethod,
   markNameAsked,
   nameAskedFor,
-  rememberSignInMethod,
 } from "@web-console-next/lib/first-run";
 import {
   joinAfterSignInPending,
   rememberJoinAfterSignIn,
   rememberLoginNext,
-  rememberOAuthProvider,
-  takeOAuthProvider,
 } from "@web-console-next/lib/login-return";
 import { recordRecentGroup } from "@web-console-next/lib/recent-groups";
 import { readLastOrgSlug, writeLastOrgSlug } from "@web-console-next/lib/last-org";
@@ -73,19 +69,9 @@ describe("You: the name your groups see", () => {
 });
 
 describe("You: how you sign in", () => {
-  it("always lists a code to your address, with no \"Last used\" when it is the only way (SM-15)", () => {
-    expect(signInRows("rahul@example.com", null)).toEqual([
-      { way: "code", label: "A code to rahul@example.com", lastUsed: false },
-    ]);
-    expect(signInRows("rahul@example.com", "code")).toEqual([
-      { way: "code", label: "A code to rahul@example.com", lastUsed: false },
-    ]);
-  });
-
-  it("lists Google, first and last used, only when this device signed in with it", () => {
-    expect(signInRows("rahul@gmail.com", "google")).toEqual([
-      { way: "google", label: "Google", lastUsed: true },
-      { way: "code", label: "A code to rahul@gmail.com", lastUsed: false },
+  it("lists SplitEco, the one way in (SX-3), with no \"Last used\" (SM-15)", () => {
+    expect(signInRows("rahul@example.com")).toEqual([
+      { way: "spliteco", label: "SplitEco · rahul@example.com", lastUsed: false },
     ]);
   });
 });
@@ -131,32 +117,12 @@ describe("what this device remembers, and signing out", () => {
     expect(nameAskedFor()).toBeNull();
   });
 
-  it("remembers how it last signed in, and nothing it does not recognise", () => {
-    expect(lastSignInMethod()).toBeNull();
-    rememberSignInMethod("google");
-    expect(lastSignInMethod()).toBe("google");
-    rememberSignInMethod("code");
-    expect(lastSignInMethod()).toBe("code");
-    rememberSignInMethod(null);
-    expect(lastSignInMethod()).toBeNull();
-    local.set("cookpool.next.sign-in-method", "github");
-    expect(lastSignInMethod()).toBeNull();
-  });
-
-  it("carries the OAuth provider across the round trip once", () => {
-    rememberOAuthProvider("google");
-    expect(takeOAuthProvider()).toBe("google");
-    expect(takeOAuthProvider()).toBeNull();
-  });
-
   const seedSignedIn = () => {
     local.set("cookpool.next.token", "tok_si6");
     local.set("cookpool.next.target", "stage");
     rememberJoinAfterSignIn("KTCH2345", Date.now());
     rememberLoginNext("/join/KTCH2345");
-    rememberOAuthProvider("google");
     markNameAsked("usr_1");
-    rememberSignInMethod("google");
     recordRecentGroup("flat-4b-k3x9");
     writeLastOrgSlug("flat-4b-k3x9");
     setBadgeOn(true);
@@ -169,7 +135,6 @@ describe("what this device remembers, and signing out", () => {
     expect(joinAfterSignInPending("KTCH2345")).toBe(false);
     expect(session.size).toBe(0);
     expect(nameAskedFor()).toBeNull();
-    expect(lastSignInMethod()).toBeNull();
     expect(readLastOrgSlug()).toBeNull();
     // PW-6: the next person starts with the icon badge off.
     expect(badgeOn()).toBe(false);

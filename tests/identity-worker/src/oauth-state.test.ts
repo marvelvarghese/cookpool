@@ -16,9 +16,10 @@ describe("oauth state", () => {
   it("round-trips a valid payload", async () => {
     const payload = {
       n: "nonce123",
-      p: "github",
+      p: "spliteco",
       r: "http://localhost:3000/auth/callback",
       exp: Date.now() + 60_000,
+      o: "oidc-nonce",
     };
     const token = await signState(payload, SECRET);
     expect(token).toContain(".");
@@ -28,7 +29,7 @@ describe("oauth state", () => {
 
   it("rejects a tampered payload", async () => {
     const token = await signState(
-      { n: "n", p: "github", r: "http://localhost:3000", exp: Date.now() + 60_000 },
+      { n: "n", p: "spliteco", r: "http://localhost:3000", exp: Date.now() + 60_000, o: "oidc-nonce" },
       SECRET,
     );
     const [payloadB64, sig] = token.split(".");
@@ -38,7 +39,7 @@ describe("oauth state", () => {
 
   it("rejects a signature made with a different secret", async () => {
     const token = await signState(
-      { n: "n", p: "github", r: "http://localhost:3000", exp: Date.now() + 60_000 },
+      { n: "n", p: "spliteco", r: "http://localhost:3000", exp: Date.now() + 60_000, o: "oidc-nonce" },
       SECRET,
     );
     expect(await verifyState(token, "a-totally-different-secret-9999", Date.now())).toBeNull();
@@ -46,7 +47,7 @@ describe("oauth state", () => {
 
   it("rejects an expired token", async () => {
     const token = await signState(
-      { n: "n", p: "github", r: "http://localhost:3000", exp: 1_000 },
+      { n: "n", p: "spliteco", r: "http://localhost:3000", exp: 1_000, o: "oidc-nonce" },
       SECRET,
     );
     expect(await verifyState(token, SECRET, Date.now())).toBeNull();

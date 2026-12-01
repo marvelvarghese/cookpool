@@ -13,6 +13,7 @@ if (typeof globalThis.crypto.randomUUID !== "function") {
 
 import { handleSecurityEvents } from "../../../apps/identity-worker/src/handlers/security-events";
 import { createAuthService } from "../../../apps/identity-worker/src/services/auth";
+import { signInForTest } from "./helpers/sign-in";
 
 interface JsonResp {
   data: { securityEvents: PublicSecurityEvent[] };
@@ -29,10 +30,7 @@ async function setupAuthenticatedUser(repo: ReturnType<typeof createFakeReposito
   // Use a recent timestamp so the session (30-day TTL) is valid for the handler's `new Date()`
   const recentPast = new Date(Date.now() - 60_000); // 1 minute ago
   const auth = createAuthService({ repo, now: () => recentPast });
-  const loginResult = await auth.startLogin("test@example.com");
-  if ("error" in loginResult) throw new Error("startLogin failed");
-
-  const completeResult = await auth.completeLogin(loginResult.challengeId, loginResult.rawCode);
+  const completeResult = await signInForTest(auth, "test@example.com");
   if ("error" in completeResult) throw new Error("completeLogin failed");
 
   return { token: completeResult.token, userId: completeResult.user.id };

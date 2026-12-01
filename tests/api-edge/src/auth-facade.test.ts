@@ -45,12 +45,23 @@ function createThrowingFetcher(error: Error): Fetcher {
 
 describe("api-edge auth facade", () => {
   describe("isAuthRoute", () => {
-    it("matches /v1/auth/login/start", () => {
-      expect(isAuthRoute("/v1/auth/login/start")).toBe(true);
+    it("no longer matches the email-code and passkey routes (SX-3)", () => {
+      for (const p of ["/v1/auth/login/start", "/v1/auth/login/complete", "/v1/auth/passkeys", "/v1/auth/passkeys/login/options"]) {
+        expect(isAuthRoute(p)).toBe(false);
+      }
     });
 
-    it("matches /v1/auth/login/complete", () => {
-      expect(isAuthRoute("/v1/auth/login/complete")).toBe(true);
+    it("matches the SplitEco start and callback", () => {
+      expect(isAuthRoute("/v1/auth/oauth/spliteco/start")).toBe(true);
+      expect(isAuthRoute("/v1/auth/oauth/spliteco/callback")).toBe(true);
+    });
+
+    it("matches /v1/auth/handoff/exchange", () => {
+      expect(isAuthRoute("/v1/auth/handoff/exchange")).toBe(true);
+    });
+
+    it("matches /v1/auth/handoff", () => {
+      expect(isAuthRoute("/v1/auth/handoff")).toBe(true);
     });
 
     it("matches /v1/auth/session", () => {
@@ -79,10 +90,10 @@ describe("api-edge auth facade", () => {
   });
 
   describe("route forwarding", () => {
-    it("forwards POST /v1/auth/login/start to IDENTITY_WORKER", async () => {
+    it("forwards POST /v1/auth/handoff/exchange to IDENTITY_WORKER", async () => {
       const { fetcher, calls } = createFakeFetcher();
       const body = JSON.stringify({ email: "test@example.com" });
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -95,19 +106,19 @@ describe("api-edge auth facade", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_test123",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(200);
       expect(calls).toHaveLength(1);
-      expect(calls[0]!.url).toContain("/v1/auth/login/start");
+      expect(calls[0]!.url).toContain("/v1/auth/handoff/exchange");
       expect(calls[0]!.init.method).toBe("POST");
     });
 
-    it("forwards POST /v1/auth/login/complete to IDENTITY_WORKER", async () => {
+    it("forwards POST /v1/auth/handoff to IDENTITY_WORKER", async () => {
       const { fetcher, calls } = createFakeFetcher();
       const body = JSON.stringify({ challengeId: "chl_abc", code: "123456" });
-      const request = new Request("https://api.example.com/v1/auth/login/complete", {
+      const request = new Request("https://api.example.com/v1/auth/handoff", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body,
@@ -117,12 +128,12 @@ describe("api-edge auth facade", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_abc",
-        "/v1/auth/login/complete",
+        "/v1/auth/handoff",
       );
 
       expect(response.status).toBe(200);
       expect(calls).toHaveLength(1);
-      expect(calls[0]!.url).toContain("/v1/auth/login/complete");
+      expect(calls[0]!.url).toContain("/v1/auth/handoff");
     });
 
     it("forwards GET /v1/auth/session to IDENTITY_WORKER", async () => {
@@ -324,7 +335,7 @@ describe("api-edge auth facade", () => {
     it("preserves traceparent header", async () => {
       const { fetcher, calls } = createFakeFetcher();
       const traceparent = "00-abcdef1234567890-1234567890abcdef-01";
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -337,7 +348,7 @@ describe("api-edge auth facade", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_abc",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       const forwarded = new Headers(calls[0]!.init.headers as HeadersInit);
@@ -346,7 +357,7 @@ describe("api-edge auth facade", () => {
 
     it("preserves idempotency-key header", async () => {
       const { fetcher, calls } = createFakeFetcher();
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -359,7 +370,7 @@ describe("api-edge auth facade", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_abc",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       const forwarded = new Headers(calls[0]!.init.headers as HeadersInit);
@@ -385,7 +396,7 @@ describe("api-edge auth facade", () => {
     it("forwards request body for POST routes", async () => {
       const { fetcher, calls } = createFakeFetcher();
       const body = JSON.stringify({ email: "test@example.com" });
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body,
@@ -395,7 +406,7 @@ describe("api-edge auth facade", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_abc",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(calls[0]!.init.body).toBeDefined();
@@ -407,7 +418,7 @@ describe("api-edge auth facade", () => {
       const envelope = { data: { challengeId: "chl_abc" }, meta: { requestId: "req_123", cursor: null } };
       const downstream = Response.json(envelope, { status: 200 });
       const { fetcher } = createFakeFetcher(downstream);
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email: "a@b.com" }),
@@ -417,7 +428,7 @@ describe("api-edge auth facade", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_123",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(200);
@@ -436,7 +447,7 @@ describe("api-edge auth facade", () => {
       };
       const downstream = Response.json(envelope, { status: 422 });
       const { fetcher } = createFakeFetcher(downstream);
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({}),
@@ -446,7 +457,7 @@ describe("api-edge auth facade", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_456",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(422);
@@ -457,7 +468,7 @@ describe("api-edge auth facade", () => {
 
   describe("error handling", () => {
     it("returns 503 with safe envelope when IDENTITY_WORKER is not configured", async () => {
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email: "a@b.com" }),
@@ -467,7 +478,7 @@ describe("api-edge auth facade", () => {
         request,
         { ENVIRONMENT: "test" },
         "req_abc123",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(503);
@@ -483,7 +494,7 @@ describe("api-edge auth facade", () => {
       const fetcher = createThrowingFetcher(
         new Error("Connection refused to cookpool-identity-worker-stage.internal"),
       );
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email: "a@b.com" }),
@@ -493,7 +504,7 @@ describe("api-edge auth facade", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_abc123",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(503);
@@ -506,7 +517,7 @@ describe("api-edge auth facade", () => {
 
     it("returns 405 for wrong method on auth routes", async () => {
       const { fetcher } = createFakeFetcher();
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "GET",
       });
 
@@ -514,7 +525,7 @@ describe("api-edge auth facade", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_abc",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(405);

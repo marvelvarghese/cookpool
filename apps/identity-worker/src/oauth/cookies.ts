@@ -1,7 +1,8 @@
 // Short-lived state cookie for the OAuth double-submit CSRF defense.
 //
-// The cookie holds the same `nonce` that is embedded in the signed `state`
-// token. On callback we require the cookie nonce to equal the state nonce,
+// The cookie holds `{nonce}.{pkceVerifier}`: the same `nonce` that is
+// embedded in the signed `state` token, plus the PKCE code verifier, which
+// never leaves this HttpOnly cookie and our server (SX-3). On callback we require the cookie nonce to equal the state nonce,
 // which binds the OAuth completion to the browser that initiated it.
 //
 // Path is scoped to `/v1/auth/oauth` so the cookie is only sent on OAuth
@@ -47,4 +48,12 @@ export function readStateCookie(request: Request): string | null {
     }
   }
   return null;
+}
+
+/** Split the cookie value into the state nonce and the PKCE verifier. */
+export function splitStateCookie(value: string | null): { nonce: string; verifier: string } | null {
+  if (!value) return null;
+  const dot = value.indexOf(".");
+  if (dot < 1 || dot === value.length - 1) return null;
+  return { nonce: value.slice(0, dot), verifier: value.slice(dot + 1) };
 }

@@ -30,7 +30,7 @@ export const SAVE_DEBOUNCE_MS = 1500;
 /**
  * What may be written to the phone: the kitchen's and Money's own reads,
  * by the first part of their key (lib/query-keys.ts). Nothing else: no
- * sign-in or passkeys, push, assistants, join codes, the admin console's
+ * sign-in, push, assistants, join codes, the admin console's
  * keys, billing or secrets.
  */
 export const SAVE = [

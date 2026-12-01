@@ -17,6 +17,8 @@ export interface OAuthStatePayload {
   r: string;
   /** Expiry, epoch milliseconds. */
   exp: number;
+  /** The OIDC `nonce` sent to SplitEco; the id token must carry it back. */
+  o: string;
 }
 
 function bytesToBase64url(bytes: Uint8Array): string {
@@ -98,11 +100,17 @@ export async function verifyState(
   }
   if (!parsed || typeof parsed !== "object") return null;
 
-  const { n, p, r, exp } = parsed as Record<string, unknown>;
-  if (typeof n !== "string" || typeof p !== "string" || typeof r !== "string" || typeof exp !== "number") {
+  const { n, p, r, exp, o } = parsed as Record<string, unknown>;
+  if (
+    typeof n !== "string" ||
+    typeof p !== "string" ||
+    typeof r !== "string" ||
+    typeof exp !== "number" ||
+    typeof o !== "string"
+  ) {
     return null;
   }
   if (exp <= nowMs) return null;
 
-  return { n, p, r, exp };
+  return { n, p, r, exp, o };
 }

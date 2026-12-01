@@ -6,12 +6,10 @@ import type { KitchenDish } from "@saas/contracts/kitchen";
 import { NOTIFY_TITLE } from "@web-console-next/lib/push";
 import { isSignInPath } from "@web-console-next/lib/sign-in-path";
 import { HELP_CENTRE_HREF, PRIVACY_HREF } from "@web-console-next/components/kitchen/you";
-import { CodeStep, type CodeStepProps } from "@web-console-next/components/kitchen/sign-in-steps-ui";
-import { AuthTabs } from "@web-console-next/components/kitchen/sign-in-screens-ui";
 import { SIGN_IN_SECONDARY } from "@web-console-next/components/kitchen/sign-in-ui";
 import { HelpScreen } from "@web-console-next/components/kitchen/sign-in-help-ui";
 import { PRIVACY_SECTION_ID, TERMS_LEAD, TERMS_SENTENCE, termsHref } from "@web-console-next/components/kitchen/sign-in";
-import { CODE_HINT, NO_EMAIL_LINE, PRIVACY_TITLE, helpItems, privacyMailHref } from "@web-console-next/components/kitchen/sign-in-screens";
+import { PRIVACY_TITLE, helpItems, privacyMailHref } from "@web-console-next/components/kitchen/sign-in-screens";
 import { SEARCH_LABEL, SectionLabel } from "@web-console-next/components/kitchen/community-views";
 import { FeedChoice } from "@web-console-next/components/kitchen/community-canvas-ui";
 import { SHARE_A_COOK, shareCookChoices } from "@web-console-next/components/kitchen/community-share-cook";
@@ -104,50 +102,20 @@ describe("Sign in (RvSignIn)", () => {
     expect(TERMS_SENTENCE.startsWith(TERMS_LEAD)).toBe(true);
   });
 
-  it("draws Google and Passkey with the shadow only in light, and the chosen tab with no ring", () => {
+  it("draws a secondary button with the shadow only in light", () => {
     expect(plain(SIGN_IN_SECONDARY)).not.toContain("ring-1");
     expect(SIGN_IN_SECONDARY).toContain("cp-dark:ring-1");
     expect(SIGN_IN_SECONDARY).toContain("shadow-cp-card");
-    const tabs = html(React.createElement(AuthTabs, { mode: "in", onMode: () => undefined }));
-    expect(plain(tabs.replace(/"/g, " "))).not.toContain("ring-1");
-  });
-
-  it("has one helper line on the code step", () => {
-    const p: CodeStepProps = {
-      stepLabel: "Step 2 of 2",
-      email: "rahul@gmail.com",
-      onBack: () => undefined,
-      boxes: Array.from({ length: 6 }, () => ({ digit: "", state: "empty" as const })),
-      code: "",
-      disabled: false,
-      wrong: false,
-      testCode: null,
-      notice: null,
-      verifying: false,
-      onCode: () => undefined,
-      onPaste: () => false,
-      onFocusChange: () => undefined,
-      onSubmit: () => undefined,
-      gmailUrl: null,
-      resend: { label: "Send a new code", disabled: false },
-      onResend: () => undefined,
-      helpHref: "/login/help",
-      codeRef: null,
-    };
-    const out = html(React.createElement(CodeStep, p));
-    expect(out).toContain(NO_EMAIL_LINE);
-    expect(out).not.toContain(CODE_HINT);
-    expect(html(React.createElement(CodeStep, { ...p, verifying: true }))).toContain("Signing you in…");
   });
 
   it("has a Privacy and terms section on Can't sign in?, and no bordered cards", () => {
     const props = {
-      items: helpItems({ typedEmail: null, googleOffered: true, supportEmail: "help@cookpool.store" }),
+      items: helpItems({ splitEcoOffered: true, supportEmail: "help@cookpool.store" }),
       backHref: "/login",
       signInHref: "/login",
       writeHref: "mailto:help@cookpool.store",
-      onGoogle: () => undefined,
-      googleBusy: false,
+      onSplitEco: () => undefined,
+      splitEcoBusy: false,
     };
     const out = html(React.createElement(HelpScreen, { ...props, privacyWriteHref: privacyMailHref("help@cookpool.store") }));
     expect(out).toContain(`id="${PRIVACY_SECTION_ID}"`);

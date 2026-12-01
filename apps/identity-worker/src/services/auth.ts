@@ -1,26 +1,16 @@
-import type { DelegationsRepository, IdentityRepository, IdentityResult, User } from "@saas/db/identity";
+import type { DelegationsRepository, IdentityRepository, User } from "@saas/db/identity";
 import type { DelegationActor } from "@saas/contracts/delegations";
 import { resolveDelegatedToken } from "./delegations.js";
-import {
-  AUTH_ERROR_REASONS,
-  LOGIN_CODES_PER_WINDOW,
-  LOGIN_CODE_WINDOW_SECONDS,
-} from "@saas/contracts/auth";
 import { hashSha256 } from "../crypto.js";
 import {
   generateUserId,
   generateSessionId,
-  generateChallengeId,
-  generateAuthIdentityId,
   generateSecurityEventId,
-  generateCode,
   generateTokenSecret,
   buildSessionToken,
   parseSessionToken,
   userPublicId,
   sessionPublicId,
-  challengePublicId,
-  parseChallengePublicId,
   parseUserPublicId,
 } from "../ids.js";
 
@@ -41,55 +31,24 @@ export interface AuthServiceDeps {
   delegations?: DelegationsRepository;
 }
 
-export interface StartLoginResult {
-  challengeId: string;
-  expiresAt: Date;
-  emailHint: string;
-  rawCode: string;
-}
-
-export type StartLoginError =
-  | { error: "internal_error"; message: string }
-  /** SI-2: this address already asked for LOGIN_CODES_PER_WINDOW codes in the window. */
-  | { error: "rate_limited"; message: string; retryAfterSeconds: number };
-
 export interface CompleteLoginResult {
   token: string;
   expiresAt: Date;
   user: { id: string; email: string; displayName: string | null };
 }
 
-export interface CompleteLoginError {
-  error: "not_found" | "precondition_failed" | "internal_error";
-  message: string;
-  /**
-   * SI-2: `{ attemptsLeft }` on a wrong code with tries left (`not_found`);
-   * `{ reason, attemptsLeft? }` on `precondition_failed`.
-   */
-  details?: Record<string, unknown>;
-}
-
-export interface LoginWithOAuthInput {
-  /** Provider id (e.g. "github"). */
-  provider: string;
-  /** Stable, provider-scoped subject id. */
-  subject: string;
-  /** Email reported by the provider, if any. */
+export interface SplitecoSignInInput {
+  /** The Cookpool user already linked to this SplitEco sub, if any. */
+  linkedUserId: string | null;
+  /** The SplitEco `sub`. */
+  sub: string;
+  /** SplitEco's email for the person (every SplitEco email is proven at sign-up). */
   email: string | null;
-  /** Whether the provider asserts the email is verified (gates account linking). */
-  emailVerified: boolean;
-  /** Display name reported by the provider, if any. */
   displayName: string | null;
 }
 
-export interface LoginWithOAuthResult {
-  token: string;
-  expiresAt: Date;
-  user: { id: string; email: string; displayName: string | null };
-}
-
-export interface LoginWithOAuthError {
-  error: "email_required" | "email_unverified" | "internal_error";
+export interface SplitecoSignInError {
+  error: "email_required" | "internal_error";
   message: string;
 }
 
@@ -136,16 +95,7 @@ export interface UpdateProfileError {
   details?: Record<string, unknown>;
 }
 
-const CHALLENGE_TTL_MS = 10 * 60 * 1000;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-/** SI-2: at most LOGIN_CODES_PER_WINDOW codes per address in LOGIN_CODE_WINDOW_SECONDS. */
-const CODE_REQUEST_LIMIT = { max: LOGIN_CODES_PER_WINDOW, windowMs: LOGIN_CODE_WINDOW_SECONDS * 1000 };
-
-function emailHint(email: string): string {
-  const at = email.indexOf("@");
-  if (at < 1) return "***@***";
-  return `${email[0]}***@${email.slice(at + 1)}`;
-}
 
 export function createAuthService(deps: AuthServiceDeps) {
   const { repo, now, ctx, delegations } = deps;
@@ -162,8 +112,8 @@ export function createAuthService(deps: AuthServiceDeps) {
 
   /**
    * Mint a session for a user who has just proved who they are, and record
-   * `session.created`: the one place every sign-in (email code, OAuth,
-   * passkey) gets its token from.
+   * `session.created`: the one place every sign-in (SplitEco, handoff)
+   * gets its token from.
    */
   async function issueSession(
     user: User,
@@ -207,35 +157,6 @@ export function createAuthService(deps: AuthServiceDeps) {
     };
   }
 
-  async function resolveOrCreateUser(email: string, emailLower: string): Promise<IdentityResult<User>> {
-    const existing = await repo.getUserByEmail(emailLower);
-    if (existing.ok) return existing;
-
-    const userId = generateUserId();
-    const createResult = await repo.createUser({
-      id: userId,
-      email,
-      emailLower,
-      createdAt: now(),
-    });
-
-    if (!createResult.ok && createResult.error.kind === "conflict") {
-      return repo.getUserByEmail(emailLower);
-    }
-
-    if (createResult.ok) {
-      await repo.createAuthIdentity({
-        id: generateAuthIdentityId(),
-        userId,
-        provider: "email",
-        subject: emailLower,
-        createdAt: now(),
-      });
-    }
-
-    return createResult;
-  }
-
   async function getSession(token: string): Promise<GetSessionResult | GetSessionError> {
     const parsed = parseSessionToken(token);
     if (!parsed) {
@@ -272,243 +193,53 @@ export function createAuthService(deps: AuthServiceDeps) {
   return {
     issueSession,
 
-    async startLogin(email: string): Promise<StartLoginResult | StartLoginError> {
-      const emailLower = email.trim().toLowerCase();
-      const userResult = await resolveOrCreateUser(email.trim(), emailLower);
-      if (!userResult.ok) {
+    /**
+     * The Cookpool user for a SplitEco sign-in (SX-3): the linked one, else
+     * the user with SplitEco's email, else a new one. The caller stores the
+     * link (and the tokens) and then issues the session.
+     */
+    async resolveSplitecoUser(input: SplitecoSignInInput): Promise<{ user: User; created: boolean } | SplitecoSignInError> {
+      if (input.linkedUserId) {
+        const linked = await repo.getUserById(input.linkedUserId);
+        if (linked.ok) return { user: linked.value, created: false };
         return { error: "internal_error", message: "Failed to resolve user" };
       }
+      const email = (input.email ?? "").trim();
+      if (!email) return { error: "email_required", message: "SplitEco gave no email" };
+      const emailLower = email.toLowerCase();
 
-      const code = generateCode();
-      const codeHash = await hashSha256(code);
-      const challengeUuid = generateChallengeId();
-      const currentTime = now();
-      const expiresAt = new Date(currentTime.getTime() + CHALLENGE_TTL_MS);
-
-      // Counted per address (its user), in the statement that inserts: the
-      // edge's per-IP bucket does not hold against requests spread over IPs.
-      const challengeResult = await repo.createLoginChallenge({
-        id: challengeUuid,
-        userId: userResult.value.id,
-        method: "email_code",
-        codeHash,
-        expiresAt,
-        createdAt: currentTime,
-        limit: CODE_REQUEST_LIMIT,
-      });
-
-      if (!challengeResult.ok) {
-        if (challengeResult.error.kind === "rate_limited") {
-          const retryAfterSeconds = Math.max(
-            1,
-            Math.ceil((challengeResult.error.retryAt.getTime() - currentTime.getTime()) / 1000),
-          );
-          // Best effort: the refusal stands whether or not the event lands.
-          await repo.recordSecurityEvent({
-            ...eventBase(),
-            eventType: "login.start.failed",
-            outcome: "rate_limited",
-            userId: userResult.value.id,
-            metadata: { method: "email_code", retryAfterSeconds },
-          });
-          return {
-            error: "rate_limited",
-            message: "Too many codes for this address. Try again later.",
-            retryAfterSeconds,
-          };
-        }
-        return { error: "internal_error", message: "Failed to create login challenge" };
-      }
-
-      const eventResult = await repo.recordSecurityEvent({
-        ...eventBase(),
-        eventType: "login.challenge.created",
-        outcome: "success",
-        userId: userResult.value.id,
-        challengeId: challengeUuid,
-        metadata: { method: "email_code" },
-      });
-
-      if (!eventResult.ok) {
-        return { error: "internal_error", message: "Failed to record security event" };
-      }
-
-      return {
-        challengeId: challengePublicId(challengeUuid),
-        expiresAt,
-        emailHint: emailHint(emailLower),
-        rawCode: code,
-      };
-    },
-
-    async completeLogin(challengeId: string, code: string): Promise<CompleteLoginResult | CompleteLoginError> {
-      const challengeUuid = parseChallengePublicId(challengeId);
-      if (!challengeUuid) {
-        await repo.recordSecurityEvent({
-          ...eventBase(),
-          eventType: "login.complete.failed",
-          outcome: "invalid_challenge_format",
-          metadata: { method: "email_code" },
-        });
-        return { error: "not_found", message: "Challenge not found or code is invalid" };
-      }
-
-      const codeHash = await hashSha256(code);
-      const consumeResult = await repo.consumeLoginChallenge(challengeUuid, codeHash, now());
-
-      if (!consumeResult.ok) {
-        const failure = consumeResult.error;
-        const outcomeMap: Record<string, string> = {
-          not_found: "invalid_code_or_challenge",
-          wrong_code: "invalid_code_or_challenge",
-          too_many_attempts: "too_many_attempts",
-          expired: "expired_challenge",
-          already_consumed: "already_consumed",
-        };
-        await repo.recordSecurityEvent({
-          ...eventBase(),
-          eventType: "login.complete.failed",
-          outcome: outcomeMap[failure.kind] ?? "internal_error",
-          challengeId: challengeUuid,
-          metadata:
-            failure.kind === "wrong_code"
-              ? { method: "email_code", attemptsLeft: failure.attemptsLeft }
-              : { method: "email_code" },
-        });
-
-        switch (failure.kind) {
-          case "not_found":
-            return { error: "not_found", message: "Challenge not found or code is invalid" };
-          case "wrong_code":
-            // As before (not_found), plus how many tries the code has left.
-            return {
-              error: "not_found",
-              message: "Challenge not found or code is invalid",
-              details: { attemptsLeft: failure.attemptsLeft },
-            };
-          case "too_many_attempts":
-            // Spent: this was the last wrong try, or none were left. Even the
-            // right code is refused from here on; the app asks for a new one.
-            return {
-              error: "precondition_failed",
-              message: "Too many wrong codes. Ask for a new code.",
-              details: { reason: AUTH_ERROR_REASONS.TOO_MANY_ATTEMPTS, attemptsLeft: 0 },
-            };
-          case "expired":
-            return {
-              error: "precondition_failed",
-              message: "Challenge has expired",
-              details: { reason: AUTH_ERROR_REASONS.CODE_EXPIRED },
-            };
-          case "already_consumed":
-            return {
-              error: "precondition_failed",
-              message: "Challenge has already been used",
-              details: { reason: AUTH_ERROR_REASONS.CODE_USED },
-            };
-          default:
-            return { error: "internal_error", message: "Failed to complete login" };
-        }
-      }
-
-      const challenge = consumeResult.value;
-      const userResult = await repo.getUserById(challenge.userId);
-      if (!userResult.ok) {
-        return { error: "internal_error", message: "Failed to resolve user" };
-      }
-
-      return issueSession(userResult.value, { method: "email_code" }, { challengeId: challengeUuid });
-    },
-
-    async loginWithOAuth(
-      input: LoginWithOAuthInput,
-    ): Promise<LoginWithOAuthResult | LoginWithOAuthError> {
-      const { provider, subject } = input;
-
-      let userId: string;
-
-      // 1. Returning identity: a prior login already linked this provider subject.
-      const existing = await repo.getAuthIdentityByProviderSubject(provider, subject);
-      if (existing.ok) {
-        userId = existing.value.userId;
+      let user: User;
+      let created = false;
+      const byEmail = await repo.getUserByEmail(emailLower);
+      if (byEmail.ok) {
+        user = byEmail.value;
       } else {
-        // First time we've seen this provider subject. We require a VERIFIED
-        // email to safely link to (or create) an account. An unverified
-        // provider email must never attach to, hijack, or seed an account —
-        // and because `email_lower` is unique, we cannot create a parallel
-        // account for an email an existing user already owns. So: verified or
-        // bust.
-        const email = (input.email ?? "").trim();
-        const emailLower = email.toLowerCase();
-        if (!email) {
-          return { error: "email_required", message: "No email available from provider" };
-        }
-        if (!input.emailVerified) {
-          return { error: "email_unverified", message: "Provider email is not verified" };
-        }
-
-        // Account-linking policy: link by verified email when an account
-        // already exists; otherwise create a fresh one.
-        let resolvedUser: User | null = null;
-        let createdUser = false;
-        const byEmail = await repo.getUserByEmail(emailLower);
-        if (byEmail.ok) {
-          resolvedUser = byEmail.value;
-        } else {
-          const newUserId = generateUserId();
-          const created = await repo.createUser({
-            id: newUserId,
-            email,
-            emailLower,
-            displayName: input.displayName ?? null,
-            createdAt: now(),
-          });
-          if (created.ok) {
-            resolvedUser = created.value;
-            createdUser = true;
-          } else if (created.error.kind === "conflict") {
-            // Lost a create race on the email — resolve to the winner.
-            const refetch = await repo.getUserByEmail(emailLower);
-            if (!refetch.ok) return { error: "internal_error", message: "Failed to resolve user" };
-            resolvedUser = refetch.value;
-          } else {
-            return { error: "internal_error", message: "Failed to create user" };
-          }
-        }
-
-        userId = resolvedUser.id;
-
-        const link = await repo.createAuthIdentity({
-          id: generateAuthIdentityId(),
-          userId,
-          provider,
-          subject,
-          metadata: { emailVerified: input.emailVerified },
+        const made = await repo.createUser({
+          id: generateUserId(),
+          email,
+          emailLower,
+          displayName: input.displayName,
           createdAt: now(),
         });
-        if (!link.ok && link.error.kind === "conflict") {
-          // A concurrent callback linked the same subject — defer to the winner.
-          const resolved = await repo.getAuthIdentityByProviderSubject(provider, subject);
-          if (resolved.ok) userId = resolved.value.userId;
+        if (made.ok) {
+          user = made.value;
+          created = true;
+        } else if (made.error.kind === "conflict") {
+          const again = await repo.getUserByEmail(emailLower);
+          if (!again.ok) return { error: "internal_error", message: "Failed to resolve user" };
+          user = again.value;
+        } else {
+          return { error: "internal_error", message: "Failed to create user" };
         }
-
-        await repo.recordSecurityEvent({
-          ...eventBase(),
-          eventType: createdUser ? "user.created" : "auth_identity.linked",
-          outcome: "success",
-          userId,
-          metadata: { provider, method: "oauth", linkedExistingUser: !createdUser },
-        });
       }
-
-      // 2. Resolve the user record for the response payload.
-      const userResult = await repo.getUserById(userId);
-      if (!userResult.ok) {
-        return { error: "internal_error", message: "Failed to resolve user" };
-      }
-
-      // 3. Issue a session (same opaque-token model as email login).
-      return issueSession(userResult.value, { method: "oauth", provider });
+      await repo.recordSecurityEvent({
+        ...eventBase(),
+        eventType: created ? "user.created" : "auth_identity.linked",
+        outcome: "success",
+        userId: user.id,
+        metadata: { provider: "spliteco", method: "oidc", linkedExistingUser: !created },
+      });
+      return { user, created };
     },
 
     async getSession(token: string): Promise<GetSessionResult | GetSessionError> {
