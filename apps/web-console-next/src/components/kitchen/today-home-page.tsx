@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "@/components/kitchen/link";
-import { ChevronRight, Plus, Ticket } from "lucide-react";
+import { Plus, Ticket } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -84,9 +84,8 @@ export function TodayHome() {
 }
 
 /**
- * Your money in one line (SM-10): "You get back ₹62.50" in the currency most
- * of your groups count in, and "You owe $25.00" under it for any other
- * currency with money open. The card opens People, where each person is.
+ * Was your money in one line (SM-10). The money is gone
+ * (SX-2); with no group yet it still offers New group and Join.
  */
 function MoneyCard() {
   const balances = useMyBalances();
@@ -122,28 +121,8 @@ function MoneyCard() {
       </div>
     );
   }
-  const tone = (t: "owed" | "owe" | "settled") => (t === "owed" ? "text-cp-owed" : t === "owe" ? "text-cp-owe" : "text-foreground");
-  return (
-    <Link
-      href="/people"
-      className="flex items-center gap-3 rounded-[22px] border bg-card px-[18px] py-3 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-bold text-muted-foreground">{money.main.label}</span>
-        {money.main.amount ? (
-          <span className={cn("block text-[34px] font-extrabold leading-tight tracking-tight tabular-nums", tone(money.main.tone))}>
-            {money.main.amount}
-          </span>
-        ) : null}
-        {money.others.map((o) => (
-          <span key={o.currency} className={cn("block text-sm font-bold tabular-nums", tone(o.tone))}>
-            {o.text}
-          </span>
-        ))}
-      </span>
-      <ChevronRight className="h-[22px] w-[22px] shrink-0 text-muted-foreground" aria-hidden />
-    </Link>
-  );
+  // Your money went with the ledger (SX-2): with a group, the card has nothing to say.
+  return null;
 }
 
 /** Recent activity across your groups: the newest few entries of the groups you opened most recently. */

@@ -318,7 +318,8 @@ export function dishNextActions(
   postId: string | null,
 ): { post: "offer" | "posted" | null; split: boolean } {
   if (!isNewFrame || meId === null || dish.cook !== meId || dish.state === "canceled") return { post: null, split: false };
-  return { post: postId ? "posted" : "offer", split: dish.orgId === null };
+  // Split with a group is money, which went with the ledger (SX-2).
+  return { post: postId ? "posted" : "offer", split: false };
 }
 
 // ── Split with a group ────────────────────────────────────────────

@@ -11,7 +11,6 @@ import {
   weekLabel,
   yourGroupsLine,
 } from "@web-console-next/components/kitchen/cooks";
-import { personBalance } from "@web-console-next/components/kitchen/money-page";
 import { ANU, FLAT, LUNCH, ME, TRIP } from "./kitchen-pantry-fixtures";
 
 // cookpool-recipes RC-2 (design §1.4, the canvas's `Profile`): your page —
@@ -151,24 +150,5 @@ describe("the lines under a name", () => {
     expect(yourGroupsLine([FLAT])).toBe("Flat 4B");
     expect(yourGroupsLine([FLAT, LUNCH, TRIP])).toBe("Flat 4B · Lunch club +1");
     expect(yourGroupsLine([])).toBeNull();
-  });
-});
-
-describe("a person's balance strip", () => {
-  it("says it in your words, one line per currency with money open", () => {
-    expect(personBalance({ totals: [{ currency: "INR", netMinor: 4000 }] }).map((l) => l.text)).toEqual(["You get back ₹40.00"]);
-    expect(
-      personBalance({
-        totals: [
-          { currency: "INR", netMinor: 0 },
-          { currency: "USD", netMinor: -1200 },
-        ],
-      }).map((l) => l.text),
-    ).toEqual(["You owe $12.00"]);
-  });
-
-  it("is Settled up when nothing is open", () => {
-    expect(personBalance({ totals: [{ currency: "INR", netMinor: 0 }] }).map((l) => l.text)).toEqual(["Settled up"]);
-    expect(personBalance({ totals: [] }).map((l) => [l.currency, l.text])).toEqual([["INR", "Settled up"]]);
   });
 });

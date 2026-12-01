@@ -552,5 +552,14 @@ export const manifest: MigrationManifest = {
       description:
         "Dishes are served by a measure: kitchen_dishes.serving_word (portion | bowl | plate | piece | g, default portion) and serving_per_half_milli (how much of it one step is, in thousandths; default 500, half a portion). Claims and shares still count in steps. Additive (cookpool-masala TM-10)",
     },
+    {
+      id: "630_drop_spliteco_tripeco",
+      context: "kitchen",
+      path: "630_drop_spliteco_tripeco/up.sql",
+      checksum:
+        "8fe56a5f3af8ed08daf4b697cd4f4f089e901242ec04a0e34de76b9a49fd1c87",
+      description:
+        "Drops the in-repo Spliteco and Tripeco tables, children first: tripeco_photos, tripeco_ride_extras, tripeco_ride_riders, tripeco_rides, tripeco_fuel_logs, tripeco_vehicles (610); ledger_drafts (560); ledger_live_presence, ledger_live_claims, ledger_live_sessions (550); spliteco_group_settings, spliteco_profiles, ledger_reminders (540); ledger_comments, ledger_txn_adjustments, ledger_txn_item_shares, ledger_txn_items (530). Columns 530 and 560 added to existing tables stay. No data kept, no conversion (cookpool-on-spliteco SX-2)",
+    },
   ],
 };

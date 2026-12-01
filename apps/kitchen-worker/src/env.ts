@@ -28,6 +28,8 @@ export interface Env {
    * `available: false`.
    */
   ANTHROPIC_API_KEY?: string;
+  /** The cooking AI's off switch (SX-2): its routes answer 404 unless this is "on" (src/ai-routes.ts). Unset everywhere. */
+  COOKING_AI?: string;
   /**
    * Cost guardrails (AI-13), plain vars: `on` retries a failed Haiku check
    * once on Sonnet (anything else, or unset: no retry), and the month's AI

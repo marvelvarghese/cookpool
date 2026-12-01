@@ -1,7 +1,6 @@
 // THE NEW FRAME, STAGE FIRST (Cookpool cookpool-recipes RC-2, design §1.1).
 //
-// The five tabs (Home · Pantry · Cook · Money · You), the new Home, Money,
-// your page and a person's page are on wherever the app is not prod: dev,
+// The tabs (Home · Kitchen · Groups · You), the new Home and your page are on wherever the app is not prod: dev,
 // stage, a local build and a workers.dev host that names no environment.
 // Prod keeps today's app until the owner says go (RC5 turns it on there and
 // deletes the old screens).
@@ -16,6 +15,15 @@
 // Dependency-free but for the config, so it is unit-testable.
 
 import { appConfig, type AppConfig } from "./app-config";
+
+/**
+ * The cooking AI's one switch (SX-2, design §0): the AI
+ * is paused and its routes answer 404, so while this is false no AI entry
+ * point renders — Say it (AI uses and voice), Recipe from a photo, Scan a
+ * receipt, You → AI — and the AI status is never read. The code stays, so
+ * turning the AI back on is this one line.
+ */
+export const COOKING_AI_ON: boolean = false;
 
 /** Whether an environment shows the new frame: every one but prod. */
 export function newFrameFor(deployEnv: string | null | undefined): boolean {
@@ -35,16 +43,6 @@ export function newFrame(config: Pick<AppConfig, "deployEnv"> = appConfig()): bo
  * too: prod's visitor goes Home.
  */
 export const NEW_FRAME_ONLY: Readonly<Record<string, string>> = {
-  "/money": "/home",
-  // Money's People side and a person's page (MY-21): the new frame only.
-  "/money/people": "/home",
-  "/money/people/:subjectId": "/home",
-  // Settle up in a kitchen, on spliteco-worker (cookpool-spliteco SE3): Money's.
-  "/money/settle": "/home",
-  // Add group from Money (money-native MY-8).
-  "/money/add-group": "/home",
-  // Manage group (money-native MY-11): the new frame only.
-  "/money/group": "/home",
   "/you/settings": "/you",
   // The shopping run (cookpool-pantry PN-6): today's frame has none, so its visitor goes to the Pantry.
   "/pantry/run": "/pantry",

@@ -42,17 +42,15 @@ const DLG = "dlg_0123456789abcdef0123456789abcdef";
 const TOKEN = "sps_dlg_0123456789abcdef0123456789abcdef.secret";
 
 describe("the consent switches", () => {
-  it("are the five scopes in order, all on but money (balances, and Spliteco's expenses)", () => {
-    expect(SCOPE_ROWS.map((r) => r.scope)).toEqual([...ASSISTANT_SCOPES]);
+  it("are the four asked-for scopes in order, all on but balances; money.write is never asked (SX-2)", () => {
+    expect(SCOPE_ROWS.map((r) => r.scope)).toEqual(ASSISTANT_SCOPES.filter((sc) => sc !== "money.write"));
     expect(ASSISTANT_SCOPES).toEqual(["kitchen.read", "money.read", "timers.write", "suggest.write", "money.write"]);
     expect(SCOPE_ROWS.map((r) => r.label)).toEqual([
       "Read your kitchen",
       "See your balances",
       "Set cooking timers",
       "Suggest uses and purchases",
-      "Add and edit Spliteco expenses",
     ]);
-    expect(SCOPE_ROWS.find((r) => r.scope === "money.write")!.sub).toBe("Never records payments");
     expect(defaultSwitches()).toEqual({ "kitchen.read": true, "money.read": false, "timers.write": true, "suggest.write": true, "money.write": false });
     expect(chosenScopes(defaultSwitches())).toEqual(["kitchen.read", "timers.write", "suggest.write"]);
   });

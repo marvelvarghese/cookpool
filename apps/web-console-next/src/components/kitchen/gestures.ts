@@ -25,10 +25,6 @@ export const PULL_PAGES: readonly string[] = [
   "/people",
   "/people/:subjectId",
   "/dishes/:dishRef",
-  // The new frame's Money (cookpool-recipes RC-2): your people and groups.
-  "/money",
-  "/money/people",
-  "/money/people/:subjectId",
   // Community's feed and Activity (cookpool-community CM-6): lists you read.
   "/community",
   "/community/activity",

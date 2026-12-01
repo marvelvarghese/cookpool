@@ -9,17 +9,16 @@ import { boughtHref } from "@web-console-next/components/kitchen/pantry-list";
 const kitchen = (f: string) => readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/${f}`, "utf8");
 
 describe("the quick actions", () => {
-  it("are Scan bill, Cook, Groceries and Split (the canvas's Home, CV-4), each where its own flow starts", () => {
+  it("are Scan bill, Cook and Groceries (the canvas's Home, CV-4; Split went, SX-2), each where its own flow starts", () => {
     expect(homeQuickActions(true)).toEqual([
       { key: "scan", label: "Scan bill", href: RECEIPT_SCAN_HREF },
       { key: "cook", label: "Cook", href: "/cook" },
       { key: "groceries", label: "Groceries", href: boughtHref() },
-      { key: "split", label: "Split", href: "/money" },
     ]);
   });
 
   it("drop Scan bill while receipt scan does not show, never offering a refusal", () => {
-    expect(homeQuickActions(false).map((a) => a.label)).toEqual(["Cook", "Groceries", "Split"]);
+    expect(homeQuickActions(false).map((a) => a.label)).toEqual(["Cook", "Groceries"]);
   });
 });
 

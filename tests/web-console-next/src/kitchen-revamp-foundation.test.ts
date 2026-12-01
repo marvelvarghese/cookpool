@@ -194,15 +194,16 @@ describe("the floating tab bar (design §3)", () => {
     expect((html.match(/flex-grow:2\.3/g) ?? []).length).toBe(1);
   });
 
-  it("keeps the + menu's four ways in hidden and out of the tab order until the + opens it", () => {
+  it("keeps the + menu's three ways in hidden and out of the tab order until the + opens it", () => {
     const html = bar("/home", true);
     const menu = html.match(/<div[^>]*id="plus-menu"[^>]*>/)![0];
     expect(menu).toContain('role="menu"');
     expect(menu).toContain('aria-hidden="true"');
     const items = [...html.matchAll(/role="menuitem"[^>]*>/g)];
-    expect(items).toHaveLength(4);
-    expect(html.match(/role="menuitem"[^>]*tabindex="-1"|tabindex="-1"[^>]*role="menuitem"/g)?.length).toBe(4);
-    for (const word of ["Paid a bill", "Cooked", "Used", "Bought"]) expect(html).toContain(word);
+    expect(items).toHaveLength(3);
+    expect(html.match(/role="menuitem"[^>]*tabindex="-1"|tabindex="-1"[^>]*role="menuitem"/g)?.length).toBe(3);
+    for (const word of ["Cooked", "Used", "Bought"]) expect(html).toContain(word);
+    expect(html).not.toContain("Paid a bill");
   });
 
   it("leaves today's frame on its own bar", () => {

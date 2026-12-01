@@ -42,7 +42,7 @@ describe("warming", () => {
 
   it("reads every tab's first entries", () => {
     const keys = warmReads({} as never).map((r) => JSON.stringify(r.key));
-    for (const k of [qk.orgs(), qk.kitchenMyBalances(), qk.kitchenPantries(), qk.kitchenPantryItems("all"), qk.moneyGroups(), ["money", "balances"], qk.kitchenInbox(), qk.kitchenMyDishes(), qk.kitchenMyProfile()])
+    for (const k of [qk.orgs(), qk.kitchenMyBalances(), qk.kitchenPantries(), qk.kitchenPantryItems("all"), qk.kitchenInbox(), qk.kitchenMyDishes(), qk.kitchenMyProfile()])
       expect(keys).toContain(JSON.stringify(k));
     // Nothing about sign-in.
     expect(keys.some((k) => k.includes("auth") || k.includes("passkey") || k.includes("assistants"))).toBe(false);
@@ -61,8 +61,6 @@ describe("the tabs and the warm-up share their loaders", () => {
     ["restock-data.ts", "qk.kitchenRestock(), () => loadRestock(client)"],
     ["cooks-data.ts", "loadDishesPage(client, typeof pageParam"],
     ["community-data.ts", "qk.kitchenMyProfile(), () => loadMyCommunityProfile(client)"],
-    ["canvas-money-ui.tsx", "queryKey: qk.moneyGroups(), queryFn: () => loadMoneyGroups(client)"],
-    ["canvas-money-ui.tsx", "queryKey: MONEY_BALANCES_KEY, queryFn: () => loadMoneyBalances(client)"],
   ])("%s", (file, line) => expect(read(file)).toContain(line));
 
   it("starts after the first screen, when idle, in the new frame only", () => {

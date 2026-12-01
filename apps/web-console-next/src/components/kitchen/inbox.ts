@@ -22,7 +22,7 @@
 import type { InboxDish, InboxItem, InboxResponse, KitchenTxnKind } from "@saas/contracts/kitchen";
 import { dimensionOf, formatQuantity, isUnit, type Dimension } from "@saas/kitchen-engine/units";
 import { formatMinor } from "./money";
-import { memberLabel, memberLabelInline, type MemberNames } from "./members";
+import { memberLabel, type MemberNames } from "./members";
 import { TXN_KIND_META } from "./activity";
 import { dishHref, halfText } from "./dish";
 import { cookHref } from "./dish-maker";
@@ -208,30 +208,6 @@ function useSoonCard(entry: Extract<InboxItem, { kind: "use_soon" }>): InboxCard
   };
 }
 
-function paymentCard(entry: Extract<InboxItem, { kind: "payment_due" }>, ctx: InboxContext): InboxCard {
-  const to = entry.toName ?? memberLabelInline(entry.toSubjectId, ctx.meId, ctx.names);
-  return {
-    key: `payment_due:${entry.orgId}:${entry.toSubjectId}`,
-    kind: "payment_due",
-    tone: "money",
-    title: `You owe ${to} ${formatMinor(entry.amountMinor, entry.currency)}`,
-    meta: entry.groupName,
-    note: null,
-    // People, filtered to the group: where settling up lives since SM-11 (`/settle` only redirects there).
-    href: `/people?group=${encodeURIComponent(entry.groupSlug)}`,
-    action: {
-      kind: "pay",
-      orgId: entry.orgId,
-      toSubjectId: entry.toSubjectId,
-      toLabel: to,
-      amountMinor: entry.amountMinor,
-      currency: entry.currency,
-      canRecord: entry.canRecord,
-      groupName: entry.groupName,
-    },
-  };
-}
-
 /** The flagged entry: a dish's charge opens the dish (it is corrected there); anything else, the entry in its group's activity. */
 export function flaggedEntryHref(entry: { dishId: string | null; groupSlug: string; txnId: string }): string {
   return entry.dishId ? dishHref(entry.dishId) : `/groups/${encodeURIComponent(entry.groupSlug)}?txn=${encodeURIComponent(entry.txnId)}`;
@@ -265,8 +241,9 @@ export function inboxCard(item: InboxItem, ctx: InboxContext): InboxCard | null 
       return finalizeCard(item.dish, ctx);
     case "use_soon":
       return useSoonCard(item);
+    // Payments are SplitEco's now (SX-2): an old server's row shows nothing.
     case "payment_due":
-      return paymentCard(item, ctx);
+      return null;
     case "flag":
       return flagCard(item, ctx);
     default:

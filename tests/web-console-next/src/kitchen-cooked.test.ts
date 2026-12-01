@@ -189,13 +189,13 @@ describe("Cooked!", () => {
 describe("the dish page's Post and Split", () => {
   const offered = (d: KitchenDish, postId: string | null) => dishNextActions(true, d, ME, postId);
 
-  it("offers both on a fresh dish of yours", () => {
-    expect(offered(dish(), null)).toEqual({ post: "offer", split: true });
+  it("offers Post on a fresh dish of yours, never Split (SX-2)", () => {
+    expect(offered(dish(), null)).toEqual({ post: "offer", split: false });
     expect(offersShare(true, dish(), ME)).toBe(true);
   });
 
-  it("Post first, then Split: See your post, and Split still offered", () => {
-    expect(offered(dish(), "pst_1")).toEqual({ post: "posted", split: true });
+  it("Post first: See your post; Split is never offered (SX-2)", () => {
+    expect(offered(dish(), "pst_1")).toEqual({ post: "posted", split: false });
     expect(offered(dish({ orgId: FLAT.orgId, state: "open" }), "pst_1")).toEqual({ post: "posted", split: false });
   });
 
@@ -458,7 +458,7 @@ describe("a dish with no amounts", () => {
     expect(v.tiles.at(-1)).toEqual({ value: "₹0", label: "cost · yours" });
     expect(v.note).toBe("₹0 · nothing taken from the pantry");
     expect(cookedActions({ postId: null, orgId: null, groupName: null }).map((a) => [a.id, a.done])).toEqual([["post", false], ["split", false]]);
-    expect(dishNextActions(true, empty(), ME, null)).toEqual({ post: "offer", split: true });
+    expect(dishNextActions(true, empty(), ME, null)).toEqual({ post: "offer", split: false });
     expect(splitButton("Flat 4B", empty())).toEqual({ title: "Split with Flat 4B", sub: "₹0.00 · 4 servings" });
     // Split's Who ate shares out ₹0: everyone at nothing, no division by the total.
     const eaters = splitEaters({ dish: empty(), roster: [ME, MEERA], meId: ME, halves: { [ME]: 2, [MEERA]: 2 } });

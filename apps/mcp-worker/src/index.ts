@@ -9,7 +9,6 @@
 //   POST /token                                      code and refresh exchange, revocation (provider)
 //   GET  /authorize                                  PKCE S256 required → the console's /connect (connect.ts)
 //   *    /connect/*                                  the console's hand-off, CORS for CONSOLE_ORIGIN only (connect.ts);
-//                                                    /connect/disconnect also for SPLITECO_ORIGIN (SE-6)
 //   POST /mcp                                        MCP, Streamable HTTP, stateless, bearer required (mcp.ts)
 //   GET  /health
 //
@@ -74,15 +73,9 @@ function isConnectPath(pathname: string): boolean {
   return pathname.startsWith(CONNECT_PREFIX);
 }
 
-/**
- * The browser origins /connect/* answers: the console's, and for Disconnect
- * also the Spliteco app's AI assistants page (cookpool-spliteco SE-6).
- * Consent itself is only ever the console's.
- */
-export function connectOriginAllowed(env: Env, pathname: string, origin: string): boolean {
-  if (origin === env.CONSOLE_ORIGIN) return true;
-  const spliteco = (env.SPLITECO_ORIGIN ?? "").replace(/\/+$/, "");
-  return pathname === "/connect/disconnect" && spliteco !== "" && origin === spliteco;
+/** The browser origins /connect/* answers: only the console's. */
+export function connectOriginAllowed(env: Env, _pathname: string, origin: string): boolean {
+  return origin === env.CONSOLE_ORIGIN;
 }
 
 /** CORS for /connect/* only, and only for the origins allowed there. */

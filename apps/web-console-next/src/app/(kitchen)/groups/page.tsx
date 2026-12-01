@@ -9,11 +9,9 @@ import { newFrame } from "@/lib/features";
 import { Button } from "@/components/ui/button";
 import { SkeletonRow } from "@/components/ui/skeleton";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
-import { BackButton } from "@/components/kitchen/back-ui";
 import { useGroups } from "@/components/kitchen/data";
 import { filterGroups, groupMemberNames, sortGroups } from "@/components/kitchen/groups";
 import { showGroupSearch } from "@/components/kitchen/group-page";
-import { groupMeta } from "@/components/kitchen/money-page";
 import { GroupAvatar, KCard, K_BUTTON, K_BUTTON_QUIET, K_CARD, K_ROWS, K_SECTION, K_TITLE } from "@/components/kitchen/kit";
 import { useMyBalances } from "@/components/kitchen/people-data";
 import { NewGroupDialog } from "@/components/kitchen/new-group-dialog";
@@ -49,14 +47,6 @@ export default function GroupsPage() {
   const [newOpen, setNewOpen] = React.useState(false);
   const [joinOpen, setJoinOpen] = React.useState(false);
 
-  // The new frame's groups are Money's Groups side, with its Join and + New sheets (cookpool-canvas CV-12).
-  const toMoney = newFrame();
-  React.useEffect(() => {
-    if (!toMoney) return;
-    const sheet = searchParams?.get("new") === "1" ? "&sheet=new" : searchParams?.get("join") === "1" ? "&sheet=join" : "";
-    router.replace(`/money?list=groups${sheet}`);
-  }, [toMoney, router, searchParams]);
-
   React.useEffect(() => {
     if (searchParams?.get("new") === "1") setNewOpen(true);
     else if (searchParams?.get("join") === "1") setJoinOpen(true);
@@ -80,12 +70,9 @@ export default function GroupsPage() {
     [all, query, searching, members, recentSlugs],
   );
 
-  if (toMoney) return <SkeletonRow />;
   return (
     <div className="space-y-[18px] min-[900px]:max-w-2xl">
       <header className="flex min-h-11 items-center gap-1">
-        {/* In the new frame Groups is reached from Money, not a tab (cookpool-recipes RC-2): it has a Back. */}
-        {newFrame() ? <BackButton /> : null}
         <h1 className={cn(K_TITLE, "min-w-0 flex-1")}>Groups</h1>
       </header>
 
@@ -143,7 +130,8 @@ export default function GroupsPage() {
       ) : (
         <ul className={K_ROWS}>
           {shown.map((g) => {
-            const meta = groupMeta(kitchen.get(g.id));
+            const k = kitchen.get(g.id);
+            const meta = k ? `${k.memberCount} ${k.memberCount === 1 ? "person" : "people"}` : null;
             return (
               <li key={g.id}>
                 <Link
@@ -153,11 +141,7 @@ export default function GroupsPage() {
                   <GroupAvatar name={g.name} id={g.id} className="h-[42px] w-[42px] rounded-[14px]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-medium">{g.name}</span>
-                    {meta ? (
-                      <span className="block truncate text-[13px] font-normal text-muted-foreground tabular-nums">
-                        {meta.people} · <span className={cn("font-medium", FACT_TONE[meta.fact.tone])}>{meta.fact.text}</span>
-                      </span>
-                    ) : null}
+                    {meta ? <span className="block truncate text-[13px] font-normal text-muted-foreground">{meta}</span> : null}
                   </span>
                   <ChevronRight className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden />
                 </Link>
@@ -186,4 +170,3 @@ export default function GroupsPage() {
 }
 
 const QUIET = cn(K_BUTTON_QUIET, "h-12 gap-1.5 rounded-2xl");
-const FACT_TONE = { owed: "text-cp-owed", owe: "text-cp-owe", settled: "text-muted-foreground" } as const;

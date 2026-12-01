@@ -62,9 +62,6 @@ describe("Back out of a layer (Settle up, a person, Remind)", () => {
       const body = kit.slice(kit.indexOf(`export function ${fn}(`));
       expect(body.slice(0, body.indexOf("\n}\n"))).toContain("useLayerBack(open, onClose);");
     }
-    const money = read("components/kitchen/canvas-money-ui.tsx");
-    expect(money).toContain('label="Details" onClose={() => setDetail(null)}>');
-    expect(money).toContain('label="Settle up" onClose={() => setSt((cur) => ({ ...cur, on: false }))}>');
   });
 });
 
@@ -90,15 +87,3 @@ describe("performance", () => {
   });
 });
 
-describe("a layer's buttons stay put (a person's Remind / Settle up, Record a payment's save)", () => {
-  it("pin with sticky at the foot of the layer's own column, never fixed inside the growing layer", () => {
-    expect(read("components/canvas/kit.tsx")).toContain('<div className="cv-in flex min-h-full flex-col">{children}</div>');
-    const views = read("components/kitchen/canvas-money-views.tsx");
-    for (const fn of ["DetailButtons", "PaySave"]) {
-      const body = views.slice(views.indexOf(`export function ${fn}(`));
-      const own = body.slice(0, body.indexOf("\n}\n"));
-      expect(own).toContain("sticky bottom-0");
-      expect(own).not.toMatch(/className="fixed/);
-    }
-  });
-});

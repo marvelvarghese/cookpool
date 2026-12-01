@@ -90,8 +90,6 @@ const D1_WORKER_TEMPLATES = [
   "apps/metering-worker/wrangler.template.jsonc",
   "apps/notifications-worker/wrangler.template.jsonc",
   "apps/projects-worker/wrangler.template.jsonc",
-  "apps/spliteco-worker/wrangler.template.jsonc",
-  "apps/tripeco-worker/wrangler.template.jsonc",
   "apps/webhooks-worker/wrangler.template.jsonc",
 ];
 
@@ -297,20 +295,9 @@ describe("kitchen-worker deployment config", () => {
     expect(template.env.dev?.services).toBeUndefined();
   });
 
-  // Its internal routes (CP-19: a person's balance, for leaving a group) are
-  // reachable only over a service binding: kitchen-worker has no public URL
-  // (above), api-edge never routes /v1/internal/… (tests/api-edge), and the
-  // only workers bound to it are api-edge and membership-worker.
-  const membership = renderFromFixture("apps/membership-worker") as unknown as Rendered;
-  for (const envName of ["stage", "prod"]) {
-    test(`membership-worker ${envName} binds KITCHEN_WORKER to cookpool-kitchen-worker-${envName}, and is private`, () => {
-      const svc = (membership.env[envName]?.services ?? []).find((s) => s.binding === "KITCHEN_WORKER");
-      expect(svc?.service).toBe(`cookpool-kitchen-worker-${envName}`);
-      expect(membership.env[envName]?.workers_dev).toBe(false);
-    });
-  }
-
-  test("only api-edge and membership-worker are bound to kitchen-worker", () => {
+  // kitchen-worker has no internal routes since SX-2 (the leave balance
+  // check went with Cookpool's money): only api-edge is bound to it.
+  test("only api-edge is bound to kitchen-worker", () => {
     const appsDir = path.join(ROOT, "apps");
     const holders = fs
       .readdirSync(appsDir)
@@ -319,7 +306,7 @@ describe("kitchen-worker deployment config", () => {
         return fs.existsSync(file) && /"service":\s*"cookpool-kitchen-worker-(?:dev|stage|prod)"/.test(fs.readFileSync(file, "utf-8"));
       })
       .sort();
-    expect(holders).toEqual(HAS_API_EDGE ? ["api-edge", "membership-worker"] : ["membership-worker"]);
+    expect(holders).toEqual(HAS_API_EDGE ? ["api-edge"] : []);
   });
 
   test("the sweeps' triggers are declared once, at the top level, and no environment overrides them", () => {
@@ -804,12 +791,9 @@ describe("kitchen-worker Anthropic key", () => {
   const rendered = renderFromFixture("apps/kitchen-worker", parseJsoncStrings) as unknown as Rendered;
   const component = readYaml("apps/kitchen-worker/component.yaml");
 
-  test("the key is only ever a secret reference, per environment, pushed as a runtime secret", () => {
+  test("no Anthropic key is configured or pushed (SX-2: the cooking AI is off)", () => {
     expect(templateRaw).not.toMatch(/"ANTHROPIC_API_KEY"\s*:/);
-    expect(component).toMatch(
-      /optionalSecretEnv:\n\s+ANTHROPIC_API_KEY: "secret:\/\/ws_QX130J0D\/cookpool\/\{\{ \.environment \}\}\/ANTHROPIC_API_KEY"/,
-    );
-    expect(component).toMatch(/runtimeSecrets: "ANTHROPIC_API_KEY"/);
+    expect(component).not.toMatch(/ANTHROPIC_API_KEY/);
   });
 
   for (const envName of ["dev", "stage", "prod"]) {

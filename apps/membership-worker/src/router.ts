@@ -5,7 +5,6 @@ import { handleListOrganizations } from "./handlers/list-organizations.js";
 import { handleGetOrganization } from "./handlers/get-organization.js";
 import { handleListMembers } from "./handlers/list-members.js";
 import { handleUpdateMemberRole } from "./handlers/update-member-role.js";
-import { handleAddMembers } from "./handlers/add-members.js";
 import { handleRemoveMember } from "./handlers/remove-member.js";
 import { handleUpdateOrganization } from "./handlers/update-organization.js";
 import { handleCreateInvitation } from "./handlers/create-invitation.js";
@@ -21,7 +20,6 @@ import { handlePublicJoinPreview } from "./handlers/join-preview-public.js";
 import { handleLeaveOrganization } from "./handlers/leave.js";
 import { handleInternalMembers } from "./handlers/internal-members.js";
 import { handleInternalSubjectOrganizations } from "./handlers/internal-subject-organizations.js";
-import { DIRECT_GROUPS_PATH, handleDirectGroup } from "./handlers/direct-groups.js";
 import { errorResponse, notFound, methodNotAllowed } from "./http.js";
 import { generateRequestId } from "./ids.js";
 
@@ -116,17 +114,7 @@ export async function route(request: Request, env: Env): Promise<Response> {
     const internalSubjectOrgsMatch = url.pathname.match(INTERNAL_SUBJECT_ORGS_RE);
     if (internalSubjectOrgsMatch) {
       if (request.method === "GET") {
-        return handleInternalSubjectOrganizations(env, requestId, internalSubjectOrgsMatch[1]!, undefined, url.searchParams.get("view"));
-      }
-      return methodNotAllowed(requestId);
-    }
-
-    // Internal: the hidden two-person group two friends split in outside any
-    // group (cookpool-spliteco SE1): spliteco-worker finds or makes it.
-    // Service-binding only — not routed by api-edge.
-    if (url.pathname === DIRECT_GROUPS_PATH) {
-      if (request.method === "POST") {
-        return handleDirectGroup(request, env, requestId);
+        return handleInternalSubjectOrganizations(env, requestId, internalSubjectOrgsMatch[1]!);
       }
       return methodNotAllowed(requestId);
     }
@@ -292,13 +280,6 @@ export async function route(request: Request, env: Env): Promise<Response> {
           return errorResponse("unauthenticated", "Authentication required", 401, requestId);
         }
         return handleListMembers(env, requestId, actor, orgMembersMatch[1]!, url);
-      }
-      if (request.method === "POST") {
-        const actor = resolveActor(request);
-        if (!actor) {
-          return errorResponse("unauthenticated", "Authentication required", 401, requestId);
-        }
-        return handleAddMembers(request, env, requestId, actor, orgMembersMatch[1]!);
       }
       return methodNotAllowed(requestId);
     }

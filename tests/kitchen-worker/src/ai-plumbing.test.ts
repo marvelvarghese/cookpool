@@ -27,6 +27,28 @@ const twoGlasses = (opts: Parameters<typeof answer>[1] = {}) => (params: Paramet
   );
 };
 
+describe("the cooking AI's off switch (SX-2)", () => {
+  it.each([[undefined], ["off"], ["ON"]])("with COOKING_AI %p, every AI route is a plain 404 and calls no model", async (value) => {
+    const w = aiWorld({ env: { COOKING_AI: value } });
+    for (const [method, path] of [
+      ["GET", "ai"],
+      ["POST", "ai/uses"],
+      ["POST", "ai/transcribe"],
+      ["POST", "ai/ask-step"],
+      ["POST", "ai/check-step"],
+      ["POST", "ai/rescue"],
+      ["POST", "ai/recipe-photo"],
+      ["POST", "ai/receipt"],
+      ["POST", "ai/odometer"],
+    ] as const) {
+      const res = await w.call(method, me(path), RAHUL, method === "POST" ? {} : undefined);
+      expect([path, res.status]).toEqual([path, 404]);
+    }
+    expect(w.ai.sent).toHaveLength(0);
+    w.close();
+  });
+});
+
 describe("Cookpool AI: availability (AI-2)", () => {
   it("GET /me/ai without a key says unavailable, every feature off, and still counts today", async () => {
     const w = aiWorld({ key: false });

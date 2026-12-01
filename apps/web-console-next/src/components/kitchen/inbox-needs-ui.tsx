@@ -15,9 +15,9 @@ import { firstThree } from "./new-home-look";
 import { askCardsShown, type AnsweredAsk } from "./ask-card";
 import { AskRow } from "./ask-card-ui";
 import { useAsks } from "./ask-data";
-import { splitReminders, withoutJustMeFinalize } from "./cooked";
+import { withoutJustMeFinalize } from "./cooked";
 import { NEEDS_RANK, needsCount, needsTodos, orderNeeds, waitingMine, type NeedsTodo } from "./inbox-needs";
-import { MineNeedsRow, ReminderNeedsRow, TodoNeedsRow, type NeedsDone } from "./inbox-needs-rows-ui";
+import { MineNeedsRow, TodoNeedsRow, type NeedsDone } from "./inbox-needs-rows-ui";
 
 /**
  * Home's Needs you (cookpool-revamp RV-15, the canvas's `HomeRevamp`): one
@@ -96,7 +96,7 @@ export function useNeedsList({ inbox, meId, names, asks }: { inbox: AsyncState<I
       out.push({ type: "todo", key: todo.key, rank: NEEDS_RANK[todo.kind], seq: i, todo });
     });
     for (const [key, d] of done) if (!live.has(key)) out.push(d.entry);
-    splitReminders(data).forEach((item, i) => out.push({ type: "reminder", key: `reminder:${item.dish.id}`, rank: NEEDS_RANK.split, seq: 1000 + i, item }));
+    // Split reminders went with the ledger (SX-2).
     const waiting = waitingMine(mineAsks.data?.mine);
     const ids = new Set(waiting.map((a) => a.id));
     [...waiting, ...[...cancelled.values()].filter((a) => !ids.has(a.id))].forEach((ask, i) =>
@@ -111,9 +111,7 @@ export function useNeedsList({ inbox, meId, names, asks }: { inbox: AsyncState<I
       <AskRow ask={e.ask} answered={e.answered} onAnswered={(a) => asks.setAnswered(e.ask.id, a)} meId={meId} names={names} highlight={asks.highlight === e.ask.id} />
     ) : e.type === "todo" ? (
       <TodoNeedsRow todo={e.todo} done={done.get(e.key) ?? null} meId={meId} names={names} onDone={(d) => mark(e, d)} onUndone={() => mark(e, null)} onMenu={setMenu} />
-    ) : e.type === "reminder" ? (
-      <ReminderNeedsRow item={e.item} meId={meId} names={names} />
-    ) : (
+    ) : e.type === "reminder" ? null : (
       <MineNeedsRow ask={e.ask} cancelled={cancelled.has(e.ask.id)} meId={meId} names={names} now={now} onCancelled={(on) => markCancelled(e.ask, on)} />
     );
   const menuSheet = <ItemActionsSheet target={menu} onClose={() => setMenu(null)} meId={meId} />;

@@ -25,15 +25,13 @@ import { useMemberNames } from "@/components/kitchen/people-data";
 import { itemHref } from "@/components/kitchen/pantry";
 import { useDish, useDishActions, usePortions } from "@/components/kitchen/dish-data";
 import { DishChipPill, DishMoney, MoneyLines, PortionStepper, WhoHadSomeList } from "@/components/kitchen/dish-ui";
-import { groupTabHref } from "@/components/kitchen/group-page";
-import { settleHref } from "@/components/kitchen/money-page";
 import { newFrame } from "@/lib/features";
 import { offersSaveAsRecipe } from "@/components/kitchen/recipes";
 import { SaveAsRecipeButton } from "@/components/kitchen/recipe-ui";
 import { offersShare } from "@/components/kitchen/community-share";
 import { DishShareButton, ShareCookSheet, useSharedPost } from "@/components/kitchen/community-share-ui";
-import { COOKED_PARAM, SPLIT_PARAM, cookedActions, dishNextActions, showsCooked, splitParam } from "@/components/kitchen/cooked";
-import { CookedScreen, NextActionList, SplitSheet } from "@/components/kitchen/cooked-ui";
+import { COOKED_PARAM, cookedActions, dishNextActions, showsCooked } from "@/components/kitchen/cooked";
+import { CookedScreen, NextActionList } from "@/components/kitchen/cooked-ui";
 import { useDeletePost } from "@/components/kitchen/community-posts-data";
 import { useKitchenRouter } from "@/components/kitchen/transition-ui";
 import {
@@ -65,7 +63,7 @@ import {
  * ("2 of 5 left") over a bar; who had some, a row each, any member stepping
  * anyone's portion while it is open (SM-7, with Undo; "by Anu" when someone
  * else set it); the money in at most two lines, the rest behind Details; and
- * one main button — the cook's Finalize, or Settle up once it is final. What
+ * one main button — the cook's Finalize. What
  * an owner or admin may do to someone else's stuck dish (set portions,
  * finalize, correct), and the cook's Cancel and Correct it, sit behind one
  * "…" menu at the top. Open dishes are read again every 20 seconds. The
@@ -197,23 +195,6 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
   const router = useKitchenRouter();
   const cooked = showsCooked(newFrame(), params?.get(COOKED_PARAM) === "1", dish, meId);
   const next = dishNextActions(newFrame(), dish, meId, sharedPost);
-  const [splitOpen, setSplitOpen] = React.useState(false);
-  const [splitHint, setSplitHint] = React.useState<string | null>(null);
-  const askedToSplit = React.useRef(false);
-  React.useEffect(() => {
-    if (askedToSplit.current || typeof window === "undefined") return;
-    const query = new URLSearchParams(window.location.search);
-    const asked = splitParam(query.get(SPLIT_PARAM));
-    if (!asked.open) return;
-    askedToSplit.current = true;
-    if (next.split) {
-      setSplitHint(asked.orgId);
-      setSplitOpen(true);
-    }
-    query.delete(SPLIT_PARAM);
-    const qs = query.toString();
-    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
-  }, [next.split]);
 
   // The shares on screen: the cook's edit, or the dish's own (a portion on its
   // way is in it already: SM-5's patch of the cached dish).
@@ -318,9 +299,6 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
       {newFrame() && isCook && (shareOpen || canShare) ? (
         <ShareCookSheet dish={dish} groupName={groupName} open={shareOpen} onClose={() => setShareOpen(false)} onPosted={setSharedPost} />
       ) : null}
-      {splitOpen && meId && isCook ? (
-        <SplitSheet dish={dish} meId={meId} hint={splitHint} onClose={() => setSplitOpen(false)} onSplit={() => setSplitOpen(false)} />
-      ) : null}
     </>
   );
 
@@ -347,10 +325,7 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
           groupName={groupName}
           groupNames={groupNames}
           onPost={() => setShareOpen(true)}
-          onSplit={() => {
-            setSplitHint(null);
-            setSplitOpen(true);
-          }}
+          onSplit={() => {}}
           onDone={() => router.replace("/home")}
           onUnpost={
             sharedPost
@@ -367,7 +342,6 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
     );
   }
 
-  const settleTo = dishSettleHref(dish, meId, group?.slug ?? null);
 
   // The new frame (cookpool-canvas CV-8): the Main board's dish page.
   if (newFrame()) {
@@ -408,7 +382,6 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
       if (isCook && isSplitOpen(dish)) {
         return { onClick: () => void actions.finalize(), disabled: split.over || portions.pending || (actions.busy !== null && actions.busy !== "finalize"), done: false, busy: actions.busy === "finalize" };
       }
-      if (dish.state === "finalized") return { onClick: () => router.push(settleTo), disabled: false, done: isCook, busy: false };
       if (!isCook && canClaim && dish.state === "open") return { onClick: back, disabled: portions.pending, done: false, busy: false };
       return null;
     })();
@@ -472,10 +445,7 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
                   postId={sharedPost}
                   dishId={dish.id}
                   onPost={() => setShareOpen(true)}
-                  onSplit={() => {
-                    setSplitHint(null);
-                    setSplitOpen(true);
-                  }}
+                  onSplit={() => {}}
                 />
               ) : null}
               {!editing && next.post === "posted" ? <DishShareButton postId={sharedPost} onShare={() => setShareOpen(true)} /> : null}
@@ -620,10 +590,6 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
               Finalize
             </Button>
           </>
-        ) : dish.state === "finalized" && shared ? (
-          <Button asChild className={cn(K_BUTTON, "h-[60px] flex-1 rounded-[18px] text-[17px] font-medium")}>
-            <Link href={settleTo}>Settle up</Link>
-          </Button>
         ) : null}
       </ActionBar>
 
@@ -700,15 +666,4 @@ function DishSkeleton() {
       <Skeleton className="h-72 w-full rounded-[22px]" />
     </div>
   );
-}
-
-/**
- * Settle up on a finalized group dish (RV-17's one settle path): someone who
- * ate pays the cook at `/money/settle`, back to the group; the cook, whom the
- * others pay, sees the group's Money tab (else Money).
- */
-function dishSettleHref(dish: Pick<KitchenDish, "orgId" | "cook">, meId: string | null, groupSlug: string | null): string {
-  const back = groupSlug ? `/groups/${encodeURIComponent(groupSlug)}` : null;
-  if (dish.orgId && meId && dish.cook !== meId) return settleHref(dish.orgId, dish.cook, back);
-  return groupSlug ? groupTabHref(groupSlug, "money") : "/money";
 }

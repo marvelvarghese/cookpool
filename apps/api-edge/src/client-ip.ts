@@ -38,19 +38,10 @@ export const EDGE_CLIENT_IP_HEADER = "cf-connecting-ip";
 /** Where the address in force came from; `/health` reports it. */
 export type ClientIpSource = "cloudflare" | "console" | "none";
 
-/**
- * The Spliteco app's Worker (cookpool-spliteco SE1) forwards `/api/*` the
- * same way, over its own API_EDGE binding with these props.
- */
-export const SPLITECO_CALLER = "spliteco-web";
-
-/** The Tripeco app's Worker (tripeco TR-2) forwards `/api/*` the same way. */
-export const TRIPECO_CALLER = "tripeco-web";
-
 /** The callers whose binding props make the forwarded address trustworthy. */
-export const TRUSTED_CALLERS: readonly string[] = [CONSOLE_CALLER, SPLITECO_CALLER, TRIPECO_CALLER];
+export const TRUSTED_CALLERS: readonly string[] = [CONSOLE_CALLER];
 
-/** True when the request came over the console's (or the Spliteco app's) service binding. */
+/** True when the request came over the console's service binding. */
 export function fromConsoleBinding(props: unknown): boolean {
   if (typeof props !== "object" || props === null) return false;
   const caller = (props as { caller?: unknown }).caller;

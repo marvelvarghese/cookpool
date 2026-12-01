@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { GroupMembersResponse, KitchenMember, MyBalancesResponse, PersonViewResponse } from "@saas/contracts/kitchen";
+import type { GroupMembersResponse, KitchenMember, MyBalancesResponse, MyGroupBalance, PersonBalance } from "@saas/contracts/kitchen";
 import { wrap, type ApiResult } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useApiQuery, qk } from "@/lib/query";
@@ -17,8 +17,43 @@ import { mergeNames, namesFromBalances } from "./people";
  * invalidates, so a payment anywhere refreshes them.
  */
 
-export function loadMyBalances(client: Client) {
-  return wrap(() => client.kitchen.myBalances());
+/**
+ * Your groups and the people in them, with no money (SX-2:
+ * Cookpool's ledger and GET /v1/kitchen/me/balances are gone; balances
+ * come back from SplitEco in SX6). Built from your organizations and each
+ * group's members and currency, in the old response's shape so names, roles and member
+ * counts keep working: every balance is zero and there are no totals.
+ */
+export function loadMyBalances(client: Client): Promise<ApiResult<MyBalancesResponse>> {
+  return wrap(async () => {
+    const [{ organizations }, { user }] = await Promise.all([client.organizations.list(), client.auth.getProfile()]);
+    const rosters = await Promise.all(
+      // A group whose roster can't be read is left out, as the old read left out groups without a kitchen role.
+      organizations.map(async (org) => {
+        try {
+          const [{ members }, settings] = await Promise.all([client.kitchen.groupMembers(org.id), client.kitchen.getSettings(org.id)]);
+          return { org, members, currency: settings.currency };
+        } catch {
+          return { org, members: [], currency: "" };
+        }
+      }),
+    );
+    const groups: MyGroupBalance[] = [];
+    const people = new Map<string, PersonBalance>();
+    for (const { org, members, currency } of rosters) {
+      const me = members.find((m) => m.subjectId === user.id);
+      if (!me) continue;
+      groups.push({ orgId: org.id, slug: org.slug, name: org.name, currency, balanceMinor: 0, role: me.role, memberCount: members.length });
+      for (const m of members) {
+        if (m.subjectId === user.id) continue;
+        const p = people.get(m.subjectId) ?? { subjectId: m.subjectId, displayName: m.displayName, groups: [] };
+        p.groups.push({ orgId: org.id, slug: org.slug, name: org.name, currency, netMinor: 0 });
+        people.set(m.subjectId, p);
+      }
+    }
+    const sorted = [...people.values()].sort((a, b) => (a.displayName ?? "").localeCompare(b.displayName ?? ""));
+    return { groups, people: sorted, totals: [] };
+  });
 }
 
 export function useMyBalances() {
@@ -28,21 +63,9 @@ export function useMyBalances() {
 
 type Client = ReturnType<typeof useSession>["client"];
 
-/** Read the "why" for one person (their page's read; Home reads it ahead, SM-5). */
-export function loadPerson(client: Client, subjectId: string): Promise<ApiResult<PersonViewResponse>> {
-  return wrap(() => client.kitchen.person(subjectId));
-}
-
 /** Read a group's members (oldest first), by name and role. */
 export function loadMembers(client: Client, orgId: string): Promise<ApiResult<KitchenMember[]>> {
   return wrap(async () => (await client.kitchen.groupMembers(orgId)).members);
-}
-
-export function usePerson(subjectId: string) {
-  const { client } = useSession();
-  return useApiQuery<PersonViewResponse>(qk.kitchenPerson(subjectId), () => loadPerson(client, subjectId), {
-    enabled: subjectId !== "",
-  });
 }
 
 /** A group's members (oldest first), by name and role — every member may read it. */

@@ -9,7 +9,6 @@ const home = readFileSync(`${root}/components/kitchen/canvas-home-ui.tsx`, "utf8
 const kitchenHead = readFileSync(`${root}/components/kitchen/canvas-kitchen-ui.tsx`, "utf8");
 const pantry = readFileSync(`${root}/components/kitchen/pantry-new-ui.tsx`, "utf8");
 const grid = readFileSync(`${root}/components/kitchen/kitchen-grid-ui.tsx`, "utf8");
-const money = readFileSync(`${root}/components/kitchen/canvas-money-ui.tsx`, "utf8");
 const tabBar = readFileSync(`${root}/components/kitchen/tab-bar.tsx`, "utf8");
 
 describe("cookpool-steady: fixed headers and inner scroll (SF-2)", () => {
@@ -26,11 +25,9 @@ describe("cookpool-steady: fixed headers and inner scroll (SF-2)", () => {
     expect(globals).toContain('[data-vt-keep="kitchen-header"] { view-transition-name: kp-kitchen-header; }');
   });
 
-  it("pins Kitchen's header+search and Money's header+balance+switch so only lists scroll", () => {
+  it("pins Kitchen's header+search so only lists scroll", () => {
     expect(pantry).toContain('data-kitchen="sticky-top"');
     expect(pantry).toContain("sticky top-0 z-20");
-    expect(money).toContain('data-money="sticky-top"');
-    expect(money).toContain('data-money="list" className="min-h-0 flex-1 overflow-y-auto overscroll-contain');
   });
 });
 

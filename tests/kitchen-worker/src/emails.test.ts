@@ -7,7 +7,7 @@
 // recorder here, and the real worker in emails-delivery.test.ts.
 
 import { readUseSoonEmail, type KitchenEmailData } from "@saas/contracts/kitchen";
-import type { DishResponse, KitchenItem, KitchenItemResponse, KitchenTxn, StockMoveResponse } from "@saas/contracts/kitchen";
+import type { DishResponse, KitchenItem, KitchenItemResponse, StockMoveResponse } from "@saas/contracts/kitchen";
 import type { OrganizationRole } from "@saas/contracts/policy";
 import { authorize } from "@saas/policy-engine";
 import worker from "@kitchen-worker/index";
@@ -389,54 +389,6 @@ describe("logged for you", () => {
     await call("POST", groupPath(flat, `items/${m.id}/uses`), ANU, { quantity: "100", unit: "ml", consumers: [MEERA] });
     await call("POST", groupPath(flat, `items/${m.id}/waste`), ANU);
     expect(sent("kitchen.logged_for_you")).toEqual([]);
-  });
-
-  it("emails everyone an expense names, payers and sharers, but not its creator", async () => {
-    const res = await call<{ txn: KitchenTxn }>(
-      "POST",
-      groupPath(flat, "expenses"),
-      RAHUL,
-      {
-        title: "Groceries",
-        totalMinor: 60000,
-        payers: [{ subjectId: MEERA, amountMinor: 60000 }],
-        mode: "equal",
-        participants: [{ subjectId: RAHUL }, { subjectId: ANU }, { subjectId: ADMIN }],
-      },
-      { "idempotency-key": "groceries" },
-    );
-    expect(res.status).toBe(201);
-    const txn = res.body.data.txn;
-    const mails = firstSends("kitchen.logged_for_you");
-    expect(mails.map(to).sort()).toEqual([ADMIN, ANU, MEERA].sort());
-    expect(mails.find((n) => to(n) === MEERA)!.request.templateData).toMatchObject({
-      kind: "expense",
-      actorName: "Rahul",
-      what: "Groceries",
-      total: "₹600.00",
-      yourShare: null,
-      youPaid: "₹600.00",
-    });
-    expect(mails.find((n) => to(n) === ANU)!.request).toMatchObject({
-      idempotencyKey: `kitchen.logged_for_you:${txn.id}:${ANU}`,
-      templateData: { yourShare: "₹200.00", youPaid: null },
-    });
-
-    // The same request again: answered the same, nothing sent twice.
-    await call(
-      "POST",
-      groupPath(flat, "expenses"),
-      RAHUL,
-      {
-        title: "Groceries",
-        totalMinor: 60000,
-        payers: [{ subjectId: MEERA, amountMinor: 60000 }],
-        mode: "equal",
-        participants: [{ subjectId: RAHUL }, { subjectId: ANU }, { subjectId: ADMIN }],
-      },
-      { "idempotency-key": "groceries" },
-    );
-    expect(firstSends("kitchen.logged_for_you")).toHaveLength(3);
   });
 
   it("emails nobody for an expense its creator paid and shared alone", async () => {

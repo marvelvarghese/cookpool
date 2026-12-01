@@ -66,7 +66,7 @@ describe("the precache list", () => {
     expect(urls).toContain("/_rsc/home.rsc");
     expect(urls).toContain("/dishes/_");
     expect(urls).toContain("/_rsc/dishes/_.rsc");
-    expect(urls).toContain("/groups/_/expense");
+    expect(urls).toContain("/groups/_/settings");
     expect(urls).toContain("/login");
     for (const f of ["/_next/static/chunks/main-app-aaa.js", "/_next/static/css/ccc.css", "/_next/static/media/ddd.woff2", `/_next/static/${BUILD}/_buildManifest.js`, "/icons/icon-192.png", "/icons/icon.svg"]) {
       expect(urls).toContain(f);

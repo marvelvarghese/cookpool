@@ -424,15 +424,6 @@ describe("using a group item", () => {
     expect(someoneElse.status).toBe(409);
     expect(someoneElse.body.error.details).toEqual({ reason: "idempotency_key_reused" });
 
-    // A key an expense already posted in this group is not this use's.
-    await call("POST", groupPath(flat, "expenses"), ANU, {
-      title: "Gas", totalMinor: 100, mode: "equal", payers: [{ subjectId: ANU, amountMinor: 100 }], participants: [{ subjectId: DEV }],
-    }, { "idempotency-key": "spent" });
-    const before = written();
-    const reused = await use(ANU, flat, item, { quantity: "100", unit: "ml" }, { "idempotency-key": "spent" });
-    expect(reused.status).toBe(409);
-    expect(reused.body.error.details).toEqual({ reason: "idempotency_key_reused" });
-    expect(written()).toEqual(before);
   });
 
   it.each([

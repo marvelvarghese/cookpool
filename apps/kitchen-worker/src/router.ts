@@ -3,8 +3,6 @@ import { resolveActor } from "./authz.js";
 import type { KitchenDeps, OrgContext, RequestContext } from "./context.js";
 import type { Env } from "./env.js";
 import { handleActivity } from "./handlers/activity.js";
-import { handleBalances, handleSettlePlan } from "./handlers/balances.js";
-import { handleCreateExpense } from "./handlers/expenses.js";
 import {
   handleCreateGroupItem,
   handleGetGroupItem,
@@ -25,9 +23,8 @@ import {
   handleWasteMyItem,
 } from "./handlers/my-uses.js";
 import { handleMyItems, handleMyPantries, handleSearch } from "./handlers/pantries.js";
-import { handleCreateSettlement } from "./handlers/settlements.js";
 import { handleGetSettings, handleUpdateSettings } from "./handlers/settings.js";
-import { handleFlagTxn, handleReverseTxn } from "./handlers/txns.js";
+import { handleReverseTxn } from "./handlers/txns.js";
 import { handleGroupItemMoves, handleUndoGroupMove, handleUseGroupItem, handleWasteGroupItem } from "./handlers/uses.js";
 import {
   handleCancelDish,
@@ -56,10 +53,8 @@ import { createGroups } from "./groups-client.js";
 import { generateRequestId, parseOrgPublicId } from "./ids.js";
 import { createRoster } from "./roster-client.js";
 import { createPeople } from "./identity-client.js";
-import { handleGroupMembers, handleMyBalances, handlePerson } from "./handlers/people.js";
+import { handleGroupMembers } from "./handlers/people.js";
 import { handleInbox } from "./handlers/inbox.js";
-import { handleDismissSplitReminder, handleRestoreSplitReminder, handleSplitMyDish } from "./handlers/dish-split-later.js";
-import { handleSubjectBalance, isInternalCaller } from "./handlers/internal.js";
 import { handleFoods, handleGetAlwaysHave, handleSetAlwaysHave, handleSetFoodAnswer } from "./handlers/foods.js";
 import {
   handleCookNow,
@@ -143,41 +138,17 @@ const ORG_ROUTES: readonly OrgRoute[] = [
     pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/settings$/,
     methods: { GET: handleGetSettings, PATCH: handleUpdateSettings },
   },
-  // The ledger (CP-7).
-  {
-    name: "kitchen.expenses",
-    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/expenses$/,
-    methods: { POST: handleCreateExpense },
-  },
-  {
-    name: "kitchen.settlements",
-    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/settlements$/,
-    methods: { POST: handleCreateSettlement },
-  },
+  // Undo of a use that posted a transaction (CP-7): reversing it puts the
+  // stock back. Expenses, settlements, flags and balances went with SX-2.
   {
     name: "kitchen.txns.reverse",
     pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/txns\/([^/]+)\/reverse$/,
     methods: { POST: handleReverseTxn },
   },
   {
-    name: "kitchen.txns.flags",
-    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/txns\/([^/]+)\/flags$/,
-    methods: { POST: handleFlagTxn },
-  },
-  {
     name: "kitchen.activity",
     pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/activity$/,
     methods: { GET: handleActivity },
-  },
-  {
-    name: "kitchen.balances",
-    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/balances$/,
-    methods: { GET: handleBalances },
-  },
-  {
-    name: "kitchen.settle_plan",
-    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/settle-plan$/,
-    methods: { GET: handleSettlePlan },
   },
   // The group pantry (CP-10).
   {
@@ -339,17 +310,6 @@ const ME_ROUTES: readonly MeRoute[] = [
     pattern: /^\/v1\/kitchen\/me\/search$/,
     methods: { GET: handleSearch },
   },
-  // Balances across groups, and the "why" for one person (CP-9).
-  {
-    name: "kitchen.me.balances",
-    pattern: /^\/v1\/kitchen\/me\/balances$/,
-    methods: { GET: handleMyBalances },
-  },
-  {
-    name: "kitchen.me.person",
-    pattern: /^\/v1\/kitchen\/me\/people\/([^/]+)$/,
-    methods: { GET: handlePerson },
-  },
   // Using things (CP-11).
   {
     name: "kitchen.me.item.uses",
@@ -414,22 +374,6 @@ const ME_ROUTES: readonly MeRoute[] = [
     name: "kitchen.me.dish.finalize",
     pattern: /^\/v1\/kitchen\/me\/dishes\/([^/]+)\/finalize$/,
     methods: { POST: handleFinalizeMyDish },
-  },
-  // Cooked, then split later, and Home's split reminder (CM-8).
-  {
-    name: "kitchen.me.dish.split",
-    pattern: /^\/v1\/kitchen\/me\/dishes\/([^/]+)\/split$/,
-    methods: { POST: handleSplitMyDish },
-  },
-  {
-    name: "kitchen.me.dish.split_reminder.dismiss",
-    pattern: /^\/v1\/kitchen\/me\/dishes\/([^/]+)\/split-reminder\/dismiss$/,
-    methods: { POST: handleDismissSplitReminder },
-  },
-  {
-    name: "kitchen.me.dish.split_reminder.restore",
-    pattern: /^\/v1\/kitchen\/me\/dishes\/([^/]+)\/split-reminder\/restore$/,
-    methods: { POST: handleRestoreSplitReminder },
   },
   // Home's inbox (CP-19).
   {
@@ -546,12 +490,6 @@ const ME_ROUTES: readonly MeRoute[] = [
   },
 ];
 
-// Service-internal: a person's balance in a group, for membership-worker's
-// leave (CP-19). Only a caller naming itself in x-internal-actor gets past
-// the plain 404 — before the method is even looked at — so nothing about
-// the route shows to anyone else (see handlers/internal.ts).
-const INTERNAL_BALANCE_RE = /^\/v1\/internal\/kitchen\/organizations\/([^/]+)\/subjects\/([^/]+)\/balance$/;
-
 /** Work after the response: handed to `waitUntil` when there is one, else run before the response. Never throws. */
 export function deferrer(deps: Pick<KitchenDeps, "waitUntil">): RequestContext["defer"] {
   return async (work) => {
@@ -598,17 +536,6 @@ export async function route(request: Request, env: Env, deps: KitchenDeps = {}):
   try {
     if (url.pathname === "/health") {
       return request.method === "GET" ? await handleHealth(env, requestId) : methodNotAllowed(requestId);
-    }
-
-    const internal = url.pathname.match(INTERNAL_BALANCE_RE);
-    if (internal) {
-      if (!isInternalCaller(request)) return routeNotFound(requestId, url.pathname);
-      if (request.method !== "GET") return methodNotAllowed(requestId);
-      const timings = createTimings();
-      const endTotal = timings.start("total");
-      const response = await handleSubjectBalance({ env, requestId, timings }, internal.slice(1));
-      endTotal();
-      return withTimings(response, requestId, "kitchen.internal.balance.get", timings);
     }
 
     for (const r of ORG_ROUTES) {

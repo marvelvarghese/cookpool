@@ -46,19 +46,19 @@ const kind = (from: string, to: string | null, direction?: "back" | "forward") =
 describe("the kind of a step (transitionKind)", () => {
   it("cross-fades between the tabs' roots (the four, and Cook until TM-7), both ways", () => {
     expect(TAB_ROOTS).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/cook"]);
-    expect(kind("/home", "/money")).toBe("tab");
-    expect(kind("/money", "/home")).toBe("tab");
+    expect(kind("/home", "/groups")).toBe("tab");
+    expect(kind("/groups", "/home")).toBe("tab");
     expect(kind("/pantry", "/cook")).toBe("tab");
     expect(kind("/cook", "/you")).toBe("tab");
     // A tab is a tab even when the history goes back to it.
-    expect(kind("/money", "/home", "back")).toBe("tab");
+    expect(kind("/groups", "/home", "back")).toBe("tab");
   });
 
   it("slides forward from a list to a detail, and from a detail to its plan or edit", () => {
     expect(kind("/cook", "/recipes/rcp_1")).toBe("forward");
     expect(kind("/home", "/recipes/rcp_1")).toBe("forward");
     expect(kind("/home", "/dishes/dsh_1")).toBe("forward");
-    expect(kind("/money", "/people/usr_anu")).toBe("forward");
+    expect(kind("/groups", "/people")).toBe("forward");
     expect(kind("/pantry", "/pantry/me:itm_1")).toBe("forward");
     expect(kind("/you", "/you/settings")).toBe("forward");
     expect(kind("/recipes/rcp_1", "/recipes/rcp_1/plan")).toBe("forward");
@@ -67,14 +67,14 @@ describe("the kind of a step (transitionKind)", () => {
 
   it("slides forward across screens of the same depth (a recipe from Explore, a group from a person)", () => {
     expect(kind("/explore", "/recipes/rcp_1")).toBe("forward");
-    expect(kind("/people/usr_anu", "/groups/flat-4b")).toBe("forward");
+    expect(kind("/groups/flat-4b/settings", "/people/usr_anu")).toBe("forward");
     expect(kind("/recipes/rcp_1", "/recipes/rcp_2")).toBe("forward");
   });
 
   it("slides back to a shallower screen, and on any known back", () => {
     expect(kind("/recipes/rcp_1/plan", "/recipes/rcp_1")).toBe("back");
     expect(kind("/recipes/rcp_1/edit", "/recipes/rcp_1")).toBe("back");
-    expect(kind("/groups/flat-4b/expense", "/groups/flat-4b")).toBe("back");
+    expect(kind("/groups/flat-4b/settings", "/groups/flat-4b")).toBe("back");
     expect(kind("/pantry/new", "/pantry?pantry=personal")).toBe("back");
     // A recipe opened from Home, then Back: back, not a tab switch.
     expect(kind("/recipes/rcp_1", "/home", "back")).toBe("back");
@@ -87,7 +87,7 @@ describe("the kind of a step (transitionKind)", () => {
     expect(kind("/recipes/rcp_1", "/home")).toBe("tab");
     expect(kind("/people/usr_anu", "/pantry")).toBe("tab");
     expect(kind("/recipes/rcp_1", "/cook")).toBe("back");
-    expect(kind("/groups/flat-4b", "/money")).toBe("back");
+    expect(kind("/groups/flat-4b", "/groups")).toBe("back");
   });
 
   it("rises into the cooking session and slides down out of it", () => {
@@ -104,7 +104,7 @@ describe("the kind of a step (transitionKind)", () => {
 
   it("is none for the same screen, a query that changes, or a page outside the app", () => {
     expect(kind("/pantry?pantry=personal", "/pantry?pantry=org_1")).toBeNull();
-    expect(kind("/money", "/money?list=groups")).toBeNull();
+    expect(kind("/groups", "/groups?join=1")).toBeNull();
     expect(kind("/home/", "/home")).toBeNull();
     expect(kind("/you/settings", "/login")).toBeNull();
     expect(kind("/login", "/home")).toBeNull();
@@ -116,7 +116,7 @@ describe("the kind of a step (transitionKind)", () => {
     const off = { newFrame: newFrame({ deployEnv: "prod" }) };
     expect(off.newFrame).toBe(false);
     for (const [from, to] of [
-      ["/home", "/money"],
+      ["/home", "/groups"],
       ["/cook", "/recipes/rcp_1"],
       ["/recipes/rcp_1", "/home"],
       ["/cook", "/cook/session"],
@@ -140,7 +140,7 @@ describe("the kind of a step (transitionKind)", () => {
     expect(TAB_ROOTS.map(routeDepth)).toEqual([0, 0, 0, 0, 0]);
     expect(routeDepth("/recipes/rcp_1")).toBe(1);
     expect(routeDepth("/recipes/rcp_1/plan")).toBe(2);
-    expect(routeDepth("/groups/flat-4b/expense")).toBe(2);
+    expect(routeDepth("/groups/flat-4b/settings")).toBe(2);
     // You → Notifications is You's own row since RV-6 (it was under settings).
     expect(routeDepth("/you/notifications")).toBe(1);
     expect(routeDepth("/pantry/me:itm_1")).toBe(1);
@@ -750,7 +750,7 @@ describe("the kitchen Link (linkTransition): next/link's own behaviour unless it
 
   it("takes a plain click to another screen, with its kind", () => {
     expect(linkTransition(click(), "/recipes/rcp_1", ctx())).toEqual({ href: "/recipes/rcp_1", kind: "forward" });
-    expect(linkTransition(click(), "/money", ctx())).toEqual({ href: "/money", kind: "tab" });
+    expect(linkTransition(click(), "/groups", ctx())).toEqual({ href: "/groups", kind: "tab" });
     expect(linkTransition(click(), "/cook/session?recipe=rcp_1&f=450", ctx())).toEqual({ href: "/cook/session?recipe=rcp_1&f=450", kind: "up" });
     expect(linkTransition(click(), "https://stage.cookpool.store/recipes/rcp_1", ctx())?.kind).toBe("forward");
   });

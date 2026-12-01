@@ -28,7 +28,7 @@ describe("the pages served as files", () => {
 
   it("name their prerendered route and files", () => {
     expect(prerenderedRoute("/dishes/:dishRef")).toBe("/dishes/_");
-    expect(prerenderedRoute("/groups/:orgSlug/expense")).toBe("/groups/_/expense");
+    expect(prerenderedRoute("/groups/:orgSlug/settings")).toBe("/groups/_/settings");
     expect(htmlFile("/")).toBe("/index.html");
     expect(htmlFile("/home")).toBe("/home.html");
     expect(htmlFile("/join/:code")).toBe("/join/_.html");
@@ -40,7 +40,7 @@ describe("the pages served as files", () => {
 describe("matching an address to its page", () => {
   it("reads each param as the address spells it", () => {
     expect(matchPage("/dishes/:dishRef", "/dishes/dsh_1")).toEqual({ dishRef: "dsh_1" });
-    expect(matchPage("/groups/:orgSlug/expense", "/groups/flat-4b/expense")).toEqual({ orgSlug: "flat-4b" });
+    expect(matchPage("/groups/:orgSlug/settings", "/groups/flat-4b/settings")).toEqual({ orgSlug: "flat-4b" });
     expect(matchPage("/join/:code", "/join/AB%20CD")).toEqual({ code: "AB%20CD" });
     expect(matchPage("/home", "/home/")).toEqual({});
     expect(matchPage("/dishes/:dishRef", "/dishes/")).toBeNull();
@@ -50,7 +50,7 @@ describe("matching an address to its page", () => {
   it("prefers a page without params (`/pantry/new` is not an item)", () => {
     expect(staticPageFor("/pantry/new")).toBe("/pantry/new");
     expect(staticPageFor("/pantry/itm_1")).toBe("/pantry/:itemRef");
-    expect(staticPageFor("/groups/flat-4b/expense")).toBe("/groups/:orgSlug/expense");
+    expect(staticPageFor("/groups/flat-4b/settings")).toBe("/groups/:orgSlug/settings");
     expect(staticPageFor("/")).toBe("/");
   });
 
@@ -61,7 +61,7 @@ describe("matching an address to its page", () => {
   });
 
   it("finds a layout's param at the start of a longer address", () => {
-    expect(pathParam("/groups/:orgSlug", "orgSlug", "/groups/flat-4b/expense")).toBe("flat-4b");
+    expect(pathParam("/groups/:orgSlug", "orgSlug", "/groups/flat-4b/settings")).toBe("flat-4b");
     expect(pathParam("/dishes/:dishRef", "dishRef", "/dishes/dsh_1")).toBe("dsh_1");
     expect(pathParam("/dishes/:dishRef", "dishRef", "/pantry/itm_1")).toBeUndefined();
     expect(pathParam("/dishes/:dishRef", "dishRef", null)).toBeUndefined();
@@ -77,7 +77,7 @@ describe("_redirects: one file serves every value", () => {
       "/pantry/:itemRef /pantry/_.html 200",
       "/people/:subjectId /people/_.html 200",
       "/groups/:orgSlug /groups/_.html 200",
-      "/groups/:orgSlug/expense /groups/_/expense.html 200",
+      "/groups/:orgSlug/settings /groups/_/settings.html 200",
       "/join/:code /join/_.html 200",
       "/recipes/:recipeId /recipes/_.html 200",
       "/recipes/:recipeId/edit /recipes/_/edit.html 200",
@@ -221,7 +221,7 @@ describe("pages-as-files (the build step)", () => {
     expect(files).toContainEqual(["/index.html", "/index.html"]);
     expect(files).toContainEqual(["/index.rsc", "/_rsc/index.rsc"]);
     expect(files).toContainEqual(["/dishes/_.html", "/dishes/_.html"]);
-    expect(files).toContainEqual(["/groups/_/expense.rsc", "/_rsc/groups/_/expense.rsc"]);
+    expect(files).toContainEqual(["/groups/_/settings.rsc", "/_rsc/groups/_/settings.rsc"]);
     expect(files).toHaveLength(STATIC_PAGES.length * 2);
   });
 

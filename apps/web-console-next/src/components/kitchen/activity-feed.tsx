@@ -2,38 +2,24 @@
 
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
-import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { Flag, MoreVertical, Undo2 } from "lucide-react";
-import type { ActivityPage, KitchenTxn } from "@saas/contracts/kitchen";
+import type { KitchenTxn } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
-import { wrap } from "@/lib/api";
-import { qk } from "@/lib/query";
-import { useSession } from "@/lib/session";
-import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/input";
 import { SkeletonRow } from "@/components/ui/skeleton";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CLOSE_44, KCard, K_BUTTON, K_CARD, K_QUIET, K_ROWS } from "./kit";
+import { KCard, K_BUTTON, K_CARD, K_QUIET, K_ROWS } from "./kit";
 import { Face } from "./faces-ui";
 import { latestFact, latestTitle } from "./group-page";
 import type { MemberNames } from "./members";
 import { KindBubble } from "./ledger-ui";
-import { activityRow, flattenActivity, withTxnReversed, type ActivityRow } from "./activity";
-import { refreshLedger, useActivityFeed, useOfferUndo } from "./ledger-data";
+import { activityRow, flattenActivity, type ActivityRow } from "./activity";
+import { useActivityFeed } from "./ledger-data";
 import { SwipeRow } from "./row-gestures-ui";
 import { CV_LINE, CanvasLineBody, CanvasLineTile } from "../canvas/kit";
 import { billIconFor, foodIconFor, type FoodIconName } from "./food-icons";
@@ -59,7 +45,6 @@ import { useMemberNames } from "./people-data";
 export function ActivityFeed({
   orgId,
   meId,
-  canReverseAny,
   canWrite = true,
   limit,
   variant = "card",
@@ -70,7 +55,8 @@ export function ActivityFeed({
   /** Unused since SM-11 (the empty feed no longer repeats the page's Add a bill). */
   slug?: string;
   meId: string | null;
-  canReverseAny: boolean;
+  /** Unused since SX-2 (no Undo). */
+  canReverseAny?: boolean;
   /** False for a viewer (CP-9). */
   canWrite?: boolean;
   /** Rows shown before "See all"; every row when left out. */
@@ -86,13 +72,8 @@ export function ActivityFeed({
   /** Told whether there is more than `limit` to see, so a heading's See all shows only then (RV-23). */
   onHasMore?: (more: boolean) => void;
 }) {
-  const { client } = useSession();
-  const qc = useQueryClient();
-  const { toast } = useToast();
-  const offerUndo = useOfferUndo();
   const names = useMemberNames();
   const feed = useActivityFeed(orgId);
-  const [flagging, setFlagging] = React.useState<KitchenTxn | null>(null);
   // "When" is relative to the moment the page rendered; refreshed every minute.
   const [now, setNow] = React.useState(() => new Date());
   React.useEffect(() => {
@@ -124,32 +105,6 @@ export function ActivityFeed({
     if (pagesRead > 0 && pagesRead < FOCUS_MAX_PAGES && hasNextPage && !isFetchingNextPage) void fetchNextPage();
   }, [focusTxn, focusListed, pagesRead, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  /**
-   * Undo: strike the row through at once, then post the reversal; if that
-   * fails, put the row back. Done, a toast offers to undo the undo.
-   */
-  const undo = async (txn: KitchenTxn) => {
-    const key = qk.kitchenActivity(orgId);
-    await qc.cancelQueries({ queryKey: key });
-    const before = qc.getQueryData<InfiniteData<ActivityPage>>(key);
-    qc.setQueryData<InfiniteData<ActivityPage>>(key, (d) => (d ? withTxnReversed(d, txn.id) : d));
-    const r = await wrap(() => client.kitchen.reverseTxn(orgId, txn.id, {}, { idempotencyKey: crypto.randomUUID() }));
-    if (!r.ok) {
-      qc.setQueryData(key, before);
-      if (r.error.reason === "already_reversed") {
-        toast({ kind: "warning", title: "Already undone", description: "Someone undid it a moment ago." });
-        refreshLedger(qc, orgId);
-      } else if (r.error.reason === "not_creator") {
-        toast({ kind: "error", title: "You can't undo this", description: "Only whoever logged it, or an owner or admin, can." });
-      } else {
-        toast({ kind: "error", title: "Couldn't undo it", description: r.error.message });
-      }
-      return;
-    }
-    refreshLedger(qc, orgId);
-    offerUndo(orgId, r.data.txn, `Undone: ${txn.title}`);
-  };
-
   if (feed.isLoading) {
     return (
       <KCard className="px-4" aria-hidden>
@@ -178,7 +133,8 @@ export function ActivityFeed({
     <div className="space-y-3">
       <ul className={canvas ? "flex flex-col [&>li+li]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]" : line ? K_ROWS : "divide-y overflow-hidden rounded-[22px] border bg-card"}>
         {shown.map((txn) => {
-          const row = activityRow(txn, { meId, canReverseAny, now, names, canWrite });
+          // Undo and Flag went with the ledger writes (SX-2): the rows only read.
+          const row = { ...activityRow(txn, { meId, canReverseAny: false, now, names, canWrite }), canUndo: false, canFlag: false };
           if (line) {
             return (
               <LineItem
@@ -190,8 +146,8 @@ export function ActivityFeed({
                 meId={meId}
                 names={names}
                 focused={txn.id === focusTxn}
-                onUndo={() => void undo(txn)}
-                onFlag={() => setFlagging(txn)}
+                onUndo={() => {}}
+                onFlag={() => {}}
                 canvas={canvas ? txnIcon(txn) : null}
               />
             );
@@ -201,8 +157,8 @@ export function ActivityFeed({
               key={txn.id}
               row={row}
               focused={txn.id === focusTxn}
-              onUndo={() => void undo(txn)}
-              onFlag={() => setFlagging(txn)}
+              onUndo={() => {}}
+              onFlag={() => {}}
             />
           );
         })}
@@ -225,7 +181,6 @@ export function ActivityFeed({
         <p className="py-2 text-center text-sm text-muted-foreground">That&apos;s everything.</p>
       ) : null}
 
-      <FlagDialog orgId={orgId} txn={flagging} onClose={() => setFlagging(null)} />
     </div>
   );
 }
@@ -396,90 +351,4 @@ function LineItem({
   );
 }
 
-const FLAG_REASON_MAX = 500;
 
-/** "This looks wrong": a reason, posted as a flag on the entry. */
-function FlagDialog({ orgId, txn, onClose }: { orgId: string; txn: KitchenTxn | null; onClose: () => void }) {
-  const { client } = useSession();
-  const { toast } = useToast();
-  const [reason, setReason] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    if (txn) {
-      setReason("");
-      setError(null);
-    }
-  }, [txn]);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!txn) return;
-    const trimmed = reason.trim();
-    if (!trimmed) {
-      setError("Say what looks wrong");
-      return;
-    }
-    setBusy(true);
-    const r = await wrap(() =>
-      client.kitchen.flagTxn(orgId, txn.id, { reason: trimmed }, { idempotencyKey: crypto.randomUUID() }),
-    );
-    setBusy(false);
-    if (!r.ok) {
-      setError(
-        r.error.reason === "not_a_party" ? "Only someone this entry names can flag it." : r.error.message,
-      );
-      return;
-    }
-    onClose();
-    toast({
-      kind: "success",
-      title: "Flagged",
-      description: "It's saved on the entry. A fix is an undo and a new entry.",
-    });
-  };
-
-  return (
-    <Dialog open={txn !== null} onOpenChange={(open) => (open ? null : onClose())}>
-      <DialogContent className={cn("max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[22px] sm:max-w-md", CLOSE_44)}>
-        <DialogHeader>
-          <DialogTitle className="pr-10 text-xl font-medium">Flag &ldquo;{txn?.title}&rdquo;</DialogTitle>
-          <DialogDescription>Tell whoever logged it what looks wrong.</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} className="space-y-4" noValidate>
-          <div className="space-y-2">
-            <Label htmlFor="flag-reason">What looks wrong?</Label>
-            <Textarea
-              id="flag-reason"
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value);
-                setError(null);
-              }}
-              maxLength={FLAG_REASON_MAX}
-              rows={4}
-              placeholder="e.g. I wasn't there for this dinner"
-              aria-invalid={!!error}
-              aria-describedby={error ? "flag-reason-error" : undefined}
-              className="rounded-xl text-base sm:text-[15px]"
-            />
-            {error ? (
-              <p id="flag-reason-error" role="alert" className="text-sm font-medium text-destructive">
-                {error}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="ghost" className={K_BUTTON} disabled={busy} onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" className={K_BUTTON} loading={busy}>
-              Flag it
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}

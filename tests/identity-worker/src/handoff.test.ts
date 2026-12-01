@@ -164,29 +164,23 @@ describe("POST /v1/auth/handoff/exchange", () => {
   });
 });
 
-describe("the Spliteco host signs in like the console (wrangler.template.jsonc)", () => {
+describe("no app to hand off to (SX-2: Spliteco and Tripeco are deleted)", () => {
   const template = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../../apps/identity-worker/wrangler.template.jsonc"), "utf8");
   const config = JSON.parse(template.replace(/^\s*\/\/.*$/gm, "")) as {
     vars: Record<string, string>;
     env: Record<string, { vars: Record<string, string> }>;
   };
 
-  it.each(["dev", "stage", "prod"])("%s: Google and GitHub may return to it, passkeys may come from it, and it takes handoffs", (envName) => {
+  it.each(["dev", "stage", "prod"])("%s: HANDOFF_ORIGINS is empty and no Spliteco or Tripeco host signs in", (envName) => {
     const vars = config.env[envName]!.vars;
-    const spliteco = `https://cookpool-spliteco-web-${envName}.cookpool.workers.dev`;
-    expect(vars.OAUTH_ALLOWED_CONSOLE_ORIGINS!.split(",")).toContain(spliteco);
-    // Spliteco, and Tripeco, which signs in through Spliteco's /handoff/out (tripeco TR-5).
-    expect(vars.HANDOFF_ORIGINS!.split(",")).toEqual([spliteco, `https://cookpool-tripeco-web-${envName}.cookpool.workers.dev`]);
-    if (envName !== "dev") expect(vars.PASSKEY_ORIGINS!.split(",")).toContain(spliteco);
-    // Never another environment's app.
-    for (const other of ["dev", "stage", "prod"].filter((e) => e !== envName)) {
-      expect(JSON.stringify(vars)).not.toContain(`cookpool-spliteco-web-${other}`);
-      expect(JSON.stringify(vars)).not.toContain(`cookpool-tripeco-web-${other}`);
-    }
+    expect(vars.HANDOFF_ORIGINS).toBe("");
+    expect(JSON.stringify(vars)).not.toMatch(/spliteco|tripeco/);
   });
 
-  it("local takes the app's dev server", () => {
-    expect(config.vars.HANDOFF_ORIGINS).toBe("http://localhost:3002");
-    expect(config.vars.PASSKEY_ORIGINS!.split(",")).toContain("http://localhost:3002");
+  it("local lists only the console", () => {
+    expect(config.vars.HANDOFF_ORIGINS).toBe("");
+    expect(config.vars.PASSKEY_ORIGINS).toBe("http://localhost:3000");
+    expect(config.vars.OAUTH_ALLOWED_CONSOLE_ORIGINS).toBe("http://localhost:3000");
   });
 });
+

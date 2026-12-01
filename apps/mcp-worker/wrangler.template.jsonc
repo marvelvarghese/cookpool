@@ -21,16 +21,14 @@
   "vars": {
     "ENVIRONMENT": "local",
     "CONSOLE_ORIGIN": "http://localhost:3000",
-    "MCP_PUBLIC_ORIGIN": "http://localhost:8787",
-    "SPLITECO_ORIGIN": "http://localhost:3002"
+    "MCP_PUBLIC_ORIGIN": "http://localhost:8787"
   },
   "env": {
     "dev": {
       "vars": {
         "ENVIRONMENT": "dev",
         "CONSOLE_ORIGIN": "http://localhost:3000",
-        "MCP_PUBLIC_ORIGIN": "http://localhost:8787",
-        "SPLITECO_ORIGIN": "http://localhost:3002"
+        "MCP_PUBLIC_ORIGIN": "http://localhost:8787"
       }
     },
     "stage": {
@@ -39,9 +37,7 @@
       "vars": {
         "ENVIRONMENT": "stage",
         "CONSOLE_ORIGIN": "https://stage.cookpool.store",
-        "MCP_PUBLIC_ORIGIN": "https://cookpool-mcp-worker-stage.cookpool.workers.dev",
-        // The Spliteco app (cookpool-spliteco SE-6): settle_up's links, and its Disconnect.
-        "SPLITECO_ORIGIN": "https://cookpool-spliteco-web-stage.cookpool.workers.dev"
+        "MCP_PUBLIC_ORIGIN": "https://cookpool-mcp-worker-stage.cookpool.workers.dev"
       },
       "kv_namespaces": [
         {
@@ -69,9 +65,7 @@
       "vars": {
         "ENVIRONMENT": "prod",
         "CONSOLE_ORIGIN": "https://cookpool.store",
-        "MCP_PUBLIC_ORIGIN": "https://cookpool-mcp-worker-prod.cookpool.workers.dev",
-        // The Spliteco app (cookpool-spliteco SE-6): settle_up's links, and its Disconnect.
-        "SPLITECO_ORIGIN": "https://cookpool-spliteco-web-prod.cookpool.workers.dev"
+        "MCP_PUBLIC_ORIGIN": "https://cookpool-mcp-worker-prod.cookpool.workers.dev"
       },
       "kv_namespaces": [
         {

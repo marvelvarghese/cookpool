@@ -28,11 +28,11 @@ describe("the tabs in each frame", () => {
     expect(sidebarLinks(false).map((l) => l.label)).toEqual(["Home", "Kitchen", "Groups", "People", "Me"]);
   });
 
-  it("are Home · Kitchen · Money · You in the new frame, with no + Add among them (cookpool-masala TM-4)", () => {
+  it("are Home · Kitchen · Groups · You in the new frame, with no + Add among them (cookpool-masala TM-4)", () => {
     expect(kitchenTabs(true).map((t) => [t.label, t.kind === "link" ? t.href : null])).toEqual([
       ["Home", "/home"],
       ["Kitchen", "/pantry"],
-      ["Money", "/money"],
+      ["Groups", "/groups"],
       ["You", "/you"],
     ]);
     expect(kitchenTabs(true).some((t) => t.kind === "action")).toBe(false);
@@ -42,7 +42,7 @@ describe("the tabs in each frame", () => {
   it("have no featured tab: cooking lives in Kitchen, and the + sits beside the bar (TM-4)", () => {
     expect(NEW_FRAME_TABS.some((t) => t.id === "cook")).toBe(false);
     expect(NEW_FRAME_TABS.filter((t) => t.featured)).toEqual([]);
-    expect(PLUS_MENU.map((a) => a.label)).toEqual(["Paid a bill", "Cooked", "Used", "Bought"]);
+    expect(PLUS_MENU.map((a) => a.label)).toEqual(["Cooked", "Used", "Bought"]);
   });
 
   it("are the same five in the sidebar from 900px", () => {
@@ -60,15 +60,16 @@ describe("the new frame's active tab", () => {
     expect(activeNewFrameTab("/pantry/me:itm_1")).toBe("pantry");
     expect(activeNewFrameTab("/pantry/new")).toBe("pantry");
     expect(activeNewFrameTab("/cook")).toBe("pantry");
-    expect(activeNewFrameTab("/money")).toBe("money");
+    expect(activeNewFrameTab("/groups")).toBe("groups");
+    expect(activeNewFrameTab("/money")).toBeNull();
     expect(activeNewFrameTab("/you")).toBe("you");
     expect(activeNewFrameTab("/you/settings")).toBe("you");
     expect(activeNewFrameTab("/you/notifications")).toBe("you");
   });
 
-  it("puts people, settling up and groups under Money (money lives in Money)", () => {
-    for (const path of ["/people", "/people/usr_1", "/settle", "/groups", "/groups/flat-4b", "/groups/flat-4b/expense", "/join/KTCH2345"]) {
-      expect([path, activeNewFrameTab(path)]).toEqual([path, "money"]);
+  it("puts people, groups and joining under Groups (Money went, SX-2)", () => {
+    for (const path of ["/people", "/people/usr_1", "/groups", "/groups/flat-4b", "/groups/flat-4b/settings", "/join/KTCH2345"]) {
+      expect([path, activeNewFrameTab(path)]).toEqual([path, "groups"]);
     }
   });
 
@@ -92,7 +93,7 @@ describe("the new frame's active tab", () => {
     expect(isTabActiveIn(false, "money", "/people/usr_1")).toBe(false);
     expect(isTabActiveIn(false, "groups", "/join/KTCH2345")).toBe(true);
     expect(activeKitchenTab("/cook")).toBeNull();
-    expect(isTabActiveIn(true, "money", "/people/usr_1")).toBe(true);
+    expect(isTabActiveIn(true, "groups", "/people/usr_1")).toBe(true);
     expect(isTabActiveIn(true, "add", "/home")).toBe(false);
   });
 });
@@ -103,10 +104,12 @@ describe("Back in the new frame", () => {
     expect(NEW_FRAME_TAB_PAGES).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/cook"]);
   });
 
-  it("takes Groups, People, a group, a person and a join link back to Money", () => {
-    for (const path of ["/groups", "/people", "/groups/flat-4b", "/people/usr_1", "/join/KTCH2345", "/settle"]) {
-      expect([path, backParent(path, {}, { newFrame: true })]).toEqual([path, "/money"]);
+  it("takes People, a group and a join link back to Groups, a tab (SX-2)", () => {
+    for (const path of ["/people", "/groups/flat-4b", "/join/KTCH2345"]) {
+      expect([path, backParent(path, {}, { newFrame: true })]).toEqual([path, "/groups"]);
     }
+    expect(backParent("/groups", {}, { newFrame: true })).toBeNull();
+    expect(backParent("/people/usr_1", {}, { newFrame: true })).toBe("/people");
   });
 
   it("takes settings back to You, and Notifications back to settings", () => {
@@ -117,7 +120,7 @@ describe("Back in the new frame", () => {
   });
 
   it("keeps every other parent", () => {
-    expect(backParent("/groups/flat-4b/expense", {}, { newFrame: true })).toBe("/groups/flat-4b");
+    expect(backParent("/groups/flat-4b/settings", {}, { newFrame: true })).toBe("/groups/flat-4b");
     expect(backParent("/dishes/dsh_1", { groupSlug: "flat-4b" }, { newFrame: true })).toBe("/groups/flat-4b");
     expect(backParent("/use", {}, { newFrame: true })).toBe("/home");
   });
@@ -126,21 +129,20 @@ describe("Back in the new frame", () => {
     for (const tab of TAB_PAGES) expect(backParent(tab)).toBeNull();
     expect(backParent("/you")).toBe("/home");
     expect(backParent("/people/usr_1")).toBe("/people");
-    expect(backParent("/money")).toBe("/home");
     expect(backParent("/you/settings")).toBe("/you");
   });
 
   it("swipes back on the installed iPhone by the same rule", () => {
     const iphone = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X)", maxTouchPoints: 5, standalone: true };
-    expect(edgeSwipeBackOn(iphone, "/money", true)).toBe(false);
+    expect(edgeSwipeBackOn(iphone, "/groups", true)).toBe(false);
     expect(edgeSwipeBackOn(iphone, "/you", true)).toBe(false);
-    expect(edgeSwipeBackOn(iphone, "/groups", true)).toBe(true);
+    expect(edgeSwipeBackOn(iphone, "/people", true)).toBe(true);
     expect(edgeSwipeBackOn(iphone, "/you")).toBe(true);
     expect(edgeSwipeBackOn(iphone, "/groups")).toBe(false);
   });
 
-  it("pulls Money to refresh", () => {
-    expect(pullsToRefresh("/money")).toBe(true);
+  it("pulls Groups to refresh", () => {
+    expect(pullsToRefresh("/groups")).toBe(true);
     expect(pullsToRefresh("/you/settings")).toBe(false);
   });
 });

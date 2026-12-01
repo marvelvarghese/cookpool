@@ -50,7 +50,6 @@ const BINDINGS = [
   "NOTIFICATIONS_WORKER",
   "INTEGRATIONS_WORKER",
   "KITCHEN_WORKER",
-  "SPLITECO_WORKER",
 ] as const;
 
 function urlOf(input: string | Request | URL): string {

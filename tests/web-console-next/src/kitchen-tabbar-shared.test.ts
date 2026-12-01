@@ -20,15 +20,15 @@ const css = read("src/styles/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
 describe("which screens hide the tab bar (RV-19)", () => {
   const hides = (path: string, search?: string) => tabBarHidden(true, path, search);
 
-  it("hides it on an item, a recipe, the cooking session, Cooked! and Groups", () => {
+  it("hides it on an item, a recipe, the cooking session, Cooked! and a group (Groups is a tab since SX-2)", () => {
     expect(hides("/pantry/me:itm_1")).toBe(true);
     expect(hides("/pantry/org_1:itm_2/")).toBe(true);
     expect(hides("/recipes/rcp_1")).toBe(true);
     expect(hides("/cook/session")).toBe(true);
     expect(hides("/dishes/dsh_1", "cooked=1")).toBe(true);
     expect(hides("/dishes/dsh_1", "?cooked=1&split=1")).toBe(true);
-    expect(hides("/groups")).toBe(true);
-    expect(hides("/groups/")).toBe(true);
+    expect(hides("/groups")).toBe(false);
+    expect(hides("/groups/")).toBe(false);
     // CV-12: a group's page covers the bar, as the Main board's GROUP morph.
     expect(hides("/groups/flat-4b")).toBe(true);
   });

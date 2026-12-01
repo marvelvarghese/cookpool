@@ -4,7 +4,7 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AiStatus, AiUsesResponse } from "@saas/contracts/kitchen";
 import { wrap, type ApiResult } from "@/lib/api";
-import { newFrame } from "@/lib/features";
+import { COOKING_AI_ON, newFrame } from "@/lib/features";
 import { qk } from "@/lib/query";
 import { useSession } from "@/lib/session";
 import { useAiSwitch } from "@/lib/ai-switches";
@@ -25,7 +25,7 @@ export function useSayItShows(): boolean {
   const isNew = newFrame();
   const switchOn = useAiSwitch("sayIt");
   const status = useAiStatus(isNew && switchOn);
-  return sayItShows({ isNewFrame: isNew, status: status.data, switchOn });
+  return COOKING_AI_ON && sayItShows({ isNewFrame: isNew, status: status.data, switchOn });
 }
 
 /**

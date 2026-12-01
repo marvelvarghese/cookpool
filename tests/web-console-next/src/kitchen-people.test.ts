@@ -18,7 +18,6 @@ import {
 import { memberInitials, memberLabel, memberLabelInline, nameInitials, sortMembers } from "@web-console-next/components/kitchen/members";
 import { canWriteInGroup, roleFromKitchen } from "@web-console-next/components/kitchen/groups";
 import { activityRow, settlementTitle } from "@web-console-next/components/kitchen/activity";
-import { paymentSentence } from "@web-console-next/components/kitchen/settle";
 
 const ME = "usr_0000000000000000000000000000aaaa";
 const DEV = "usr_00000000000000000000000000003f9a";
@@ -93,8 +92,6 @@ describe("names (CP-9): memberLabel with the names the app has", () => {
   });
 
   it("names people in payments and activity", () => {
-    expect(paymentSentence({ fromSubjectId: DEV, toSubjectId: ME, amountMinor: 100 }, ME, names)).toBe("Dev Patel pays you");
-    expect(paymentSentence({ fromSubjectId: ME, toSubjectId: ANU, amountMinor: 100 }, ME, names)).toBe("You pay Anu");
     const payment: Pick<KitchenTxn, "title" | "splits" | "method"> = {
       title: "Payment",
       method: "upi",

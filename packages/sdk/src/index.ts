@@ -14,8 +14,6 @@ import { ApiKeysClient } from "./apiKeys.js";
 import { AuthClient } from "./auth.js";
 import { IntegrationsClient } from "./integrations.js";
 import { KitchenClient } from "./kitchen.js";
-import { SplitecoClient } from "./spliteco.js";
-import { TripecoClient } from "./tripeco.js";
 import { BillingClient } from "./billing.js";
 import { ConfigClient } from "./config.js";
 import { EnvironmentsClient } from "./environments.js";
@@ -45,10 +43,6 @@ export class Cookpool {
   readonly auth: AuthClient;
   readonly integrations: IntegrationsClient;
   readonly kitchen: KitchenClient;
-  /** Spliteco (cookpool-spliteco SE1): groups, expenses and balances under /v1/spliteco. */
-  readonly spliteco: SplitecoClient;
-  /** Tripeco (tripeco TR-2): vehicles, the fuel log and rides under /v1/tripeco. */
-  readonly tripeco: TripecoClient;
   /** Underlying HTTP transport. Exposed for advanced extension. */
   readonly transport: Transport;
 
@@ -69,8 +63,6 @@ export class Cookpool {
     this.auth = new AuthClient(this.transport);
     this.integrations = new IntegrationsClient(this.transport);
     this.kitchen = new KitchenClient(this.transport);
-    this.spliteco = new SplitecoClient(this.transport);
-    this.tripeco = new TripecoClient(this.transport);
   }
 }
 
@@ -110,8 +102,6 @@ export { NotificationsClient } from "./notifications.js";
 export { AuthClient } from "./auth.js";
 export { IntegrationsClient } from "./integrations.js";
 export { KitchenClient } from "./kitchen.js";
-export { SplitecoClient } from "./spliteco.js";
-export { TripecoClient } from "./tripeco.js";
 
 // Transport surface.
 export {
@@ -162,8 +152,6 @@ export type {
   RemoveMemberResponse,
   AcceptInvitationRequest,
   AcceptInvitationResponse,
-  AddMembersRequest,
-  AddMembersResponse,
   JoinCodeResponse,
   JoinPreview,
   JoinRequest,
@@ -916,37 +904,3 @@ export {
   AI_RECIPE_PHOTO_MAX_STEPS,
   AI_RECIPE_PHOTO_DEFAULT_SERVES_HALF,
 } from "@saas/contracts/kitchen";
-
-// Spliteco (cookpool-spliteco SE1).
-export type * from "@saas/contracts/spliteco";
-export {
-  SPLITECO_ACTIONS,
-  SPLITECO_MADE_IN,
-  SPLITECO_GROUP_KINDS,
-  SPLITECO_CREATE_KINDS,
-  SPLITECO_CATEGORIES,
-  SPLITECO_SPLIT_METHODS,
-  SPLITECO_ITEM_SHARE_MODES,
-  SPLITECO_ADJUSTMENT_KINDS,
-  SPLITECO_RESTORE_DAYS,
-  SPLITECO_BUCKETS,
-  SPLITECO_PORTION_SCALE,
-  SPLITECO_PCT_SCALE,
-  SPLITECO_LIMITS,
-  SPLITECO_ERROR_REASONS,
-  isSplitecoMonth,
-  splitecoRestorableUntil,
-} from "@saas/contracts/spliteco";
-
-// Tripeco (tripeco TR-2).
-export type * from "@saas/contracts/tripeco";
-export {
-  TRIPECO_FUELS,
-  TRIPECO_RIDE_STATES,
-  TRIPECO_SOURCE_KIND,
-  TRIPECO_PHOTO_MAX_BYTES,
-  TRIPECO_MAX_RIDERS,
-  TRIPECO_MAX_EXTRAS,
-  TRIPECO_ERROR_REASONS,
-  tripecoDefaultTitle,
-} from "@saas/contracts/tripeco";

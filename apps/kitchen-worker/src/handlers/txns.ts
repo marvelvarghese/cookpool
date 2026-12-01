@@ -4,10 +4,10 @@ import { groupAllows, requireGroupAction } from "../authz.js";
 import type { OrgContext } from "../context.js";
 import { withKitchenRepo } from "../db.js";
 import { reverseSplits } from "@saas/kitchen-engine/ledger";
-import { conflict, forbidden, notFound, readJsonObject, successResponse, unavailable, validationError } from "../http.js";
+import { conflict, forbidden, notFound, readJsonObject, unavailable, validationError } from "../http.js";
 import { requestIdempotencyKey } from "../idempotency.js";
 import { parsePublicId, toPublicId } from "../ids.js";
-import { KITCHEN_ONLY, idempotencyKeyReused, ledgerAudit, postedTxnResponse, toKitchenFlag } from "../ledger.js";
+import { KITCHEN_ONLY, ledgerAudit, postedTxnResponse } from "../ledger.js";
 import { Fields, text } from "../validate.js";
 import { approvedBy } from "./uses.js";
 
@@ -108,61 +108,5 @@ export async function handleReverseTxn(ctx: OrgContext, request: Request, params
       result,
       (txn) => txn.kind === "reversal" && txn.reverses === original.id && txn.createdBy === actor,
     );
-  });
-}
-
-export async function handleFlagTxn(ctx: OrgContext, request: Request, params: readonly string[]): Promise<Response> {
-  const denied = await requireGroupAction(ctx, "kitchen.txn.flag");
-  if (denied) return denied;
-  const txnId = parsePublicId("txn", params[0]!);
-  if (!txnId) return notFound(ctx.requestId);
-
-  const idem = requestIdempotencyKey(request, ctx.requestId);
-  if (!idem.ok) return idem.response;
-  const body = await readJsonObject(request);
-  if (!body) return validationError(ctx.requestId, { body: ["Must be a JSON object"] });
-  const fields = new Fields();
-  const reason = text(fields, "reason", body.reason, 500);
-  if (reason === undefined) return validationError(ctx.requestId, fields.errors);
-
-  return withKitchenRepo(ctx, async (repo) => {
-    const found = await ctx.timings.measure("db", () => repo.getTxn(ctx.orgId, txnId, KITCHEN_ONLY));
-    if (!found.ok) return found.error.kind === "not_found" ? notFound(ctx.requestId) : unavailable(ctx.requestId);
-    const txn = found.value;
-
-    const actor = ctx.actor.subjectId;
-    if (!txn.splits.some((s) => s.subjectId === actor)) {
-      return forbidden(ctx.requestId, "Only someone a transaction names can flag it", KITCHEN_ERROR_REASONS.NOT_A_PARTY);
-    }
-
-    const id = asUuid(crypto.randomUUID());
-    const result = await ctx.timings.measure("db", () =>
-      repo.createFlag({
-        id,
-        txnId,
-        orgId: ctx.orgId,
-        subjectId: actor,
-        reason,
-        idemKey: idem.key,
-        now: ctx.now(),
-        audit: ledgerAudit(ctx, {
-          type: "kitchen.txn.flagged",
-          subjectKind: "kitchen_flag",
-          subjectId: id,
-          idemKey: idem.key,
-          description: `Flag ${toPublicId("flg", id)} on ${txn.kind} ${toPublicId("txn", txn.id)} "${txn.title}"`,
-          payload: {
-            flagId: toPublicId("flg", id),
-            txnId: toPublicId("txn", txn.id),
-            createdBy: txn.createdBy,
-            reason,
-          },
-        }),
-      }),
-    );
-    if (!result.ok) return unavailable(ctx.requestId);
-    const { flag, replayed } = result.value;
-    if (replayed && (flag.txnId !== txn.id || flag.subjectId !== actor)) return idempotencyKeyReused(ctx.requestId);
-    return successResponse({ flag: toKitchenFlag(flag) }, ctx.requestId, 201);
   });
 }

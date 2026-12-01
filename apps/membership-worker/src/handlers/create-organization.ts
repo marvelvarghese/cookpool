@@ -44,7 +44,7 @@ interface CreateOrgBody {
 
 /** The kinds the public route accepts (`direct` is internal-only). */
 export const PUBLIC_ORG_KINDS: readonly string[] = ["kitchen", "trip", "home", "couple", "other"];
-export const ORG_MADE_IN: readonly string[] = ["cookpool", "spliteco"];
+export const ORG_MADE_IN: readonly string[] = ["cookpool"];
 
 export interface CreateOrganizationDeps {
   repo: Pick<MembershipRepository, "bootstrapOrganization">;

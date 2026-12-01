@@ -111,14 +111,6 @@
         {
           "binding": "KITCHEN_WORKER",
           "service": "cookpool-kitchen-worker-stage"
-        },
-        {
-          "binding": "SPLITECO_WORKER",
-          "service": "cookpool-spliteco-worker-stage"
-        },
-        {
-          "binding": "TRIPECO_WORKER",
-          "service": "cookpool-tripeco-worker-stage"
         }
       ],
       "durable_objects": {
@@ -193,14 +185,6 @@
         {
           "binding": "KITCHEN_WORKER",
           "service": "cookpool-kitchen-worker-prod"
-        },
-        {
-          "binding": "SPLITECO_WORKER",
-          "service": "cookpool-spliteco-worker-prod"
-        },
-        {
-          "binding": "TRIPECO_WORKER",
-          "service": "cookpool-tripeco-worker-prod"
         }
       ],
       "durable_objects": {

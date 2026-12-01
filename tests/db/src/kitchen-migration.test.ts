@@ -35,6 +35,8 @@ describe("kitchen migrations", () => {
   const SPLITECO_ASSISTANTS = "560_spliteco_assistants";
   // And Tripeco's (610, tripeco TR-2): its own tripeco_* tables beside the ledger.
   const TRIPECO = "610_tripeco_drive";
+  // And the clean-up (630, cookpool-on-spliteco SX-2), which only drops those tables.
+  const DROP_SPLITECO_TRIPECO = "630_drop_spliteco_tripeco";
 
   it("only creates, alters or writes kitchen_* tables, each create guarded with IF NOT EXISTS", () => {
     for (const m of kitchen) {
@@ -43,9 +45,14 @@ describe("kitchen migrations", () => {
       const creates = [...sql.matchAll(/CREATE\s+(?:UNIQUE\s+)?(TABLE|INDEX)\s+(IF NOT EXISTS\s+)?([a-z_]+)/gi)];
       const alters = [...sql.matchAll(/ALTER\s+TABLE\s+([a-z_]+)/gi)];
       const writes = [...sql.matchAll(/(?:INSERT\s+(?:OR\s+[A-Z]+\s+)?INTO|UPDATE|DELETE\s+FROM)\s+([a-z_]+)/gi)];
+      const drops = [...sql.matchAll(/DROP\s+TABLE\s+(IF EXISTS\s+)?([a-z_]+)/gi)];
+      for (const [, guard, table] of drops) {
+        expect([m.id, guard]).toEqual([DROP_SPLITECO_TRIPECO, expect.stringMatching(/IF EXISTS/i)]);
+        expect(table).toMatch(/^(ledger_|spliteco_|tripeco_)/);
+      }
       // A migration that only adds a column (290) has no CREATE, and one that only rewrites seed rows (390, GC-4)
       // neither; every one does something.
-      expect(creates.length + alters.length + writes.length).toBeGreaterThan(0);
+      expect(creates.length + alters.length + writes.length + drops.length).toBeGreaterThan(0);
       for (const [, kind, guard, name] of creates) {
         expect(guard).toBeDefined();
         if (kind!.toUpperCase() === "TABLE") {

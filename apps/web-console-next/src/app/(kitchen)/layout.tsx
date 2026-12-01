@@ -22,7 +22,7 @@ import { PageTransitions } from "@/components/kitchen/transition-ui";
 import { EdgeSwipeBack, PullToRefresh, TabSwipe } from "@/components/kitchen/gestures-ui";
 import { KITCHEN_NEW_LOOK_CLASS, KITCHEN_THEME_CLASSES } from "@/components/kitchen/theme";
 import { useKitchenBodyTheme } from "@/components/kitchen/theme-scope";
-import { NEW_FRAME_BILL_HREF, isWideKitchenPage, moneyFlush, tabBarHidden } from "@/components/kitchen/nav";
+import { isWideKitchenPage, tabBarHidden } from "@/components/kitchen/nav";
 import { useProfile } from "@/components/kitchen/data";
 import { firstRunRedirect } from "@/components/kitchen/first-run-name";
 
@@ -94,7 +94,6 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   const frameNew = ready && newFrame();
   const pathname = usePathname();
   const wide = isWideKitchenPage(pathname);
-  const flush = moneyFlush(frameNew, pathname);
   // The query (Cooked! is `?cooked=1`) is read in a Suspense'd probe, so the page stays static.
   const [search, setSearch] = React.useState("");
   const barHidden = tabBarHidden(frameNew, pathname, search);
@@ -108,19 +107,10 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   const openAdd = React.useCallback(() => setAddOpen(true), []);
   // TM-4: the + menu's Paid a bill opens the sheet straight at its group picker.
   const [addPick, setAddPick] = React.useState<AddAction | null>(null);
-  // CV-11: in the new frame it opens the bill itself, whose In row picks the group (the Main board's).
-  const router = useRouter();
-  const pickBill = React.useCallback(
-    (action: AddAction) => {
-      if (frameNew) {
-        router.push(NEW_FRAME_BILL_HREF);
-        return;
-      }
-      setAddPick(action);
-      setAddOpen(true);
-    },
-    [frameNew, router],
-  );
+  const pickBill = React.useCallback((action: AddAction) => {
+    setAddPick(action);
+    setAddOpen(true);
+  }, []);
   const onAddOpenChange = React.useCallback((next: boolean) => {
     setAddOpen(next);
     if (!next) setAddPick(null);
@@ -174,21 +164,16 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
           frameNew && "min-h-0 flex-1 overflow-y-auto overscroll-contain",
           // The boards' page edge (RV-23 / SF-3): a compact 14 px gutter in the new frame,
           // kept in `--cp-gutter` so sticky headers and full-bleed strips match it; today's 16/20 otherwise.
-          // Money's shared pages carry their own edges (`moneyFlush`): no second padding here.
-          flush
-            ? "pt-[env(safe-area-inset-top)] pb-0 [--cp-gutter:0px]"
-            : cn(
-                frameNew
-                  ? "px-[var(--cp-gutter)] pt-[calc(env(safe-area-inset-top)+8px)] [--cp-gutter:14px]"
-                  : "px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)]",
-                "pb-[var(--cp-main-bottom,calc(env(safe-area-inset-bottom)+6.5rem))]",
-              ),
+          frameNew
+            ? "px-[var(--cp-gutter)] pt-[calc(env(safe-area-inset-top)+8px)] [--cp-gutter:14px]"
+            : "px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)]",
+          "pb-[var(--cp-main-bottom,calc(env(safe-area-inset-bottom)+6.5rem))]",
           frameNew
             ? // Desktop (DK-2): the column beside the rail, capped at 1280px and centred.
               "max-w-lg min-[1024px]:max-w-[1280px] min-[1024px]:flex-1"
             : cn(
                 "min-[900px]:max-w-5xl min-[900px]:flex-1",
-                flush ? "min-[900px]:px-0 min-[900px]:pb-0 min-[900px]:pt-0" : "min-[900px]:px-10 min-[900px]:pb-14 min-[900px]:pt-10",
+                "min-[900px]:px-10 min-[900px]:pb-14 min-[900px]:pt-10",
                 wide && "min-[1280px]:max-w-[90rem]",
               ),
         )}

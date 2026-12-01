@@ -48,16 +48,14 @@ describe("the parent map (backParent)", () => {
     ["/pantry/org:org_f1a:itm_abc123/check", "/pantry/org:org_f1a:itm_abc123"],
     // A dish → Home until its group is known (and for a dish of your own).
     ["/dishes/dsh_1", "/home"],
-    // A group → Groups; its Settings and Add a bill → the group.
+    // A group → Groups; its Settings → the group.
     ["/groups/flat-4b-k3x9", "/groups"],
     ["/groups/flat-4b-k3x9/settings", "/groups/flat-4b-k3x9"],
-    ["/groups/flat-4b-k3x9/expense", "/groups/flat-4b-k3x9"],
     ["/groups/flat-4b-k3x9/settings/", "/groups/flat-4b-k3x9"],
     // A join link → Groups.
     ["/join/K3X9AB", "/groups"],
-    // A person → People; /settle only opens People.
+    // A person → People.
     ["/people/usr_000000000000000000000000000000aa", "/people"],
-    ["/settle", "/people"],
   ])("%s → %s", (path, parent) => {
     expect(backParent(path)).toBe(parent);
   });
