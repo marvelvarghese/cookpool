@@ -269,3 +269,14 @@ export type {
   KitchenSplitecoGroupsRepository,
 } from "./spliteco-groups.js";
 export { createKitchenSplitecoGroupsRepository } from "./spliteco-groups.js";
+export type {
+  KitchenRunKind,
+  KitchenRunState,
+  KitchenRunRecord,
+  CloseRunInput,
+  IdleRun,
+  RunPurchaseLine,
+  RunChanges,
+  KitchenRunsRepository,
+} from "./runs.js";
+export { createKitchenRunsRepository } from "./runs.js";

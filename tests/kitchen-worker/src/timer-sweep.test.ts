@@ -312,7 +312,11 @@ describe("scheduled()", () => {
     await worker.scheduled!(controller(TIMER_SWEEP_CRON), h.env, ctx);
     expect(pushedTags()).toEqual([tag]);
     expect(notifications.pushes.every((p) => p.path === "/v1/notifications/push-to-subject")).toBe(true);
-    expect(warnings).toEqual(["[scheduled] timer sweep: due=1 pushed=1 devices=1 sent=1 unheard=0 failed=0 purged=0"]);
+    expect(warnings).toEqual([
+      "[scheduled] timer sweep: due=1 pushed=1 devices=1 sent=1 unheard=0 failed=0 purged=0",
+      // …and the runs going to SplitEco (SX-6): nothing to do here.
+      "[scheduled] runs: closed=0 posted=0 updated=0 deleted=0 changed=0 waiting=0",
+    ]);
     expect(dailyRuns()).toBe(0);
   });
 

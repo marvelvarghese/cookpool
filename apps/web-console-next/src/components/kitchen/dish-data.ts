@@ -155,13 +155,21 @@ export function useDishWrites() {
       /** PUT …/shares — the cook sets everyone's share (draft or open). */
       setShares: async (dish: KitchenDish, shares: readonly ShareDraft[]) =>
         settle(dish, await wrap(() => client.kitchen.setDishShares(dish.orgId ?? "", dish.id, { shares: shareRequests(shares) }))),
-      /** Finalize: in the group, or — a dish just for its cook — on the cook's own route. */
+      /**
+       * Finalize. A dish shared with a kitchen is closed (SX-6): it goes to
+       * SplitEco after a 10-minute undo window, and is finalized then; the
+       * dish is read back as it now is. A dish just for its cook is finalized
+       * on the cook's own route.
+       */
       finalize: async (dish: KitchenDish, idempotencyKey: string) => {
-        const r = await wrap(() =>
-          dish.orgId
-            ? client.kitchen.finalizeDish(dish.orgId, dish.id, { idempotencyKey })
-            : client.kitchen.finalizeMyDish(dish.id, { idempotencyKey }),
-        );
+        const orgId = dish.orgId;
+        const r = orgId
+          ? await wrap(async () => {
+              const closed = await client.kitchen.closeRun(orgId, dish.id);
+              qc.setQueryData(qk.kitchenRun(orgId, dish.id), closed.run);
+              return client.kitchen.getDish(dish.id);
+            })
+          : await wrap(() => client.kitchen.finalizeMyDish(dish.id, { idempotencyKey }));
         const out = settle(dish, r);
         if (out.ok) refreshMoney(qc, out.dish, false);
         return out;
@@ -530,6 +538,18 @@ export function useDishActions(input: {
       current = saved;
     }
     setError(null);
+    if (current.orgId) {
+      // Shared (SX-6): closed, not finalized yet — the run's card counts down, with Undo.
+      setBusy("finalize");
+      const r = await writes.finalize(current, keys.current.finalize);
+      setBusy(null);
+      if (!r.ok) {
+        setError(refusal(r));
+        return false;
+      }
+      toast({ kind: "success", title: `${current.name} goes to SplitEco in 10 minutes`, duration: UNDO_MS });
+      return true;
+    }
     const write = beginWrite(qc, finalizePatches(current.id, new Date().toISOString()));
     const shown = finalizedToast({ dish: current, meId, names, groupName });
     const id = toast({

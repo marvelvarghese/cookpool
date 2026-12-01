@@ -66,6 +66,7 @@ import type {
 } from "@saas/contracts/kitchen";
 
 import type { RequestOptions, Transport } from "./transport.js";
+import type { KitchenRunResponse } from "@saas/contracts/kitchen";
 // "From before" (SM-8).
 import type { ItemHistoryQuery, ItemHistoryResponse, RecipesQuery, RecipesResponse } from "@saas/contracts/kitchen";
 // Your measures (SM-13).
@@ -765,6 +766,27 @@ export class KitchenClient {
         path: this.mePath("dishes"),
         query: { state: query.state, cursor: query.cursor, limit: query.limit },
       },
+      opts,
+    );
+  }
+
+  /** GET /v1/organizations/:orgId/kitchen/runs/:runId — a dish's (`dsh_…`) or grocery run's (`pur_…`) way to SplitEco (SX-6). */
+  getRun(orgId: string, runId: string, opts: RequestOptions = {}): Promise<KitchenRunResponse> {
+    return this.transport.request<KitchenRunResponse>({ method: "GET", path: this.groupPath(orgId, `runs/${encodeURIComponent(runId)}`) }, opts);
+  }
+
+  /** POST /v1/organizations/:orgId/kitchen/runs/:runId/close — its starter: it posts to SplitEco after the undo window. */
+  closeRun(orgId: string, runId: string, opts: RequestOptions = {}): Promise<KitchenRunResponse> {
+    return this.transport.request<KitchenRunResponse>(
+      { method: "POST", path: this.groupPath(orgId, `runs/${encodeURIComponent(runId)}/close`), body: {} },
+      opts,
+    );
+  }
+
+  /** POST /v1/organizations/:orgId/kitchen/runs/:runId/undo — anyone in the kitchen, inside the undo window. */
+  undoRun(orgId: string, runId: string, opts: RequestOptions = {}): Promise<KitchenRunResponse> {
+    return this.transport.request<KitchenRunResponse>(
+      { method: "POST", path: this.groupPath(orgId, `runs/${encodeURIComponent(runId)}/undo`), body: {} },
       opts,
     );
   }

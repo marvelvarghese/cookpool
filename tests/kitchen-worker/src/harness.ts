@@ -165,6 +165,14 @@ export interface Harness {
   splitecoRequests: Array<{ method: string; path: string; as: string; body: unknown }>;
   /** While true, SplitEco answers 401 to everything (the person disconnected Cookpool there). */
   splitecoUnauthorized: boolean;
+  /** SplitEco's expenses (SX-6), deleted ones included. */
+  splitecoExpenses: FakeSplitecoExpense[];
+  /** While true, every expense call answers 503 (SplitEco is down). */
+  splitecoExpensesDown: boolean;
+  /** The next expense write is applied but its answer is lost (a 503 after the write). */
+  splitecoDropNextAnswer: boolean;
+  /** Someone edits (or deletes) an expense in SplitEco itself. */
+  editInSpliteco(expenseId: string, by: string, change?: "edit" | "delete"): void;
   /** Every `usr_…` identity was told to disconnect from SplitEco. */
   disconnected: string[];
   /** Every authorization decision the policy engine made, in order. */
@@ -200,6 +208,26 @@ export interface FakeSplitecoGroup {
   members: Array<{ id: string; groupId: string; userId: string; displayName: string; email: string | null; avatarColor: string; role: "admin" | "member"; joinedAt: string }>;
 }
 
+/** One expense in the fake SplitEco (SX-6). */
+export interface FakeSplitecoExpense {
+  id: string;
+  groupId: string;
+  description: string;
+  currency: string;
+  amountCents: number;
+  splitMethod: string;
+  status: string;
+  payers: Array<{ userId: string; paidCents: number }>;
+  participants: Array<{ userId: string; items: Array<{ label: string; amountCents: number }> }>;
+  notes: string | null;
+  source: string | null;
+  sourceRef: string | null;
+  createdBy: string;
+  updatedAt: string;
+  updatedBy: string | null;
+  deletedAt: string | null;
+}
+
 /** The SplitEco sub the harness gives a Cookpool subject. */
 export function subOf(subjectId: string): string {
   return `sub_${subjectId}`;
@@ -231,7 +259,11 @@ export function createHarness(options: HarnessOptions = {}): Harness {
 
   let rosterCalls = 0;
   let groupsCalls = 0;
-  const state = { failGroups: false, unauthorized: false };
+  const state = { failGroups: false, unauthorized: false, expensesDown: false, dropNextAnswer: false };
+  const splitecoExpenses: FakeSplitecoExpense[] = [];
+  const idempotent = new Map<string, Response>();
+  let tick = 0;
+  const stamp = () => new Date(Date.UTC(2026, 11, 2) + ++tick * 1000).toISOString();
   const splitecoGroups = new Map<string, FakeSplitecoGroup>();
   const splitecoRequests: Harness["splitecoRequests"] = [];
   const disconnected: string[] = [];
@@ -259,6 +291,64 @@ export function createHarness(options: HarnessOptions = {}): Harness {
     const m = path.match(/^\/v1\/organizations\/([^/]+)\/splits(\/.*)$/);
     if (!m || m[1] !== SPLITECO_ORG) return splitecoError(404, "not_found");
     const rest = m[2]!;
+    // Expenses (SX-6): Cookpool's token is a partner's, so `source` is "cookpool".
+    if (rest.startsWith("/expenses")) {
+      if (state.expensesDown) return splitecoError(503, "unavailable");
+      const key = new Headers(init.headers).get("idempotency-key");
+      const memo = key ? `${as}|${key}` : null;
+      if (memo && method !== "GET" && idempotent.has(memo)) return idempotent.get(memo)!.clone();
+      const answer = (status: number, e: FakeSplitecoExpense) => {
+        const res = Response.json({ data: { expense: { ...e } }, meta: { requestId: "r", cursor: null } }, { status });
+        if (memo && method !== "GET") idempotent.set(memo, res.clone());
+        if (method !== "GET" && state.dropNextAnswer) {
+          state.dropNextAnswer = false;
+          return splitecoError(503, "unavailable");
+        }
+        return res;
+      };
+      const url2 = new URL(url);
+      if (rest === "/expenses" && method === "GET") {
+        const groupId = url2.searchParams.get("groupId");
+        const source = url2.searchParams.get("source");
+        const expenses = splitecoExpenses.filter((e) => e.deletedAt === null && e.groupId === groupId && (!source || e.source === source));
+        return Response.json({ data: { expenses }, meta: { requestId: "r", cursor: null } });
+      }
+      if (rest === "/expenses" && method === "POST") {
+        if (body?.status === "open") return splitecoError(400, "validation_failed");
+        const g = splitecoGroups.get(String(body?.groupId));
+        if (!g || !g.members.some((x) => x.userId === me)) return splitecoError(404, "not_found");
+        const owed = (body.participants as FakeSplitecoExpense["participants"]).reduce((a, p) => a + p.items.reduce((b, i) => b + i.amountCents, 0), 0);
+        const paid = (body.payers as FakeSplitecoExpense["payers"]).reduce((a, p) => a + p.paidCents, 0);
+        if (owed !== body.amountCents || paid !== body.amountCents) return splitecoError(400, "validation_failed");
+        const e: FakeSplitecoExpense = {
+          id: `exp_${randomUUID().replace(/-/g, "")}`, groupId: g.id, description: body.description, currency: body.currency,
+          amountCents: body.amountCents, splitMethod: body.splitMethod, status: "finalized", payers: body.payers,
+          participants: body.participants, notes: body.notes ?? null, source: "cookpool", sourceRef: body.sourceRef ?? null,
+          createdBy: me, updatedAt: stamp(), updatedBy: null, deletedAt: null,
+        };
+        splitecoExpenses.push(e);
+        return answer(201, e);
+      }
+      const em = rest.match(/^\/expenses\/([^/]+)$/);
+      const e = em ? splitecoExpenses.find((x) => x.id === decodeURIComponent(em[1]!)) : undefined;
+      if (!e) return splitecoError(404, "not_found");
+      if (method === "GET") return answer(200, e);
+      if (e.deletedAt) return splitecoError(404, "not_found");
+      if (method === "PATCH") {
+        for (const k of ["description", "currency", "amountCents", "splitMethod", "payers", "participants", "notes", "sourceRef"] as const) {
+          if (body?.[k] !== undefined) (e as unknown as Record<string, unknown>)[k] = body[k];
+        }
+        e.updatedAt = stamp();
+        e.updatedBy = me;
+        return answer(200, e);
+      }
+      if (method === "DELETE") {
+        e.deletedAt = stamp();
+        e.updatedAt = e.deletedAt;
+        return answer(200, e);
+      }
+      return splitecoError(405, "unsupported");
+    }
     if (rest === "/groups" && method === "GET") {
       groupsCalls += 1;
       if (state.failGroups) return splitecoError(500, "internal_error");
@@ -430,6 +520,27 @@ export function createHarness(options: HarnessOptions = {}): Harness {
       return splitecoGroups.get(splitecoIdOf(group)) ?? null;
     },
     splitecoRequests,
+    splitecoExpenses,
+    get splitecoExpensesDown() {
+      return state.expensesDown;
+    },
+    set splitecoExpensesDown(value: boolean) {
+      state.expensesDown = value;
+    },
+    get splitecoDropNextAnswer() {
+      return state.dropNextAnswer;
+    },
+    set splitecoDropNextAnswer(value: boolean) {
+      state.dropNextAnswer = value;
+    },
+    editInSpliteco(expenseId, by, change = "edit") {
+      const e = splitecoExpenses.find((x) => x.id === expenseId);
+      if (!e) throw new Error(`no expense ${expenseId}`);
+      e.updatedAt = stamp();
+      e.updatedBy = subOf(by);
+      if (change === "delete") e.deletedAt = e.updatedAt;
+      else e.description = `${e.description} (edited)`;
+    },
     get splitecoUnauthorized() {
       return state.unauthorized;
     },

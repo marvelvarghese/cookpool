@@ -31,6 +31,7 @@
     "./kitchen-recipes": "./src/kitchen-recipes.ts",
     "./kitchen-timers": "./src/kitchen-timers.ts",
     "./kitchen-live": "./src/kitchen-live.ts",
+    "./kitchen-runs": "./src/kitchen-runs.ts",
     "./kitchen-ai": "./src/kitchen-ai.ts",
     "./kitchen-ai-stove": "./src/kitchen-ai-stove.ts"
   },

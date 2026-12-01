@@ -39,6 +39,7 @@ import {
 import { notInGroup } from "../roster-client.js";
 import { itemAskFields, readAskRules } from "../asks.js";
 import { Fields } from "../validate.js";
+import { touchItemRun } from "../runs.js";
 
 // A group's pantry, /v1/organizations/{org}/kitchen/items…
 //
@@ -320,6 +321,8 @@ export async function handleUpdateGroupItem(ctx: OrgContext, request: Request, p
       }),
     );
     if (!updated.ok) return itemErrorResponse(ctx.requestId, updated.error);
+    // Bought in a grocery run (SX-6): its expense catches up.
+    await touchItemRun(ctx, ctx.orgId, itemId);
     if (edit.allowed !== undefined) {
       // Who never needs to ask, replaced (the item's version moved with the edit above).
       const allowed = edit.allowed;

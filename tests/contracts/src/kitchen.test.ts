@@ -135,6 +135,8 @@ describe("contracts: the kitchen ledger (Cookpool CP-7)", () => {
       // a payment Spliteco recorded is corrected there.
       OVER_SETTLED: "over_settled",
       OWNED_BY_SPLITECO: "owned_by_spliteco",
+      RUN_NOT_OPEN: "run_not_open",
+      UNDO_TOO_LATE: "undo_too_late",
     });
     for (const reason of Object.values(KITCHEN_ERROR_REASONS)) {
       expect(Object.values(ERROR_CODES)).not.toContain(reason);

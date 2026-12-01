@@ -131,6 +131,8 @@ export const qk = {
   // correction or a cancel refreshes every dish read.
   kitchenDishes: () => ["kitchenDishes"] as const,
   kitchenDish: (dishId: string) => ["kitchenDishes", "dish", dishId] as const,
+  // A run's way to SplitEco (SX-6): under `kitchenDishes()`, so a dish write refreshes it.
+  kitchenRun: (orgId: string, runId: string) => ["kitchenDishes", "run", orgId, runId] as const,
   kitchenGroupDishes: (orgId: string) => ["kitchenDishes", "group", orgId] as const,
   // The dishes you cooked or that were shared with your groups (cookpool-recipes
   // RC-2: Home's "From your groups", your page and a person's cooks), paged.

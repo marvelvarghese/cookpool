@@ -32,6 +32,11 @@ export interface Env {
   SPLITECO_ISSUER?: string;
   /** Test seam: SplitEco's HTTP surface. Unset in every deployed environment (plain fetch). */
   SPLITECO?: Fetcher;
+  /**
+   * SplitEco's web app origin (SX-6): a sent run's "Open in SplitEco" links
+   * there. Unset: the run answers no link.
+   */
+  SPLITECO_APP_URL?: string;
   ENVIRONMENT: string;
   /** The app's origin (https://cookpool.store, https://stage.cookpool.store): links in emails start here. */
   APP_URL?: string;

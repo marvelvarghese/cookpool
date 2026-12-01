@@ -112,6 +112,10 @@ export const KITCHEN_ERROR_REASONS = {
    * corrected in Spliteco — "not received" — not reversed from Cookpool.
    */
   OWNED_BY_SPLITECO: "owned_by_spliteco",
+  /** 409 `conflict`: the run is not open to close — it is closed already, sent, or canceled (SX-6). */
+  RUN_NOT_OPEN: "run_not_open",
+  /** 409 `conflict`: the run's undo window is over, or it was not closed (SX-6). */
+  UNDO_TOO_LATE: "undo_too_late",
 } as const;
 
 export type KitchenErrorReason = (typeof KITCHEN_ERROR_REASONS)[keyof typeof KITCHEN_ERROR_REASONS];
@@ -2292,3 +2296,5 @@ export const SERVING_STEP_MILLI: Readonly<Record<ServingWord, number>> = { porti
 
 // The live kitchen (SX-5): ./kitchen-live.ts (also `@saas/contracts/kitchen-live`).
 export * from "./kitchen-live.js";
+// Finalized bills go to SplitEco (SX-6): ./kitchen-runs.ts.
+export * from "./kitchen-runs.js";

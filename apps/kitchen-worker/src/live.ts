@@ -162,6 +162,9 @@ export const LIVE_ORG_ROUTES: Readonly<Record<string, KitchenLiveEventType>> = O
   "kitchen.dish.shares": "claim",
   // Closing and correcting a dish.
   "kitchen.dish.finalize": "cook.closed",
+  // Closing a run, and its undo (SX-6).
+  "kitchen.run.close": "cook.closed",
+  "kitchen.run.undo": "cook.closed",
   "kitchen.dish.correct": "dish.served",
   // Groceries: the shopping list and Always have.
   "kitchen.staples": "grocery.changed",

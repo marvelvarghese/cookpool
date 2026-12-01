@@ -34,6 +34,7 @@ import { readMeasures, type MeasureBook } from "../measures.js";
 import { limitParam } from "../pantry.js";
 import { Fields } from "../validate.js";
 import { canSee } from "../recipes.js";
+import { touchRun } from "../runs.js";
 
 // Dishes:
 //
@@ -304,7 +305,11 @@ export async function handleCancelDish(ctx: RequestContext, request: Request, pa
     });
 
     const result = await ctx.timings.measure("db", () => repo.cancelDish({ dish, actor, now: ctx.now(), audits }));
-    if (result.ok) return dishResponse(ctx, result.value);
+    if (result.ok) {
+      // Not sent yet: its run (SX-6) is canceled too.
+      if (dish.orgId) await touchRun(ctx, dish.orgId, "dish", dish.id, "canceled");
+      return dishResponse(ctx, result.value);
+    }
     if (result.error.kind === "dish_not_open" && result.error.state === "canceled") {
       // Another cancel won the race: answer with the dish as it now is.
       const now = await ctx.timings.measure("db", () => repo.getDish(dishId, readable(ctx, groups)));
