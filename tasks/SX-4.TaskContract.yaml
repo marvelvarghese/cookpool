@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SX-4
+  title: "The live kitchen"
+spec:
+  goal: "Kitchen screens update live through a per-kitchen hub, and Cookpool sends its own in-progress notifications."
+  affects:
+    - apps/kitchen-worker/**
+    - apps/notifications-worker/**
+    - apps/api-edge/**
+    - apps/web-console-next/**
+    - packages/contracts/src/**
+    - tasks/SX-4.TaskContract.yaml
+  doneWhen:
+    - "a KitchenHub Durable Object fans kitchen writes out to open screens within two seconds on stage"
+    - "push and inbox send cook started, dish ready, you used X, claim needed, about to finalize, sent to SplitEco"
+    - "each event has a preference toggle; Cookpool sends no money notifications"
+  gates: []

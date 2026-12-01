@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SX-8
+  title: "Retire in-repo Spliteco"
+spec:
+  goal: "Delete spliteco-web, spliteco-worker and spliteco-ui now that Cookpool and Tripeco use SplitEco."
+  affects:
+    - apps/spliteco-web/**
+    - apps/spliteco-worker/**
+    - packages/spliteco-ui/**
+    - tests/spliteco-ui/**
+    - intent.yaml
+    - specs/epics/cookpool-on-spliteco/**
+    - tasks/SX-8.TaskContract.yaml
+  doneWhen:
+    - "spliteco-web, spliteco-worker and spliteco-ui are deleted and nothing deploys them"
+    - "the workspace builds and tests pass; IMPLEMENTATION-STATUS.md is filled in as built"
+  gates: []

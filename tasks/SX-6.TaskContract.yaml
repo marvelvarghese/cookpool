@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SX-6
+  title: "Money lives in SplitEco"
+spec:
+  goal: "Cookpool reads balances from SplitEco, scans receipts through SplitEco's AI, and drops its own ledger."
+  affects:
+    - apps/kitchen-worker/**
+    - apps/web-console-next/**
+    - packages/contracts/src/**
+    - packages/db/src/**
+    - tasks/SX-6.TaskContract.yaml
+  doneWhen:
+    - "Money shows each kitchen's SplitEco balances with Open in SplitEco; settle up is gone"
+    - "receipt scan goes through SplitEco /scan; receipt-task.ts is deleted"
+    - "migration 630 drops the ledger tables; ledger.ts, split.ts and split-later.ts are deleted"
+  gates: []

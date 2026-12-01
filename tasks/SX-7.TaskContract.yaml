@@ -1,0 +1,16 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SX-7
+  title: "Tripeco on SplitEco"
+spec:
+  goal: "Tripeco signs in with SplitEco and posts finalized rides into SplitEco groups."
+  affects:
+    - apps/tripeco-web/**
+    - apps/tripeco-worker/**
+    - packages/contracts/src/**
+    - tasks/SX-7.TaskContract.yaml
+  doneWhen:
+    - "Tripeco on stage signs in with SplitEco and lists the person's SplitEco groups"
+    - "saving a ride posts one finalized itemized expense tagged tripeco into the chosen group"
+  gates: []
