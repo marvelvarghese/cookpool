@@ -15,6 +15,7 @@ import type { Env } from "../../../../apps/identity-worker/src/env";
 import { createAuthService } from "../../../../apps/identity-worker/src/services/auth";
 import { hashSha256 } from "../../../../apps/identity-worker/src/crypto";
 import { handleCreateDelegation } from "../../../../apps/identity-worker/src/handlers/delegations";
+import { signInForTest } from "./sign-in";
 
 export const T0 = new Date("2026-11-09T12:00:00.000Z");
 export const DAY = 24 * 60 * 60 * 1000;
@@ -37,9 +38,7 @@ export function world(): World {
 }
 
 export async function signIn(w: World, email = "anu@cookpool.test"): Promise<{ token: string; userId: string }> {
-  const start = await w.auth.startLogin(email);
-  if ("error" in start) throw new Error("startLogin failed");
-  const done = await w.auth.completeLogin(start.challengeId, start.rawCode);
+  const done = await signInForTest(w.auth, email);
   if ("error" in done) throw new Error("completeLogin failed");
   return { token: done.token, userId: done.user.id };
 }

@@ -46,17 +46,6 @@ export interface AuthIdentity {
   updatedAt: Date;
 }
 
-export interface LoginChallenge {
-  id: string;
-  userId: string;
-  method: string;
-  expiresAt: Date;
-  consumedAt: Date | null;
-  createdAt: Date;
-  /** Wrong codes taken so far (migration 280); at LOGIN_CHALLENGE_MAX_ATTEMPTS the challenge is spent. */
-  attempts: number;
-}
-
 export interface Session {
   id: string;
   userId: string;
@@ -81,22 +70,6 @@ export interface CreateAuthIdentityInput {
   subject: string;
   metadata?: Record<string, unknown>;
   createdAt: Date;
-}
-
-export interface CreateLoginChallengeInput {
-  id: string;
-  userId: string;
-  method: string;
-  codeHash: string;
-  expiresAt: Date;
-  createdAt: Date;
-  /**
-   * Refuse the challenge when the user already has `max` challenges created in
-   * the `windowMs` before `createdAt` (SI-2: 5 codes per address per 15
-   * minutes). The count and the insert are one statement, so requests racing
-   * each other cannot get past it. Refused → `rate_limited` with `retryAt`.
-   */
-  limit?: { max: number; windowMs: number };
 }
 
 export interface CreateSessionInput {
@@ -242,18 +215,6 @@ export interface IdentityRepository {
 
   createAuthIdentity(input: CreateAuthIdentityInput): Promise<IdentityResult<AuthIdentity>>;
   getAuthIdentityByProviderSubject(provider: string, subject: string): Promise<IdentityResult<AuthIdentity>>;
-
-  createLoginChallenge(input: CreateLoginChallengeInput): Promise<IdentityResult<LoginChallenge>>;
-  getLoginChallengeById(id: string): Promise<IdentityResult<LoginChallenge>>;
-  /**
-   * Try a code against a challenge, in ONE guarded statement (SI-2): the right
-   * code consumes it; a wrong one adds a try. Only an unconsumed, unexpired
-   * challenge with tries left is touched, so parallel guesses each count and
-   * none gets past LOGIN_CHALLENGE_MAX_ATTEMPTS. Refusals: `wrong_code`
-   * (`attemptsLeft` ≥ 1), `too_many_attempts` (this was the last try, or none
-   * were left), `expired`, `already_consumed`, `not_found`.
-   */
-  consumeLoginChallenge(id: string, codeHash: string, consumedAt: Date): Promise<IdentityResult<LoginChallenge>>;
 
   createSession(input: CreateSessionInput): Promise<IdentityResult<Session>>;
   getSessionByTokenHash(tokenHash: string): Promise<IdentityResult<Session>>;

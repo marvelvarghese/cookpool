@@ -15,7 +15,7 @@ import { handleCreateHandoff, handleExchangeHandoff } from "../../../apps/identi
 import { allowedTarget } from "../../../apps/identity-worker/src/services/handoff";
 import { createAuthService } from "../../../apps/identity-worker/src/services/auth";
 import { hashSha256 } from "../../../apps/identity-worker/src/crypto";
-import { T0, createdDelegation, errorOf, signIn } from "./helpers/passkey-world";
+import { T0, created as createdDelegation, errorOf, signIn } from "./helpers/delegation-world";
 import { req, seedApiKey, world as baseWorld, type World } from "./helpers/delegation-world";
 
 const SPLITECO = "https://cookpool-spliteco-web-stage.cookpool.workers.dev";
@@ -179,7 +179,6 @@ describe("no app to hand off to (SX-2: Spliteco and Tripeco are deleted)", () =>
 
   it("local lists only the console", () => {
     expect(config.vars.HANDOFF_ORIGINS).toBe("");
-    expect(config.vars.PASSKEY_ORIGINS).toBe("http://localhost:3000");
     expect(config.vars.OAUTH_ALLOWED_CONSOLE_ORIGINS).toBe("http://localhost:3000");
   });
 });

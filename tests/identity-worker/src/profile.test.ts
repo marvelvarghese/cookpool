@@ -14,6 +14,7 @@ if (typeof globalThis.crypto.randomUUID !== "function") {
 
 import { handleProfile } from "../../../apps/identity-worker/src/handlers/profile";
 import { createAuthService } from "../../../apps/identity-worker/src/services/auth";
+import { signInForTest } from "./helpers/sign-in";
 
 interface JsonResp {
   data: { user: ProfileResponse["user"] };
@@ -28,10 +29,7 @@ interface JsonResp {
 async function setupAuthenticatedUser(repo: ReturnType<typeof createFakeRepository>) {
   const recentPast = new Date(Date.now() - 60_000);
   const auth = createAuthService({ repo, now: () => recentPast });
-  const loginResult = await auth.startLogin("test@example.com");
-  if ("error" in loginResult) throw new Error("startLogin failed");
-
-  const completeResult = await auth.completeLogin(loginResult.challengeId, loginResult.rawCode);
+  const completeResult = await signInForTest(auth, "test@example.com");
   if ("error" in completeResult) throw new Error("completeLogin failed");
 
   return { token: completeResult.token, userId: completeResult.user.id };

@@ -121,11 +121,11 @@ describe("a write while offline", () => {
     try {
       const client = createClient({ name: "prod", url: "https://cookpool.store/api", directUrl: "https://x.workers.dev" }, "tok");
       connection.browser(false);
-      // Cook, settings, join, sign-in: every write path that is not beginWrite.
+      // Cook, join, the profile: every write path that is not beginWrite.
       const r = await wrap(() => client.kitchen.cookDish({ orgId: null, name: "Egg fried rice", portionsHalf: 4, lines: [] } as never));
       expect(r).toEqual({ ok: false, status: 0, error: { code: "network_error", reason: "offline", message: OFFLINE_WRITE_TEXT } });
       await wrap(() => client.memberships.join("KTCH2345"));
-      await wrap(() => client.auth.loginStart({ email: "a@b.c" }));
+      await wrap(() => client.auth.updateProfile({ displayName: "Anu" }));
       expect(sent).toEqual([]);
       expect(toasts).toBe(3);
       // Reads still go (the worker may answer them from its cache).
@@ -152,7 +152,7 @@ describe("a write while offline", () => {
 
   it("only sign-out goes through regardless", () => {
     expect(alwaysSent("https://cookpool.store/api/v1/auth/logout")).toBe(true);
-    expect(alwaysSent("https://cookpool.store/api/v1/auth/login/start")).toBe(false);
+    expect(alwaysSent("https://cookpool.store/api/v1/auth/profile")).toBe(false);
   });
 
   it("a screen's own refusal that only repeats it becomes the one line", () => {

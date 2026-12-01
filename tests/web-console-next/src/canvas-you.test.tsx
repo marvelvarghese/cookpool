@@ -10,7 +10,6 @@ import {
   YOU_SHEET_TITLE,
   blockedValue,
   cookLine,
-  signInValue,
   weekBars,
   youSheetFrom,
   youSheetHref,
@@ -40,18 +39,18 @@ describe("You (CV-13)", () => {
   });
 
   it("keeps every You feature reachable", () => {
-    for (const part of ["<HandleSetup bare", "<MeCard", "<FollowRequests", "<SecurityBody", "<AppearanceSheet", "<AiSettingsBody", "<AssistantsBody", "<BlockedList", "<IosInstallSheet", 'href="/you/notifications"', "HELP_CENTRE_HREF", "PRIVACY_HREF", "useSignOut"]) {
+    for (const part of ["<HandleSetup bare", "<MeCard", "<FollowRequests", "<AppearanceSheet", "<AiSettingsBody", "<AssistantsBody", "<BlockedList", "<IosInstallSheet", 'href="/you/notifications"', "HELP_CENTRE_HREF", "PRIVACY_HREF", "useSignOut"]) {
       expect(you).toContain(part);
     }
   });
 
   it("asks before signing out, in the board's words", () => {
     expect(YOU_SHEET_TITLE.signout).toBe("Sign out?");
-    expect(SIGN_OUT_BODY).toBe("You can sign back in with Google or a passkey.");
+    expect(SIGN_OUT_BODY).toBe("You can sign back in with SplitEco.");
   });
 
   it("titles and sizes the sheets as the board", () => {
-    expect(YOU_SHEET_TITLE).toMatchObject({ edit: "Your public profile", cooking: "Your cooking", security: "Sign-in & passkeys", ai: "AI", assistants: "Assistants", blocked: "Blocked people" });
+    expect(YOU_SHEET_TITLE).toMatchObject({ edit: "Your public profile", cooking: "Your cooking", ai: "AI", assistants: "Assistants", blocked: "Blocked people" });
     expect(YOU_SHEET_HEIGHT.edit).toBe("86%");
     expect(YOU_SHEET_HEIGHT.blocked).toBe("42%");
     expect(YOU_SHEET_HEIGHT.ai).toBe("78%");
@@ -74,10 +73,6 @@ describe("You (CV-13)", () => {
   });
 
   it("reads the rows' values", () => {
-    expect(signInValue(false, null)).toBe("Email");
-    expect(signInValue(true, 2)).toBe("2 passkeys");
-    expect(signInValue(true, 1)).toBe("1 passkey");
-    expect(signInValue(null, null)).toBeNull();
     expect(blockedValue(0)).toBe("None");
     expect(blockedValue(1)).toBe("1");
     expect(cookLine({ when: "yesterday", where: "Flat 4B", portions: "4 portions" })).toBe("Yesterday · Flat 4B · 4 portions");

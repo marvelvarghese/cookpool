@@ -3,10 +3,6 @@ import type {
   HandoffCreateResponse,
   HandoffExchangeRequest,
   HandoffExchangeResponse,
-  LoginCompleteRequest,
-  LoginCompleteResponse,
-  LoginStartRequest,
-  LoginStartResponse,
   LogoutResponse,
   OAuthProvidersResponse,
   ProfileResponse,
@@ -21,16 +17,6 @@ import type {
   UpdateDelegationRequest,
   UpdateDelegationResponse,
 } from "@saas/contracts/delegations";
-import type {
-  PasskeyLoginOptionsResponse,
-  PasskeyLoginVerifyRequest,
-  PasskeyLoginVerifyResponse,
-  PasskeyRegisterOptionsResponse,
-  PasskeyRegisterVerifyRequest,
-  PasskeyRegisterVerifyResponse,
-  PasskeysListResponse,
-  RemovePasskeyResponse,
-} from "@saas/contracts/passkeys";
 
 import type { RequestOptions, Transport } from "./transport.js";
 
@@ -39,16 +25,18 @@ import type { RequestOptions, Transport } from "./transport.js";
  *
  * Wraps the identity-worker public auth surface exposed by the api-edge
  * `auth-facade` route table:
- *   - POST   /v1/auth/login/start
- *   - POST   /v1/auth/login/complete
+ *   - GET    /v1/auth/oauth/providers, /v1/auth/oauth/:provider/start
  *   - GET    /v1/auth/session
  *   - POST   /v1/auth/logout
  *   - GET    /v1/auth/profile
  *   - PATCH  /v1/auth/profile
- *   - /v1/auth/delegations (MC-2) and /v1/auth/passkeys (PK-2), below
+ *   - /v1/auth/delegations (MC-2) and /v1/auth/handoff (SE-4), below
  *
- * Stripe parity: `loginStart`, `loginComplete`, and `logout` are POSTs that
- * accept a caller-owned `idempotencyKey` via `RequestOptions`. The SDK MUST
+ * Sign-in is SplitEco only (SX-3): a top-level navigation to
+ * `oauthStartUrl("spliteco", returnTo)`.
+ *
+ * Stripe parity: `logout` is a POST that
+ * accepts a caller-owned `idempotencyKey` via `RequestOptions`. The SDK MUST
  * NOT auto-generate one — it is forwarded verbatim if present, omitted
  * otherwise.
  *
@@ -58,36 +46,6 @@ import type { RequestOptions, Transport } from "./transport.js";
  */
 export class AuthClient {
   constructor(private readonly transport: Transport) {}
-
-  /** POST /v1/auth/login/start */
-  loginStart(
-    input: LoginStartRequest,
-    opts: RequestOptions = {},
-  ): Promise<LoginStartResponse> {
-    return this.transport.request<LoginStartResponse>(
-      {
-        method: "POST",
-        path: "/v1/auth/login/start",
-        body: input,
-      },
-      opts,
-    );
-  }
-
-  /** POST /v1/auth/login/complete */
-  loginComplete(
-    input: LoginCompleteRequest,
-    opts: RequestOptions = {},
-  ): Promise<LoginCompleteResponse> {
-    return this.transport.request<LoginCompleteResponse>(
-      {
-        method: "POST",
-        path: "/v1/auth/login/complete",
-        body: input,
-      },
-      opts,
-    );
-  }
 
   /** GET /v1/auth/oauth/providers — the configured OAuth sign-in providers. */
   listOAuthProviders(opts: RequestOptions = {}): Promise<OAuthProvidersResponse> {
@@ -214,67 +172,6 @@ export class AuthClient {
     );
   }
 
-  // ── Passkeys (cookpool-passkeys PK-2) ────────────────────────────────
-  // Register, list and remove take a signed-in session; login options and
-  // verify take nobody. Every passkey route answers 404 (reason
-  // "passkeys_off") where the environment has no RP ID, and a delegated token
-  // is refused on all of them. A failed passkey sign-in is a bare 401
-  // (reason "passkey_failed"): fall back to the email code or Google.
-
-  /** POST /v1/auth/passkeys/register/options — creation options for `navigator.credentials.create`. 409 at 10 passkeys. */
-  passkeyRegisterOptions(opts: RequestOptions = {}): Promise<PasskeyRegisterOptionsResponse> {
-    return this.transport.request<PasskeyRegisterOptionsResponse>(
-      { method: "POST", path: "/v1/auth/passkeys/register/options", body: {} },
-      opts,
-    );
-  }
-
-  /** POST /v1/auth/passkeys/register/verify — stores the new passkey (201). */
-  passkeyRegisterVerify(
-    input: PasskeyRegisterVerifyRequest,
-    opts: RequestOptions = {},
-  ): Promise<PasskeyRegisterVerifyResponse> {
-    return this.transport.request<PasskeyRegisterVerifyResponse>(
-      { method: "POST", path: "/v1/auth/passkeys/register/verify", body: input },
-      opts,
-    );
-  }
-
-  /** GET /v1/auth/passkeys — your passkeys, newest first. */
-  passkeys(opts: RequestOptions = {}): Promise<PasskeysListResponse> {
-    return this.transport.request<PasskeysListResponse>(
-      { method: "GET", path: "/v1/auth/passkeys" },
-      opts,
-    );
-  }
-
-  /** DELETE /v1/auth/passkeys/:id — it stops signing you in at once. */
-  removePasskey(id: string, opts: RequestOptions = {}): Promise<RemovePasskeyResponse> {
-    return this.transport.request<RemovePasskeyResponse>(
-      { method: "DELETE", path: `/v1/auth/passkeys/${encodeURIComponent(id)}` },
-      opts,
-    );
-  }
-
-  /** POST /v1/auth/passkeys/login/options — request options with an empty allowCredentials. */
-  passkeyLoginOptions(opts: RequestOptions = {}): Promise<PasskeyLoginOptionsResponse> {
-    return this.transport.request<PasskeyLoginOptionsResponse>(
-      { method: "POST", path: "/v1/auth/passkeys/login/options", body: {} },
-      opts,
-    );
-  }
-
-  /** POST /v1/auth/passkeys/login/verify — the same session body as `loginComplete`. */
-  passkeyLoginVerify(
-    input: PasskeyLoginVerifyRequest,
-    opts: RequestOptions = {},
-  ): Promise<PasskeyLoginVerifyResponse> {
-    return this.transport.request<PasskeyLoginVerifyResponse>(
-      { method: "POST", path: "/v1/auth/passkeys/login/verify", body: input },
-      opts,
-    );
-  }
-
   /**
    * POST /v1/auth/handoff — a one-time, 60-second code that signs this person
    * into another of the product's apps (cookpool-spliteco SE-4), bound to
@@ -284,7 +181,7 @@ export class AuthClient {
     return this.transport.request<HandoffCreateResponse>({ method: "POST", path: "/v1/auth/handoff", body: input }, opts);
   }
 
-  /** POST /v1/auth/handoff/exchange — the code for a session of this app's own (the same body as `loginComplete`). */
+  /** POST /v1/auth/handoff/exchange — the code for a session of this app's own (a `LoginCompleteResponse` body). */
   exchangeHandoff(input: HandoffExchangeRequest, opts: RequestOptions = {}): Promise<HandoffExchangeResponse> {
     return this.transport.request<HandoffExchangeResponse>({ method: "POST", path: "/v1/auth/handoff/exchange", body: input }, opts);
   }

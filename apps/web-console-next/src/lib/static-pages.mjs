@@ -35,7 +35,7 @@ export const PLACEHOLDER = "_";
 export const STATIC_PAGES = Object.freeze([
   "/",
   "/login",
-  // Can't sign in? (cookpool-passkeys PK-3).
+  // Can't sign in? (cookpool-passkeys PK-3; SplitEco help since SX-3).
   "/login/help",
   "/auth/callback",
   "/home",
@@ -45,8 +45,6 @@ export const STATIC_PAGES = Object.freeze([
   "/you",
   "/you/settings",
   "/you/notifications",
-  // You → Sign-in and security (cookpool-passkeys PK-4), in every frame.
-  "/you/security",
   "/people",
   "/people/:subjectId",
   "/pantry",

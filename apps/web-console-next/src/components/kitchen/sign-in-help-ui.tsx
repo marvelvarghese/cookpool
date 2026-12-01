@@ -9,7 +9,7 @@ import { PRIVACY_SECTION_ID } from "./sign-in";
 import { BackBar } from "./sign-in-screens-ui";
 
 /**
- * Can't sign in? (Cookpool PK-3, `AuthHelp`): four problems that open in
+ * Can't sign in? (Cookpool PK-3, SX-3, `AuthHelp`): the problems that open in
  * place, one at a time, each with its tips and one way forward, the safety
  * note, and Privacy and terms (RV-18, `#privacy`). Nothing on it depends on
  * whether an address has an account. The cards have no border; the open one
@@ -26,16 +26,16 @@ export function HelpScreen({
   backHref,
   signInHref,
   writeHref,
-  onGoogle,
-  googleBusy,
+  onSplitEco,
+  splitEcoBusy,
   privacyWriteHref = null,
 }: {
   items: HelpItem[];
   backHref: string;
   signInHref: string;
   writeHref: string;
-  onGoogle: () => void;
-  googleBusy: boolean;
+  onSplitEco: () => void;
+  splitEcoBusy: boolean;
   /** "Write to us" under Privacy and terms, when the console has a contact address. */
   privacyWriteHref?: string | null;
 }) {
@@ -84,8 +84,8 @@ export function HelpScreen({
                       </li>
                     ))}
                   </ul>
-                  {it.action === "google" ? (
-                    <button type="button" onClick={onGoogle} disabled={googleBusy} className={cn(cls, "disabled:opacity-70")}>
+                  {it.action === "spliteco" ? (
+                    <button type="button" onClick={onSplitEco} disabled={splitEcoBusy} className={cn(cls, "disabled:opacity-70")}>
                       {it.cta}
                     </button>
                   ) : it.action === "write" ? (

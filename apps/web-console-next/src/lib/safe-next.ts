@@ -84,7 +84,7 @@ export const STEP_PARAM = "step";
 
 /**
  * The Name step's URL, returning to `path` afterwards (`/login?step=name&next=…`):
- * where Google's callback and the kitchen's once-only ask send someone whose
+ * where SplitEco's callback and the kitchen's once-only ask send someone whose
  * profile has no name. `next` follows the same rules as `loginPathFor`.
  */
 export function nameStepPath(path: string | null | undefined): string {

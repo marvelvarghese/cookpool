@@ -7,7 +7,6 @@ import type { AuthUser } from "@saas/contracts/auth";
 import { cn } from "@/lib/cn";
 import { wrap } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import { lastSignInMethod } from "@/lib/first-run";
 import { signOutOfThisDevice } from "@/lib/sign-out";
 import { isOffline } from "@/lib/connection";
 import { forgetThisDevicePush } from "@/lib/push-device";
@@ -16,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { applyNewName } from "@/components/kitchen/data";
 import { K_CARD, K_QUIET } from "@/components/kitchen/kit";
 import { newFrame } from "@/lib/features";
-import { GoogleMark, NoticeBox, PersonAvatar, SIGN_IN_INPUT } from "@/components/kitchen/sign-in-ui";
+import { NoticeBox, PersonAvatar, SIGN_IN_INPUT } from "@/components/kitchen/sign-in-ui";
 import { NAME_LABEL, NAME_MAX, cleanDisplayName, namePrefill, saveNameOutcome, type SignInNotice } from "@/components/kitchen/sign-in";
 import {
   CHANGE_NAME,
@@ -175,10 +174,7 @@ export function MeCard({ user }: { user: AuthUser }) {
 }
 
 export function SignInWays({ email }: { email: string }) {
-  // Read once: every sign-in on this device overwrites it, and You is reached signed in.
-  const [last] = React.useState(lastSignInMethod);
-  // A passkey sign-in (PK-4) is listed under Sign-in and security, not here.
-  const rows = signInRows(email, last === "passkey" ? null : last);
+  const rows = signInRows(email);
   return (
     <section aria-labelledby="you-how" className="rounded-cp-card bg-card shadow-cp-card px-5 py-1.5">
       <h2 id="you-how" className="mb-1.5 mt-3.5 text-[13px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
@@ -190,13 +186,7 @@ export function SignInWays({ email }: { email: string }) {
             key={row.way}
             className={cn("flex min-h-14 items-center gap-3 py-2", i < rows.length - 1 && "border-b border-cp-line")}
           >
-            {row.way === "google" ? (
-              <span aria-hidden className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border-[1.5px] border-border">
-                <GoogleMark className="h-4 w-4" />
-              </span>
-            ) : (
-              <Mail className="h-[30px] w-[30px] shrink-0 text-foreground" strokeWidth={1.6} aria-hidden />
-            )}
+            <Mail className="h-[30px] w-[30px] shrink-0 text-foreground" strokeWidth={1.6} aria-hidden />
             <span className="min-w-0 flex-1 text-[15px] font-medium [overflow-wrap:anywhere]">{row.label}</span>
             {row.lastUsed ? (
               <span className="shrink-0 rounded-full bg-cp-herb-tint px-2.5 py-1 text-[13px] font-medium text-cp-accent-text">{LAST_USED}</span>

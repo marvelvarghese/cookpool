@@ -9,7 +9,7 @@
 //     (the edge has no idempotency semantics on reads)
 //
 // Two facades are covered to satisfy the Task 0094 acceptance criterion:
-//   - auth-facade.handleAuthRoute (POST /v1/auth/login/start, GET /v1/auth/session)
+//   - auth-facade.handleAuthRoute (POST /v1/auth/handoff/exchange, GET /v1/auth/session)
 //   - org-facade.handleOrgRoute   (POST /v1/organizations)
 
 import { handleAuthRoute } from "@api-edge/auth-facade";
@@ -92,10 +92,10 @@ const MALFORMED_KEY_TOO_LONG = "a".repeat(256);
 // which both round-trip cleanly through Request and Headers.
 
 describe("api-edge idempotency-key validation gate", () => {
-  describe("auth-facade (POST /v1/auth/login/start)", () => {
+  describe("auth-facade (POST /v1/auth/handoff/exchange)", () => {
     it("forwards request when Idempotency-Key is valid", async () => {
       const { fetcher, calls } = createFakeFetcher();
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -108,7 +108,7 @@ describe("api-edge idempotency-key validation gate", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_test",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(200);
@@ -119,7 +119,7 @@ describe("api-edge idempotency-key validation gate", () => {
 
     it("forwards request when Idempotency-Key is absent (header is optional)", async () => {
       const { fetcher, calls } = createFakeFetcher();
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email: "user@test.com" }),
@@ -129,7 +129,7 @@ describe("api-edge idempotency-key validation gate", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_test",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(200);
@@ -138,7 +138,7 @@ describe("api-edge idempotency-key validation gate", () => {
 
     it("rejects with 400 validation_failed when Idempotency-Key is too long", async () => {
       const { fetcher, calls } = createFakeFetcher();
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -151,7 +151,7 @@ describe("api-edge idempotency-key validation gate", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_test",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(400);
@@ -168,7 +168,7 @@ describe("api-edge idempotency-key validation gate", () => {
 
     it("rejects with 400 when Idempotency-Key is empty/whitespace", async () => {
       const { fetcher, calls } = createFakeFetcher();
-      const request = new Request("https://api.example.com/v1/auth/login/start", {
+      const request = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -181,7 +181,7 @@ describe("api-edge idempotency-key validation gate", () => {
         request,
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_test",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(400);

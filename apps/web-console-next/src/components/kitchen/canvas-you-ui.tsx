@@ -3,18 +3,13 @@
 import * as React from "react";
 import Link from "./link";
 import { useSearchParams } from "next/navigation";
-import { wrap } from "@/lib/api";
-import { useSession } from "@/lib/session";
 import { COOKING_AI_ON } from "@/lib/features";
-import { qk, useApiQuery } from "@/lib/query";
 import { cannotInstallLine, ROW_TITLE } from "@/lib/install";
 import { LOOKS, LOOK_KEY, applyLook, parseLook, type Look } from "@/lib/look";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CV_LINE, CanvasGroupCard, CanvasLineBody, CanvasLineIcon, CanvasLineTile, CanvasMenuRow, CanvasMorph, CanvasPanel, CanvasSegmented, CanvasSplit, useDesk } from "../canvas/kit";
 import { parseSplitOpen, withSplitOpen } from "../canvas/split";
 import { useGroups, useProfile } from "./data";
-import { usePasskeysHere } from "./passkey-ui";
-import { SecurityBody } from "./passkey-security-ui";
 import { IosInstallSheet, useInstall } from "./install-ui";
 import { useBlocks, useMyCommunityProfile, usePersonProfile } from "./community-data";
 import { BlockedList, FollowRequests } from "./community-ui";
@@ -29,7 +24,7 @@ import { useMyRecipes } from "./recipes-data";
 import { profileRecipeRows } from "./cook-hub";
 import { foodIconFor } from "./food-icons";
 import { HELP_CENTRE, HELP_CENTRE_HREF, PRIVACY_AND_TERMS, PRIVACY_HREF, PUSH_TITLE, SIGN_OUT, shownName } from "./you";
-import { SIGN_OUT_BODY, YOU_SHEET_HEIGHT, YOU_SHEET_TITLE, blockedValue, cookLine, signInValue, weekBars, youSheetFrom, type YouSheet } from "./you-canvas";
+import { SIGN_OUT_BODY, YOU_SHEET_HEIGHT, YOU_SHEET_TITLE, blockedValue, cookLine, weekBars, youSheetFrom, type YouSheet } from "./you-canvas";
 
 const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
 
@@ -51,7 +46,7 @@ const ICON = {
  * (its pencil opens Your public profile), the name (24, 800), the @handle,
  * About, and followers · following · Public profile ›. The cooking card
  * (dishes cooked · recipes · groups over eight weeks of bars) opens Your
- * cooking. Then ACCOUNT (Sign-in & passkeys, Install the app, Appearance),
+ * cooking. Then ACCOUNT (Install the app, Appearance; SX-3 dropped Sign-in & passkeys: SplitEco is the one way in),
  * NOTIFICATIONS ON THIS PHONE, AI & ASSISTANTS (AI, Assistants), PRIVACY
  * (Blocked people, Help, Privacy and terms) and Sign out, which asks first.
  * Every sheet is the kitchen sheet; `?sheet=` opens one (the old You pages
@@ -121,7 +116,6 @@ export function CanvasYou() {
       {user ? <CookingCard meId={user.id} onOpen={() => setSheet("cooking")} /> : null}
 
       <CanvasGroupCard title="Account">
-        <SignInRow onOpen={() => setSheet("security")} />
         <InstallRow />
         <AppearanceRow onOpen={() => setSheet("appearance")} />
       </CanvasGroupCard>
@@ -185,8 +179,6 @@ function YouSheetBody({ sheet, meId, close }: { sheet: YouSheet; meId: string | 
           <EditSheet onSaved={close} />
         ) : sheet === "cooking" && meId ? (
           <CookingSheet meId={meId} />
-        ) : sheet === "security" ? (
-          <div className="flex flex-col gap-4"><SecurityBody /></div>
         ) : sheet === "appearance" ? (
           <AppearanceSheet />
         ) : sheet === "ai" && COOKING_AI_ON ? (
@@ -305,13 +297,6 @@ function EditSheet({ onSaved }: { onSaved: () => void }) {
       ) : null}
     </div>
   );
-}
-
-function SignInRow({ onOpen }: { onOpen: () => void }) {
-  const { client } = useSession();
-  const { runs } = usePasskeysHere();
-  const keys = useApiQuery(qk.passkeys(), () => wrap(() => client.auth.passkeys()), { enabled: runs === true });
-  return <CanvasMenuRow icon={<CanvasLineIcon d={ICON.shield} />} label="Sign-in & passkeys" value={signInValue(runs, keys.data ? keys.data.passkeys.length : null)} onClick={onOpen} />;
 }
 
 /** Install the app (PW-2's flow: the prompt, or the iPhone steps); "Installed" in the app, a browser that can't says why. */

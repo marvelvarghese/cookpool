@@ -1,7 +1,5 @@
 import type { Env } from "./env.js";
 import { handleHealth } from "./handlers/health.js";
-import { handleLoginStart } from "./handlers/login-start.js";
-import { handleLoginComplete } from "./handlers/login-complete.js";
 import { handleSession } from "./handlers/session.js";
 import { handleResolveBearer } from "./handlers/resolve-bearer.js";
 import { handleLogout } from "./handlers/logout.js";
@@ -19,14 +17,7 @@ import {
   handleRevokeDelegation,
   handleUpdateDelegation,
 } from "./handlers/delegations.js";
-import {
-  handleListPasskeys,
-  handlePasskeyLoginOptions,
-  handlePasskeyLoginVerify,
-  handlePasskeyRegisterOptions,
-  handlePasskeyRegisterVerify,
-  handleRemovePasskey,
-} from "./handlers/passkeys.js";
+import { handleInternalSplitecoDisconnect, handleInternalSplitecoToken } from "./handlers/internal-spliteco.js";
 import { handleCreateHandoff, handleExchangeHandoff } from "./handlers/handoff.js";
 import { errorResponse, notFound, methodNotAllowed } from "./http.js";
 
@@ -35,15 +26,6 @@ const ORG_API_KEY_ID_RE = /^\/v1\/organizations\/[^/]+\/api-keys\/[^/]+$/;
 const OAUTH_START_RE = /^\/v1\/auth\/oauth\/[^/]+\/start$/;
 const OAUTH_CALLBACK_RE = /^\/v1\/auth\/oauth\/[^/]+\/callback$/;
 const DELEGATION_ID_RE = /^\/v1\/auth\/delegations\/[^/]+$/;
-const PASSKEY_ID_RE = /^\/v1\/auth\/passkeys\/[^/]+$/;
-
-// Passkeys (Cookpool PK-2): the POST routes by exact path.
-const PASSKEY_POST_ROUTES = {
-  "/v1/auth/passkeys/register/options": handlePasskeyRegisterOptions,
-  "/v1/auth/passkeys/register/verify": handlePasskeyRegisterVerify,
-  "/v1/auth/passkeys/login/options": handlePasskeyLoginOptions,
-  "/v1/auth/passkeys/login/verify": handlePasskeyLoginVerify,
-} as const;
 import { generateRequestId } from "./ids.js";
 
 const REQUEST_ID_RE = /^[\w-]{1,128}$/;
@@ -61,16 +43,6 @@ export async function route(request: Request, env: Env): Promise<Response> {
   try {
     if (url.pathname === "/health" && request.method === "GET") {
       return handleHealth(env, requestId);
-    }
-
-    if (url.pathname === "/v1/auth/login/start") {
-      if (request.method !== "POST") return methodNotAllowed(requestId);
-      return handleLoginStart(request, env, requestId);
-    }
-
-    if (url.pathname === "/v1/auth/login/complete") {
-      if (request.method !== "POST") return methodNotAllowed(requestId);
-      return handleLoginComplete(request, env, requestId);
     }
 
     if (url.pathname === "/v1/auth/session") {
@@ -98,7 +70,7 @@ export async function route(request: Request, env: Env): Promise<Response> {
       return handleProfile(request, env, requestId);
     }
 
-    // OAuth sign-in (pre-organization, identity-owned). Browser-redirect flow.
+    // Sign in with SplitEco (SX-3; pre-organization, identity-owned). Browser-redirect flow.
     if (url.pathname === "/v1/auth/oauth/providers") {
       if (request.method !== "GET") return methodNotAllowed(requestId);
       return handleOAuthProviders(env, requestId);
@@ -112,23 +84,6 @@ export async function route(request: Request, env: Env): Promise<Response> {
     if (OAUTH_CALLBACK_RE.test(url.pathname)) {
       if (request.method !== "GET") return methodNotAllowed(requestId);
       return handleOAuthCallback(request, env, requestId);
-    }
-
-    // Passkeys (Cookpool PK-2): register, list and remove with a session;
-    // login options and verify with nothing. Off (404) without PASSKEY_RP_ID.
-    if (Object.prototype.hasOwnProperty.call(PASSKEY_POST_ROUTES, url.pathname)) {
-      if (request.method !== "POST") return methodNotAllowed(requestId);
-      return PASSKEY_POST_ROUTES[url.pathname as keyof typeof PASSKEY_POST_ROUTES](request, env, requestId);
-    }
-
-    if (url.pathname === "/v1/auth/passkeys") {
-      if (request.method !== "GET") return methodNotAllowed(requestId);
-      return handleListPasskeys(request, env, requestId);
-    }
-
-    if (PASSKEY_ID_RE.test(url.pathname)) {
-      if (request.method !== "DELETE") return methodNotAllowed(requestId);
-      return handleRemovePasskey(request, env, requestId);
     }
 
     // One-time handoff into another app (cookpool-spliteco SE-4): make one
@@ -182,6 +137,17 @@ export async function route(request: Request, env: Env): Promise<Response> {
     if (url.pathname === "/v1/internal/delegations/refresh") {
       if (request.method !== "POST") return notFound(requestId, url.pathname);
       return handleInternalRefreshDelegation(request, env, requestId);
+    }
+
+    // Internal: SplitEco tokens for sibling workers (SX-3). Service-binding only.
+    if (url.pathname === "/v1/internal/spliteco/token") {
+      if (request.method !== "POST") return notFound(requestId, url.pathname);
+      return handleInternalSplitecoToken(request, env, requestId);
+    }
+
+    if (url.pathname === "/v1/internal/spliteco/disconnect") {
+      if (request.method !== "POST") return notFound(requestId, url.pathname);
+      return handleInternalSplitecoDisconnect(request, env, requestId);
     }
 
     return notFound(requestId, url.pathname);

@@ -1,7 +1,7 @@
 // Tests for `AuthClient` (Task 0103 — closes the U10 SDK gap).
 //
 // Coverage:
-//   - URL shape on every method (loginStart/loginComplete/getSession/logout/
+//   - URL shape on every method (getSession/logout/oauthStartUrl/
 //     getProfile/updateProfile)
 //   - HTTP verb correctness (POST, GET, PATCH per auth-facade route table)
 //   - POST/PATCH bodies serialize to JSON
@@ -69,98 +69,6 @@ function client(fetchImpl: typeof fetch): Cookpool {
 }
 
 describe("AuthClient", () => {
-  it("loginStart POSTs /v1/auth/login/start with the email body", async () => {
-    const { fetch, calls } = captureFetch(
-      jsonResponse(
-        envelope({
-          challengeId: "chl_1",
-          expiresAt: "2026-06-01T00:00:00Z",
-          delivery: { mode: "local_debug", emailHint: "u@e.com" },
-        }),
-      ),
-    );
-    await client(fetch).auth.loginStart({ email: "u@e.com" });
-    const call = calls[0]!;
-    expect(call.url).toBe("https://api.test/v1/auth/login/start");
-    expect(call.init.method).toBe("POST");
-    expect(JSON.parse(String(call.init.body))).toEqual({ email: "u@e.com" });
-  });
-
-  it("loginStart propagates the caller-supplied idempotency-key", async () => {
-    const { fetch, calls } = captureFetch(
-      jsonResponse(
-        envelope({
-          challengeId: "chl_1",
-          expiresAt: "2026-06-01T00:00:00Z",
-          delivery: { mode: "local_debug", emailHint: "u@e.com" },
-        }),
-      ),
-    );
-    await client(fetch).auth.loginStart(
-      { email: "u@e.com" },
-      { idempotencyKey: "ikey_login_1" },
-    );
-    const headers = new Headers(calls[0]!.init.headers as HeadersInit);
-    expect(headers.get("idempotency-key")).toBe("ikey_login_1");
-  });
-
-  it("loginStart does NOT auto-generate an idempotency-key when omitted", async () => {
-    const { fetch, calls } = captureFetch(
-      jsonResponse(
-        envelope({
-          challengeId: "chl_1",
-          expiresAt: "2026-06-01T00:00:00Z",
-          delivery: { mode: "local_debug", emailHint: "u@e.com" },
-        }),
-      ),
-    );
-    await client(fetch).auth.loginStart({ email: "u@e.com" });
-    const headers = new Headers(calls[0]!.init.headers as HeadersInit);
-    // Stripe parity: caller-owned only.
-    expect(headers.get("idempotency-key")).toBeNull();
-  });
-
-  it("loginComplete POSTs /v1/auth/login/complete with the body and returns a token", async () => {
-    const body = {
-      token: "tok_abc",
-      tokenType: "bearer" as const,
-      expiresAt: "2026-06-01T00:00:00Z",
-      user: { id: "u_1", email: "u@e.com", displayName: null },
-    };
-    const { fetch, calls } = captureFetch(jsonResponse(envelope(body)));
-    const out = await client(fetch).auth.loginComplete({
-      challengeId: "chl_1",
-      code: "123456",
-    });
-    expect(calls[0]!.url).toBe("https://api.test/v1/auth/login/complete");
-    expect(calls[0]!.init.method).toBe("POST");
-    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({
-      challengeId: "chl_1",
-      code: "123456",
-    });
-    expect(out.token).toBe("tok_abc");
-    expect(out.user.id).toBe("u_1");
-  });
-
-  it("loginComplete propagates idempotency-key", async () => {
-    const { fetch, calls } = captureFetch(
-      jsonResponse(
-        envelope({
-          token: "tok_abc",
-          tokenType: "bearer",
-          expiresAt: "2026-06-01T00:00:00Z",
-          user: { id: "u_1", email: "u@e.com", displayName: null },
-        }),
-      ),
-    );
-    await client(fetch).auth.loginComplete(
-      { challengeId: "chl_1", code: "123456" },
-      { idempotencyKey: "ikey_complete_1" },
-    );
-    const headers = new Headers(calls[0]!.init.headers as HeadersInit);
-    expect(headers.get("idempotency-key")).toBe("ikey_complete_1");
-  });
-
   it("getSession GETs /v1/auth/session", async () => {
     const { fetch, calls } = captureFetch(
       jsonResponse(
@@ -254,17 +162,17 @@ describe("AuthClient", () => {
     });
   });
 
-  it("loginStart surfaces ValidationError on 422", async () => {
+  it("updateProfile surfaces ValidationError on 422", async () => {
     const { fetch } = captureFetch(errorResponse("validation_failed", 422));
     await expect(
-      client(fetch).auth.loginStart({ email: "" }),
+      client(fetch).auth.updateProfile({ displayName: "" }),
     ).rejects.toBeInstanceOf(ValidationError);
   });
 
-  it("loginComplete surfaces RateLimitError on 429", async () => {
+  it("logout surfaces RateLimitError on 429", async () => {
     const { fetch } = captureFetch(errorResponse("rate_limited", 429));
     await expect(
-      client(fetch).auth.loginComplete({ challengeId: "chl_x", code: "000000" }),
+      client(fetch).auth.logout(),
     ).rejects.toBeInstanceOf(RateLimitError);
   });
 
@@ -290,19 +198,19 @@ describe("AuthClient", () => {
 
   it("listOAuthProviders GETs /v1/auth/oauth/providers", async () => {
     const { fetch, calls } = captureFetch(
-      jsonResponse(envelope({ providers: [{ id: "github", displayName: "GitHub" }] })),
+      jsonResponse(envelope({ providers: [{ id: "spliteco", displayName: "SplitEco" }] })),
     );
     const out = await client(fetch).auth.listOAuthProviders();
     expect(calls[0]!.url).toBe("https://api.test/v1/auth/oauth/providers");
     expect(calls[0]!.init.method).toBe("GET");
-    expect(out.providers[0]!.id).toBe("github");
+    expect(out.providers[0]!.id).toBe("spliteco");
   });
 
   it("oauthStartUrl builds an absolute start URL carrying return_to", () => {
     const { fetch } = captureFetch(jsonResponse(envelope({ providers: [] })));
-    const url = client(fetch).auth.oauthStartUrl("github", "https://console.test/auth/callback");
+    const url = client(fetch).auth.oauthStartUrl("spliteco", "https://console.test/auth/callback");
     const parsed = new URL(url);
-    expect(`${parsed.origin}${parsed.pathname}`).toBe("https://api.test/v1/auth/oauth/github/start");
+    expect(`${parsed.origin}${parsed.pathname}`).toBe("https://api.test/v1/auth/oauth/spliteco/start");
     expect(parsed.searchParams.get("return_to")).toBe("https://console.test/auth/callback");
   });
 
@@ -315,8 +223,8 @@ describe("AuthClient", () => {
       oauthBaseUrl: "https://cookpool-api-edge-prod.cookpool.workers.dev/",
       fetch,
     });
-    const parsed = new URL(c.auth.oauthStartUrl("google", "https://cookpool.store/auth/callback"));
-    expect(`${parsed.origin}${parsed.pathname}`).toBe("https://cookpool-api-edge-prod.cookpool.workers.dev/v1/auth/oauth/google/start");
+    const parsed = new URL(c.auth.oauthStartUrl("spliteco", "https://cookpool.store/auth/callback"));
+    expect(`${parsed.origin}${parsed.pathname}`).toBe("https://cookpool-api-edge-prod.cookpool.workers.dev/v1/auth/oauth/spliteco/start");
     expect(parsed.searchParams.get("return_to")).toBe("https://cookpool.store/auth/callback");
     await c.auth.listOAuthProviders();
     expect(calls[0]!.url).toBe("https://cookpool.store/api/v1/auth/oauth/providers");
@@ -325,8 +233,8 @@ describe("AuthClient", () => {
   it("client.auth is wired onto the Cookpool class", () => {
     const { fetch } = captureFetch(jsonResponse(envelope({ success: true })));
     const c = client(fetch);
-    expect(typeof c.auth.loginStart).toBe("function");
-    expect(typeof c.auth.loginComplete).toBe("function");
+    expect((c.auth as unknown as Record<string, unknown>).loginStart).toBeUndefined();
+    expect((c.auth as unknown as Record<string, unknown>).passkeyLoginOptions).toBeUndefined();
     expect(typeof c.auth.getSession).toBe("function");
     expect(typeof c.auth.logout).toBe("function");
     expect(typeof c.auth.getProfile).toBe("function");

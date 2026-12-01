@@ -26,8 +26,8 @@
  *    in memory — and no Cookpool theme on <body> — outlives the session.
  */
 
-import { clearJoinAfterSignIn, takeLoginNext, takeOAuthProvider } from "./login-return";
-import { clearNameAsked, rememberSignInMethod } from "./first-run";
+import { clearJoinAfterSignIn, takeLoginNext } from "./login-return";
+import { clearNameAsked } from "./first-run";
 import { clearRecentGroups } from "./recent-groups";
 import { clearLastOrgSlug } from "./last-org";
 import { clearBadgeRecord } from "./push-device";
@@ -51,9 +51,7 @@ export function signingOut(): boolean {
 export function clearDeviceRecords(): void {
   clearJoinAfterSignIn();
   takeLoginNext();
-  takeOAuthProvider();
   clearNameAsked();
-  rememberSignInMethod(null);
   clearRecentGroups();
   clearLastOrgSlug();
   clearBadgeRecord();

@@ -6,12 +6,8 @@ import { cn } from "@/lib/cn";
 import { createClient, wrap } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { loginPathFor, nextParamFrom } from "@/lib/safe-next";
-import { takeLoginNext, takeOAuthProvider } from "@/lib/login-return";
-import { rememberSignInMethod } from "@/lib/first-run";
-import { rememberAccount } from "@/lib/remembered-account";
-import { afterOAuthPath, cleanDisplayName, needsName } from "@/components/kitchen/sign-in";
-import { markOfferDue, shouldOfferPasskey, thisDevice } from "@/lib/passkey-device";
-import { PasskeyOfferScreen } from "@/components/kitchen/passkey-ui";
+import { takeLoginNext } from "@/lib/login-return";
+import { afterOAuthPath } from "@/components/kitchen/sign-in";
 import { Button } from "@/components/ui/button";
 import { KITCHEN_THEME_CLASSES } from "@/components/kitchen/theme";
 import { useKitchenBodyTheme } from "@/components/kitchen/theme-scope";
@@ -21,20 +17,17 @@ import { SignInMark, SIGN_IN_PRIMARY } from "@/components/kitchen/sign-in-ui";
 // return in the URL fragment.
 const ERROR_COPY: Record<string, string> = {
   access_denied: "Sign-in was cancelled.",
-  email_required:
-    "Your provider account has no email. Add an email with the provider, or sign in with an email code.",
-  email_unverified:
-    "Your provider email isn't verified. Verify it with the provider, or sign in with an email code.",
-  exchange_failed: "Could not complete the handshake with the provider. Please try again.",
-  identity_failed: "Could not read your profile from the provider. Please try again.",
-  missing_code: "The provider did not return an authorization code. Please try again.",
-  provider_unavailable: "This sign-in method is temporarily unavailable.",
+  email_required: "Your SplitEco account has no email Cookpool can use. Add one in SplitEco, then try again.",
+  exchange_failed: "Could not complete the handshake with SplitEco. Please try again.",
+  id_token_invalid: "SplitEco's answer could not be checked. Please try again.",
+  missing_code: "SplitEco did not send Cookpool back a sign-in code. Please try again.",
+  provider_unavailable: "SplitEco sign-in is temporarily unavailable.",
   oauth_failed: "Something went wrong during sign-in. Please try again.",
   server_error: "Something went wrong on our side. Please try again.",
 };
 
 /**
- * Where Google (or any provider) returns (Cookpool SI-5: in Cookpool's look).
+ * Where SplitEco returns (Cookpool SI-5, SX-3: in Cookpool's look).
  * identity-worker redirects to the `returnTo` the sign-in page gave it, with
  * `#token=…` or `#error=…` in the fragment. `next` comes back in that
  * returnTo's query (`?next=`), and — as before SI-5 — in this tab's storage;
@@ -43,22 +36,13 @@ const ERROR_COPY: Record<string, string> = {
  *
  * Before going on (SI-6) it reads the new session's profile: one with no name
  * goes to the sign-in page's Name step first (`/login?step=name&next=…`).
- * Google brings a name for a new account, but signing in with Google to an
- * account first made by code keeps that account's name, which may be none.
- * A read that fails goes straight on. It also records that this device signed
- * in with Google (You's "How you sign in"), and (PK-3) remembers the account
- * for Sign in's "Welcome back".
- *
- * Turn on Face ID (PK-4) may show here, full screen, before going on, when
- * the account has a name and every condition holds; with no name the Name
- * step goes first and the sign-in page offers it after (`markOfferDue`).
+ * SplitEco brings a name for a new account, but an account made before SX-3
+ * keeps its own name, which may be none. A read that fails goes straight on.
  */
 export default function OAuthCallbackPage() {
   useKitchenBodyTheme();
   const router = useRouter();
-  const { setToken, target, client } = useSession();
-  // Turn on Face ID before going on (PK-4): where to, and whom it greets.
-  const [offer, setOffer] = React.useState<{ path: string; firstName: string | null } | null>(null);
+  const { setToken, target } = useSession();
   const [error, setError] = React.useState<string | null>(null);
   const [next, setNext] = React.useState<string | null>(null);
   // The fragment is read once: a second run (React's dev double effects)
@@ -85,24 +69,12 @@ export default function OAuthCallbackPage() {
     // take it either way, so it is used once.
     const stashed = takeLoginNext();
     const destination = fromReturnTo ?? stashed;
-    const provider = takeOAuthProvider();
 
     if (token) {
       setToken(token);
-      rememberSignInMethod(provider === "google" ? "google" : null);
-      markOfferDue();
       // The session's client still has the old token on this render: ask with the new one.
-      void wrap(() => createClient(target, token).auth.getProfile()).then(async (r) => {
-        // Sign in's "Welcome back" (PK-3): who this device just signed in as, with Google.
-        if (r.ok && provider === "google") rememberAccount(r.data.user, "google");
-        const path = afterOAuthPath(r.ok ? { ok: true, user: r.data.user } : { ok: false, status: r.status }, destination);
-        // No name yet: the Name step asks first, and the sign-in page offers Face ID after it.
-        const naming = r.ok && needsName(r.data.user);
-        if (!naming && (await shouldOfferPasskey())) {
-          setOffer({ path, firstName: r.ok ? cleanDisplayName(r.data.user.displayName).split(" ")[0] || null : null });
-          return;
-        }
-        router.replace(path);
+      void wrap(() => createClient(target, token).auth.getProfile()).then((r) => {
+        router.replace(afterOAuthPath(r.ok ? { ok: true, user: r.data.user } : { ok: false, status: r.status }, destination));
       });
       return;
     }
@@ -110,14 +82,6 @@ export default function OAuthCallbackPage() {
     setNext(destination);
     setError(err ?? "oauth_failed");
   }, [router, setToken, target]);
-
-  if (offer) {
-    return (
-      <div className={cn(...KITCHEN_THEME_CLASSES, "min-h-dvh bg-background text-foreground")}>
-        <PasskeyOfferScreen client={client} device={thisDevice()} firstName={offer.firstName} onFinish={() => router.replace(offer.path)} />
-      </div>
-    );
-  }
 
   return (
     <div className={cn(...KITCHEN_THEME_CLASSES, "grid min-h-dvh place-items-center bg-background px-5 text-foreground")}>

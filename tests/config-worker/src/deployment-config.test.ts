@@ -481,14 +481,16 @@ describe("identity-worker deployment config", () => {
     });
   }
 
-  // Cookpool SI-2: sign-in codes are shown on screen only for test domains.
-  // Stage used to return every code (DEBUG_DELIVERY=true), so anyone could
-  // sign in to stage as anyone; now only name@cookpool.test addresses get one.
-  test("stage shows codes only for cookpool.test, prod for no address, local and dev for every address", () => {
-    expect(rendered.env["stage"]?.vars["DEBUG_DELIVERY_DOMAINS"]).toBe("*");
-    expect(rendered.env["prod"]?.vars["DEBUG_DELIVERY_DOMAINS"]).toBe("");
-    expect(rendered.env["dev"]?.vars["DEBUG_DELIVERY_DOMAINS"]).toBe("*");
-    expect(rendered.vars["DEBUG_DELIVERY_DOMAINS"]).toBe("*");
+  // Sign in with SplitEco (cookpool-on-spliteco SX-3): stage and prod point
+  // at SplitEco's issuer; nothing of codes, Google or passkeys is left.
+  test("stage and prod name SplitEco's issuer, and no old sign-in var remains", () => {
+    expect(rendered.env["stage"]?.vars["SPLITECO_ISSUER"]).toBe("https://opensplit-api-edge-stage.cookpool.workers.dev");
+    expect(rendered.env["prod"]?.vars["SPLITECO_ISSUER"]).toBe("https://opensplit-api-edge-prod.cookpool.workers.dev");
+    for (const vars of [rendered.vars, ...["dev", "stage", "prod"].map((e) => rendered.env[e]!.vars)]) {
+      for (const gone of ["DEBUG_DELIVERY_DOMAINS", "GOOGLE_OAUTH_CLIENT_ID", "GITHUB_OAUTH_CLIENT_ID", "PASSKEY_RP_ID", "PASSKEY_ORIGINS"]) {
+        expect(vars).not.toHaveProperty(gone);
+      }
+    }
   });
 
   test("no environment carries the old all-or-nothing DEBUG_DELIVERY", () => {

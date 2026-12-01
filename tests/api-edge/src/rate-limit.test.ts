@@ -72,7 +72,7 @@ function makeRequest(opts: {
   if (opts.ip) headers["CF-Connecting-IP"] = opts.ip;
   if (opts.bearer) headers["authorization"] = `Bearer ${opts.bearer}`;
   const method = opts.method ?? "POST";
-  const url = opts.url ?? "https://api.example.com/v1/auth/login/start";
+  const url = opts.url ?? "https://api.example.com/v1/auth/handoff/exchange";
   if (method === "POST" || method === "PATCH" || method === "PUT") {
     return new Request(url, { method, headers, body: "{}" });
   }
@@ -544,7 +544,7 @@ describe("api-edge rate limiter (Task 0097)", () => {
         IDEMPOTENCY_KV: kv.binding,
         ENVIRONMENT: "test",
       } as Env;
-      const req = new Request("https://api.example.com/v1/auth/login/start", {
+      const req = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -553,7 +553,7 @@ describe("api-edge rate limiter (Task 0097)", () => {
         body: '{"email":"u@test.com"}',
       });
 
-      const response = await handleAuthRoute(req, env, "req_test", "/v1/auth/login/start");
+      const response = await handleAuthRoute(req, env, "req_test", "/v1/auth/handoff/exchange");
       expect(response.status).toBe(200);
       expect(response.headers.get("X-RateLimit-Limit-identity")).toBe(
         String(__rateLimitConfigForTest.auth.identity.limit),
@@ -588,7 +588,7 @@ describe("api-edge rate limiter (Task 0097)", () => {
       expect(idemKeysBefore).toHaveLength(0);
 
       const VALID_KEY = "550e8400-e29b-41d4-a716-446655440000";
-      const req = new Request("https://api.example.com/v1/auth/login/start", {
+      const req = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -602,7 +602,7 @@ describe("api-edge rate limiter (Task 0097)", () => {
         IDEMPOTENCY_KV: kv.binding,
         ENVIRONMENT: "test",
       } as Env;
-      const response = await handleAuthRoute(req, fullEnv, "req_test", "/v1/auth/login/start");
+      const response = await handleAuthRoute(req, fullEnv, "req_test", "/v1/auth/handoff/exchange");
       expect(response.status).toBe(429);
       // No idem:* key was ever written by replayOrExecute.
       const idemKeysAfter = [...kv.store.keys()].filter((k) =>

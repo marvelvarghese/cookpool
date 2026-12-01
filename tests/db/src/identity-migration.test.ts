@@ -109,14 +109,16 @@ describe("Identity Migration Verification", () => {
       // The identity migrations after it are 490_identity_delegations (MC-2),
       // 510_identity_passkeys (PK-2), 520_identity_passkeys_id_check (PK-7)
       // and 570_identity_delegation_access (cookpool-spliteco SE-6), then
-      // 580_identity_handoff_codes (cookpool-spliteco SE-4).
-      expect(identityMigrations.map((m) => m.id).slice(-6)).toEqual([
+      // 580_identity_handoff_codes (cookpool-spliteco SE-4) and
+      // 640_identity_spliteco_links (cookpool-on-spliteco SX-3).
+      expect(identityMigrations.map((m) => m.id).slice(-7)).toEqual([
         "280_identity_login_attempts",
         "490_identity_delegations",
         "510_identity_passkeys",
         "520_identity_passkeys_id_check",
         "570_identity_delegation_access",
         "580_identity_handoff_codes",
+        "640_identity_spliteco_links",
       ]);
       expect(ids.indexOf("280_identity_login_attempts")).toBe(ids.indexOf("270_kitchen_sweeps") + 1);
       // The next migration is kitchen's 290_kitchen_dish_share_setter (SM-6).

@@ -11,15 +11,14 @@ if (typeof globalThis.crypto.randomUUID !== "function") {
 
 import { createAuthService } from "../../../apps/identity-worker/src/services/auth";
 import { hashSha256 } from "../../../apps/identity-worker/src/crypto";
+import { signInForTest } from "./helpers/sign-in";
 
 describe("resolveBearer", () => {
   const fixedNow = new Date("2026-01-15T10:00:00.000Z");
 
   async function loginAndGetToken(repo: ReturnType<typeof createFakeRepository>) {
     const auth = createAuthService({ repo, now: () => fixedNow });
-    const start = await auth.startLogin("user@example.com");
-    if ("error" in start) throw new Error("startLogin failed");
-    const complete = await auth.completeLogin(start.challengeId, start.rawCode);
+    const complete = await signInForTest(auth, "user@example.com");
     if ("error" in complete) throw new Error("completeLogin failed");
     return { auth, token: complete.token };
   }
@@ -96,9 +95,7 @@ describe("resolveBearer", () => {
       let currentTime = fixedNow;
       const auth = createAuthService({ repo, now: () => currentTime });
 
-      const start = await auth.startLogin("user@example.com");
-      if ("error" in start) throw new Error("startLogin failed");
-      const complete = await auth.completeLogin(start.challengeId, start.rawCode);
+      const complete = await signInForTest(auth, "user@example.com");
       if ("error" in complete) throw new Error("completeLogin failed");
 
       currentTime = new Date(fixedNow.getTime() + 31 * 24 * 60 * 60 * 1000);

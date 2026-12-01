@@ -1,5 +1,5 @@
 // cookpool-canvas CV-17 (people and account routes): /people/<id>, /u/<handle>,
-// /community/search, /connect, /you/security, /money/group and /money/add-group
+// /community/search, /connect, /money/group and /money/add-group
 // render the canvas kit in the new frame, or land on the canvas screen that
 // does their job. Every feature stays.
 
@@ -25,12 +25,10 @@ describe("the kit's new pieces", () => {
   });
 });
 
-describe("/you/security", () => {
-  it("is You's Sign-in & passkeys sheet in the new frame; prod keeps the page", () => {
-    const page = read("app/(kitchen)/you/security/page.tsx");
-    expect(page).toContain('router.replace(youSheetHref("security"))');
-    expect(page).toContain("return <SecurityScreen />");
-    expect(read("components/kitchen/canvas-you-ui.tsx")).toContain("<SecurityBody />");
+describe("/you/security (gone in SX-3)", () => {
+  it("has no page and no Sign-in & passkeys sheet: SplitEco is the one way in", () => {
+    expect(() => read("app/(kitchen)/you/security/page.tsx")).toThrow();
+    expect(read("components/kitchen/canvas-you-ui.tsx")).not.toContain("SecurityBody");
   });
 });
 

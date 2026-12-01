@@ -8,23 +8,21 @@ import { wrap } from "@/lib/api";
 import { appConfig } from "@/lib/app-config";
 import { useSession } from "@/lib/session";
 import { loginPathFor, safeNextPath } from "@/lib/safe-next";
-import { rememberLoginNext, rememberOAuthProvider } from "@/lib/login-return";
-import { typedEmail } from "@/lib/remembered-account";
+import { rememberLoginNext } from "@/lib/login-return";
 import { KITCHEN_NEW_LOOK_CLASS, KITCHEN_THEME_CLASSES } from "@/components/kitchen/theme";
 import { useKitchenBodyTheme } from "@/components/kitchen/theme-scope";
-import { DEFAULT_HEADLINE, oauthReturnTo, offersGoogle } from "@/components/kitchen/sign-in";
+import { DEFAULT_HEADLINE, SPLITECO_PROVIDER_ID, oauthReturnTo, offersSplitEco } from "@/components/kitchen/sign-in";
 import { helpItems, privacyMailHref, writeToUsHref } from "@/components/kitchen/sign-in-screens";
 import { PitchPanel } from "@/components/kitchen/sign-in-ui";
 import { HelpScreen } from "@/components/kitchen/sign-in-help-ui";
 import { useSignInNewLook } from "@/components/kitchen/sign-in-screens-ui";
 
 /**
- * Can't sign in? (Cookpool PK-3, cookpool-passkeys design §3): a static page
+ * Can't sign in? (Cookpool PK-3, SX-3): a static page
  * at `/login/help`, reached from Sign in and the code screen. It carries the
- * sign-in's safe `next` there and back, and reads only what this tab typed on
- * the sign-in page: it asks the API nothing about any address, so it never
- * says whether an email has an account. Google is offered when the API lists
- * it, as on Sign in.
+ * sign-in's safe `next` there and back. It asks the API nothing about any
+ * address, so it never says whether an email has an account. Continue with
+ * SplitEco (SX-3) is offered when the API lists it, as on Sign in.
  */
 export default function LoginHelpPage() {
   return (
@@ -57,19 +55,16 @@ function Help({ rawNext }: { rawNext: string | null }) {
     };
   }, [target.url]);
 
-  const [typed, setTyped] = React.useState<string | null>(null);
   const [contact, setContact] = React.useState("");
   React.useEffect(() => {
-    setTyped(typedEmail());
     setContact(appConfig().supportEmail);
   }, []);
 
   const [leaving, setLeaving] = React.useState(false);
-  const startGoogle = () => {
+  const startSplitEco = () => {
     setLeaving(true);
     rememberLoginNext(rawNext);
-    rememberOAuthProvider("google");
-    window.location.href = client.auth.oauthStartUrl("google", oauthReturnTo(window.location.origin, rawNext));
+    window.location.href = client.auth.oauthStartUrl(SPLITECO_PROVIDER_ID, oauthReturnTo(window.location.origin, rawNext));
   };
 
   const signInHref = loginPathFor(rawNext);
@@ -90,12 +85,12 @@ function Help({ rawNext }: { rawNext: string | null }) {
       >
         <div className="w-full max-w-md min-[900px]:max-w-[26rem]">
           <HelpScreen
-            items={helpItems({ typedEmail: typed, googleOffered: offersGoogle(providers), supportEmail: contact })}
+            items={helpItems({ splitEcoOffered: offersSplitEco(providers), supportEmail: contact })}
             backHref={backHref}
             signInHref={signInHref}
             writeHref={writeToUsHref(contact)}
-            onGoogle={startGoogle}
-            googleBusy={leaving}
+            onSplitEco={startSplitEco}
+            splitEcoBusy={leaving}
             privacyWriteHref={privacyMailHref(contact)}
           />
         </div>

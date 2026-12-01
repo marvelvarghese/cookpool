@@ -97,7 +97,7 @@ const VALID_KEY_B = "11111111-2222-3333-4444-555555555555";
 function makePost(key?: string, body: string = '{"email":"u@test.com"}'): Request {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (key) headers["idempotency-key"] = key;
-  return new Request("https://api.example.com/v1/auth/login/start", {
+  return new Request("https://api.example.com/v1/auth/handoff/exchange", {
     method: "POST",
     headers,
     body,
@@ -114,7 +114,7 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
         makePost(VALID_KEY_A),
         { IDENTITY_WORKER: fetcher, IDEMPOTENCY_KV: kv.binding, ENVIRONMENT: "test" },
         "req_test",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(200);
@@ -131,12 +131,12 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
       const env = { IDENTITY_WORKER: fetcher, IDEMPOTENCY_KV: kv.binding, ENVIRONMENT: "test" };
 
       // First request populates cache.
-      const first = await handleAuthRoute(makePost(VALID_KEY_A), env, "req_a", "/v1/auth/login/start");
+      const first = await handleAuthRoute(makePost(VALID_KEY_A), env, "req_a", "/v1/auth/handoff/exchange");
       expect(first.status).toBe(200);
       expect(calls).toHaveLength(1);
 
       // Second request with SAME key → replay.
-      const second = await handleAuthRoute(makePost(VALID_KEY_A), env, "req_b", "/v1/auth/login/start");
+      const second = await handleAuthRoute(makePost(VALID_KEY_A), env, "req_b", "/v1/auth/handoff/exchange");
       expect(second.status).toBe(200);
       expect(calls).toHaveLength(1); // downstream NOT called again
       expect(second.headers.get("x-saas-replay-source")).toBe("edge-idempotency");
@@ -147,8 +147,8 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
       const { fetcher, calls } = createFakeFetcher();
       const env = { IDENTITY_WORKER: fetcher, IDEMPOTENCY_KV: kv.binding, ENVIRONMENT: "test" };
 
-      await handleAuthRoute(makePost(VALID_KEY_A), env, "req_a", "/v1/auth/login/start");
-      await handleAuthRoute(makePost(VALID_KEY_B), env, "req_b", "/v1/auth/login/start");
+      await handleAuthRoute(makePost(VALID_KEY_A), env, "req_a", "/v1/auth/handoff/exchange");
+      await handleAuthRoute(makePost(VALID_KEY_B), env, "req_b", "/v1/auth/handoff/exchange");
 
       expect(calls).toHaveLength(2);
       expect([...kv.store.keys()].filter(k => k.startsWith("idem:")).length).toBe(2);
@@ -162,7 +162,7 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
         makePost(),
         { IDENTITY_WORKER: fetcher, IDEMPOTENCY_KV: kv.binding, ENVIRONMENT: "test" },
         "req_test",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(200);
@@ -178,7 +178,7 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
         makePost(VALID_KEY_A),
         { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" },
         "req_test",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(response.status).toBe(200);
@@ -198,7 +198,7 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
         makePost(VALID_KEY_A),
         { IDENTITY_WORKER: fetcher, IDEMPOTENCY_KV: kv.binding, ENVIRONMENT: "test" },
         "req_test",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(kv.putCalls.filter(c => c.key.startsWith("idem:"))).toHaveLength(0);
@@ -217,7 +217,7 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
         makePost(VALID_KEY_A),
         { IDENTITY_WORKER: fetcher, IDEMPOTENCY_KV: kv.binding, ENVIRONMENT: "test" },
         "req_test",
-        "/v1/auth/login/start",
+        "/v1/auth/handoff/exchange",
       );
 
       expect(kv.putCalls.filter(c => c.key.startsWith("idem:"))).toHaveLength(1);
@@ -248,7 +248,7 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
     it("malformed Idempotency-Key on POST → 400 validation_failed, downstream NOT called", async () => {
       const kv = createFakeKv();
       let downstreamCalls = 0;
-      const req = new Request("https://api.example.com/v1/auth/login/start", {
+      const req = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: { "idempotency-key": "a".repeat(256) },
         body: "{}",
@@ -274,7 +274,7 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
         },
       } as unknown as KVNamespace;
       let downstreamCalls = 0;
-      const req = new Request("https://api.example.com/v1/auth/login/start", {
+      const req = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: { "idempotency-key": VALID_KEY_A },
         body: "{}",
@@ -302,7 +302,7 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
           }),
         );
       };
-      const req1 = new Request("https://api.example.com/v1/auth/login/start", {
+      const req1 = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: { "idempotency-key": VALID_KEY_A },
         body: "{}",
@@ -317,7 +317,7 @@ describe("api-edge idempotency replay store (Task 0095)", () => {
       expect(env.v).toBe(1);
 
       // Replay
-      const req2 = new Request("https://api.example.com/v1/auth/login/start", {
+      const req2 = new Request("https://api.example.com/v1/auth/handoff/exchange", {
         method: "POST",
         headers: { "idempotency-key": VALID_KEY_A },
         body: "{}",

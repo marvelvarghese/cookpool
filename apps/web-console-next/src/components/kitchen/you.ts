@@ -48,7 +48,7 @@ export function nameToSave(current: string | null, draft: string): string | null
   return next;
 }
 
-export type SignInWay = "google" | "code";
+export type SignInWay = "spliteco";
 
 export interface SignInRow {
   way: SignInWay;
@@ -58,18 +58,11 @@ export interface SignInRow {
 }
 
 /**
- * "How you sign in". identity-worker's profile does not say which providers
- * are linked to a person, so Google is listed only when this device's last
- * sign-in was Google (`lastSignInMethod`). A code to the address always
- * works: identity-worker signs anyone in by a code to their email. "Last
- * used" only when there is a choice (SM-15: the audit found it on the only
- * way there was).
+ * "How you sign in" (SX-3): SplitEco is the one way in, with the account's
+ * email. "Last used" never shows: there is no choice (SM-15).
  */
-export function signInRows(email: string, last: SignInWay | null): SignInRow[] {
-  const rows: SignInRow[] = [];
-  if (last === "google") rows.push({ way: "google", label: "Google", lastUsed: true });
-  rows.push({ way: "code", label: `A code to ${email}`, lastUsed: last === "code" && rows.length > 0 });
-  return rows;
+export function signInRows(email: string): SignInRow[] {
+  return [{ way: "spliteco", label: `SplitEco · ${email}`, lastUsed: false }];
 }
 
 /**

@@ -10,7 +10,6 @@ import { KCard, K_BUTTON, K_QUIET } from "@/components/kitchen/kit";
 import { BackButton } from "@/components/kitchen/back-ui";
 import { InstallRow } from "@/components/kitchen/install-ui";
 import { NotificationsRow } from "@/components/kitchen/notify-ui";
-import { SecurityRow } from "@/components/kitchen/passkey-ui";
 import { MeCard, SignInWays, useSignOut } from "./you-me-ui";
 import { newFrame } from "@/lib/features";
 import {
@@ -59,8 +58,6 @@ export function YouSettings({ title = YOU_TITLE, sub = false }: { title?: string
         <>
           <MeCard user={user} />
           <SignInWays email={user.email} />
-          {/* You → Sign-in and security (PK-4), only where passkeys run. */}
-          <SecurityRow />
         </>
       ) : (
         <KCard className="flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">

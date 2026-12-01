@@ -49,8 +49,6 @@ const PARENTS: Readonly<Record<string, ParentRule>> = {
   "/you": () => "/home",
   // You → Notifications (PW-6): You.
   "/you/notifications": () => "/you",
-  // You → Sign-in and security (cookpool-passkeys PK-4): You.
-  "/you/security": () => "/you",
   // The new frame's pages (RC-2), for a visitor of today's frame: settings is You's.
   "/you/settings": () => "/you",
   // The cooking session (RC-6): minimize goes to the Cook tab when nothing of the app's is behind it.

@@ -21,7 +21,6 @@
   "dependencies": {
     "@saas/contracts": "workspace:*",
     "@saas/db": "workspace:*",
-    "@saas/notifications-client": "workspace:*",
-    "@simplewebauthn/server": "14.0.3"
+    "@saas/notifications-client": "workspace:*"
   }
 }
