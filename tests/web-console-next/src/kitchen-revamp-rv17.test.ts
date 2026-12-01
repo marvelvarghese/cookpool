@@ -48,7 +48,6 @@ describe("the screens' source", () => {
   it.each([
     "components/kitchen/activity-feed.tsx",
     "components/kitchen/new-group-dialog.tsx",
-    "app/(kitchen)/join/[code]/page.tsx",
     "app/(kitchen)/groups/page.tsx",
     "app/(kitchen)/groups/[orgSlug]/settings/page.tsx",
   ])("%s uses tokens, no raw hex or rgba, weights of 400 and 500 only", (file) => {
@@ -58,7 +57,7 @@ describe("the screens' source", () => {
     expect(src).not.toMatch(/font-(semibold|bold|extrabold|black)\b/);
   });
 
-  it.each(["app/(kitchen)/groups/[orgSlug]/page.tsx", "app/(kitchen)/people/page.tsx", "components/kitchen/canvas-group-ui.tsx", "components/kitchen/inbox-ui.tsx"])(
+  it.each(["app/(kitchen)/groups/[orgSlug]/page.tsx", "app/(kitchen)/people/page.tsx", "components/kitchen/inbox-ui.tsx"])(
     "%s records no payment and reverses nothing (SX-2)",
     (file) => {
       const src = read(file);

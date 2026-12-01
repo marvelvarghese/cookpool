@@ -8,7 +8,6 @@
 
 import type { WastePolicy } from "@saas/contracts/kitchen";
 import type { GroupRole } from "./groups";
-import type { JoinFailure } from "./join-code";
 
 /** The settings drawer's sheets (GroupSettingsDrawer); it opens on `settings` or `invite`. */
 export type GroupSheet = "invite" | "settings" | "member" | "confirm";
@@ -112,17 +111,4 @@ export function currencyNote(locked: boolean): string {
 /** The join link as the invite card writes it: no scheme. */
 export function linkText(url: string): string {
   return url.replace(/^https?:\/\//, "");
-}
-
-/** The Join sheet's found card line. */
-export function joinSub(memberCount: number): string {
-  return membersWord(memberCount);
-}
-
-/** The Join sheet's red card. */
-export function joinError(kind: JoinFailure | "bad"): { title: string; body: string } {
-  if (kind === "full") return { title: "This group is full", body: "Ask someone in it to make room." };
-  if (kind === "too_many_groups") return { title: "You’re in as many groups as you can be", body: "Leave one you no longer use to join another." };
-  if (kind === "error") return { title: "Couldn’t check this link", body: "Try again in a moment." };
-  return { title: "This link doesn’t work", body: "Check the code, or ask for a new link." };
 }

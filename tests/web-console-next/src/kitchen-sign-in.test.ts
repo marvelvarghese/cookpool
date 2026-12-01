@@ -1,4 +1,3 @@
-import type { JoinPreviewPublic } from "@saas/contracts/membership";
 import {
   DEFAULT_HEADLINE,
   DESKTOP_TITLE,
@@ -14,22 +13,18 @@ import {
   afterOAuthPath,
   canSaveName,
   cleanDisplayName,
-  desktopTitle,
   firstRunRedirect,
-  joinCard,
-  joinCodeFromNext,
   liveInitials,
   looksLikeEmail,
   nameCheck,
   nameExample,
   namePrefill,
-  nameStepAction,
+  NAME_STEP_ACTION,
   needsName,
   oauthReturnTo,
   offersSplitEco,
   saveNameOutcome,
   signInReducer,
-  startHeadline,
   termsHref,
 } from "@web-console-next/components/kitchen/sign-in";
 import * as signIn from "@web-console-next/components/kitchen/sign-in";
@@ -82,31 +77,10 @@ describe("SplitEco is the only way in (SX-3)", () => {
   });
 });
 
-describe("next: the join link and SplitEco's returnTo", () => {
-  it("finds the join code when next is the join page", () => {
-    expect(joinCodeFromNext("/join/KTCH2345")).toBe("KTCH2345");
-    expect(joinCodeFromNext("/join/ktch-2345")).toBe("KTCH2345");
-    expect(joinCodeFromNext("/join/KTCH2345/")).toBe("KTCH2345");
-    expect(joinCodeFromNext("/join/KTCH2345?ref=wa#x")).toBe("KTCH2345");
-    expect(joinCodeFromNext("/join/KTCH%2D2345")).toBe("KTCH2345");
-  });
-
-  it("refuses anything that is not a same-origin join path", () => {
-    expect(joinCodeFromNext(null)).toBeNull();
-    expect(joinCodeFromNext("/home")).toBeNull();
-    expect(joinCodeFromNext("/groups/join/KTCH2345")).toBeNull();
-    expect(joinCodeFromNext("/join/KTCH2345/extra")).toBeNull();
-    expect(joinCodeFromNext("/join/NOPE")).toBeNull();
-    expect(joinCodeFromNext("/join/%E0%A4%A")).toBeNull();
-    expect(joinCodeFromNext("//evil.example/join/KTCH2345")).toBeNull();
-    expect(joinCodeFromNext("/\\evil.example/join/KTCH2345")).toBeNull();
-    expect(joinCodeFromNext("https://evil.example/join/KTCH2345")).toBeNull();
-    expect(joinCodeFromNext("javascript:alert(1)//join/KTCH2345")).toBeNull();
-  });
-
+describe("next: SplitEco's returnTo", () => {
   it("carries only a safe next through SplitEco", () => {
     const origin = "https://cookpool-web-console-next-prod.x.workers.dev";
-    expect(oauthReturnTo(origin, "/join/KTCH2345")).toBe(`${origin}/auth/callback?next=%2Fjoin%2FKTCH2345`);
+    expect(oauthReturnTo(origin, "/groups/flat-4b")).toBe(`${origin}/auth/callback?next=%2Fgroups%2Fflat-4b`);
     expect(oauthReturnTo(`${origin}/`, "/pantry?filter=soon")).toBe(`${origin}/auth/callback?next=%2Fpantry%3Ffilter%3Dsoon`);
     expect(oauthReturnTo(origin, null)).toBe(`${origin}/auth/callback`);
     expect(oauthReturnTo(origin, "//evil.example")).toBe(`${origin}/auth/callback`);
@@ -116,38 +90,13 @@ describe("next: the join link and SplitEco's returnTo", () => {
   });
 });
 
-describe("the join card (SI-4's signed-out preview)", () => {
-  const flat: JoinPreviewPublic = { groupName: "Flat 4B", inviterFirstName: "Anu", memberCount: 5 };
-
-  it("names the group, who invited you and how many are in", () => {
-    expect(joinCard(flat)).toEqual({
-      groupName: "Flat 4B",
-      title: "Sign in to join Flat 4B",
-      subtitle: "Anu invited you · 5 people are in",
-    });
-    expect(joinCard({ ...flat, memberCount: 1 }).subtitle).toBe("Anu invited you · 1 person is in");
-  });
-
-  it("leaves out what the preview does not know", () => {
-    expect(joinCard({ ...flat, inviterFirstName: null }).subtitle).toBe("5 people are in");
-    expect(joinCard({ ...flat, inviterFirstName: "  " }).subtitle).toBe("5 people are in");
-    expect(joinCard({ ...flat, inviterFirstName: null, memberCount: 0 }).subtitle).toBeNull();
-  });
-
-  it("puts who you are joining in the headline", () => {
-    expect(startHeadline(null)).toBe(DEFAULT_HEADLINE);
+describe("the headline and the desktop title", () => {
+  it("are the pitch and 'Sign in' (join links went with SX-4)", () => {
     expect(DEFAULT_HEADLINE).toBe("Cook together. Pay for what you use.");
-    expect(startHeadline(flat)).toBe("Sign in to join Anu and the others");
-    expect(startHeadline({ ...flat, memberCount: 2 })).toBe("Sign in to join Anu and one other");
-    expect(startHeadline({ ...flat, memberCount: 1 })).toBe("Sign in to join Anu");
-    expect(startHeadline({ ...flat, inviterFirstName: null })).toBe("Sign in to join Flat 4B");
-  });
-
-  it("titles the desktop form 'Sign in', or the join headline", () => {
-    expect(desktopTitle(null)).toBe(DESKTOP_TITLE);
-    expect(desktopTitle(flat)).toBe("Sign in to join Anu and the others");
+    expect(DESKTOP_TITLE).toBe("Sign in");
   });
 });
+
 
 // ── Cookpool SI-6: the Name step and the first-run checks ─────────────
 
@@ -193,19 +142,8 @@ describe("the Name step's prefill and initials", () => {
     expect(cleanDisplayName("x".repeat(NAME_MAX + 5))).toHaveLength(NAME_MAX);
   });
 
-  it("says Join Flat 4B from a join link, else Continue", () => {
-    expect(nameStepAction(null)).toBe("Continue");
-    expect(nameStepAction({ groupName: "Flat 4B", inviterFirstName: "Anu", memberCount: 5 })).toBe("Join Flat 4B");
-  });
-
-  it("titles the join card for someone on their way in", () => {
-    const flat: JoinPreviewPublic = { groupName: "Flat 4B", inviterFirstName: "Anu", memberCount: 5 };
-    expect(joinCard(flat, { joining: true })).toEqual({
-      groupName: "Flat 4B",
-      title: "You're joining Flat 4B",
-      subtitle: "Anu invited you · 5 people are in",
-    });
-    expect(joinCard(flat, { joining: false }).title).toBe("Sign in to join Flat 4B");
+  it("says Continue", () => {
+    expect(NAME_STEP_ACTION).toBe("Continue");
   });
 });
 
@@ -298,12 +236,12 @@ describe("first run: who is asked for a name, and never in a loop", () => {
   });
 
   it("SplitEco: the Name step only for a profile read with no name; anything else goes on", () => {
-    expect(afterOAuthPath({ ok: true, user: nameless }, "/join/KTCH2345")).toBe("/login?step=name&next=%2Fjoin%2FKTCH2345");
+    expect(afterOAuthPath({ ok: true, user: nameless }, "/groups/flat-4b")).toBe("/login?step=name&next=%2Fgroups%2Fflat-4b");
     expect(afterOAuthPath({ ok: true, user: nameless }, null)).toBe("/login?step=name");
     // SplitEco brought a name: straight on.
-    expect(afterOAuthPath({ ok: true, user: named }, "/join/KTCH2345")).toBe("/join/KTCH2345");
+    expect(afterOAuthPath({ ok: true, user: named }, "/groups/flat-4b")).toBe("/groups/flat-4b");
     // A read that fails never traps anyone on the Name step.
-    expect(afterOAuthPath({ ok: false, status: 503 }, "/join/KTCH2345")).toBe("/join/KTCH2345");
+    expect(afterOAuthPath({ ok: false, status: 503 }, "/groups/flat-4b")).toBe("/groups/flat-4b");
     expect(afterOAuthPath({ ok: false, status: 0 }, null)).toBe("/home");
     expect(afterOAuthPath({ ok: true, user: nameless }, "https://evil.example")).toBe("/login?step=name");
   });
@@ -318,8 +256,8 @@ describe("first run: who is asked for a name, and never in a loop", () => {
 
   it("the kitchen asks once per person per device, and only after a successful read", () => {
     expect(firstRunRedirect({ ok: true, user: nameless }, null, "/home")).toBe("/login?step=name");
-    expect(firstRunRedirect({ ok: true, user: nameless }, "usr_someone_else", "/join/KTCH2345")).toBe(
-      "/login?step=name&next=%2Fjoin%2FKTCH2345",
+    expect(firstRunRedirect({ ok: true, user: nameless }, "usr_someone_else", "/groups/flat-4b")).toBe(
+      "/login?step=name&next=%2Fgroups%2Fflat-4b",
     );
     // Asked already on this device: never again.
     expect(firstRunRedirect({ ok: true, user: nameless }, "usr_1", "/home")).toBeNull();

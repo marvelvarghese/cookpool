@@ -52,8 +52,6 @@ describe("the parent map (backParent)", () => {
     ["/groups/flat-4b-k3x9", "/groups"],
     ["/groups/flat-4b-k3x9/settings", "/groups/flat-4b-k3x9"],
     ["/groups/flat-4b-k3x9/settings/", "/groups/flat-4b-k3x9"],
-    // A join link → Groups.
-    ["/join/K3X9AB", "/groups"],
     // A person → People.
     ["/people/usr_000000000000000000000000000000aa", "/people"],
   ])("%s → %s", (path, parent) => {
@@ -87,7 +85,6 @@ describe("the parent map (backParent)", () => {
       "/dishes/dsh_1",
       "/groups/flat/settings",
       "/groups/flat/expense",
-      "/join/K3X9AB",
       "/people/usr_1",
       "/settle",
     ];

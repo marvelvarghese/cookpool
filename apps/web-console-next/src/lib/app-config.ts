@@ -48,6 +48,12 @@ export interface AppConfig {
    * (where the consent page's `/connect/*` calls go) is the URL's origin.
    */
   mcpPublicUrls: string;
+  /**
+   * SplitEco's web app per environment (cookpool-on-spliteco SX-7):
+   * `stage=https://stage.spliteco.app,prod=https://spliteco.app`. Where
+   * "Open in SplitEco" goes when kitchen-worker gave no exact link.
+   */
+  splitecoAppUrls: string;
   /** The single environment this deploy serves; unset offers every target. */
   deployEnv: string | undefined;
 }
@@ -76,6 +82,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   // domain, with mcp-worker's MCP_PUBLIC_ORIGIN.
   mcpPublicUrls:
     "stage=https://cookpool-mcp-worker-stage.cookpool.workers.dev/mcp,prod=https://cookpool-mcp-worker-prod.cookpool.workers.dev/mcp",
+  splitecoAppUrls: "stage=https://stage.spliteco.app,prod=https://spliteco.app",
   deployEnv: BUILD_DEPLOY_ENV,
 };
 
@@ -90,6 +97,7 @@ export const RUNTIME_KEYS: Record<keyof AppConfig, string> = {
   supportEmail: "CONSOLE_SUPPORT_EMAIL",
   customDomains: "CONSOLE_CUSTOM_DOMAINS",
   mcpPublicUrls: "CONSOLE_MCP_PUBLIC_URLS",
+  splitecoAppUrls: "CONSOLE_SPLITECO_APP_URLS",
   deployEnv: "CONSOLE_DEPLOY_ENV",
 };
 
@@ -161,6 +169,7 @@ export function resolveAppConfig(
     supportEmail: pick("supportEmail") ?? defaults.supportEmail,
     customDomains,
     mcpPublicUrls: pick("mcpPublicUrls") ?? defaults.mcpPublicUrls,
+    splitecoAppUrls: pick("splitecoAppUrls") ?? defaults.splitecoAppUrls,
     deployEnv: pick("deployEnv") ?? defaults.deployEnv ?? environmentFromHost(host, customDomains),
   };
 }
@@ -239,4 +248,24 @@ export function mcpPublicUrl(environment: string | null | undefined, config: App
 export function mcpOrigin(environment: string | null | undefined, config: AppConfig = appConfig()): string | null {
   const url = mcpPublicUrl(environment, config);
   return url ? new URL(url).origin : null;
+}
+
+/**
+ * SplitEco's web app origin for an environment (SX-7), from `splitecoAppUrls`;
+ * null without one (a local build that names no environment). https only.
+ */
+export function splitecoAppUrl(config: AppConfig = appConfig()): string | null {
+  const environment = config.deployEnv;
+  if (!environment) return null;
+  for (const entry of (config.splitecoAppUrls ?? "").split(",")) {
+    const at = entry.indexOf("=");
+    if (at < 0 || entry.slice(0, at).trim().toLowerCase() !== environment) continue;
+    try {
+      const url = new URL(entry.slice(at + 1).trim());
+      return url.protocol === "https:" ? url.origin : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }

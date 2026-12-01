@@ -9,51 +9,38 @@ import { useSession } from "@/lib/session";
 import { qk, useApiQuery } from "@/lib/query";
 import { useAiSwitch } from "@/lib/ai-switches";
 import type { RestockResponse } from "@saas/contracts/kitchen";
-import { categoryLookups, foodCategory, receiptError, receiptScanShows } from "./receipt-run";
+import { categoryLookups, foodCategory, receiptScanShows } from "./receipt-run";
 
 /**
- * Cookpool AI's reads for Scan a receipt (cookpool-ai AI-8, design §1, §3):
- * whether AI is available (`GET /v1/kitchen/me/ai`) and the receipt read
- * itself (`POST /v1/kitchen/me/ai/receipt`), through the SDK. Nothing here
+ * The reads for Scan a receipt (cookpool-ai AI-8; SplitEco's AI since SX-7):
+ * the receipt read itself (`POST /v1/kitchen/me/ai/receipt`, which
+ * kitchen-worker sends to SplitEco's /scan), through the SDK. Nothing here
  * writes: the run's Add is PN-6's `useShoppingRun`.
  */
 
-/** Whether AI is available, the server's features and today's use (read only in the new frame). */
+/** Whether the cooking AI is available (read only while COOKING_AI_ON; Scan a receipt does not use it). */
 export function useAiStatus(enabled = true) {
   const { client } = useSession();
   return useApiQuery<AiStatus>(qk.kitchenAiStatus(), () => wrap(() => client.kitchen.ai()), { enabled: enabled && COOKING_AI_ON });
 }
 
 /**
- * Whether Scan a receipt shows here: the new frame, AI available with the
- * server reading receipts, and this device's "Scan receipts" switch on. It
- * reads nothing in today's frame, and hides while the status is loading or
- * failed.
+ * Whether Scan a receipt shows here: the new frame and this device's "Scan
+ * receipts" switch on. SplitEco reads the photo (SX-7), so it is not behind
+ * the cooking AI's switch.
  */
 export function useReceiptScanShows(): boolean {
-  const isNew = newFrame();
   const switchOn = useAiSwitch("receipt");
-  const status = useAiStatus(isNew && switchOn);
-  return COOKING_AI_ON && receiptScanShows({ isNewFrame: isNew, status: status.data, switchOn });
+  return receiptScanShows({ isNewFrame: newFrame(), switchOn });
 }
 
-/**
- * Read a receipt photo (base64 JPEG). An answer that AI isn't set up marks
- * the status unavailable at once, so every Scan a receipt hides.
- */
+/** Read a receipt photo (base64 JPEG): kitchen-worker sends it to SplitEco's /scan (SX-7). */
 export function useReadReceipt() {
   const { client } = useSession();
-  const qc = useQueryClient();
   return React.useCallback(
-    async (image: string, signal?: AbortSignal): Promise<ApiResult<AiReceiptResponse>> => {
-      const r = await wrap(() => client.kitchen.aiReceipt(image, signal ? { signal } : {}));
-      if (!r.ok && receiptError(r.error, r.status).kind === "unavailable") {
-        qc.setQueryData<AiStatus>(qk.kitchenAiStatus(), (s) => (s ? { ...s, available: false } : s));
-      }
-      if (!r.ok && receiptError(r.error, r.status).kind === "limit") void qc.invalidateQueries({ queryKey: qk.kitchenAiStatus() });
-      return r;
-    },
-    [client, qc],
+    async (image: string, signal?: AbortSignal): Promise<ApiResult<AiReceiptResponse>> =>
+      wrap(() => client.kitchen.aiReceipt(image, signal ? { signal } : {})),
+    [client],
   );
 }
 

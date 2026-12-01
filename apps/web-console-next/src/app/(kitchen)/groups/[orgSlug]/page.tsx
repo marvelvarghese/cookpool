@@ -19,6 +19,7 @@ import { useMemberNames } from "@/components/kitchen/people-data";
 import { usePantries } from "@/components/kitchen/pantry-data";
 import { countWords } from "@/components/kitchen/pantry";
 import { GroupDishesPanel } from "@/components/kitchen/dish-ui";
+import { KitchenBalancesCard } from "@/components/kitchen/balances-ui";
 import { GROUP_ACTIVITY_ROWS, GROUP_DISH_ROWS } from "@/components/kitchen/group-page";
 
 /**
@@ -70,8 +71,8 @@ export default function GroupPage() {
 /**
  * The group's everyday page (SM-11): its name with Back and Settings, then
  * Activity (five rows, See all), Dishes (three, See all) and the pantry as
- * one row. Its money (balance, Add a bill, Balances, Settle up) is gone
- * (SX-2). Invite, the waste rule, the currency,
+ * one row. Its money is SplitEco's (SX-7): Balances reads the group's
+ * balances there, with Open in SplitEco and no settle up. Invite, the waste rule, the currency,
  * members and Leave are behind Settings (`/groups/{slug}/settings`).
  */
 function GroupView({ group }: { group: PublicOrganization }) {
@@ -106,6 +107,12 @@ function GroupView({ group }: { group: PublicOrganization }) {
           </section>
         </div>
         <div className="min-w-0 space-y-4">
+          <section aria-labelledby="group-balances" className="space-y-2">
+            <h2 id="group-balances" className={SECTION_TITLE}>
+              Balances
+            </h2>
+            <KitchenBalancesCard orgId={group.id} />
+          </section>
           <section aria-labelledby="group-dishes" className="space-y-2">
             <h2 id="group-dishes" className={SECTION_TITLE}>
               Dishes

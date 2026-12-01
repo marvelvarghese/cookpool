@@ -265,8 +265,7 @@ describe("unsure names and the refusals", () => {
     expect(sayItError(null)).toEqual(failed);
   });
 
-  it("the receipt scan (AI-8) now knows the budget too: hidden, resting until the 1st", () => {
-    expect(receiptError({ code: "internal_error", details: { reason: "budget" } }, 503)).toEqual({ kind: "unavailable", title: "Cookpool AI is resting until the 1st · add by hand" });
-    expect(receiptError({ code: "internal_error", reason: "ai_unavailable" }, 503).title).toBe("AI isn't set up yet · add by hand");
+  it("the receipt scan is SplitEco's (SX-7): Cookpool's AI budget never hides it", () => {
+    expect(receiptError({ code: "internal_error", details: { reason: "budget" } }, 503).kind).toBe("failed");
   });
 });

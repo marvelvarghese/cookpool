@@ -53,7 +53,6 @@ describe("which screens pull to refresh", () => {
     // The stock check (cookpool-pantry PN-7): a level you drag, which a pull would fight.
     "/pantry/:itemRef/check",
     "/groups/:orgSlug/settings",
-    "/join/:code",
     // The recipe screens (cookpool-recipes RC-5): a recipe's steppers, and its two forms.
     "/recipes/new",
     "/recipes/:recipeId",
@@ -108,10 +107,9 @@ describe("which screens pull to refresh", () => {
     ["/pantry/new", false],
     ["/cook", false],
     ["/groups/flat-4b-k3x9/settings", false],
-    // Nor You, an item, a join link, or what is not a page.
+    // Nor You, an item, or what is not a page.
     ["/you", false],
     ["/pantry/me:itm_abc123", false],
-    ["/join/KTCH2345", false],
     ["/nowhere", false],
     ["", false],
     [null, false],
@@ -169,7 +167,6 @@ describe("the edge swipe's gate: installed on an iPhone, never on a tab", () => 
       "/dishes/:dishRef": "/dishes/dsh_1",
       "/groups/:orgSlug": "/groups/flat-4b-k3x9",
       "/groups/:orgSlug/settings": "/groups/flat-4b-k3x9/settings",
-      "/join/:code": "/join/KTCH2345",
       "/people/:subjectId": "/people/usr_1",
     };
     for (const page of SCREENS_WITH_PARENT) expect([page, edgeSwipeBackOn(iphone, examples[page] ?? page)]).toEqual([page, true]);

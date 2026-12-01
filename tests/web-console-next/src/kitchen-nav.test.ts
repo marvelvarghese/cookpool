@@ -34,8 +34,8 @@ describe("activeKitchenTab", () => {
     expect(activeKitchenTab("/people/usr_9")).toBe("people");
   });
 
-  it("treats a join link as part of Groups", () => {
-    expect(activeKitchenTab("/join/KTCH2345")).toBe("groups");
+  it("has no join link any more (SX-7)", () => {
+    expect(activeKitchenTab("/join/KTCH2345")).toBeNull();
   });
 
   it("treats Settle up as part of People (SM-11: one screen)", () => {
@@ -119,7 +119,7 @@ describe("the sidebar's Me (Cookpool SI-6)", () => {
     expect(isSidebarLinkActive("you", "/home")).toBe(false);
     expect(isSidebarLinkActive("you", null)).toBe(false);
     expect(isSidebarLinkActive("home", "/home")).toBe(true);
-    expect(isSidebarLinkActive("groups", "/join/KTCH2345")).toBe(true);
+    expect(isSidebarLinkActive("groups", "/groups/flat-4b")).toBe(true);
     expect(isSidebarLinkActive("home", "/you")).toBe(false);
   });
 });

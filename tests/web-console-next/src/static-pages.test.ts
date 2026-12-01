@@ -31,7 +31,7 @@ describe("the pages served as files", () => {
     expect(prerenderedRoute("/groups/:orgSlug/settings")).toBe("/groups/_/settings");
     expect(htmlFile("/")).toBe("/index.html");
     expect(htmlFile("/home")).toBe("/home.html");
-    expect(htmlFile("/join/:code")).toBe("/join/_.html");
+    expect(htmlFile("/dishes/:dishRef")).toBe("/dishes/_.html");
     expect(rscFile("/")).toBe("/_rsc/index.rsc");
     expect(rscFile("/pantry/:itemRef")).toBe("/_rsc/pantry/_.rsc");
   });
@@ -41,7 +41,7 @@ describe("matching an address to its page", () => {
   it("reads each param as the address spells it", () => {
     expect(matchPage("/dishes/:dishRef", "/dishes/dsh_1")).toEqual({ dishRef: "dsh_1" });
     expect(matchPage("/groups/:orgSlug/settings", "/groups/flat-4b/settings")).toEqual({ orgSlug: "flat-4b" });
-    expect(matchPage("/join/:code", "/join/AB%20CD")).toEqual({ code: "AB%20CD" });
+    expect(matchPage("/r/:code", "/r/AB%20CD")).toEqual({ code: "AB%20CD" });
     expect(matchPage("/home", "/home/")).toEqual({});
     expect(matchPage("/dishes/:dishRef", "/dishes/")).toBeNull();
     expect(matchPage("/dishes/:dishRef", "/dishes/a/b")).toBeNull();
@@ -78,7 +78,6 @@ describe("_redirects: one file serves every value", () => {
       "/people/:subjectId /people/_.html 200",
       "/groups/:orgSlug /groups/_.html 200",
       "/groups/:orgSlug/settings /groups/_/settings.html 200",
-      "/join/:code /join/_.html 200",
       "/recipes/:recipeId /recipes/_.html 200",
       "/recipes/:recipeId/edit /recipes/_/edit.html 200",
       "/recipes/:recipeId/plan /recipes/_/plan.html 200",

@@ -3,13 +3,12 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import type { JoinPreviewPublic } from "@saas/contracts/membership";
 import { cn } from "@/lib/cn";
 import { wrap } from "@/lib/api";
 import { qk } from "@/lib/query-keys";
 import { readStoredToken, useSession } from "@/lib/session";
 import { nameStepFrom, postLoginDestination, signedOutFrom } from "@/lib/safe-next";
-import { rememberJoinAfterSignIn, rememberLoginNext } from "@/lib/login-return";
+import { rememberLoginNext } from "@/lib/login-return";
 import { markNameAsked } from "@/lib/first-run";
 import { applyNewName } from "@/components/kitchen/data";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,18 +21,16 @@ import {
   SPLITECO_UNAVAILABLE_NOTICE,
   canSaveName,
   cleanDisplayName,
-  desktopTitle,
-  joinCard,
-  joinCodeFromNext,
+  DESKTOP_TITLE,
+  NAME_STEP_ACTION,
   nameCheck,
-  nameStepAction,
   oauthReturnTo,
   offersSplitEco,
   saveNameOutcome,
   signInReducer,
 } from "@/components/kitchen/sign-in";
-import { heroTitle, helpPathFor } from "@/components/kitchen/sign-in-screens";
-import { JoinCardSkeleton, JoinCardView, NameStep, NoticeBox, PitchPanel, SignInMark } from "@/components/kitchen/sign-in-ui";
+import { WELCOME_HEADLINE, helpPathFor } from "@/components/kitchen/sign-in-screens";
+import { NameStep, NoticeBox, PitchPanel, SignInMark } from "@/components/kitchen/sign-in-ui";
 import { SplitEcoStart, WelcomeHero, useSignInNewLook } from "@/components/kitchen/sign-in-screens-ui";
 
 /**
@@ -45,9 +42,8 @@ import { SplitEcoStart, WelcomeHero, useSignInNewLook } from "@/components/kitch
  * codes, Google, passkeys and the developer token form are gone.
  *
  * `?next=` (a same-origin path, `safeNextPath`) is where sign-in returns; it
- * rides in the returnTo and in this tab's storage. A join link
- * (`/join/{code}`) also shows its group from the signed-out preview (SI-4)
- * and comes back already joined. `?expired=1` says the session ended.
+ * rides in the returnTo and in this tab's storage. `?expired=1` says the
+ * session ended. (Join links went with SX-4: people join a kitchen in SplitEco.)
  *
  * The Name step (SI-6, design §7): the callback and the kitchen's once-only
  * ask come back here as `?step=name`: the page reads the profile and asks
@@ -55,12 +51,6 @@ import { SplitEcoStart, WelcomeHero, useSignInNewLook } from "@/components/kitch
  * name, when the read fails (never a trap), or to the start when the token is
  * no longer accepted.
  */
-
-type JoinLookup =
-  | { state: "none" }
-  | { state: "loading" }
-  | { state: "found"; preview: JoinPreviewPublic }
-  | { state: "missing" };
 
 /** What the page reads from its address. */
 type LoginParams = Pick<URLSearchParams, "get" | "toString">;
@@ -93,7 +83,6 @@ function SignInPage({ params }: { params: LoginParams }) {
   const rawNext = params.get("next");
   const signedOut = signedOutFrom(params.toString());
   const askedForName = nameStepFrom(params.toString());
-  const joinCode = React.useMemo(() => joinCodeFromNext(rawNext), [rawNext]);
   const destination = postLoginDestination(rawNext);
   const { client, target, setToken } = useSession();
   const qc = useQueryClient();
@@ -114,24 +103,6 @@ function SignInPage({ params }: { params: LoginParams }) {
       cancelled = true;
     };
   }, [target.url]);
-
-  const [join, setJoin] = React.useState<JoinLookup>(() => (joinCode ? { state: "loading" } : { state: "none" }));
-  React.useEffect(() => {
-    if (!joinCode) {
-      setJoin({ state: "none" });
-      return;
-    }
-    let cancelled = false;
-    setJoin({ state: "loading" });
-    void wrap(() => clientRef.current.memberships.previewJoinPublic(joinCode)).then((r) => {
-      if (cancelled) return;
-      // A 404 (unknown or rotated code) — or any failure — shows nothing special.
-      setJoin(r.ok ? { state: "found", preview: r.data } : { state: "missing" });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [joinCode, target.url]);
 
   const [state, dispatch] = React.useReducer(signInReducer, INITIAL_SIGN_IN);
 
@@ -173,13 +144,7 @@ function SignInPage({ params }: { params: LoginParams }) {
   }, [askedForName]);
 
   const nameRef = React.useRef<HTMLInputElement>(null);
-  const preview = join.state === "found" ? join.preview : null;
   const [leaving, setLeaving] = React.useState(false);
-
-  /** The join page may join at once only if this person saw the group's card. */
-  const rememberJoin = () => {
-    if (joinCode && join.state === "found") rememberJoinAfterSignIn(joinCode);
-  };
 
   const saveName = async () => {
     const displayName = cleanDisplayName(state.name);
@@ -189,8 +154,6 @@ function SignInPage({ params }: { params: LoginParams }) {
     if (r.ok) {
       // Home, People and the group's members show it at once.
       applyNewName(qc, r.data.user);
-      // "Join Flat 4B" is a yes to joining: the join page joins without asking again.
-      rememberJoin();
       router.replace(destination);
       return;
     }
@@ -211,7 +174,6 @@ function SignInPage({ params }: { params: LoginParams }) {
     // The round trip leaves the app: `next` rides in the returnTo and in this
     // tab's storage; the callback re-checks whichever it reads.
     rememberLoginNext(rawNext);
-    rememberJoin();
     window.location.href = client.auth.oauthStartUrl(SPLITECO_PROVIDER_ID, oauthReturnTo(window.location.origin, rawNext));
   };
 
@@ -225,16 +187,15 @@ function SignInPage({ params }: { params: LoginParams }) {
     return () => window.removeEventListener("pageshow", onShow);
   }, []);
 
-  const joinLoading = join.state === "loading";
   const naming = state.step === "name";
   const starting = !naming && !checkingName;
 
   return (
     <div className={cn(...KITCHEN_THEME_CLASSES, newLook && KITCHEN_NEW_LOOK_CLASS, "min-h-dvh bg-background text-foreground min-[900px]:flex")}>
-      <PitchPanel title={heroTitle(null)} className="hidden min-[900px]:flex" />
+      <PitchPanel title={WELCOME_HEADLINE} className="hidden min-[900px]:flex" />
 
       <div className="flex min-h-dvh flex-col min-[900px]:flex-[1_1_420px]">
-        {starting ? <WelcomeHero title={heroTitle(preview)} className="min-[900px]:hidden" /> : null}
+        {starting ? <WelcomeHero title={WELCOME_HEADLINE} className="min-[900px]:hidden" /> : null}
 
         <main
           className={cn(
@@ -247,12 +208,6 @@ function SignInPage({ params }: { params: LoginParams }) {
             {!starting ? <SignInMark className="min-[900px]:hidden" /> : null}
 
             {(signedOut || sessionEnded) && starting ? <NoticeBox notice={{ tone: "info", text: SIGNED_OUT_NOTICE }} /> : null}
-
-            {joinLoading ? (
-              <JoinCardSkeleton />
-            ) : preview ? (
-              <JoinCardView card={joinCard(preview, { joining: naming || checkingName })} />
-            ) : null}
 
             {checkingName ? (
               <div role="status" className="space-y-3 px-0.5 pt-1.5">
@@ -268,7 +223,7 @@ function SignInPage({ params }: { params: LoginParams }) {
                 onName={(value) => dispatch({ type: "name", value })}
                 onSubmit={() => void saveName()}
                 onLater={() => router.replace(destination)}
-                action={nameStepAction(preview)}
+                action={NAME_STEP_ACTION}
                 canSave={canSaveName(state)}
                 saving={state.busy === "save"}
                 saveFailed={state.nameSaveFailed}
@@ -277,7 +232,7 @@ function SignInPage({ params }: { params: LoginParams }) {
               />
             ) : (
               <SplitEcoStart
-                title={desktopTitle(preview)}
+                title={DESKTOP_TITLE}
                 available={splitEco}
                 busy={leaving}
                 onContinue={startSplitEco}

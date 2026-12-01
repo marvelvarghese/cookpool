@@ -66,7 +66,7 @@ import type {
 } from "@saas/contracts/kitchen";
 
 import type { RequestOptions, Transport } from "./transport.js";
-import type { KitchenRunResponse } from "@saas/contracts/kitchen";
+import type { KitchenBalancesResponse, KitchenRunResponse } from "@saas/contracts/kitchen";
 // "From before" (SM-8).
 import type { ItemHistoryQuery, ItemHistoryResponse, RecipesQuery, RecipesResponse } from "@saas/contracts/kitchen";
 // Your measures (SM-13).
@@ -768,6 +768,11 @@ export class KitchenClient {
       },
       opts,
     );
+  }
+
+  /** GET /v1/organizations/:orgId/kitchen/spliteco/balances — the kitchen's balances, read from SplitEco (SX-7). */
+  splitecoBalances(orgId: string, opts: RequestOptions = {}): Promise<KitchenBalancesResponse> {
+    return this.transport.request<KitchenBalancesResponse>({ method: "GET", path: this.groupPath(orgId, "spliteco/balances") }, opts);
   }
 
   /** GET /v1/organizations/:orgId/kitchen/runs/:runId — a dish's (`dsh_…`) or grocery run's (`pur_…`) way to SplitEco (SX-6). */

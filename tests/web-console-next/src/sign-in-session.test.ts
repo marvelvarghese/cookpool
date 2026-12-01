@@ -1,15 +1,8 @@
 import { createClient } from "@web-console-next/lib/api";
-import {
-  JOIN_AFTER_SIGN_IN_TTL_MS,
-  clearJoinAfterSignIn,
-  joinAfterSignInPending,
-  rememberJoinAfterSignIn,
-  rememberLoginNext,
-  takeLoginNext,
-} from "@web-console-next/lib/login-return";
+import { rememberLoginNext, takeLoginNext } from "@web-console-next/lib/login-return";
 
-// Cookpool SI-5: the session ends on a 401, and a join link that was seen on
-// the sign-in page is joined without a second tap — in this tab only.
+// Cookpool SI-5: the session ends on a 401, and sign-in's `next` rides in
+// this tab only. (Join after sign-in went with the join links, SX-7.)
 
 type FetchArgs = [RequestInfo | URL, RequestInit | undefined];
 
@@ -73,7 +66,7 @@ describe("createClient reports a 401 to the session's token", () => {
   });
 });
 
-describe("join after sign-in (sessionStorage, this tab only)", () => {
+describe("the next stash (sessionStorage, this tab only)", () => {
   const store = new Map<string, string>();
   const g = globalThis as unknown as { window?: unknown };
   const hadWindow = "window" in g;
@@ -94,44 +87,10 @@ describe("join after sign-in (sessionStorage, this tab only)", () => {
 
   beforeEach(() => store.clear());
 
-  const T0 = 1_800_000_000_000;
 
-  it("is pending for the code sign-in recorded, until cleared", () => {
-    expect(joinAfterSignInPending("KTCH2345", T0)).toBe(false);
-    rememberJoinAfterSignIn("KTCH2345", T0);
-    expect([...store.keys()]).toEqual(["cookpool.next.join-after-sign-in"]);
-    expect(joinAfterSignInPending("KTCH2345", T0 + 1_000)).toBe(true);
-    // A read does not consume it (React may render twice); clearing does.
-    expect(joinAfterSignInPending("KTCH2345", T0 + 2_000)).toBe(true);
-    clearJoinAfterSignIn();
-    expect(joinAfterSignInPending("KTCH2345", T0 + 3_000)).toBe(false);
-  });
-
-  it("is for that code only", () => {
-    rememberJoinAfterSignIn("KTCH2345", T0);
-    expect(joinAfterSignInPending("ABCD2345", T0)).toBe(false);
-  });
-
-  it("lapses after its time", () => {
-    rememberJoinAfterSignIn("KTCH2345", T0);
-    expect(joinAfterSignInPending("KTCH2345", T0 + JOIN_AFTER_SIGN_IN_TTL_MS)).toBe(true);
-    expect(joinAfterSignInPending("KTCH2345", T0 + JOIN_AFTER_SIGN_IN_TTL_MS + 1)).toBe(false);
-    expect(joinAfterSignInPending("KTCH2345", T0 - 1)).toBe(false);
-  });
-
-  it("ignores anything else in the slot", () => {
-    for (const value of ["KTCH2345", "{", JSON.stringify({ code: "KTCH2345" }), JSON.stringify({ code: "KTCH2345", at: "x" })]) {
-      store.clear();
-      store.set("cookpool.next.join-after-sign-in", value);
-      expect(joinAfterSignInPending("KTCH2345", T0)).toBe(false);
-    }
-  });
-
-  it("leaves the baseline's next stash working beside it", () => {
-    rememberLoginNext("/join/KTCH2345");
-    rememberJoinAfterSignIn("KTCH2345", T0);
-    expect(takeLoginNext()).toBe("/join/KTCH2345");
+  it("is read once", () => {
+    rememberLoginNext("/groups/flat-4b");
+    expect(takeLoginNext()).toBe("/groups/flat-4b");
     expect(takeLoginNext()).toBeNull();
-    expect(joinAfterSignInPending("KTCH2345", T0)).toBe(true);
   });
 });

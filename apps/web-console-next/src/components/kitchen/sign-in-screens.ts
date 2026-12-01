@@ -6,9 +6,8 @@
  * `app/login/help/page.tsx` wire it.
  */
 
-import type { JoinPreviewPublic } from "@saas/contracts/membership";
 import { loginPathFor } from "@/lib/safe-next";
-import { DEFAULT_HEADLINE, SPLITECO_BUTTON, looksLikeEmail, startHeadline } from "./sign-in";
+import { DEFAULT_HEADLINE, SPLITECO_BUTTON, looksLikeEmail } from "./sign-in";
 
 // ── Copy ───────────────────────────────────────────────────────────
 
@@ -22,10 +21,6 @@ export const PANEL_FOOTER = "Flatmates, hostels, lunch clubs, families.";
 /** The panel's three chips: a pantry, a dish, a balance. */
 export const PANEL_CHIPS = ["Milk · Anu paid", "Dal for 4 · ₹38 each", "You're square"] as const;
 
-/** The green panel's headline: who you are joining from a join link, else the pitch. */
-export function heroTitle(preview: JoinPreviewPublic | null): string {
-  return preview ? startHeadline(preview) : WELCOME_HEADLINE;
-}
 
 // ── Can't sign in? ─────────────────────────────────────────────────
 

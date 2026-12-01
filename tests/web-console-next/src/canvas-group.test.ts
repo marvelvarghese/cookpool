@@ -1,5 +1,5 @@
 import * as React from "react";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { cwd } from "node:process";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -10,7 +10,6 @@ import {
   deleteState,
   groupPageHref,
   groupSheetTitle,
-  joinError,
   leaveConfirm,
   linkText,
   memberActions,
@@ -21,6 +20,7 @@ import { CanvasLineBody, CanvasRowsCard } from "@web-console-next/components/can
 // cookpool-canvas CV-12: a group's page and its sheets, the Main board's.
 const src = `${cwd()}/../../apps/web-console-next/src`;
 const read = (f: string) => readFileSync(`${src}/${f}`, "utf8");
+const exists = (f: string) => existsSync(`${src}/${f}`);
 
 // The group's words and rules. Money's group layer and its settings drawer
 // went with the Money pages (SX-2): a group is its own page again, in every frame.
@@ -57,10 +57,8 @@ describe("a group's words and rules", () => {
     expect(deleteState("admin", true).shown).toBe(false);
   });
 
-  it("has the board's rules and join words", () => {
+  it("has the board's rules", () => {
     expect(WASTE_CHOICES.map((w) => w.label)).toEqual(["Shared by everyone", "On whoever bought it"]);
-    expect(joinError("full").title).toBe("This group is full");
-    expect(joinError("not_found").title).toBe("This link doesn’t work");
   });
 
   it("draws the kit's rows card and line", () => {
@@ -71,10 +69,9 @@ describe("a group's words and rules", () => {
     expect(html).toContain("₹600");
   });
 
-  it("keeps only the join screen; a group is its own page in every frame (SX-2)", () => {
-    const ui = read("components/kitchen/canvas-group-ui.tsx");
-    expect(ui).toContain("export function CanvasJoinScreen(");
-    for (const gone of ["export function GroupSettingsDrawer(", "Simplify debts", "/money"]) expect(ui).not.toContain(gone);
+  it("a group is its own page in every frame (SX-2), and the join screen is gone (SX-7)", () => {
+    expect(exists("components/kitchen/canvas-group-ui.tsx")).toBe(false);
+    expect(exists("app/(kitchen)/join/[code]/page.tsx")).toBe(false);
     const page = read("app/(kitchen)/groups/[orgSlug]/page.tsx");
     expect(page).toContain("return <GroupView group={group} />;");
     expect(page).not.toContain("ToMoney");

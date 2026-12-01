@@ -32,7 +32,8 @@
     "CONSOLE_CUSTOM_DOMAINS": "stage=stage.cookpool.store,prod=cookpool.store",
     "CONSOLE_API_WORKER_PREFIX": "cookpool-api-edge",
     "CONSOLE_STORAGE_PREFIX": "cookpool.next",
-    "CONSOLE_SALES_EMAIL": "sales@sourceplane.ai"
+    "CONSOLE_SALES_EMAIL": "sales@sourceplane.ai",
+    "CONSOLE_SPLITECO_APP_URLS": "stage=https://stage.spliteco.app,prod=https://spliteco.app"
   },
   // One section per Orun environment (Cookpool SM-4), for the one thing that
   // differs: which api-edge `/api` reaches. The deploy runs
@@ -50,7 +51,8 @@
         "CONSOLE_CUSTOM_DOMAINS": "stage=stage.cookpool.store,prod=cookpool.store",
         "CONSOLE_API_WORKER_PREFIX": "cookpool-api-edge",
         "CONSOLE_STORAGE_PREFIX": "cookpool.next",
-        "CONSOLE_SALES_EMAIL": "sales@sourceplane.ai"
+        "CONSOLE_SALES_EMAIL": "sales@sourceplane.ai",
+        "CONSOLE_SPLITECO_APP_URLS": "stage=https://stage.spliteco.app,prod=https://spliteco.app"
       }
     },
     "stage": {
@@ -60,7 +62,8 @@
         "CONSOLE_CUSTOM_DOMAINS": "stage=stage.cookpool.store,prod=cookpool.store",
         "CONSOLE_API_WORKER_PREFIX": "cookpool-api-edge",
         "CONSOLE_STORAGE_PREFIX": "cookpool.next",
-        "CONSOLE_SALES_EMAIL": "sales@sourceplane.ai"
+        "CONSOLE_SALES_EMAIL": "sales@sourceplane.ai",
+        "CONSOLE_SPLITECO_APP_URLS": "stage=https://stage.spliteco.app,prod=https://spliteco.app"
       },
       // `props` is how api-edge knows a request came over this binding and
       // not from the internet, so it may believe the client address the
@@ -86,7 +89,8 @@
         "CONSOLE_CUSTOM_DOMAINS": "stage=stage.cookpool.store,prod=cookpool.store",
         "CONSOLE_API_WORKER_PREFIX": "cookpool-api-edge",
         "CONSOLE_STORAGE_PREFIX": "cookpool.next",
-        "CONSOLE_SALES_EMAIL": "sales@sourceplane.ai"
+        "CONSOLE_SALES_EMAIL": "sales@sourceplane.ai",
+        "CONSOLE_SPLITECO_APP_URLS": "stage=https://stage.spliteco.app,prod=https://spliteco.app"
       },
       "services": [
         {

@@ -36,6 +36,7 @@ import { CookedScreen, NextActionList } from "@/components/kitchen/cooked-ui";
 import { useDeletePost } from "@/components/kitchen/community-posts-data";
 import { useKitchenRouter } from "@/components/kitchen/transition-ui";
 import {
+  chargedDish,
   OVER_CLAIMED,
   claimCount,
   dishByline,
@@ -91,7 +92,8 @@ function DishLoader({ dishId }: { dishId: string }) {
       </KCard>
     );
   }
-  return <DishView dish={dish.data} meId={profile.data?.id ?? null} />;
+  // Its money is what SplitEco is sent: what the cook brought plus extras (SX-7).
+  return <DishView dish={chargedDish(dish.data)} meId={profile.data?.id ?? null} />;
 }
 
 type EditMode = null | "assign" | "correct";

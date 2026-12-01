@@ -1,7 +1,7 @@
 /**
  * Where to send someone after they sign in (Cookpool CP-5).
  *
- * A page that needs a session (a join link, say) sends the person to
+ * A page that needs a session (a group's page, say) sends the person to
  * `/login?next=<path>`; after sign-in they land back on that path. `next`
  * comes from the URL, so it is untrusted: only a path on this origin is
  * accepted, never an absolute or protocol-relative URL that would turn the
@@ -17,7 +17,7 @@ const BASE_ORIGIN = "https://next.invalid";
 
 /**
  * The same-origin path `raw` names, or null when it is not one. Accepts
- * `/join/KTCH2345?x=1#y`; rejects `https://evil.example`, `//evil.example`,
+ * `/groups/flat-4b?x=1#y`; rejects `https://evil.example`, `//evil.example`,
  * `/\evil.example`, anything with control characters or backslashes, paths
  * that normalize to `//…`, and the sign-in pages themselves (a loop).
  */

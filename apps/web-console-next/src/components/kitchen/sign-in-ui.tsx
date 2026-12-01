@@ -5,8 +5,6 @@ import { Check, CircleAlert, CookingPot, Info } from "lucide-react";
 import { PANEL_CHIPS, PANEL_FOOTER, PANEL_LINE } from "./sign-in-screens";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { GroupAvatar, K_CARD } from "./kit";
 import { CARD_EDGE } from "./rv-look";
 import {
   NAME_EYEBROW,
@@ -17,7 +15,6 @@ import {
   NAME_TITLE,
   liveInitials,
   nameExample,
-  type JoinCard,
   type SignInNotice,
 } from "./sign-in";
 
@@ -104,31 +101,6 @@ export function PitchPanel({ title, className }: { title: string; className?: st
       </div>
       <p className="text-[13px] text-primary-foreground/75">{PANEL_FOOTER}</p>
     </section>
-  );
-}
-
-/** "Sign in to join Flat 4B · Anu invited you · 5 people are in". */
-export function JoinCardView({ card }: { card: JoinCard }) {
-  return (
-    <div className={cn(K_CARD, "flex items-center gap-3 px-3.5 py-3")}>
-      <GroupAvatar name={card.groupName} />
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-base font-medium leading-snug">{card.title}</p>
-        {card.subtitle ? <p className="text-[13px] text-muted-foreground">{card.subtitle}</p> : null}
-      </div>
-    </div>
-  );
-}
-
-export function JoinCardSkeleton() {
-  return (
-    <div aria-hidden className={cn(K_CARD, "flex items-center gap-3 px-3.5 py-3")}>
-      <Skeleton className="h-11 w-11 shrink-0 rounded-[12px]" />
-      <div className="flex-1 space-y-2">
-        <Skeleton className="h-4 w-44" />
-        <Skeleton className="h-3 w-56 max-w-full" />
-      </div>
-    </div>
   );
 }
 
