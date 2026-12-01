@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SX-6
+  title: "Finalized bills go to SplitEco"
+spec:
+  goal: "A closed cook or grocery run becomes one finalized itemized expense in its SplitEco group."
+  affects:
+    - apps/kitchen-worker/**
+    - apps/web-console-next/**
+    - packages/contracts/src/**
+    - packages/db/src/**
+    - tasks/SX-6.TaskContract.yaml
+  doneWhen:
+    - "closing a run, or 12 hours idle, posts one finalized itemized expense after a 10-minute undo"
+    - "retries never duplicate it; Cookpool edits update it"
+    - "an edit made in SplitEco marks the run Changed in SplitEco and Cookpool stops writing to it"
+  gates: []

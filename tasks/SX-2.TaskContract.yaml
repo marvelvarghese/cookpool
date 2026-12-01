@@ -1,0 +1,31 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SX-2
+  title: "The clean-up"
+spec:
+  goal: "Delete Tripeco, the in-repo Spliteco apps and Cookpool's money, and switch off the cooking AI."
+  affects:
+    - apps/tripeco-web/**
+    - apps/tripeco-worker/**
+    - apps/spliteco-web/**
+    - apps/spliteco-worker/**
+    - packages/spliteco-ui/**
+    - tests/spliteco-ui/**
+    - apps/api-edge/**
+    - apps/mcp-worker/**
+    - apps/identity-worker/**
+    - apps/membership-worker/**
+    - apps/kitchen-worker/**
+    - apps/web-console-next/**
+    - packages/contracts/src/**
+    - packages/db/src/**
+    - intent.yaml
+    - pnpm-lock.yaml
+    - tasks/SX-2.TaskContract.yaml
+  doneWhen:
+    - "tripeco and spliteco apps, spliteco-ui, their facades, MCP tools, bindings and component entries are deleted"
+    - "ledger, settle up, Money pages, receipt scan and odometer code are deleted; migration 630 drops their tables"
+    - "stove help, recipe drafts and photos, uses and transcription answer 404, their buttons are hidden, no Anthropic key"
+    - "sign-in, kitchens, cooking, dishes, pantry and You still work on stage; typecheck, lint and tests pass"
+  gates: []

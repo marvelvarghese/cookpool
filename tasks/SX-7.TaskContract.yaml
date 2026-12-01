@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SX-7
+  title: "Balances and scanning from SplitEco"
+spec:
+  goal: "Each kitchen shows its SplitEco balances, and grocery receipts scan through SplitEco's AI."
+  affects:
+    - apps/kitchen-worker/**
+    - apps/web-console-next/**
+    - packages/contracts/src/**
+    - specs/epics/cookpool-on-spliteco/**
+    - tasks/SX-7.TaskContract.yaml
+  doneWhen:
+    - "each kitchen shows its SplitEco balances with Open in SplitEco; there is no settle up in Cookpool"
+    - "receipt scan on a grocery run calls SplitEco /scan and fills the run's items"
+    - "IMPLEMENTATION-STATUS.md is filled in as built"
+  gates: []
