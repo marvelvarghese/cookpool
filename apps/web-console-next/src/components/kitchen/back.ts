@@ -18,8 +18,8 @@ import { PERSONAL_PANTRY, parseItemRef } from "./item-ref";
 /** The tabs (+ Add is a sheet): they have no back control and no parent. */
 export const TAB_PAGES: readonly string[] = ["/home", "/pantry", "/groups", "/people"];
 
-/** The new frame's tab roots (cookpool-masala TM-4): Home · Kitchen · Money · You, and Cook until TM-7. */
-export const NEW_FRAME_TAB_PAGES: readonly string[] = ["/home", "/pantry", "/money", "/you", "/cook"];
+/** The new frame's tab roots (cookpool-masala TM-4): Home · Kitchen · Groups · You, and Cook until TM-7. */
+export const NEW_FRAME_TAB_PAGES: readonly string[] = ["/home", "/pantry", "/groups", "/you", "/cook"];
 
 /** Where a screen's parent is when nothing on its address says (an unknown screen). */
 export const DEFAULT_PARENT = "/home";
@@ -51,8 +51,7 @@ const PARENTS: Readonly<Record<string, ParentRule>> = {
   "/you/notifications": () => "/you",
   // You → Sign-in and security (cookpool-passkeys PK-4): You.
   "/you/security": () => "/you",
-  // The new frame's pages (RC-2), for a visitor of today's frame: Money sends them Home; settings is You's.
-  "/money": () => "/home",
+  // The new frame's pages (RC-2), for a visitor of today's frame: settings is You's.
   "/you/settings": () => "/you",
   // The cooking session (RC-6): minimize goes to the Cook tab when nothing of the app's is behind it.
   "/cook/session": () => "/cook",
@@ -88,37 +87,21 @@ const PARENTS: Readonly<Record<string, ParentRule>> = {
   "/pantry/:itemRef/check": ({ itemRef }) => `/pantry/${itemRef}`,
   // A dish: its group when it is shared (and the group is known), else Home.
   "/dishes/:dishRef": (_, known) => (known.groupSlug ? `/groups/${encodeURIComponent(known.groupSlug)}` : "/home"),
-  // A group: Groups; its Settings and Add a bill: the group.
+  // A group: Groups; its Settings: the group.
   "/groups/:orgSlug": () => "/groups",
   "/groups/:orgSlug/settings": ({ orgSlug }) => `/groups/${orgSlug}`,
-  "/groups/:orgSlug/expense": ({ orgSlug }) => `/groups/${orgSlug}`,
   // A join link: Groups.
   "/join/:code": () => "/groups",
-  // A person: People. (`/settle` only opens People.)
+  // A person: People.
   "/people/:subjectId": () => "/people",
-  "/settle": () => "/people",
-  // Settle up in a kitchen (cookpool-spliteco SE3): Money, where it is opened.
-  "/money/settle": () => "/money",
-  // Money's People side (MY-21): back to Money's Groups; a person: back to People.
-  "/money/people": () => "/money",
-  "/money/people/:subjectId": () => "/money/people",
-  // Add group from Money (money-native MY-8): back to Money.
-  "/money/add-group": () => "/money",
-  // Manage group (money-native MY-11): back to Money.
-  "/money/group": () => "/money",
 };
 
 /**
- * The new frame's parents where they differ (RC-2): Groups and People are
- * reached from Money (money lives in Money).
+ * The new frame's parents where they differ (RC-2). Groups is a tab there
+ * (Money went, SX-2), so People goes back to it.
  */
 const NEW_FRAME_PARENTS: Readonly<Record<string, ParentRule>> = {
-  "/groups": () => "/money",
-  "/groups/:orgSlug": () => "/money",
-  "/join/:code": () => "/money",
-  "/people": () => "/money",
-  "/people/:subjectId": () => "/money",
-  "/settle": () => "/money",
+  "/people": () => "/groups",
   // Notifications and Sign-in and security: You, as in today's frame, since
   // cookpool-revamp RV-6 put their rows on You's lists (RC-2 had them in settings).
 };
@@ -141,13 +124,13 @@ function itemParent(raw: string | undefined): string {
 /**
  * The screen a back control replaces this one with when the app has no
  * history of its own behind it: a dish → its group if shared, else Home; an
- * item → Pantry; a group's Settings and Add a bill → the group; a group and a
+ * item → Pantry; a group's Settings → the group; a group and a
  * join link → Groups; a person → People; Use, Bought, Cook and You → Home.
  * Null for a tab (it has no back control); Home for an address it does not
  * know.
  *
- * In the new frame (`frame.newFrame`, RC-2) the tabs are the new five, and
- * Groups, People and a person go back to Money.
+ * In the new frame (`frame.newFrame`, RC-2) the tabs are the new ones, and
+ * People goes back to Groups.
  */
 export function backParent(
   pathname: string | null | undefined,

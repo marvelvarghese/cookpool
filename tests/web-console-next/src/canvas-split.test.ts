@@ -11,8 +11,6 @@ const r = (el: React.ReactElement) => renderToStaticMarkup(el);
 const h = React.createElement;
 const src = `${cwd()}/../../apps/web-console-next/src`;
 const kit = readFileSync(`${src}/components/canvas/kit.tsx`, "utf8");
-const money = readFileSync(`${src}/components/kitchen/canvas-money-ui.tsx`, "utf8");
-const page = readFileSync(`${src}/app/(kitchen)/money/page.tsx`, "utf8");
 const noop = () => undefined;
 const split = kit.slice(kit.indexOf("export function CanvasSplit"), kit.indexOf("/** The morph: a full screen"));
 
@@ -66,18 +64,5 @@ describe("CanvasSplit at 1024px and wider (DK-4)", () => {
     expect(morph.indexOf("useLayerBack(open, onClose)")).toBeLessThan(morph.indexOf("if (pane) return <PaneMorph"));
     expect(split).toContain('e.key !== "Escape"');
     expect(split).toContain("createPortal(");
-  });
-});
-
-describe("Money in two panes (DK-4)", () => {
-  it("opens the person or group in the pane and names it as person:<id> or group:<id>", () => {
-    expect(money).toContain("<CanvasSplit open={detail ? `${detail.kind}:${detail.id}` : null}");
-    expect(money).toMatch(/<CanvasMorph open=\{st\.on\}/);
-  });
-
-  it("lands with ?open= open after a refresh", () => {
-    expect(page).toContain('parseSplitOpen(params.get("open"), ["person", "group"])');
-    expect(page).toContain('pane?.kind === "person" ? pane.id');
-    expect(page).toContain('pane?.kind === "group" ? { id: pane.id, settle: false }');
   });
 });

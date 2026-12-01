@@ -12,7 +12,7 @@ describe("CI runs the tests (CI-1)", () => {
     // The shim's readdirSync is recursive; a test package is a top-level folder with a component.yaml.
     const comps = [...new Set(readdirSync(TESTS, { recursive: true }).map((p) => p.split("/")[0]))]
       .filter((d) => d !== "node_modules" && existsSync(`${TESTS}/${d}/component.yaml`));
-    expect(comps.length).toBeGreaterThanOrEqual(23);
+    expect(comps.length).toBeGreaterThanOrEqual(18); // 23 before SX-2 deleted the Spliteco and Tripeco test components
     for (const d of comps) {
       const yaml = readFileSync(`${TESTS}/${d}/component.yaml`, "utf8");
       expect([d, /profile:\s*quick-check/.test(yaml)]).toEqual([d, false]);

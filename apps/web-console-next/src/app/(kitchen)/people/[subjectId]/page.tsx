@@ -1,15 +1,18 @@
 "use client";
 
-import { newFrame } from "@/lib/features";
-import { TodayPerson } from "@/components/kitchen/person-ui";
-import { NewPerson } from "@/components/kitchen/profile-ui";
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * A person (CP-9; SM-11). The address picks its page when it renders
- * (cookpool-recipes RC-2): the new frame's (`NewPerson`: their face, the
- * groups you share, what is between you with Settle up, their recent cooks
- * and the Why) everywhere but prod, today's in prod (`TodayPerson`).
+ * A person's page was what was between you two in money (CP-9; MY-21). The
+ * money is gone (SX-2: balances live in SplitEco), so an
+ * old link leads to People.
  */
 export default function PersonPage() {
-  return newFrame() ? <NewPerson /> : <TodayPerson />;
+  const router = useRouter();
+  React.useEffect(() => {
+    router.replace("/people");
+  }, [router]);
+  return <Skeleton className="h-[180px] w-full rounded-[22px]" aria-hidden />;
 }

@@ -126,8 +126,9 @@ describe("Needs you's rows (every kind, the board's words)", () => {
     expect(needsTodo({ kind: "claim_dish", dish: dish("dsh_b", { perPortionMinor: 3120 }) }, ctx)!.meta).toBe("Meera cooked · ₹31.20 a portion");
   });
 
-  it("says a payment as Pay X and what you owe, with their face", () => {
-    expect(needsTodo(pay, ctx)).toMatchObject({ kind: "pay", title: "Pay Dev", meta: "₹25 you owe", tone: "owe", faceId: DEV });
+  it("shows no payment row (SX-2)", () => {
+    // Payments are SplitEco's (SX-2): no row.
+    expect(needsTodo(pay, ctx)).toBeNull();
   });
 
   it("says food by when it is due, and its button is Used once it is past its date", () => {
@@ -148,7 +149,7 @@ describe("Needs you's rows (every kind, the board's words)", () => {
     const rows = needsTodos([flag, food(-1), pay, { kind: "claim_dish", dish: dish("dsh_a") }], ctx).map((t, i) => ({ key: t.key, rank: NEEDS_RANK[t.kind], seq: i }));
     const ask = { key: "ask:1", rank: NEEDS_RANK.ask, seq: 0 };
     const mine = { key: "mine:1", rank: NEEDS_RANK.mine, seq: 0 };
-    expect(orderNeeds([...rows, mine, ask]).map((r) => r.key)).toEqual(["ask:1", "claim_dish:dsh_a", `payment_due:${FLAT.orgId}:${DEV}`, "use_soon:itm_y", "mine:1", "flag:flg_1"]);
+    expect(orderNeeds([...rows, mine, ask]).map((r) => r.key)).toEqual(["ask:1", "claim_dish:dsh_a", "use_soon:itm_y", "mine:1", "flag:flg_1"]);
   });
 
   it("counts what is left, says all done once every row is done, and is gone with no rows", () => {

@@ -2,9 +2,7 @@
 
 import * as React from "react";
 import Link from "./link";
-import { X } from "lucide-react";
-import type { KitchenAsk, SettlementMethod, SplitReminderInboxItem } from "@saas/contracts/kitchen";
-import { cn } from "@/lib/cn";
+import type { KitchenAsk } from "@saas/contracts/kitchen";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { MemberNames } from "./members";
 import { formatMinor } from "./money";
@@ -15,16 +13,12 @@ import { swipeUseLabel } from "./item-actions";
 import type { ItemMenuTarget } from "./item-actions-ui";
 import { SwipeRow, type SwipeAction } from "./row-gestures-ui";
 import { useClaimer, useDish, useDishActions } from "./dish-data";
-import { CLAIM_CHOICES, claimableHalf, dishHref, halfText, perPortion, portionsText } from "./dish";
-import { useRecordPayment } from "./settle-card";
-import { SETTLE_METHODS } from "./settle";
+import { CLAIM_CHOICES, claimableHalf, halfText, perPortion, portionsText } from "./dish";
 import { pressIn, usePrefetchKitchen } from "./prefetch";
 import { useKitchenRouter } from "./transition-ui";
 import { pillClass } from "./new-home-parts-ui";
-import { reminderSplitHref, reminderSub, reminderTitle } from "./cooked";
-import { useDismissSplitReminder } from "./cooked-data";
 import { useCancelAsk } from "./ask-data";
-import { cancelledMeta, claimedMeta, foodButton, mineRowText, paidMeta, usedMeta, type NeedsTodo } from "./inbox-needs";
+import { cancelledMeta, claimedMeta, foodButton, mineRowText, usedMeta, type NeedsTodo } from "./inbox-needs";
 import { NEEDS_CHIP, NeedsBadge, NeedsChips, NeedsRow } from "./inbox-row-ui";
 
 /**
@@ -78,7 +72,8 @@ export function TodoNeedsRow(props: TodoRowProps) {
     case "claim":
       return <ClaimRow {...props} dishId={props.todo.action.dishId} orgId={props.todo.action.orgId} />;
     case "pay":
-      return <PayRow {...props} />;
+      // Payments are SplitEco's now (SX-2).
+      return null;
     case "use":
       return <FoodRow {...props} />;
     case "finalize":
@@ -226,67 +221,6 @@ function ClaimReady(props: TodoRowProps & { dish: NonNullable<ReturnType<typeof 
   );
 }
 
-// ── Pay X: Paid → UPI · Cash · Bank ────────────────────────────────
-
-function PayRow(props: TodoRowProps) {
-  const { todo, meId, onDone, onUndone } = props;
-  const record = useRecordPayment();
-  const [open, setOpen] = React.useState(false);
-  if (todo.action.kind !== "pay") return null;
-  const action = todo.action;
-  const pick = (method: Extract<SettlementMethod, "upi" | "cash" | "bank">, label: string) => {
-    if (!meId) return;
-    setOpen(false);
-    // Recorded at once (SM-5): the row dims with Undo before the server answers; a refusal puts it back and says why.
-    let undo: (() => void) | null = null;
-    const sent = record({
-      orgId: action.orgId,
-      payment: { fromSubjectId: meId, toSubjectId: action.toSubjectId, amountMinor: action.amountMinor },
-      currency: action.currency,
-      method,
-      onUndoable: (u) => {
-        undo = u;
-      },
-      onRestore: onUndone,
-    });
-    const pressUndo = undo as (() => void) | null;
-    onDone({ meta: paidMeta(action.amountMinor, action.currency, label), undo: pressUndo });
-    void sent.then((ok) => {
-      if (!ok) onUndone();
-    });
-  };
-  return (
-    <Row
-      {...props}
-      end={
-        action.canRecord ? (
-          <button
-            type="button"
-            aria-expanded={open}
-            disabled={!meId}
-            aria-label={open ? "Close" : `Paid: ${formatMinor(action.amountMinor, action.currency)} to ${action.toLabel} in ${action.groupName}`}
-            onClick={() => setOpen((o) => !o)}
-            className={pillClass("main")}
-          >
-            {open ? "Close" : "Paid"}
-          </button>
-        ) : null
-      }
-      below={
-        open ? (
-          <NeedsChips label="How you paid" cols={3}>
-            {SETTLE_METHODS.map((m) => (
-              <button key={m.id} type="button" onClick={() => pick(m.id, m.label)} className={NEEDS_CHIP}>
-                {m.label}
-              </button>
-            ))}
-          </NeedsChips>
-        ) : null
-      }
-    />
-  );
-}
-
 // ── Food to use: its amount, or Used once past its date ───────────
 
 function FoodRow(props: TodoRowProps) {
@@ -388,39 +322,6 @@ function FinalizeNow({ dish, groupName, meId, names }: { dish: NonNullable<Retur
     <button type="button" disabled={actions.busy !== null} onClick={() => void actions.finalize()} className={pillClass("main")}>
       Finalize<span className="sr-only"> {dish.name}</span>
     </button>
-  );
-}
-
-// ── A split reminder: Split · × ───────────────────────────────────
-
-export function ReminderNeedsRow({ item, meId, names }: { item: SplitReminderInboxItem; meId: string | null; names: MemberNames }) {
-  const dismiss = useDismissSplitReminder();
-  const title = reminderTitle(item);
-  return (
-    <NeedsRow
-      data-split-reminder={item.dish.id}
-      badge={<NeedsBadge icon="split" meId={meId} names={names} />}
-      title={title}
-      href={dishHref(item.dish.id)}
-      kindLabel="Split"
-      meta={reminderSub(item)}
-      tone="muted"
-      end={
-        <>
-          <Link href={reminderSplitHref(item)} aria-label={`Split ${item.dish.name} with ${item.suggest.groupName}`} className={pillClass()}>
-            Split
-          </Link>
-          <button
-            type="button"
-            onClick={() => dismiss(item)}
-            aria-label={`Dismiss: ${title}`}
-            className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
-          >
-            <X className="h-[18px] w-[18px]" aria-hidden />
-          </button>
-        </>
-      }
-    />
   );
 }
 

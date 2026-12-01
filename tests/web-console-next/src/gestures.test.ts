@@ -41,13 +41,6 @@ describe("which screens pull to refresh", () => {
     "/cook",
     // The cooking session (cookpool-recipes RC-6): a screen you work in, not a list.
     "/cook/session",
-    "/settle",
-    // Settle up in a kitchen (cookpool-spliteco SE3): a form, like Add a bill.
-    "/money/settle",
-    // Add group from Money (money-native MY-8): a form.
-    "/money/add-group",
-    // Manage group (money-native MY-11): switches and a sheet, not a list.
-    "/money/group",
     "/you",
     "/you/settings",
     "/you/notifications",
@@ -61,7 +54,6 @@ describe("which screens pull to refresh", () => {
     "/pantry/:itemRef",
     // The stock check (cookpool-pantry PN-7): a level you drag, which a pull would fight.
     "/pantry/:itemRef/check",
-    "/groups/:orgSlug/expense",
     "/groups/:orgSlug/settings",
     "/join/:code",
     // The recipe screens (cookpool-recipes RC-5): a recipe's steppers, and its two forms.
@@ -99,9 +91,6 @@ describe("which screens pull to refresh", () => {
       "/people",
       "/people/:subjectId",
       "/dishes/:dishRef",
-      "/money",
-      "/money/people",
-      "/money/people/:subjectId",
       "/community",
       "/community/activity",
     ]);
@@ -116,11 +105,10 @@ describe("which screens pull to refresh", () => {
     ["/people", true],
     ["/people/usr_00000000000000000000000000003f9a", true],
     ["/dishes/dsh_1", true],
-    // Not the forms: Use, Bought, Cook, Add a bill, Settings.
+    // Not the forms: Use, Bought, Cook, Settings.
     ["/use", false],
     ["/pantry/new", false],
     ["/cook", false],
-    ["/groups/flat-4b-k3x9/expense", false],
     ["/groups/flat-4b-k3x9/settings", false],
     // Nor You, an item, a join link, or what is not a page.
     ["/you", false],
@@ -183,7 +171,6 @@ describe("the edge swipe's gate: installed on an iPhone, never on a tab", () => 
       "/dishes/:dishRef": "/dishes/dsh_1",
       "/groups/:orgSlug": "/groups/flat-4b-k3x9",
       "/groups/:orgSlug/settings": "/groups/flat-4b-k3x9/settings",
-      "/groups/:orgSlug/expense": "/groups/flat-4b-k3x9/expense",
       "/join/:code": "/join/KTCH2345",
       "/people/:subjectId": "/people/usr_1",
     };

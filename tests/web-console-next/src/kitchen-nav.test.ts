@@ -1,13 +1,4 @@
-import {
-  ADD_TILES,
-  KITCHEN_NAV_LINKS,
-  KITCHEN_SIDEBAR_LINKS,
-  KITCHEN_TABS,
-  activeKitchenTab,
-  groupActionHref,
-  isKitchenTabActive,
-  isSidebarLinkActive,
-} from "@web-console-next/components/kitchen/nav";
+import { ADD_TILES, KITCHEN_NAV_LINKS, KITCHEN_SIDEBAR_LINKS, KITCHEN_TABS, activeKitchenTab, isKitchenTabActive, isSidebarLinkActive } from "@web-console-next/components/kitchen/nav";
 import { KITCHEN_ICONS } from "@web-console-next/components/kitchen/icons";
 
 describe("Cookpool tabs (CP-5)", () => {
@@ -48,7 +39,8 @@ describe("activeKitchenTab", () => {
   });
 
   it("treats Settle up as part of People (SM-11: one screen)", () => {
-    expect(activeKitchenTab("/settle")).toBe("people");
+    // Settle up went with the money (SX-2): `/settle` belongs to no tab.
+    expect(activeKitchenTab("/settle")).toBeNull();
     expect(activeKitchenTab("/settlement")).toBeNull();
   });
 
@@ -88,21 +80,18 @@ describe("the + Add sheet (SM-10: the four things that happen, and nothing else)
       ["Used", "/use"],
       ["Cooked", "/cook"],
       ["Bought", "/pantry/new"],
-      ["Paid a bill", "/groups/[slug]/expense"],
     ]);
     for (const t of ADD_TILES) expect(KITCHEN_ICONS[t.icon]).toBeDefined();
   });
 
-  it("asks for a group before Add expense, then goes to that group's", () => {
-    const bill = ADD_TILES.find((t) => t.id === "bill")!;
-    expect(bill.pickGroup).toBe(true);
-    expect(ADD_TILES.filter((t) => t.pickGroup).map((t) => t.id)).toEqual(["bill"]);
-    expect(groupActionHref(bill, "flat-4b-k3x9")).toBe("/groups/flat-4b-k3x9/expense");
+  it("has no Paid a bill and asks for no group (Money went, SX-2)", () => {
+    expect(ADD_TILES.find((t) => t.id === "bill")).toBeUndefined();
+    expect(ADD_TILES.filter((t) => t.pickGroup)).toEqual([]);
   });
 
   it("has no captions under the tiles and no second list (Do it again, Record a payment, Invite)", () => {
     for (const t of ADD_TILES) expect(Object.keys(t).sort()).toEqual(t.pickGroup ? ["href", "icon", "id", "label", "pickGroup"] : ["href", "icon", "id", "label"]);
-    expect(ADD_TILES).toHaveLength(4);
+    expect(ADD_TILES).toHaveLength(3);
   });
 });
 

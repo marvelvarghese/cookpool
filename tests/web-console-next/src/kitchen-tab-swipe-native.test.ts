@@ -27,13 +27,13 @@ const W = 390;
 describe("the release: distance or velocity", () => {
   it("goes past 35% of the width, whatever the speed (short of a flick back)", () => {
     expect(TAB_SWIPE_FRACTION).toBe(0.35);
-    expect(tabSwipeRelease("/pantry", -W * 0.35, 0, W)).toEqual({ href: "/money", direction: "next" });
+    expect(tabSwipeRelease("/pantry", -W * 0.35, 0, W)).toEqual({ href: "/groups", direction: "next" });
     expect(tabSwipeRelease("/pantry", -W * 0.35 + 1, 0, W)).toBeNull();
     expect(tabSwipeRelease("/pantry", W * 0.5, 0.2, W)).toEqual({ href: "/home", direction: "prev" });
   });
 
   it("a quick flick toward the tab beside goes, from 24 px on", () => {
-    expect(tabSwipeRelease("/pantry", -30, -0.5, W)).toEqual({ href: "/money", direction: "next" });
+    expect(tabSwipeRelease("/pantry", -30, -0.5, W)).toEqual({ href: "/groups", direction: "next" });
     expect(tabSwipeRelease("/pantry", 30, 0.8, W)).toEqual({ href: "/home", direction: "prev" });
     expect(tabSwipeRelease("/pantry", -30, -0.49, W)).toBeNull(); // not quite a flick
     expect(tabSwipeRelease("/pantry", -20, -2, W)).toBeNull(); // too short to be one
@@ -42,13 +42,13 @@ describe("the release: distance or velocity", () => {
   it("a flick back cancels even past the distance", () => {
     expect(tabSwipeRelease("/pantry", -250, 0.6, W)).toBeNull();
     expect(tabSwipeRelease("/pantry", 250, -0.6, W)).toBeNull();
-    expect(tabSwipeRelease("/pantry", -250, 0.3, W)).toEqual({ href: "/money", direction: "next" }); // drifting back slowly still goes
+    expect(tabSwipeRelease("/pantry", -250, 0.3, W)).toEqual({ href: "/groups", direction: "next" }); // drifting back slowly still goes
   });
 
   it("never past the first or last tab", () => {
     expect(tabSwipeRelease("/home", 300, 2, W)).toBeNull();
     expect(tabSwipeRelease("/you", -300, -2, W)).toBeNull();
-    expect(tabSwipeRelease("/money", 0, 2, W)).toBeNull();
+    expect(tabSwipeRelease("/groups", 0, 2, W)).toBeNull();
   });
 });
 

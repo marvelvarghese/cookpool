@@ -42,10 +42,9 @@ export const KITCHEN_NAV_LINKS: readonly KitchenNavLink[] = KITCHEN_TABS.filter(
 );
 
 // Paths that belong to a tab besides its own: opening a join link is part of
-// Groups; settling up is People's since SM-11 (`/settle` opens People).
+// Groups.
 const EXTRA_PREFIXES: Partial<Record<KitchenNavLink["id"], readonly string[]>> = {
   groups: ["/join"],
-  people: ["/settle"],
 };
 
 function underPrefix(prefix: string, pathname: string): boolean {
@@ -75,15 +74,15 @@ export function isKitchenTabActive(id: KitchenTabId, pathname: string | null | u
 // ── The new frame's four tabs (cookpool-masala TM-4; were five, RC-2) ─
 
 /**
- * The new frame (`newFrame()`, everywhere but prod): Home · Pantry · Cook ·
- * Money · You, a bottom bar on phones and the sidebar from 900px. Cook sits
- * in the middle with a filled icon; the + tab goes (each tab's main action
- * sits at its top: Groceries on Pantry, Bill and Settle up on Money).
+ * The new frame (`newFrame()`, everywhere but prod): Home · Kitchen ·
+ * Groups · You, a bottom bar on phones and the sidebar from 900px; the + tab
+ * goes (each tab's main action sits at its top: Groceries on Kitchen).
  */
 export const NEW_FRAME_TABS: readonly KitchenNavLink[] = [
   { id: "home", kind: "link", href: "/home", label: "Home", icon: "House" },
   { id: "pantry", kind: "link", href: "/pantry", label: "Kitchen", icon: "ShoppingBasket" },
-  { id: "money", kind: "link", href: "/money", label: "Money", icon: "MoneyCard" },
+  // Money went (SX-2: SplitEco owns it); its place is Groups.
+  { id: "groups", kind: "link", href: "/groups", label: "Groups", icon: "UsersRound" },
   { id: "you", kind: "link", href: "/you", label: "You", icon: "PlainPerson" },
 ];
 
@@ -94,14 +93,13 @@ export function kitchenTabs(newFrame: boolean): readonly KitchenNavItem[] {
 
 // Paths that belong to a new-frame tab besides its own. Use is Home's first
 // field; a dish, and the recipe and session screens still to come, are
-// cooking; people, settling up and groups are money (design §1.3: money
-// lives in Money). Community lives in Cook (cookpool-community CM-5, design
+// cooking; people and joining are Groups'. Community lives in Cook (cookpool-community CM-5, design
 // §4): the feed, people search, Activity, a profile (`/u/…`) and a post (`/p/…`).
 const NEW_FRAME_PREFIXES: Partial<Record<KitchenNavLink["id"], readonly string[]>> = {
   home: ["/use"],
   // cookpool-masala TM-4: cooking lives in Kitchen (design §5, §7), so Cook's paths are Kitchen's.
   pantry: ["/cook", "/dishes", "/recipes", "/explore", "/r", "/community", "/u", "/p"],
-  money: ["/people", "/settle", "/groups", "/join"],
+  groups: ["/people", "/join"],
   // The consent page an assistant opens (cookpool-mcp MC-4) is You's, beside Connected assistants.
   you: ["/connect"],
 };
@@ -140,28 +138,9 @@ const TAB_BAR_HIDDEN: readonly RegExp[] = [
   /^\/pantry\/(?!(?:new|run)$)[^/]+$/,
   /^\/recipes\/(?!new$)[^/]+$/,
   /^\/cook\/session$/,
-  /^\/groups$/,
   // CV-12: a group's page covers the bar, as the Main board's GROUP morph; its + Add sits at the bottom.
   /^\/groups\/[^/]+$/,
-  // CV-11: Paid a bill covers the bar, as the Main board's morph does; its Save sits at the bottom.
-  /^\/groups\/[^/]+\/expense$/,
 ];
-
-/**
- * Money's own pages (money-native, MY-21): Groups, People and a person's page
- * are `@saas/spliteco-ui`'s, which carry the boards' page padding themselves
- * (20px sides, 20px top, 120px at the bottom for the floating buttons). The
- * frame's `<main>` leaves these pages its edges (`moneyFlush`), so the padding
- * is counted once: 20px from the screen's edge, as the boards have it.
- */
-const MONEY_FLUSH = /^\/money(?:\/people(?:\/[^/]+)?)?$/;
-
-/** Whether this page brings its own page padding (Money's shared pages), in the new frame. */
-export function moneyFlush(newFrame: boolean, pathname: string | null | undefined): boolean {
-  if (!newFrame || !pathname) return false;
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return MONEY_FLUSH.test(path);
-}
 
 /** The query that turns a dish's page into Cooked! (cooked.ts's `COOKED_PARAM`). */
 const COOKED_DISH = /^\/dishes\/[^/]+$/;
@@ -250,36 +229,27 @@ export function groupActionHref(action: Pick<AddAction, "href">, slug: string): 
 }
 
 /**
- * The + Add sheet (SM-10): the four things that happen, as big tiles, and
+ * The + Add sheet (SM-10): the things that happen, as big tiles, and
  * nothing else — "Do it again" is Home's row of usuals and Use's recents,
- * paying back is People's, inviting is the group's. Used opens /use (any
- * pantry); Cooked, /cook; Bought, Add an item (it picks the pantry); Paid a
- * bill asks which group, then opens Add a bill there.
+ * inviting is the group's. Used opens /use (any pantry); Cooked, /cook;
+ * Bought, Add an item (it picks the pantry). Paid a bill went with the Money
+ * pages (SX-2).
  */
 export const ADD_TILES: readonly AddAction[] = [
   { id: "use", label: "Used", href: "/use", icon: "Utensils" },
   { id: "cook", label: "Cooked", href: "/cook", icon: "CookingPot" },
   { id: "buy", label: "Bought", href: "/pantry/new", icon: "ShoppingBasket" },
-  { id: "bill", label: "Paid a bill", href: "/groups/[slug]/expense", icon: "Receipt", pickGroup: true },
 ];
-
-/**
- * cookpool-canvas CV-11: the new frame's + Paid a bill opens the bill at once
- * (the Main board's), its group picked on the bill's In row: this slug stands
- * for "the last group you were in".
- */
-export const BILL_ANY = "_";
-export const NEW_FRAME_BILL_HREF = `/groups/${BILL_ANY}/expense`;
 
 /** What did you buy? (cookpool-masala TM-11): the shopping run with nothing ticked, Scan the receipt first. */
 export const BOUGHT_HREF = "/pantry/run?from=list";
 
 /**
- * The + beside the floating bar (cookpool-masala TM-4): the four ways in, top to
- * bottom as they pop out of the button — Paid a bill nearest the thumb's reach
- * from the top, Bought nearest the button.
+ * The + beside the floating bar (cookpool-masala TM-4): the ways in, top to
+ * bottom as they pop out of the button, Bought nearest the button (Paid a bill
+ * went with the Money pages, SX-2).
  */
-export const PLUS_MENU: readonly AddAction[] = (["bill", "cook", "use", "buy"] as const).map((id) => {
+export const PLUS_MENU: readonly AddAction[] = (["cook", "use", "buy"] as const).map((id) => {
   const tile = ADD_TILES.find((t) => t.id === id)!;
   // TM-11: Bought is "What did you buy?" — the run, with Scan the receipt first (the new frame's only).
   return id === "buy" ? { ...tile, href: BOUGHT_HREF } : tile;

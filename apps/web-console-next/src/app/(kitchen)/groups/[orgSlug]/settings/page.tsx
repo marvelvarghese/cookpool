@@ -30,27 +30,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useGroups, useProfile } from "@/components/kitchen/data";
-import {
-  GROUP_CURRENCIES,
-  WASTE_RULES,
-  leaveBalance,
-  roleFromKitchen,
-  wasteRuleLabel,
-  type GroupRole,
-  type LeaveBalance,
-} from "@/components/kitchen/groups";
+import { GROUP_CURRENCIES, WASTE_RULES, roleFromKitchen, wasteRuleLabel, type GroupRole } from "@/components/kitchen/groups";
 import { roleWords } from "@/components/kitchen/group-page";
 import { formatJoinCode, joinUrl } from "@/components/kitchen/join-code";
 import { KCard, K_BUTTON, K_BUTTON_QUIET, K_SECTION } from "@/components/kitchen/kit";
 import { BackButton } from "@/components/kitchen/back-ui";
-import { refreshLedger, useBalances, useGroupRole } from "@/components/kitchen/ledger-data";
+import { useGroupRole } from "@/components/kitchen/ledger-data";
 import { Face } from "@/components/kitchen/faces-ui";
 import { Segmented } from "@/components/kitchen/ledger-ui";
 import { memberLabel, type MemberNames } from "@/components/kitchen/members";
 import { useMemberNames } from "@/components/kitchen/people-data";
 import { useKitchenRouter } from "@/components/kitchen/transition-ui";
-import { newFrame } from "@/lib/features";
-import { groupPageHref } from "@/components/kitchen/canvas-group";
 
 /**
  * A group's settings (SM-11): everything that is not everyday, off the
@@ -69,19 +59,9 @@ export default function GroupSettingsPage() {
   // Set once the person leaves, so the page does not flash "not in this
   // group" while the router moves to /groups.
   const [left, setLeft] = React.useState(false);
-  const router = useKitchenRouter();
-  // The new frame's settings are the group page's Settings sheet (cookpool-canvas CV-12).
-  const sheet = newFrame();
-
-  React.useEffect(() => {
-    if (sheet) router.replace(groupPageHref(slug, "settings"));
-  }, [sheet, slug, router]);
-
   React.useEffect(() => {
     if (foundSlug) recordRecentGroup(foundSlug);
   }, [foundSlug]);
-
-  if (sheet) return <SettingsSkeleton />;
 
   if (left || groups.loading || (!group && groups.fetching)) return <SettingsSkeleton />;
   if (groups.error) {
@@ -103,7 +83,6 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
   const myId = profile.data?.id ?? null;
   const { members, role, roleKnown, manager } = useGroupRole(group.id, myId);
   const names = useMemberNames(members.data);
-  const balances = useBalances(group.id);
 
   return (
     <div className="space-y-4">
@@ -117,7 +96,6 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
           {manager ? <NameCard group={group} /> : null}
           {manager ? <InviteCard group={group} /> : null}
           <RulesCard group={group} manager={manager} roleKnown={roleKnown} />
-          {manager ? <SimplifyCard group={group} /> : null}
         </div>
         <div className="min-w-0 space-y-4">
           <MembersCard
@@ -130,17 +108,8 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
             myRole={role}
             names={names}
           />
-          <LeaveCard
-            group={group}
-            onLeft={onLeft}
-            owner={role === "owner"}
-            myBalance={
-              myId && balances.data
-                ? { balanceMinor: balances.data.balances.find((b) => b.subjectId === myId)?.balanceMinor ?? 0, currency: balances.data.currency }
-                : null
-            }
-          />
-          {role === "owner" ? <DeleteCard group={group} settled={!!balances.data && balances.data.balances.every((b) => b.balanceMinor === 0)} /> : null}
+          <LeaveCard group={group} onLeft={onLeft} owner={role === "owner"} />
+          {role === "owner" ? <DeleteCard group={group} /> : null}
         </div>
       </div>
     </div>
@@ -149,7 +118,7 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
 
 const CARD_TITLE = K_SECTION;
 
-// ── cookpool-masala TM-15: name, simplify, remove, delete ──────────
+// ── cookpool-masala TM-15: name, remove, delete ──────────
 
 /** The group's name, for owners and admins: Rename appears once it changes (TM-19's PATCH). */
 function NameCard({ group }: { group: PublicOrganization }) {
@@ -199,48 +168,7 @@ function NameCard({ group }: { group: PublicOrganization }) {
   );
 }
 
-/** Simplify debts, for owners and admins: on, Settle up is the fewest payments; off, who owes whom. */
-function SimplifyCard({ group }: { group: PublicOrganization }) {
-  const { client } = useSession();
-  const { toast } = useToast();
-  const plan = useApiQuery(["spliteco-settle-plan", group.id] as const, () => wrap(() => client.spliteco.settlePlan(group.id)));
-  const [on, setOn] = React.useState<boolean | null>(null);
-  const value = on ?? plan.data?.simplifyDebts ?? null;
-  const flip = async () => {
-    if (value === null) return;
-    const nextOn = !value;
-    setOn(nextOn);
-    const r = await wrap(() => client.spliteco.setGroupSettings(group.id, { simplifyDebts: nextOn }));
-    if (!r.ok) {
-      setOn(value);
-      toast({ kind: "error", title: "Couldn't change it", description: r.error.message });
-    }
-  };
-  return (
-    <KCard className="p-4">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={value === true}
-        disabled={value === null}
-        onClick={() => void flip()}
-        className="flex min-h-12 w-full items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-medium">Simplify debts</span>
-          <span className="block text-[13px] text-muted-foreground">
-            {value === false ? "Pay back exactly who you owe" : "Fewest payments: who owes whom is combined"}
-          </span>
-        </span>
-        <span aria-hidden className={cn("relative h-[30px] w-12 shrink-0 rounded-full transition-colors", value ? "bg-cp-owed" : "bg-muted")}>
-          <span className={cn("absolute left-[3px] top-[3px] h-6 w-6 rounded-full bg-cp-card shadow transition-transform", value ? "translate-x-[18px]" : "")} />
-        </span>
-      </button>
-    </KCard>
-  );
-}
-
-/** Remove from group: they keep their balance (it can still be settled) and can come back with the link. */
+/** Remove from group: they can come back with the link. */
 function RemoveDialog({ group, target, name, onClose }: { group: PublicOrganization; target: KitchenMember | null; name: string; onClose: () => void }) {
   const { client } = useSession();
   const qc = useQueryClient();
@@ -260,7 +188,7 @@ function RemoveDialog({ group, target, name, onClose }: { group: PublicOrganizat
       open={target !== null}
       onOpenChange={(open) => (open ? null : onClose())}
       title={`Remove ${name} from ${group.name}?`}
-      description="Their balance here stays, so it can still be settled. They can come back with the join link."
+      description="They can come back with the join link."
       confirmLabel="Remove"
       destructive
       onConfirm={remove}
@@ -268,8 +196,8 @@ function RemoveDialog({ group, target, name, onClose }: { group: PublicOrganizat
   );
 }
 
-/** Delete group, owners only, once everyone is settled (TM-19's DELETE). */
-function DeleteCard({ group, settled }: { group: PublicOrganization; settled: boolean }) {
+/** Delete group, owners only (TM-19's DELETE). */
+function DeleteCard({ group }: { group: PublicOrganization }) {
   const { client } = useSession();
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -290,13 +218,11 @@ function DeleteCard({ group, settled }: { group: PublicOrganization; settled: bo
     <KCard className="p-4">
       <button
         type="button"
-        disabled={!settled}
         onClick={() => setOpen(true)}
         className="flex min-h-12 w-full items-center justify-center rounded-xl text-[15px] font-medium text-cp-owe disabled:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         Delete group
       </button>
-      {!settled ? <p className="text-center text-[13px] text-muted-foreground">Settle everyone up first.</p> : null}
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
@@ -723,45 +649,22 @@ function PromoteDialog({
 
 /**
  * Leaving is the one place a confirm stays (it can't be undone). It is
- * refused while you are the last owner (CP-3) or while your balance in the
- * group isn't zero (CP-19's `balance_not_settled`): the card then says how
- * much and which way, with Settle up — and the dialog warns before you try,
- * when the balance the page has isn't zero (CP-23).
+ * refused while you are the last owner (CP-3).
  */
-function LeaveCard({
-  group,
-  onLeft,
-  owner,
-  myBalance,
-}: {
-  group: PublicOrganization;
-  onLeft: () => void;
-  owner: boolean;
-  /** Your balance in the group as this page read it; null while unknown. */
-  myBalance: { balanceMinor: number; currency: string } | null;
-}) {
+function LeaveCard({ group, onLeft, owner }: { group: PublicOrganization; onLeft: () => void; owner: boolean }) {
   const { client } = useSession();
   const qc = useQueryClient();
   const router = useKitchenRouter();
   const { toast } = useToast();
   const [confirm, setConfirm] = React.useState(false);
   const [lastOwner, setLastOwner] = React.useState(false);
-  const [unsettled, setUnsettled] = React.useState<LeaveBalance | null>(null);
-  const owing = myBalance && myBalance.balanceMinor !== 0 ? leaveBalance(group, myBalance) : null;
 
   const leave = async () => {
     setLastOwner(false);
-    setUnsettled(null);
     const r = await wrap(() => client.memberships.leave(group.id, { idempotencyKey: crypto.randomUUID() }));
     if (!r.ok) {
       if (r.error.reason === "last_owner") {
         setLastOwner(true);
-        return;
-      }
-      if (r.error.reason === "balance_not_settled") {
-        setUnsettled(leaveBalance(group, r.error.details));
-        // The page's balances may be behind: read them again.
-        refreshLedger(qc, group.id);
         return;
       }
       toast({ kind: "error", title: "Couldn't leave the group", description: r.error.message });
@@ -801,18 +704,6 @@ function LeaveCard({
           ) : null}
         </div>
       ) : null}
-      {unsettled ? (
-        <div role="alert" className="rounded-xl bg-cp-soon-tint p-3 text-sm text-cp-soon">
-          <p className="font-medium">{unsettled.title}</p>
-          <Link
-            href={unsettled.settleHref}
-            className="mt-1 inline-flex min-h-11 items-center gap-1 rounded-lg font-medium underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Settle up
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
-      ) : null}
       <Button
         variant="ghost"
         className={cn(K_BUTTON, "w-full border-0 bg-cp-expired-tint text-cp-expired hover:bg-cp-expired-tint/80 hover:text-cp-expired")}
@@ -825,18 +716,7 @@ function LeaveCard({
         open={confirm}
         onOpenChange={setConfirm}
         title={`Leave ${group.name}?`}
-        description={
-          owing ? (
-            <>
-              <span className="block font-medium text-foreground">{owing.title}.</span>
-              <Link href={owing.settleHref} className="font-medium text-primary underline underline-offset-2">
-                Settle up first
-              </Link>
-            </>
-          ) : (
-            "To come back you'll need its join link."
-          )
-        }
+        description="To come back you'll need its join link."
         confirmLabel="Leave group"
         onConfirm={leave}
       />

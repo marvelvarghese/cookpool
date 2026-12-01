@@ -333,6 +333,11 @@ export function createHarness(options: HarnessOptions = {}): Harness {
       roster.get(subjectId)?.delete(group.id);
     },
     call(method, path, opts) {
+      // The group's balances, read straight from the ledger rows (SX-2): the
+      // worker no longer has a balances route, but the cooking flows still
+      // post kitchen transactions, and these suites check what they post.
+      const ledgerRead = method === "GET" ? path.match(BALANCES_RE) : null;
+      if (ledgerRead) return Promise.resolve(ledgerBalances(db, ledgerRead[1]!));
       const headers = new Headers({ "x-request-id": "req_test", ...(opts.headers ?? {}) });
       if (opts.as !== null) {
         headers.set("x-actor-subject-id", opts.as);
@@ -386,31 +391,28 @@ export interface Envelope<T> {
   error: { code: string; message: string; details: Record<string, unknown>; requestId: string };
 }
 
+const BALANCES_RE = /^\/v1\/organizations\/org_([0-9a-f]{32})\/kitchen\/balances$/;
+
+/** Test-only: each member's balance in a group (paid − owed over every kitchen transaction), as the old route answered it. */
+function ledgerBalances(db: DatabaseSync, hex: string): Response {
+  const orgId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  const rows = db
+    .prepare(
+      `SELECT s.subject_id AS subjectId, SUM(s.paid_minor - s.owed_minor) AS balanceMinor
+         FROM kitchen_txn_splits s JOIN kitchen_txns t ON t.id = s.txn_id
+        WHERE t.org_id = ? AND t.bucket = 'kitchen'
+        GROUP BY s.subject_id ORDER BY s.subject_id`,
+    )
+    .all(orgId) as Array<{ subjectId: string; balanceMinor: number }>;
+  const settings = db.prepare(`SELECT currency FROM kitchen_group_settings WHERE org_id = ?`).get(orgId) as { currency: string } | undefined;
+  const data = { currency: settings?.currency ?? "INR", balances: rows.map((r) => ({ subjectId: r.subjectId, balanceMinor: Number(r.balanceMinor) })) };
+  return new Response(JSON.stringify({ data, meta: { requestId: "req_test", cursor: null } }), {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
+}
+
 export async function envelope<T>(response: Response): Promise<Envelope<T>> {
   return (await response.json()) as Envelope<T>;
 }
 
-/**
- * A Kitchen debt to pay off (cookpool-spliteco SE3: a payment recorded in
- * Cookpool may not be more than the Kitchen balance between the two): an
- * expense `creditor` paid in full that `debtor` owes all of.
- */
-export async function seedDebt(
-  h: Pick<Harness, "call">,
-  group: Pick<Group, "publicId">,
-  debtor: string,
-  creditor: string,
-  amountMinor: number,
-): Promise<void> {
-  const res = await h.call("POST", `/v1/organizations/${group.publicId}/kitchen/expenses`, {
-    as: creditor,
-    body: {
-      title: "Groceries",
-      totalMinor: amountMinor,
-      payers: [{ subjectId: creditor, amountMinor }],
-      mode: "exact",
-      participants: [{ subjectId: debtor, value: amountMinor }],
-    },
-  });
-  if (res.status !== 201) throw new Error(`seedDebt: ${res.status} ${await res.text()}`);
-}

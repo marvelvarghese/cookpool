@@ -14,8 +14,8 @@ import type {
   KitchenItem,
   KitchenItemResponse,
   KitchenTxn,
-  PersonViewResponse,
-  SettlePlan,
+  
+  
   StockMoveResponse,
 } from "@saas/contracts/kitchen";
 import { createHarness, envelope, newGroup, type Envelope, type Group, type Harness } from "./harness.js";
@@ -233,22 +233,10 @@ describe("the worked example (design.md §3), claimed and finalized", () => {
 
     // Netted inside Flat 4B: Anu owes Rahul ₹40.75, Dev ₹45.75 and Meera ₹26.37.
     expect(await balances(flat, MEERA)).toEqual({ [RAHUL]: 11287, [ANU]: -4075, [DEV]: -4575, [MEERA]: -2637 });
-    const plan = await call<SettlePlan>("GET", groupPath(flat, "settle-plan"), DEV);
-    expect(plan.body.data.payments).toEqual([
-      { fromSubjectId: DEV, toSubjectId: RAHUL, amountMinor: 4575 },
-      { fromSubjectId: ANU, toSubjectId: RAHUL, amountMinor: 4075 },
-      { fromSubjectId: MEERA, toSubjectId: RAHUL, amountMinor: 2637 },
-    ]);
-    for (const [who, net] of [[ANU, 4075], [DEV, 4575], [MEERA, 2637]] as const) {
-      const view = await call<PersonViewResponse>("GET", me(`people/${who}`), RAHUL);
-      expect(view.body.data.groups.find((g) => g.orgId === flat.publicId)).toMatchObject({ pairwiseMinor: net, planMinor: net });
-    }
 
     // The Lunch club is untouched but for the flour: Rahul owes Kiran ₹24.00.
     expect(await balances(lunch, KIRAN)).toEqual({ [KIRAN]: 2400, [RAHUL]: -2400 });
     expect((await activity(lunch, KIRAN)).map((t) => [t.kind, t.totalMinor])).toEqual([["use", 2400]]);
-    const kiran = await call<PersonViewResponse>("GET", me(`people/${KIRAN}`), RAHUL);
-    expect(kiran.body.data.groups.map((g) => [g.orgId, g.pairwiseMinor])).toEqual([[lunch.publicId, -2400]]);
 
     // One audit event, in the group the dish is shared with.
     const events = h.db

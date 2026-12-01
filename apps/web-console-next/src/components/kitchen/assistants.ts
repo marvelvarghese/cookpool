@@ -40,15 +40,15 @@ export const SCOPE_ROWS: readonly ScopeRow[] = [
   { scope: "money.read", label: "See your balances", sub: "Who owes whom, read only", on: false },
   { scope: "timers.write", label: "Set cooking timers", sub: "They ring on your phone", on: true },
   { scope: "suggest.write", label: "Suggest uses and purchases", sub: "They wait on Home for you to confirm", on: true },
-  // Spliteco (cookpool-spliteco SE-6): off unless the person turns it on.
-  { scope: "money.write", label: "Add and edit Spliteco expenses", sub: "Never records payments", on: false },
+  // `money.write` (expenses in the in-repo money app) has no row since SX-2: that app is deleted, so it is never asked for.
 ];
 
 export type ScopeSwitches = Readonly<Record<AssistantScope, boolean>>;
 
 /** The switches as the page opens. */
 export function defaultSwitches(): ScopeSwitches {
-  return Object.fromEntries(SCOPE_ROWS.map((r) => [r.scope, r.on])) as Record<AssistantScope, boolean>;
+  const off = Object.fromEntries(ASSISTANT_SCOPES.map((s) => [s, false])) as Record<AssistantScope, boolean>;
+  return { ...off, ...Object.fromEntries(SCOPE_ROWS.map((r) => [r.scope, r.on])) };
 }
 
 export function flipScope(switches: ScopeSwitches, scope: AssistantScope): ScopeSwitches {

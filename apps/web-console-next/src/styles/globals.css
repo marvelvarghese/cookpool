@@ -696,7 +696,7 @@ html[data-vt="back"]::view-transition-old(root) {
 }
 html[data-vt="back"]::view-transition-new(root) { animation-name: kp-vt-from-left; animation-duration: 280ms; }
 
-/* Money (MY-23): the timings are the motion tokens' (`@saas/spliteco-ui/motion`), set on <html> by lib/transitions.ts.
+/* Money (MY-23): the timings are the motion tokens' (MOTION in lib/transitions.ts), set on <html> there.
    money-forward: the page opens from the right over the geometry time while the old one shifts left 20% and dims;
    money-back reverses it. side-next / side-prev: Groups and People cross-fade with a short drift the way the step went. */
 @keyframes kp-vt-money-to-left { to { transform: translateX(calc(var(--kp-motion-shift) * -1)); filter: brightness(0.9); } }

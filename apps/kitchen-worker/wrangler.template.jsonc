@@ -17,10 +17,9 @@
   // service-binding fetches); the cron sweep runs where Cloudflare
   // schedules it, as before.
   "placement": { "mode": "smart" },
-  // Cookpool AI (AI-2): ANTHROPIC_API_KEY is a runtime secret, pushed at
-  // deploy from orun secrets (component.yaml: optionalSecretEnv and
-  // runtimeSecrets), one per environment — never a var here. Without it every
-  // AI route answers 503 ai_unavailable (tests/config-worker asserts so).
+  // Cookpool AI is switched off (SX-2): no ANTHROPIC_API_KEY is configured,
+  // and the cooking AI routes answer 404 unless a COOKING_AI var is "on"
+  // (src/ai-routes.ts); no environment here sets it.
   // AI cost guardrails (AI-13), plain vars in every environment: AI_ESCALATE
   // "on" retries a failed Haiku read once on Sonnet ("off": no retry), and
   // AI_MONTHLY_BUDGET_USD turns AI off for everyone once the UTC month's

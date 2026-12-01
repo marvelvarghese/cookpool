@@ -61,7 +61,6 @@ describe("You: the name your groups see", () => {
     // Prefixes of the reads Home, People and a group's members show names from.
     const prefixOf = (key: readonly unknown[], prefix: readonly unknown[]) => prefix.every((p, i) => key[i] === p);
     expect(prefixOf(qk.kitchenMyBalances(), NAME_READS[0])).toBe(true);
-    expect(prefixOf(qk.kitchenPerson("usr_1"), NAME_READS[0])).toBe(true);
     expect(prefixOf(qk.kitchenInbox(), NAME_READS[0])).toBe(true);
     expect(prefixOf(qk.kitchenMembers("org_1"), NAME_READS[1])).toBe(true);
   });

@@ -9,23 +9,20 @@
 import type {
   ClaimDishInboxItem,
   DishResponse,
-  FlagInboxItem,
+  
   InboxItem,
   InboxResponse,
   KitchenDish,
   KitchenItem,
   KitchenItemResponse,
-  KitchenTxn,
-  PaymentDueInboxItem,
-  SubjectBalanceResponse,
+  
+  
   UseSoonInboxItem,
 } from "@saas/contracts/kitchen";
-import { INBOX_USE_SOON_MAX, KITCHEN_INTERNAL_ACTOR_HEADER } from "@saas/contracts/kitchen";
+import { INBOX_USE_SOON_MAX } from "@saas/contracts/kitchen";
 import type { OrganizationRole } from "@saas/contracts/policy";
 import { authorize } from "@saas/policy-engine";
-import { FINALIZE_ROLES, SETTLE_ROLES, perPortionMinor } from "@kitchen-worker/inbox";
-import { route } from "@kitchen-worker/router";
-import { fetchKitchenBalance } from "@membership-worker/kitchen-client";
+import { FINALIZE_ROLES, perPortionMinor } from "@kitchen-worker/inbox";
 import { createHarness, envelope, newGroup, type Envelope, type Group, type Harness } from "./harness.js";
 
 const NOW = new Date("2026-11-02T12:00:00.000Z");
@@ -114,23 +111,6 @@ async function groupItem(as: string, g: Group, body: Record<string, unknown>): P
   return res.body.data.item;
 }
 
-/** `payer` paid `amount` for `owers`, split equally between them. */
-async function paidFor(g: Group, payer: string, amount: number, owers: string[], title = "Groceries"): Promise<KitchenTxn> {
-  const res = await call<{ txn: KitchenTxn }>("POST", groupPath(g, "expenses"), payer, {
-    title,
-    totalMinor: amount,
-    payers: [{ subjectId: payer, amountMinor: amount }],
-    mode: "equal",
-    participants: owers.map((subjectId) => ({ subjectId })),
-  });
-  expect(res.status).toBe(201);
-  return res.body.data.txn;
-}
-
-async function flag(g: Group, txn: KitchenTxn, as: string, reason = "I wasn't there"): Promise<void> {
-  expect((await call("POST", groupPath(g, `txns/${txn.id}/flags`), as, { reason })).status).toBe(201);
-}
-
 // ── The route ──────────────────────────────────────────────
 
 describe("GET /v1/kitchen/me/inbox", () => {
@@ -172,7 +152,7 @@ describe("GET /v1/kitchen/me/inbox", () => {
   it("reports its phases in Server-Timing", async () => {
     const res = await h.call("GET", me("inbox"), { as: RAHUL });
     const timing = res.headers.get("server-timing") ?? "";
-    for (const phase of ["groups", "dishes", "items", "ledger", "flags", "total"]) expect(timing).toContain(phase);
+    for (const phase of ["groups", "dishes", "items", "total"]) expect(timing).toContain(phase);
   });
 });
 
@@ -416,133 +396,12 @@ describe("use_soon", () => {
   });
 });
 
-// ── payment_due ────────────────────────────────────────────
-
-describe("payment_due", () => {
-  it("lists what the caller owes in each group's settle plan", async () => {
-    await paidFor(flat, ANU, 3000, [RAHUL, ANU, DEV]);
-    expect(ofKind(await inbox(RAHUL), "payment_due")).toEqual<PaymentDueInboxItem[]>([
-      {
-        kind: "payment_due",
-        orgId: flat.publicId,
-        groupName: "Flat 4B",
-        groupSlug: flat.slug,
-        toSubjectId: ANU,
-        toName: "Anu",
-        amountMinor: 1000,
-        currency: "INR",
-        canRecord: true,
-      },
-    ]);
-    // Anu is owed, not owing.
-    expect(ofKind(await inbox(ANU), "payment_due")).toEqual([]);
-  });
-
-  it("goes once the payment is recorded", async () => {
-    await paidFor(flat, ANU, 3000, [RAHUL, ANU, DEV]);
-    const paid = await call("POST", groupPath(flat, "settlements"), RAHUL, { fromSubjectId: RAHUL, toSubjectId: ANU, amountMinor: 1000 });
-    expect(paid.status).toBe(201);
-    expect(ofKind(await inbox(RAHUL), "payment_due")).toEqual([]);
-  });
-
-  it("tells a viewer they owe, but that they cannot record it", async () => {
-    await paidFor(flat, ANU, 2000, [ANU, VIEWER]);
-    const [due] = ofKind(await inbox(VIEWER), "payment_due");
-    expect(due).toMatchObject({ toSubjectId: ANU, amountMinor: 1000, canRecord: false });
-  });
-
-  it("is never from a group the caller is not in", async () => {
-    await paidFor(lunch, KIRAN, 2000, [KIRAN, RAHUL]);
-    // Rahul views the Lunch club and owes Kiran there; he is not in the other flat at all.
-    expect(ofKind(await inbox(RAHUL), "payment_due").map((p) => p.orgId)).toEqual([lunch.publicId]);
-    h.revoke(RAHUL, lunch);
-    expect(ofKind(await inbox(RAHUL), "payment_due")).toEqual([]);
-  });
-
-  it("records only with the roles the policy engine grants kitchen.settlement.create", () => {
-    for (const role of ["owner", "admin", "builder", "viewer", "billing_admin"] as OrganizationRole[]) {
-      const decision = authorize({
-        subject: { type: "user", id: "usr_x" },
-        action: "kitchen.settlement.create",
-        resource: { kind: "organization", orgId: "org" },
-        context: { memberships: [{ kind: "role_assignment", role, scope: { kind: "organization", orgId: "org" } }] },
-      });
-      expect([role, SETTLE_ROLES.has(role)]).toEqual([role, decision.allow]);
-    }
-  });
-});
-
-// ── flag ───────────────────────────────────────────────────
-
-describe("flag", () => {
-  it("tells whoever logged a transaction that someone flagged it", async () => {
-    const txn = await paidFor(flat, RAHUL, 3000, [RAHUL, ANU, DEV], "Vegetables");
-    await flag(flat, txn, DEV, "I wasn't there");
-    const [item] = ofKind(await inbox(RAHUL), "flag");
-    expect(item).toEqual<FlagInboxItem>({
-      kind: "flag",
-      flagId: expect.stringMatching(/^flg_[0-9a-f]{32}$/) as unknown as string,
-      txnId: txn.id,
-      orgId: flat.publicId,
-      groupName: "Flat 4B",
-      groupSlug: flat.slug,
-      title: "Vegetables",
-      txnKind: "expense",
-      totalMinor: 3000,
-      currency: "INR",
-      dishId: null,
-      flaggedBy: DEV,
-      flaggedByName: "dev.patel",
-      reason: "I wasn't there",
-      flaggedAt: expect.any(String) as unknown as string,
-    });
-    // The flagger, and anyone else, has nothing to do about it.
-    expect(ofKind(await inbox(DEV), "flag")).toEqual([]);
-    expect(ofKind(await inbox(ANU), "flag")).toEqual([]);
-  });
-
-  it("leaves out a flag the caller raised on their own entry", async () => {
-    const txn = await paidFor(flat, RAHUL, 2000, [RAHUL, ANU]);
-    await flag(flat, txn, RAHUL, "Wrong amount");
-    expect(ofKind(await inbox(RAHUL), "flag")).toEqual([]);
-  });
-
-  it("goes once the transaction is reversed", async () => {
-    const txn = await paidFor(flat, RAHUL, 3000, [RAHUL, ANU, DEV]);
-    await flag(flat, txn, ANU);
-    await flag(flat, txn, DEV);
-    expect(ofKind(await inbox(RAHUL), "flag").map((f) => f.flaggedBy)).toEqual([ANU, DEV]);
-    expect((await call("POST", groupPath(flat, `txns/${txn.id}/reverse`), RAHUL)).status).toBe(201);
-    expect(ofKind(await inbox(RAHUL), "flag")).toEqual([]);
-  });
-
-  it("names the dish a flagged dish charge came from", async () => {
-    const dish = await cook(RAHUL, flat, { priceMinor: 2000, portionsHalf: 4 });
-    await call("PUT", groupPath(flat, `dishes/${dish.id}/claims/me`), ANU, { portionsHalf: 2 });
-    const finalized = await call<DishResponse>("POST", me(`dishes/${dish.id}/finalize`), RAHUL);
-    const txnId = finalized.body.data.dish.txnId!;
-    expect((await call("POST", groupPath(flat, `txns/${txnId}/flags`), ANU, { reason: "I had less" })).status).toBe(201);
-    const [item] = ofKind(await inbox(RAHUL), "flag");
-    expect(item).toMatchObject({ txnId, txnKind: "dish", dishId: dish.id, flaggedBy: ANU });
-  });
-
-  it("is never from a group the caller has left", async () => {
-    const txn = await paidFor(flat, RAHUL, 3000, [RAHUL, ANU, DEV]);
-    await flag(flat, txn, ANU);
-    h.revoke(RAHUL, flat);
-    expect(ofKind(await inbox(RAHUL), "flag")).toEqual([]);
-  });
-});
-
 // ── Order, counts and reads ────────────────────────────────
 
 describe("the whole inbox", () => {
-  /** One of everything for Rahul: two dishes he could claim, one of his own, three items, a debt and a flag. */
+  /** One of everything for Rahul: two dishes he could claim, one of his own and three items. */
   async function everything(): Promise<void> {
     await myItem(RAHUL, { name: "Bread", expiresOn: day(2) });
-    const expense = await paidFor(flat, RAHUL, 900, [RAHUL, ANU, DEV], "Milk run");
-    await flag(flat, expense, DEV);
-    await paidFor(flat, ANU, 6000, [RAHUL, ANU, DEV], "Gas");
     await cook(ANU, flat, { name: "Older dish" });
     await cook(DEV, flat, { name: "Newer dish" });
     await cook(RAHUL, null, { name: "My lunch" });
@@ -550,7 +409,7 @@ describe("the whole inbox", () => {
     await groupItem(ANU, flat, { name: "Spinach", expiresOn: day(0) });
   }
 
-  it("puts the most urgent first: food going off now, dishes to claim, your dishes, food going off soon, debts, flags", async () => {
+  it("puts the most urgent first: food going off now, dishes to claim, your dishes, food going off soon", async () => {
     await everything();
     const data = await inbox(RAHUL);
     const label = (i: InboxItem): string => {
@@ -573,20 +432,11 @@ describe("the whole inbox", () => {
       "claim_dish:Newer dish",
       "finalize_dish:My lunch",
       "use_soon:Bread", // in two days
-      `payment_due:${ANU}`,
-      "flag:Milk run",
     ]);
-    expect(data.counts).toEqual({ total: 8, claim_dish: 2, finalize_dish: 1, use_soon: 3, payment_due: 1, flag: 1 });
+    expect(data.counts).toEqual({ total: 6, claim_dish: 2, finalize_dish: 1, use_soon: 3, payment_due: 0, flag: 0 });
   });
 
-  it("puts larger debts first", async () => {
-    await paidFor(flat, ANU, 900, [RAHUL, ANU, DEV]);
-    await paidFor(lunch, KIRAN, 5000, [RAHUL, KIRAN]);
-    const due = ofKind(await inbox(RAHUL), "payment_due");
-    expect(due.map((p) => [p.groupName, p.amountMinor])).toEqual([["Lunch club", 2500], ["Flat 4B", 300]]);
-  });
-
-  it("reads a bounded number of times however much there is: one membership hop, fifteen D1 reads (ten, the asks to answer, and four for split reminders) and one per group, one names lookup", async () => {
+  it("reads a bounded number of times however much there is: one membership hop, a fixed number of D1 reads whatever the number of groups, one names lookup", async () => {
     // Count every statement the worker prepares on D1.
     const real = h.env.PLATFORM_DB!;
     let statements = 0;
@@ -610,109 +460,21 @@ describe("the whole inbox", () => {
 
     await everything();
     const few = await measure();
-    // Rahul is in two groups (Flat 4B, the Lunch club): 10 + 2, and the asks he answers (PN-8); and (CM-8)
-    // his unsplit dishes with their ingredients and shares, and the group he last cooked for ("My lunch"
-    // took nothing from a group).
-    expect(few).toEqual({ statements: 17, groups: 1, rosters: 0, identity: 1 });
+    // Rahul is in two groups (Flat 4B, the Lunch club): the dishes, items and usuals, and the asks he answers (PN-8).
+    expect(few).toEqual({ statements: 9, groups: 1, rosters: 0, identity: 1 });
 
     // Much more of everything, in the same two groups: the same reads.
     for (let i = 0; i < 6; i++) {
       await myItem(RAHUL, { name: `Extra ${i}`, expiresOn: day(i % 3) });
       await cook(ANU, flat, { name: `Dish ${i}` });
       await cook(RAHUL, null, { name: `Snack ${i}` });
-      const txn = await paidFor(flat, RAHUL, 300 + i * 30, [RAHUL, ANU, DEV], `Expense ${i}`);
-      await flag(flat, txn, ANU);
     }
     expect(await measure()).toEqual(few);
 
-    // A third group adds its one ledger read.
+    // A third group reads nothing more: there is no ledger read per group (SX-2).
     const third = newGroup("Third");
     h.grant(RAHUL, third, "builder");
-    expect((await measure()).statements).toBe(18);
+    expect((await measure()).statements).toBe(few.statements);
   });
 });
 
-// ── The internal balance route ─────────────────────────────
-
-describe("GET /v1/internal/kitchen/organizations/{org}/subjects/{usr}/balance", () => {
-  const balancePath = (g: Group | string, subject: string) =>
-    `/v1/internal/kitchen/organizations/${typeof g === "string" ? g : g.publicId}/subjects/${encodeURIComponent(subject)}/balance`;
-
-  /** As membership-worker calls it: no actor, naming itself. */
-  async function internal(path: string, method = "GET", headers: Record<string, string> = { [KITCHEN_INTERNAL_ACTOR_HEADER]: "membership-worker" }) {
-    const res = await h.call(method, path, { as: null, headers });
-    return { status: res.status, body: await envelope<SubjectBalanceResponse>(res) };
-  }
-
-  it("answers a person's balance in the group and its currency", async () => {
-    await paidFor(flat, ANU, 3000, [RAHUL, ANU, DEV]);
-    expect((await internal(balancePath(flat, RAHUL))).body.data).toEqual({ balanceMinor: -1000, otherMinor: 0, currency: "INR" });
-    expect((await internal(balancePath(flat, ANU))).body.data).toEqual({ balanceMinor: 2000, otherMinor: 0, currency: "INR" });
-    // Nobody with no money in it, a group with no ledger: zero.
-    expect((await internal(balancePath(flat, VIEWER))).body.data).toEqual({ balanceMinor: 0, otherMinor: 0, currency: "INR" });
-    expect((await internal(balancePath(lunch, RAHUL))).body.data).toEqual({ balanceMinor: 0, otherMinor: 0, currency: "INR" });
-    // The group's UUID works as well as its org_ id.
-    expect((await internal(balancePath(flat.id, ANU))).body.data.balanceMinor).toBe(2000);
-  });
-
-  it("is zero once the person has settled up", async () => {
-    await paidFor(flat, ANU, 3000, [RAHUL, ANU, DEV]);
-    await call("POST", groupPath(flat, "settlements"), RAHUL, { fromSubjectId: RAHUL, toSubjectId: ANU, amountMinor: 1000 });
-    expect((await internal(balancePath(flat, RAHUL))).body.data.balanceMinor).toBe(0);
-  });
-
-  it("is a plain unknown route to anyone who does not name an internal caller — as api-edge would send it", async () => {
-    const path = balancePath(flat, RAHUL);
-    for (const headers of [{}, { [KITCHEN_INTERNAL_ACTOR_HEADER]: "api-edge" }, { [KITCHEN_INTERNAL_ACTOR_HEADER]: "" }]) {
-      const res = await internal(path, "GET", headers);
-      expect(res.status).toBe(404);
-      expect(res.body.error).toMatchObject({ code: "not_found", message: `Route not found: ${path}` });
-    }
-    // Signed in, with the actor headers the edge forwards: still nothing there.
-    const asMember = await h.call("GET", path, { as: RAHUL });
-    expect(asMember.status).toBe(404);
-    // Another method does not give the route away either.
-    expect((await internal(path, "POST", {})).status).toBe(404);
-    // What api-edge would forward for an encoded-slash path under /v1/kitchen/ is matched literally: no route.
-    const encoded = `/v1/kitchen/me%2F..%2F..%2Finternal%2Fkitchen%2Forganizations%2F${flat.publicId}%2Fsubjects%2F${RAHUL}%2Fbalance`;
-    expect((await h.call("GET", encoded, { as: RAHUL })).status).toBe(404);
-  });
-
-  it("405s another method from an internal caller, and 404s a malformed group or person", async () => {
-    expect((await internal(balancePath(flat, RAHUL), "POST")).status).toBe(405);
-    expect((await internal(balancePath("org_nope", RAHUL))).status).toBe(404);
-    expect((await internal(balancePath(flat, "not a person!"))).status).toBe(404);
-    expect((await internal(`/v1/internal/kitchen/organizations/${flat.publicId}/subjects/%E0%A4%A/balance`)).status).toBe(404);
-  });
-
-  it("is a 503 when the database is missing", async () => {
-    h.close();
-    h = createHarness({ env: { PLATFORM_DB: undefined } });
-    expect((await internal(balancePath(flat, RAHUL))).status).toBe(503);
-  });
-});
-
-// ── membership-worker's side of it ─────────────────────────
-
-describe("membership-worker's balance client, against kitchen-worker's own router", () => {
-  /** KITCHEN_WORKER as membership-worker holds it: a service binding straight into kitchen-worker's router. */
-  function binding(): Fetcher {
-    return {
-      fetch: (input: string, init?: RequestInit) => route(new Request(input, init), h.env),
-    } as unknown as Fetcher;
-  }
-
-  it("reads what leaving checks: the balance, signed, in the group's currency", async () => {
-    await paidFor(flat, ANU, 3000, [RAHUL, ANU, DEV]);
-    expect(await fetchKitchenBalance(binding(), flat.id, RAHUL, "req_leave")).toEqual({ ok: true, balanceMinor: -1000, otherMinor: 0, currency: "INR" });
-    expect(await fetchKitchenBalance(binding(), flat.id, ANU, "req_leave")).toEqual({ ok: true, balanceMinor: 2000, otherMinor: 0, currency: "INR" });
-    expect(await fetchKitchenBalance(binding(), flat.id, VIEWER, "req_leave")).toEqual({ ok: true, balanceMinor: 0, otherMinor: 0, currency: "INR" });
-  });
-
-  it("cannot tell when kitchen-worker cannot answer", async () => {
-    h.close();
-    h = createHarness({ env: { PLATFORM_DB: undefined } });
-    expect(await fetchKitchenBalance(binding(), flat.id, RAHUL, "req_leave")).toEqual({ ok: false });
-    expect(await fetchKitchenBalance(undefined, flat.id, RAHUL, "req_leave")).toEqual({ ok: false });
-  });
-});

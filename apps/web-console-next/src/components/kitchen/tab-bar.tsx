@@ -333,13 +333,7 @@ function FloatingTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
 }
 
 export const PLUS_TONES: Record<string, string> = {
-  bill: "bg-cp-accent-tint text-primary",
   cook: "bg-cp-soon-tint text-cp-soon",
   use: "bg-cp-owed-tint text-cp-owed",
   buy: "bg-cp-slate-tint text-cp-slate",
 };
-
-/** Money's own pages (`/money`, `/money?side=people`, a person's page): the boards' tab bar. */
-export function isMoneyBoardPath(pathname: string | null | undefined): boolean {
-  return pathname === "/money" || (pathname?.startsWith("/money/") ?? false);
-}

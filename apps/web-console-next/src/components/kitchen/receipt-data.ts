@@ -4,7 +4,7 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AiReceiptResponse, AiStatus } from "@saas/contracts/kitchen";
 import { wrap, type ApiResult } from "@/lib/api";
-import { newFrame } from "@/lib/features";
+import { COOKING_AI_ON, newFrame } from "@/lib/features";
 import { useSession } from "@/lib/session";
 import { qk, useApiQuery } from "@/lib/query";
 import { useAiSwitch } from "@/lib/ai-switches";
@@ -21,7 +21,7 @@ import { categoryLookups, foodCategory, receiptError, receiptScanShows } from ".
 /** Whether AI is available, the server's features and today's use (read only in the new frame). */
 export function useAiStatus(enabled = true) {
   const { client } = useSession();
-  return useApiQuery<AiStatus>(qk.kitchenAiStatus(), () => wrap(() => client.kitchen.ai()), { enabled });
+  return useApiQuery<AiStatus>(qk.kitchenAiStatus(), () => wrap(() => client.kitchen.ai()), { enabled: enabled && COOKING_AI_ON });
 }
 
 /**
@@ -34,7 +34,7 @@ export function useReceiptScanShows(): boolean {
   const isNew = newFrame();
   const switchOn = useAiSwitch("receipt");
   const status = useAiStatus(isNew && switchOn);
-  return receiptScanShows({ isNewFrame: isNew, status: status.data, switchOn });
+  return COOKING_AI_ON && receiptScanShows({ isNewFrame: isNew, status: status.data, switchOn });
 }
 
 /**

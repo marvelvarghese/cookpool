@@ -25,7 +25,7 @@ describe("pages and their payloads: network first, then this build's copy", () =
   it("a dynamic page falls back to its `_` file, as _redirects serves it", () => {
     expect(nav("/dishes/dsh_x")).toEqual({ strategy: "network-first", fallback: "/dishes/_" });
     expect(nav("/pantry/me:itm_1")).toEqual({ strategy: "network-first", fallback: "/pantry/_" });
-    expect(nav("/groups/flat-4b/expense")).toEqual({ strategy: "network-first", fallback: "/groups/_/expense" });
+    expect(nav("/groups/flat-4b/settings")).toEqual({ strategy: "network-first", fallback: "/groups/_/settings" });
     expect(nav("/join/KTCH2345")).toEqual({ strategy: "network-first", fallback: "/join/_" });
   });
 
@@ -62,11 +62,7 @@ describe("a person's own screens: network first, the last good answer kept per a
     "/api/v1/organizations/org_1/kitchen/dishes",
     "/api/v1/organizations/org_1/kitchen/members",
     "/api/v1/organizations/org_1/kitchen/settings",
-    "/api/v1/organizations/org_1/kitchen/balances",
-    "/api/v1/organizations/org_1/kitchen/settle-plan",
     "/api/v1/organizations/org_1/kitchen/activity?limit=20",
-    "/api/v1/kitchen/me/balances",
-    "/api/v1/kitchen/me/people/usr_1",
     // The recipe screens (cookpool-recipes RC-5): My recipes, a recipe, its match per factor, Cook now.
     "/api/v1/kitchen/me/recipes",
     "/api/v1/kitchen/recipes/rcp_1",

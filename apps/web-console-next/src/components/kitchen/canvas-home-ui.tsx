@@ -87,8 +87,8 @@ export function HomeSearch() {
 }
 
 /** Each action's food and its tint (the board's `quick`). */
-const ACTION_FOOD: Record<HomeActionKey, FoodIconName> = { scan: "receipt", cook: "pot", groceries: "basket", split: "coins" };
-const ACTION_TINT: Record<HomeActionKey, string> = { scan: FOOD_TINT_VAR.t1, cook: FOOD_TINT_VAR.t2, groceries: FOOD_TINT_VAR.get, split: FOOD_TINT_VAR.t2 };
+const ACTION_FOOD: Record<HomeActionKey, FoodIconName> = { scan: "receipt", cook: "pot", groceries: "basket" };
+const ACTION_TINT: Record<HomeActionKey, string> = { scan: FOOD_TINT_VAR.t1, cook: FOOD_TINT_VAR.t2, groceries: FOOD_TINT_VAR.get };
 
 /** Four round food actions, 56px compact circles on their tints, the label under each. */
 export function HomeQuickActions() {

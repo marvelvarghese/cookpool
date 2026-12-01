@@ -42,22 +42,11 @@ export const STATIC_PAGES = Object.freeze([
   "/use",
   "/cook",
   "/cook/session",
-  "/settle",
   "/you",
   "/you/settings",
   "/you/notifications",
   // You → Sign-in and security (cookpool-passkeys PK-4), in every frame.
   "/you/security",
-  "/money",
-  // Money's People side and a person's page (MY-21): routes of their own, so Back works.
-  "/money/people",
-  "/money/people/:subjectId",
-  // Add group from Money (money-native MY-8; MY-9 replaces the page).
-  "/money/add-group",
-  // Manage group from a group on Money (money-native MY-11).
-  "/money/group",
-  // Settle up in a kitchen, on spliteco-worker (cookpool-spliteco SE3).
-  "/money/settle",
   "/people",
   "/people/:subjectId",
   "/pantry",
@@ -96,7 +85,6 @@ export const STATIC_PAGES = Object.freeze([
   "/you/cooks",
   "/groups",
   "/groups/:orgSlug",
-  "/groups/:orgSlug/expense",
   "/groups/:orgSlug/settings",
   "/join/:code",
 ]);

@@ -2,36 +2,17 @@
 
 import * as React from "react";
 import Link from "./link";
-import { Check, ChevronRight, Megaphone, ReceiptText, Share, UsersRound } from "lucide-react";
-import type { KitchenDish, MyGroupBalance } from "@saas/contracts/kitchen";
+import { Check, ChevronRight, Megaphone, ReceiptText, Share } from "lucide-react";
+import type { KitchenDish } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
-import { useRecentGroupSlugs } from "@/lib/recent-groups";
-import { Button } from "@/components/ui/button";
-import { CanvasFootBar, CanvasPage, CanvasPanel, cvBarButton, cvRowButton } from "../canvas/kit";
+import { CanvasFootBar, CanvasPage, cvBarButton, cvRowButton } from "../canvas/kit";
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
-import { useMemberNames, useMyBalances } from "./people-data";
-import { useMembersOf } from "./pantry-data";
-import { SharePicker } from "./dish-maker-ui";
-import { shareChoice } from "./dish-maker";
 import { mainAmountMilli, mainLineOf } from "./recipes";
 import { useRecipe } from "./recipes-data";
 import { postHref } from "./community";
-import { WhoAteList } from "./cook-session-ui";
-import { useCookedSeed, useSplitDish } from "./cooked-data";
-import {
-  COOKED_TITLE,
-  cookedActions,
-  cookedDoneLabel,
-  cookedView,
-  splitButton,
-  splitEaters,
-  splitGroups,
-  splitLeftText,
-  splitStartingHalves,
-  suggestSplitGroup,
-  type CookedAction,
-} from "./cooked";
+import { useCookedSeed } from "./cooked-data";
+import { COOKED_TITLE, cookedActions, cookedDoneLabel, cookedView, type CookedAction } from "./cooked";
 
 /**
  * Cooked! (cookpool-community CM-9; revamped in RV-4, the canvas's
@@ -50,7 +31,6 @@ export function CookedScreen({
   groupName,
   groupNames,
   onPost,
-  onSplit,
   onDone,
   onUnpost,
 }: {
@@ -59,7 +39,8 @@ export function CookedScreen({
   groupName: string | null;
   groupNames: ReadonlyMap<string, string>;
   onPost: () => void;
-  onSplit: () => void;
+  /** Unused since SX-2 (Split with a group is gone). */
+  onSplit?: () => void;
   onDone: () => void;
   /** Undo on the Posted row: the post goes. */
   onUnpost?: (() => void) | undefined;
@@ -96,14 +77,8 @@ export function CookedScreen({
       <div className="flex-1" />
 
       <CanvasFootBar stack>
-        {split.done ? (
-          <DoneRow text={groupName ? `Split with ${groupName}` : "Split"} />
-        ) : (
-          <button type="button" onClick={onSplit} data-dish={dish.id} className={cvBarButton(true)}>
-            <UsersRound className="h-5 w-5" strokeWidth={2.4} aria-hidden />
-            {split.title}
-          </button>
-        )}
+        {/* Split with a group (a money step) went with the ledger (SX-2): a group's dish just says so. */}
+        {split.done ? <DoneRow text={groupName ? `Split with ${groupName}` : "Split"} /> : null}
         {post.done && postId ? (
           <DoneRow text="Posted to Community" href={postHref(postId)} onUndo={onUnpost} />
         ) : (
@@ -224,137 +199,5 @@ function ActionCardBody({ action }: { action: CookedAction }) {
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
       )}
     </>
-  );
-}
-
-const NO_GROUPS: readonly MyGroupBalance[] = [];
-
-/**
- * Split with a group: Who ate for this dish. The group (the one whose items
- * it used most, else the one suggested, else the one opened last; groups in
- * another currency can't be picked), the group's people with ½ steppers over
- * the dish's servings (you at one), what is left for claims, and "Split with
- * Flat 4B". Splitting is `splitDish`, then the shares; the dish page then
- * shows it as any open group dish.
- */
-export function SplitSheet({
-  dish,
-  meId,
-  hint,
-  onClose,
-  onSplit,
-}: {
-  dish: KitchenDish;
-  meId: string;
-  /** A group asked for (Home's reminder). */
-  hint: string | null;
-  onClose: () => void;
-  onSplit: (dish: KitchenDish) => void;
-}) {
-  const balances = useMyBalances();
-  const all = balances.data?.groups ?? NO_GROUPS;
-  const recentSlugs = useRecentGroupSlugs();
-  const usable = splitGroups(all, dish.currency);
-  const suggested = suggestSplitGroup(dish, all, { hint, recentSlugs });
-  const [picked, setPicked] = React.useState<string | null>(null);
-  const orgId = picked ?? suggested;
-  const group = orgId ? (usable.find((g) => g.orgId === orgId) ?? null) : null;
-  const members = useMembersOf(group?.orgId ?? null);
-  const names = useMemberNames(members.data);
-  const roster = React.useMemo(() => (members.data ? members.data.map((m) => m.subjectId) : null), [members.data]);
-  const [halves, setHalves] = React.useState<Record<string, number>>(() => splitStartingHalves(meId, dish.portionsHalf));
-  const eaten = React.useMemo(() => {
-    if (!roster) return halves;
-    const keep = new Set([meId, ...roster]);
-    return Object.fromEntries(Object.entries(halves).filter(([id]) => keep.has(id)));
-  }, [halves, roster, meId]);
-  const view = roster ? splitEaters({ dish, roster, meId, halves: eaten, names }) : null;
-  const left = view ? splitLeftText(view, group?.name ?? null) : null;
-  const button = splitButton(group?.name ?? null, dish);
-  const split = useSplitDish();
-  const [busy, setBusy] = React.useState(false);
-  const [problem, setProblem] = React.useState<string | null>(null);
-  const waiting = group !== null && roster === null && !members.error;
-
-  const go = async () => {
-    if (!group || !roster || busy) return;
-    setProblem(null);
-    setBusy(true);
-    const out = await split(dish, { orgId: group.orgId, groupName: group.name, halves: eaten, roster, meId });
-    setBusy(false);
-    if (!out.ok) {
-      setProblem(out.message);
-      return;
-    }
-    onSplit(out.dish);
-  };
-
-  return (
-    <CanvasPanel open onClose={onClose} title="Who ate?" height="86%">
-      <div className="flex min-h-full flex-col gap-4">
-        <div className="flex flex-col gap-4">
-          {!balances.loading && usable.length === 0 ? (
-            <div className="flex flex-col gap-2 rounded-[24px] bg-card p-4">
-              <p className="text-[15px] font-extrabold">No group to split it with</p>
-              <p className="text-[13px] font-semibold text-muted-foreground">You need a group you cook in that counts in {dish.currency}.</p>
-              <Link href="/groups" className={cn(cvRowButton(false), "self-start")}>
-                Your groups
-              </Link>
-            </div>
-          ) : (
-            <>
-              <SharePicker
-                title="Split with"
-                groups={usable}
-                value={orgId ?? ""}
-                choice={shareChoice(orgId ?? "", usable)}
-                currency={dish.currency}
-                loading={balances.loading}
-                groupsOnly
-                onChange={(to) => {
-                  setProblem(null);
-                  setPicked(to);
-                }}
-              />
-              {members.error ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-card p-4">
-                  <p className="text-[13px] font-semibold text-muted-foreground">Couldn&apos;t load who&apos;s in {group?.name ?? "the group"}. {members.error.message}</p>
-                  <button type="button" className={cvRowButton(false)} onClick={members.reload}>
-                    Try again
-                  </button>
-                </div>
-              ) : group ? (
-                <WhoAteList
-                  rows={view?.rows.map((r) => ({ ...r, lessLabel: `Half a portion less for ${r.label}`, moreLabel: `Half a portion more for ${r.label}` })) ?? []}
-                  meId={meId}
-                  names={names}
-                  currency={dish.currency}
-                  loading={view === null}
-                  onStep={(id, d) => setHalves((h) => ({ ...h, [id]: Math.max(0, (h[id] ?? 0) + d) }))}
-                />
-              ) : null}
-              {left ? <p className="cv-num px-1 text-[13px] font-semibold text-muted-foreground">{left}</p> : null}
-            </>
-          )}
-          {problem ? (
-            <p role="alert" className="rounded-[22px] bg-cp-expired-tint px-4 py-3 text-[13px] font-bold text-cp-expired">
-              {problem}
-            </p>
-          ) : null}
-        </div>
-        <div className="sticky bottom-0 mt-auto flex flex-col gap-1 bg-background pt-2">
-          <Button
-            type="button"
-            className={cvBarButton(true)}
-            loading={busy}
-            disabled={!group || waiting || members.error !== null || view === null || view.over}
-            onClick={() => void go()}
-          >
-            {button.title}
-          </Button>
-          {button.sub ? <p className="cv-num text-center text-[12px] font-semibold text-muted-foreground">{button.sub}</p> : null}
-        </div>
-      </div>
-    </CanvasPanel>
   );
 }

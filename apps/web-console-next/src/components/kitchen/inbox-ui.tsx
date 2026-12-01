@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import Link from "./link";
-import { Check, Clock, CookingPot, Flag, HandCoins, TriangleAlert, X, type LucideIcon } from "lucide-react";
-import type { InboxResponse, KitchenItem, SettlementMethod } from "@saas/contracts/kitchen";
+import { Check, Clock, CookingPot, Flag, HandCoins, TriangleAlert, type LucideIcon } from "lucide-react";
+import type { InboxResponse, KitchenItem } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,8 +19,6 @@ import { ItemActionsSheet, type ItemMenuTarget } from "./item-actions-ui";
 import { SwipeRow, type SwipeAction } from "./row-gestures-ui";
 import { useClaimer, useDish, useDishActions } from "./dish-data";
 import { CLAIM_CHOICES, claimableHalf, halfText, portionsText } from "./dish";
-import { useRecordPayment } from "./settle-card";
-import { SETTLE_METHODS } from "./settle";
 import { HOME_TODOS, homeTodos, type HomeTodo, type InboxAction, type InboxTone } from "./inbox";
 import { pressIn, usePrefetchKitchen } from "./prefetch";
 import type { RecentRow } from "./home";
@@ -243,7 +241,6 @@ function TodoRow({
     <div className="space-y-2.5 px-4 py-3">
       {head}
       {action.kind === "claim" ? <ClaimChips dishId={action.dishId} meId={meId} names={names} /> : null}
-      {action.kind === "pay" && paying ? <PayChips action={action} meId={meId} onDone={() => setPaying(false)} /> : null}
     </div>
   );
 }
@@ -462,47 +459,6 @@ function UseButton({ soon }: { soon: SoonUse }) {
     <Button variant="outline" className={button(false)} disabled={!soon.run} aria-label={soon.label} onClick={() => soon.run?.()}>
       {soon.words}
     </Button>
-  );
-}
-
-// ── Paid: how, then it is recorded with Undo ──────────────────────
-
-function PayChips({ action, meId, onDone }: { action: Extract<InboxAction, { kind: "pay" }>; meId: string | null; onDone: () => void }) {
-  const record = useRecordPayment();
-  // Recorded at once (SM-5): the row leaves Home and the Undo toast is up
-  // before the server answers; a refusal brings it back and says why.
-  const pick = (method: SettlementMethod) => {
-    if (!meId) return;
-    onDone();
-    void record({
-      orgId: action.orgId,
-      payment: { fromSubjectId: meId, toSubjectId: action.toSubjectId, amountMinor: action.amountMinor },
-      currency: action.currency,
-      method,
-      sentence: `You paid ${action.toLabel}`,
-    });
-  };
-  return (
-    <div role="group" aria-label="How was it paid?" className="flex items-center gap-1.5">
-      {SETTLE_METHODS.map((m) => (
-        <button
-          key={m.id}
-          type="button"
-          onClick={() => pick(m.id)}
-          className="min-h-11 flex-1 rounded-xl border border-input bg-card text-[15px] font-extrabold hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {m.label}
-        </button>
-      ))}
-      <button
-        type="button"
-        aria-label="Not now"
-        onClick={onDone}
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <X className="h-5 w-5" aria-hidden />
-      </button>
-    </div>
   );
 }
 

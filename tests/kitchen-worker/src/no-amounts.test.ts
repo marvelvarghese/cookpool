@@ -4,7 +4,7 @@
 // a dish's life works as for any other: claims, shares, finalize, split
 // later, cancel and posting. Through the router against real SQLite.
 
-import { MAX_DISH_INGREDIENTS, type DishResponse, type KitchenDish, type PostResponse, type SetDishSharesResponse } from "@saas/contracts/kitchen";
+import { MAX_DISH_INGREDIENTS, type DishResponse, type KitchenDish, type PostResponse } from "@saas/contracts/kitchen";
 import {
   ANU,
   DEV,
@@ -15,7 +15,7 @@ import {
   count,
   dishPath,
   me,
-  split,
+  
   stock,
   world,
   type World,
@@ -102,26 +102,6 @@ describe("splitting a ₹0 dish", () => {
     expect(final).toMatchObject({ state: "finalized", totalMinor: 0, txnId: null, unclaimedHalf: 3, unclaimedMinor: 0 });
     expect(final.amounts.every((a) => a.owedMinor === 0)).toBe(true);
     expect(final.netting.every((n) => n.netMinor === 0)).toBe(true);
-    expect(await activity(w, w.flat, ANU)).toEqual([]);
-    expect(await balances(w, w.flat, ANU)).toEqual({});
-  });
-
-  it("splits later with a group, by claims or by the cook's own shares, and finalizes to nothing owed", async () => {
-    const own = (await cook({ name: "Poha", orgId: null, portionsHalf: 4, splitMode: "assign" })).body.data.dish;
-    const opened = await split(w, RAHUL, own, { orgId: w.flat.publicId });
-    expect(opened.status).toBe(200);
-    expect(opened.body.data.dish).toMatchObject({ state: "open", orgId: w.flat.publicId, totalMinor: 0 });
-    expect((await claim(ANU, own, 2)).status).toBe(200);
-    expect((await finalize(RAHUL, own)).body.data.dish).toMatchObject({ state: "finalized", txnId: null });
-
-    const assigned = (await cook({ name: "Upma", orgId: null, portionsHalf: 4, splitMode: "assign" })).body.data.dish;
-    expect((await split(w, RAHUL, assigned, { orgId: w.flat.publicId, splitMode: "assign" })).status).toBe(200);
-    const shares = await w.call<SetDishSharesResponse>("PUT", dishPath(w.flat, assigned, "shares"), RAHUL, {
-      shares: [{ subjectId: RAHUL, portionsHalf: 2 }, { subjectId: DEV, portionsHalf: 2 }],
-    });
-    expect(shares.status).toBe(200);
-    expect((await finalize(RAHUL, assigned)).body.data.dish).toMatchObject({ state: "finalized", txnId: null });
-
     expect(await activity(w, w.flat, ANU)).toEqual([]);
     expect(await balances(w, w.flat, ANU)).toEqual({});
   });

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AiRecipePhotoResponse, AiStatus } from "@saas/contracts/kitchen";
 import { wrap, type ApiResult } from "@/lib/api";
-import { newFrame } from "@/lib/features";
+import { COOKING_AI_ON, newFrame } from "@/lib/features";
 import { useSession } from "@/lib/session";
 import { qk } from "@/lib/query";
 import { useAiSwitch } from "@/lib/ai-switches";
@@ -24,7 +24,7 @@ export function useRecipePhotoShows(): { shows: boolean; loading: boolean } {
   const switchOn = useAiSwitch("import");
   const enabled = isNew && switchOn;
   const status = useAiStatus(enabled);
-  return { shows: recipePhotoShows({ isNewFrame: isNew, status: status.data, switchOn }), loading: enabled && status.loading };
+  return { shows: COOKING_AI_ON && recipePhotoShows({ isNewFrame: isNew, status: status.data, switchOn }), loading: COOKING_AI_ON && enabled && status.loading };
 }
 
 /**

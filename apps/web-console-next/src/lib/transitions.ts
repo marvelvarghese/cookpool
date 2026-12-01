@@ -36,8 +36,16 @@
  *    the old page within 500 ms (no frame comes), it navigates without one.
  */
 
-import { MOTION } from "@saas/spliteco-ui/motion";
 import { INSTALLED_DISPLAY_MODES, isIos } from "./install";
+
+/** The motion values the page transitions use (moved here from a package deleted in SX-2). */
+const MOTION = Object.freeze({
+  ease: "cubic-bezier(.2,.8,.2,1)",
+  geometryMs: 450,
+  fadeMs: 250,
+  driftPx: 10,
+  shiftPct: 20,
+});
 
 // ── Kinds and styles ──────────────────────────────────────────────
 

@@ -7,7 +7,6 @@
  */
 
 import type { WastePolicy } from "@saas/contracts/kitchen";
-import { formatShort } from "@saas/spliteco-ui/money";
 import type { GroupRole } from "./groups";
 import type { JoinFailure } from "./join-code";
 
@@ -25,12 +24,6 @@ export function groupSheetTitle(sheet: GroupSheet, groupName: string, extra = ""
   if (sheet === "invite") return "Invite people";
   if (sheet === "settings") return groupName;
   return extra;
-}
-
-/** A group, in the new frame: Money with its layer open, and its settings drawer when asked (`settings` / `invite`). */
-export function groupMoneyHref(orgId: string, drawer?: "settings" | "invite" | null): string {
-  const base = `/money?group=${encodeURIComponent(orgId)}`;
-  return drawer ? `${base}&drawer=${drawer}` : base;
 }
 
 /** "4 members" (the join screen's line). */
@@ -82,10 +75,9 @@ export function confirmFor(action: MemberAction, name: string, groupName: string
 export const NEW_LINK_CONFIRM: Confirm = { title: "Make a new join link?", body: "The old link stops working.", yes: "Make new link", danger: false };
 export const LAST_OWNER_CONFIRM: Confirm = { title: "You’re the last owner", body: "Make someone else an owner first.", yes: null, danger: false };
 
-/** Leave: the board's line with your balance there. */
-export function leaveConfirm(groupName: string, minor: number | null, currency: string): Confirm {
-  const bal = minor === null ? "" : ` Your balance here: ${minor >= 0 ? "you get back" : "you owe"} ${formatShort(Math.abs(minor), currency)}.`;
-  return { title: `Leave ${groupName}?`, body: `To come back you’ll need its join link.${bal}`, yes: "Leave group", danger: true };
+/** Leave: the board's line. */
+export function leaveConfirm(groupName: string): Confirm {
+  return { title: `Leave ${groupName}?`, body: "To come back you’ll need its join link.", yes: "Leave group", danger: true };
 }
 
 export function deleteConfirm(groupName: string): Confirm {
@@ -102,11 +94,6 @@ export function deleteState(role: GroupRole | null, settled: boolean | null): { 
   if (role !== "owner") return { shown: false, enabled: false, note: null };
   if (settled) return { shown: true, enabled: true, note: null };
   return { shown: true, enabled: false, note: settled === null ? null : "Everyone settles up first" };
-}
-
-/** The Simplify debts row's line. */
-export function simplifyLine(on: boolean): string {
-  return on ? "Fewest payments: we combine who owes whom" : "Pay back exactly who you owe";
 }
 
 /** The Food that goes off choices, in the board's words. */
@@ -138,19 +125,4 @@ export function joinError(kind: JoinFailure | "bad"): { title: string; body: str
   if (kind === "too_many_groups") return { title: "You’re in as many groups as you can be", body: "Leave one you no longer use to join another." };
   if (kind === "error") return { title: "Couldn’t check this link", body: "Try again in a moment." };
   return { title: "This link doesn’t work", body: "Check the code, or ask for a new link." };
-}
-
-/** What Money opens on (CV-12): `?group=` grown open (with `settle=1`, its Settle up), `?list=groups`, `?sheet=new|join`. */
-export function moneyOpenFrom(params: { get(name: string): string | null } | null | undefined): {
-  list: "people" | "groups";
-  group: { id: string; settle: boolean; drawer?: "settings" | "invite" | null } | null;
-  sheet: "new" | "join" | null;
-} {
-  const id = params?.get("group") ?? null;
-  const d = params?.get("drawer");
-  const drawer: "settings" | "invite" | null = d === "settings" || d === "invite" ? d : null;
-  const group = id && /^org_[A-Za-z0-9_-]+$/.test(id) ? { id, settle: params?.get("settle") === "1", drawer } : null;
-  const sheetParam = params?.get("sheet");
-  const sheet = sheetParam === "new" || sheetParam === "join" ? sheetParam : null;
-  return { list: group || sheet || params?.get("list") === "groups" ? "groups" : "people", group, sheet };
 }

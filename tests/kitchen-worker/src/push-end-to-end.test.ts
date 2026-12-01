@@ -13,14 +13,13 @@ import type { Env as NotificationsEnv } from "@notifications-worker/env";
 import { base64urlEncode, ecdhWith } from "@notifications-worker/push/crypto";
 import type { DishResponse, KitchenDish, KitchenItemResponse } from "@saas/contracts/kitchen";
 import type { PushMessage } from "@saas/contracts/notifications";
-import { createHarness, envelope, newGroup, seedDebt, type Envelope, type Group, type Harness } from "./harness.js";
+import { createHarness, envelope, newGroup, type Envelope, type Group, type Harness } from "./harness.js";
 
 const NOW = new Date("2026-11-07T12:00:00.000Z");
 const RAHUL = "usr_rahul";
 const ANU = "usr_anu";
 const DEV = "usr_dev";
 const DEV_PHONE = "https://fcm.googleapis.com/fcm/send/dev-phone";
-const DEV_OLD_LAPTOP = "https://updates.push.services.mozilla.com/wpush/v2/dev-old-laptop";
 
 interface Phone {
   endpoint: string;
@@ -196,38 +195,6 @@ describe("Web Push, kitchen-worker to Dev's phone", () => {
     const stored = h.db.prepare("SELECT subject_id, user_agent, last_success_at FROM notifications_push_subscriptions").all();
     // notifications-worker keeps its own clock: a success was recorded, whenever it was.
     expect(stored).toEqual([{ subject_id: DEV, user_agent: "Chrome on Android", last_success_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/) }]);
-  });
-
-  it("someone paid you reaches every device; a device its push service has forgotten is deleted", async () => {
-    const devPhone = await phone(DEV_PHONE);
-    const oldLaptop = await phone(DEV_OLD_LAPTOP);
-    for (const device of [devPhone, oldLaptop]) {
-      expect((await asPerson(DEV, "POST", "/v1/notifications/push-subscriptions", device.subscription)).status).toBe(200);
-    }
-    await asPerson(DEV, "PUT", "/v1/notifications/preferences", { subjectKind: "user", subjectId: DEV, channel: "push", kinds: { "kitchen.paid_you": true } });
-    answers.set(DEV_OLD_LAPTOP, 410);
-    // SE3: a payment recorded in Cookpool pays a Kitchen debt, never more than it.
-    await seedDebt(h, flat, ANU, DEV, 40100);
-    emails.length = 0;
-    pushes.length = 0;
-
-    const paid = await kitchen("POST", `/v1/organizations/${flat.publicId}/kitchen/settlements`, ANU, {
-      fromSubjectId: ANU, toSubjectId: DEV, amountMinor: 40000, method: "upi",
-    });
-    expect(paid.status).toBe(201);
-    expect(emails).toContain("dev@example.com: Anu paid you ₹400.00 · UPI");
-    expect(pushes.map((p) => p.endpoint).sort()).toEqual([DEV_OLD_LAPTOP, DEV_PHONE].sort());
-    const message = await devPhone.decrypt(pushes.find((p) => p.endpoint === DEV_PHONE)!.body);
-    expect(message).toMatchObject({ kind: "kitchen.paid_you", body: "Anu paid you ₹400.00 · UPI", url: `/people/${ANU}` });
-
-    expect(h.db.prepare("SELECT endpoint FROM notifications_push_subscriptions").all()).toEqual([{ endpoint: DEV_PHONE }]);
-
-    // A payment Dev records himself, as the one paid, tells nobody.
-    const own = await kitchen("POST", `/v1/organizations/${flat.publicId}/kitchen/settlements`, DEV, {
-      fromSubjectId: ANU, toSubjectId: DEV, amountMinor: 100, method: "cash",
-    });
-    expect(own.status).toBe(201);
-    expect(pushes).toHaveLength(2);
   });
 
   it("another person's device is never theirs to remove, and a push to Anu never reaches Dev", async () => {

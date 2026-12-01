@@ -134,6 +134,8 @@ export function aiWorld(
     deps: { now: opts.now ?? (() => NOW), aiProvider: ai },
     env: {
       ANTHROPIC_API_KEY: opts.key === false ? undefined : "test-key-not-real",
+      // SX-2: the cooking AI is off unless COOKING_AI is "on"; these tests exercise it on.
+      COOKING_AI: "on",
       // AI-13: Sonnet escalation is off unless a test turns it on.
       ...(opts.escalate ? { AI_ESCALATE: "on" } : {}),
       ...opts.env,

@@ -34,8 +34,8 @@ describe("newFrame(): on everywhere but prod, from the page's host", () => {
 });
 
 describe("pages that exist only in the new frame", () => {
-  it("send a prod visitor away: Money to Home, settings to You", () => {
-    expect(frameRedirect("/money", false)).toBe("/home");
+  it("send a prod visitor away: settings to You (Money is gone, SX-2)", () => {
+    expect(frameRedirect("/money", false)).toBeNull();
     expect(frameRedirect("/you/settings", false)).toBe("/you");
   });
 

@@ -78,10 +78,10 @@ describe("the kitchen layout carries only what every tab needs", () => {
 });
 
 describe("the budget", () => {
-  it("every build measures the four tabs and fails above a ceiling", () => {
+  it("every build measures the three tabs (Money went, SX-2) and fails above a ceiling", () => {
     expect(read("package.json")).toContain('"build": "next build && node scripts/bundle-budget.mjs &&');
     const budget = JSON.parse(read("bundle-budget.json")) as { tabs: Record<string, { entry: string; ceilingKb: number; baselineKb: number }> };
-    expect(Object.keys(budget.tabs).sort()).toEqual(["Home", "Kitchen", "Money", "You"]);
+    expect(Object.keys(budget.tabs).sort()).toEqual(["Home", "Kitchen", "You"]);
     for (const t of Object.values(budget.tabs)) {
       expect(t.entry).toMatch(/^\/\(kitchen\)\/\w+\/page$/);
       // A ceiling a few percent over NV-5's result, never far over main's before it.

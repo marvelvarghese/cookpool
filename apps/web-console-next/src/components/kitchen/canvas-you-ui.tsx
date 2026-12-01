@@ -5,6 +5,7 @@ import Link from "./link";
 import { useSearchParams } from "next/navigation";
 import { wrap } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { COOKING_AI_ON } from "@/lib/features";
 import { qk, useApiQuery } from "@/lib/query";
 import { cannotInstallLine, ROW_TITLE } from "@/lib/install";
 import { LOOKS, LOOK_KEY, applyLook, parseLook, type Look } from "@/lib/look";
@@ -130,7 +131,7 @@ export function CanvasYou() {
       </CanvasGroupCard>
 
       <CanvasGroupCard title="AI & assistants">
-        <AiRow onOpen={() => setSheet("ai")} />
+        {COOKING_AI_ON ? <AiRow onOpen={() => setSheet("ai")} /> : null}
         <AssistantsRow onOpen={() => setSheet("assistants")} />
       </CanvasGroupCard>
 
@@ -188,7 +189,7 @@ function YouSheetBody({ sheet, meId, close }: { sheet: YouSheet; meId: string | 
           <div className="flex flex-col gap-4"><SecurityBody /></div>
         ) : sheet === "appearance" ? (
           <AppearanceSheet />
-        ) : sheet === "ai" ? (
+        ) : sheet === "ai" && COOKING_AI_ON ? (
           <AiSettingsBody />
         ) : sheet === "assistants" ? (
           <AssistantsBody />
@@ -280,7 +281,7 @@ function CookingSheet({ meId }: { meId: string }) {
         )}
       </div>
       {groups.data && groups.data.length > 0 ? (
-        <Link href="/money?list=groups" className="cv-press flex min-h-11 items-center justify-center text-[14px] font-extrabold text-primary">
+        <Link href="/groups" className="cv-press flex min-h-11 items-center justify-center text-[14px] font-extrabold text-primary">
           Your groups · {groups.data.length} ›
         </Link>
       ) : null}

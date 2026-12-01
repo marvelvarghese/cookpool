@@ -51,11 +51,7 @@ export const API_READS = Object.freeze([
   "/v1/organizations/:orgId/kitchen/dishes", // a group's dishes
   "/v1/organizations/:orgId/kitchen/members", // a group's people
   "/v1/organizations/:orgId/kitchen/settings", // a group's rules (its currency)
-  "/v1/organizations/:orgId/kitchen/balances", // a group's balances
-  "/v1/organizations/:orgId/kitchen/settle-plan", // a group's settle-up plan
   "/v1/organizations/:orgId/kitchen/activity", // a group's activity
-  "/v1/kitchen/me/balances", // your balances across groups (People, Home)
-  "/v1/kitchen/me/people/:subjectId", // a person, and why you owe each other
   "/v1/kitchen/me/recipes", // your recipes and copies (Cook's My recipes, You; RC-5)
   "/v1/kitchen/recipes/:recipeId", // a recipe
   "/v1/kitchen/me/recipes/:recipeId/match", // what your pantries hold for it, per factor

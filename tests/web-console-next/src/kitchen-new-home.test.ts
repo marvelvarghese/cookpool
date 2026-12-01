@@ -115,10 +115,11 @@ describe("the new frame's To do", () => {
     expect(ordered.counts).toBe(res.counts);
   });
 
-  it("shows an open dish as a to-do with the claim chips, and a payment as Pay X", () => {
+  it("shows an open dish as a to-do with the claim chips, and no payment", () => {
     const rows = homeTodos(newHomeTodoOrder(res), { meId: ME, names: NAMES, now: NOW }, { all: true }).rows;
     expect(rows[0]).toMatchObject({ kind: "claim_dish", title: "Dish dsh_a", action: { kind: "claim", dishId: "dsh_a" } });
-    expect(rows.find((r) => r.kind === "payment_due")).toMatchObject({ title: "Pay Dev", sub: "₹45.75" });
+    // Payments are SplitEco's (SX-2): no Pay X row.
+    expect(rows.find((r) => r.kind === "payment_due")).toBeUndefined();
   });
 });
 

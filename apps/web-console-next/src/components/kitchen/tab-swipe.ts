@@ -6,7 +6,7 @@
  * the frame's part is gestures-ui.tsx's `TabSwipe` (the page and the
  * neighbour's preview, tab-preview.ts) and tab-bar.tsx's sliding highlight.
  *
- * On the five tabs' roots only (Home · Pantry · Cook · Money · You, in
+ * On the five tabs' roots only (Home · Pantry · Cook · Groups · You, in
  * `nav.ts`'s order), in the new frame, on a phone: a deliberate sideways
  * swipe on the page drags it with the finger, one to one, with the tab beside
  * it coming in alongside (RV-12, like a native pager); let go past 35% of the
@@ -59,7 +59,7 @@ export const NO_TAB_SWIPE = [
 
 // ── Where, and to which tab ───────────────────────────────────────
 
-/** The tabs' roots in order (`nav.ts`): `/home`, `/pantry`, `/cook`, `/money`, `/you`. */
+/** The tabs' roots in order (`nav.ts`): `/home`, `/pantry`, `/cook`, `/groups`, `/you`. */
 export const TAB_SWIPE_ORDER: readonly string[] = NEW_FRAME_TABS.map((t) => t.href);
 
 /** Whether the screen swipes between tabs: a tab's root (not a page under it), in the new frame, below 900 px. */

@@ -43,11 +43,12 @@ describe("each scope alone", () => {
         ["GET", "/v1/kitchen/recipes?q=dal", "200"],
         ["GET", `/v1/kitchen/recipes/rcp_${HEX}?f=500`, "200"],
         ["GET", `${O}/kitchen/items`, "200"],
-        // Money needs money.read, the inbox included (it carries payments due).
+        // The inbox is kitchen.read alone since SX-2 (no payments in it).
+        ["GET", "/v1/kitchen/me/inbox", "200"],
+        // Cookpool's money routes are gone (SX-2): nothing allows them.
         ["GET", "/v1/kitchen/me/balances", "403 scope"],
         ["GET", `/v1/kitchen/me/people/usr_${HEX}`, "403 scope"],
         ["GET", `${O}/kitchen/balances`, "403 scope"],
-        ["GET", "/v1/kitchen/me/inbox", "403 scope"],
         // Reads the table does not name, and every write.
         ["GET", "/v1/kitchen/me/items/history", "403 scope"],
         ["GET", `/v1/kitchen/me/items/itm_${HEX}/moves`, "403 scope"],
@@ -65,9 +66,10 @@ describe("each scope alone", () => {
     [
       "money.read",
       [
-        ["GET", "/v1/kitchen/me/balances", "200"],
-        ["GET", `/v1/kitchen/me/people/usr_${HEX}`, "200"],
-        ["GET", `${O}/kitchen/balances`, "200"],
+        // Allows nothing since SX-2.
+        ["GET", "/v1/kitchen/me/balances", "403 scope"],
+        ["GET", `/v1/kitchen/me/people/usr_${HEX}`, "403 scope"],
+        ["GET", `${O}/kitchen/balances`, "403 scope"],
         ["GET", "/v1/kitchen/me/inbox", "403 scope"],
         ["GET", "/v1/kitchen/me/items", "403 scope"],
         ["GET", `${O}/kitchen/settle-plan`, "403 scope"],
@@ -106,8 +108,8 @@ describe("each scope alone", () => {
     expect(got).toEqual(rows);
   });
 
-  it("the inbox needs kitchen.read and money.read together", async () => {
-    const e = edge({ [delegatedToken()]: delegatedActor(["kitchen.read", "money.read"]) });
+  it("the inbox needs kitchen.read only", async () => {
+    const e = edge({ [delegatedToken()]: delegatedActor(["kitchen.read"]) });
     expect(await status(e, "GET", "/v1/kitchen/me/inbox")).toBe("200");
   });
 });
@@ -211,10 +213,10 @@ describe("resolveActor holds every delegated actor to its scopes", () => {
   });
 
   it("drops scopes it does not know", async () => {
-    const e = edge({ [delegatedToken()]: delegatedActor(["kitchen.write", "admin", "money.read"]) });
+    const e = edge({ [delegatedToken()]: delegatedActor(["kitchen.write", "admin", "timers.write"]) });
     expect(await status(e, "POST", "/v1/kitchen/me/items")).toBe("403 scope");
-    expect(await status(e, "GET", "/v1/kitchen/me/balances")).toBe("200");
-    expect(e.forwarded[0]!.headers.get("x-actor-scopes")).toBe("money.read");
+    expect(await status(e, "GET", "/v1/kitchen/me/timers")).toBe("200");
+    expect(e.forwarded[0]!.headers.get("x-actor-scopes")).toBe("timers.write");
   });
 });
 

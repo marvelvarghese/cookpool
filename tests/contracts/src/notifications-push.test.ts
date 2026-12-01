@@ -3,7 +3,6 @@
 // the limits the server keeps are the ones the app can count on.
 
 import { KITCHEN_EMAILS } from "@saas/contracts/kitchen";
-import { SPLITECO_EMAILS } from "@saas/contracts/spliteco";
 import {
   NOTIFICATION_KINDS,
   PUSH_ONLY_KINDS,
@@ -32,9 +31,6 @@ describe("push kinds", () => {
       KITCHEN_EMAILS.COMMENTED,
       KITCHEN_EMAILS.YUM,
       KITCHEN_EMAILS.COOKED_YOURS,
-      SPLITECO_EMAILS.REMINDER,
-      SPLITECO_EMAILS.PAID_YOU,
-      SPLITECO_EMAILS.EXPENSE_FOR_YOU,
     ]);
     expect(NOTIFICATION_KINDS).toEqual([
       "kitchen.portion_set",
@@ -45,9 +41,6 @@ describe("push kinds", () => {
       "kitchen.commented",
       "kitchen.yum",
       "kitchen.cooked_yours",
-      "spliteco.reminder",
-      "spliteco.paid_you",
-      "spliteco.expense_for_you",
     ]);
     for (const kind of NOTIFICATION_KINDS) expect(isNotificationKind(kind)).toBe(true);
     for (const other of [KITCHEN_EMAILS.USE_SOON, KITCHEN_EMAILS.LOGGED_FOR_YOU, "invitation.created", "", null, 3]) {

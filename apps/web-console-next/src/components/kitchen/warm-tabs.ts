@@ -4,7 +4,7 @@
  * cookpool-native NV-4: switching tabs never shows a skeleton.
  *
  * Once the first screen is up and the phone is idle, the four tabs' first
- * reads (Home, Kitchen, Money, You) are fetched into the very cache entries
+ * reads (Home, Kitchen, You) are fetched into the very cache entries
  * those tabs read, a few at a time, so they never compete with the screen
  * you are on. Each read is skipped while what is cached is fresh
  * (`staleTime`), so a tab you have just seen costs nothing. The loaders are
@@ -27,7 +27,6 @@ import { loadAsks } from "./ask-data";
 import { loadRestock } from "./restock-data";
 import { loadDishesPage } from "./cooks-data";
 import { loadMyCommunityProfile } from "./community-data";
-import { MONEY_BALANCES_KEY, loadMoneyBalances, loadMoneyGroups } from "./money-native";
 
 type Client = ReturnType<typeof useSession>["client"];
 
@@ -52,7 +51,7 @@ const api = <T,>(client: Client, key: QueryKey, fn: (c: Client) => Promise<ApiRe
     }),
 });
 
-/** The four tabs' first reads, in the order a person is likely to go: Kitchen, Money, Home, You. */
+/** The four tabs' first reads, in the order a person is likely to go: Kitchen, Home, You. */
 export function warmReads(client: Client): WarmRead[] {
   return [
     // Shared by every tab.
@@ -64,9 +63,6 @@ export function warmReads(client: Client): WarmRead[] {
     // Kitchen.
     api(client, qk.kitchenPantryItems("all"), (c) => loadPantryItems(c, "all")),
     api(client, qk.kitchenRestock(), loadRestock),
-    // Money (raw SDK results, as CanvasMoney reads them).
-    { key: qk.moneyGroups(), run: (qc) => qc.prefetchQuery({ queryKey: qk.moneyGroups(), queryFn: () => loadMoneyGroups(client) }) },
-    { key: MONEY_BALANCES_KEY, run: (qc) => qc.prefetchQuery({ queryKey: MONEY_BALANCES_KEY, queryFn: () => loadMoneyBalances(client) }) },
     // Home.
     api(client, qk.kitchenInbox(), loadInbox),
     api(client, qk.kitchenAsks(), loadAsks),

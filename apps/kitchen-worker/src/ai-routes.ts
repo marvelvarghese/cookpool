@@ -1,14 +1,33 @@
 import { handleAiStatus, handleAiUses } from "./handlers/ai.js";
-import { handleAiReceipt } from "./handlers/ai-receipt.js";
-import { handleAiOdometer } from "./handlers/ai-odometer.js";
 import { handleAiAskStep, handleAiCheckStep, handleAiRescue, handleAiTranscribe } from "./handlers/ai-stove.js";
 import { handleAiRecipePhoto } from "./handlers/ai-recipe-photo.js";
-import type { MeRoute } from "./router.js";
+import type { Env } from "./env.js";
+import { routeNotFound } from "./http.js";
+import type { MeHandler, MeRoute } from "./router.js";
 
 // Cookpool AI (cookpool-ai AI-2, design §1, §2): the caller's own routes under
 // /v1/kitchen/me/ai. AI-3…AI-6 add theirs here (receipt, recipe-photo,
 // transcribe, ask-step, swaps, idea), each with its handler in its own file.
-export const AI_ROUTES: readonly MeRoute[] = [
+//
+// The off switch (cookpool-on-spliteco SX-2, design §0): the cooking AI is
+// paused. Unless the COOKING_AI var is exactly "on" — and no environment in
+// wrangler.template.jsonc sets it — every route below answers 404
+// route_not_found like any unknown path, before its handler runs: stove help
+// (ask-step, check-step, rescue), recipe drafts from a photo, AI uses,
+// transcription and the AI status read. The handlers and ./ai/ stay so the
+// feature can come back by setting COOKING_AI to "on" (and storing an
+// ANTHROPIC_API_KEY again). Receipt scanning and the odometer read were
+// deleted outright (money and Tripeco).
+export function cookingAiOn(env: Pick<Env, "COOKING_AI">): boolean {
+  return env.COOKING_AI === "on";
+}
+
+function switched(handler: MeHandler): MeHandler {
+  return (ctx, request, params) =>
+    cookingAiOn(ctx.env) ? handler(ctx, request, params) : Promise.resolve(routeNotFound(ctx.requestId, new URL(request.url).pathname));
+}
+
+const COOKING_AI_ROUTES: readonly MeRoute[] = [
   {
     name: "kitchen.me.ai",
     pattern: /^\/v1\/kitchen\/me\/ai$/,
@@ -18,17 +37,6 @@ export const AI_ROUTES: readonly MeRoute[] = [
     name: "kitchen.me.ai.uses",
     pattern: /^\/v1\/kitchen\/me\/ai\/uses$/,
     methods: { POST: handleAiUses },
-  },
-  {
-    name: "kitchen.me.ai.receipt",
-    pattern: /^\/v1\/kitchen\/me\/ai\/receipt$/,
-    methods: { POST: handleAiReceipt },
-  },
-  // Tripeco's odometer reads (tripeco TR-4): the receipt reader's path, counted as a receipt.
-  {
-    name: "kitchen.me.ai.odometer",
-    pattern: /^\/v1\/kitchen\/me\/ai\/odometer$/,
-    methods: { POST: handleAiOdometer },
   },
   // Voice and help at the stove (AI-5).
   {
@@ -58,3 +66,10 @@ export const AI_ROUTES: readonly MeRoute[] = [
     methods: { POST: handleAiRecipePhoto },
   },
 ];
+
+export const AI_ROUTES: readonly MeRoute[] = COOKING_AI_ROUTES.map((route) => ({
+  ...route,
+  methods: Object.fromEntries(
+    Object.entries(route.methods).map(([method, handler]) => [method, switched(handler as MeHandler)]),
+  ) as MeRoute["methods"],
+}));

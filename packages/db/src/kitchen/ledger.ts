@@ -25,7 +25,6 @@ import type {
   KitchenSplit,
   KitchenStockMoveRecord,
   KitchenLedgerFilter,
-  KitchenTxnItem,
   KitchenTxnKind,
   KitchenTxnRecord,
   NewKitchenTxn,
@@ -227,72 +226,6 @@ export function txnRecordOf(txn: NewKitchenTxn, splits: readonly KitchenSplit[])
   };
 }
 
-/** The kinds Cookpool posts from the pantry and the stove: each gets item rows (SE3). */
-const ITEMIZED_KINDS: ReadonlySet<KitchenTxnKind> = new Set(["use", "dish", "waste"]);
-
-/** `ledger_txn_items.name` holds 1–120 characters. */
-const ITEM_NAME_MAX = 120;
-
-function itemName(name: string): string {
-  const trimmed = name.trim() || "Item";
-  return trimmed.length > ITEM_NAME_MAX ? `${trimmed.slice(0, ITEM_NAME_MAX - 1)}…` : trimmed;
-}
-
-/**
- * The item rows a transaction is written with (SE3): the ones it was given,
- * else — for a use, dish or waste — one item, its title, each person bearing
- * exactly what they owe on it. Nothing for an expense, a settlement or a
- * reversal (a reversal's rows are its original's). Items whose shares do not
- * add up to their total are dropped: they are an explanation, never money.
- */
-export function itemRowsOf(record: KitchenTxnRecord): KitchenTxnItem[] {
-  if (record.kind === "reversal" || record.reverses) return [];
-  const given = record.items;
-  const items: readonly KitchenTxnItem[] =
-    given && given.length > 0
-      ? given
-      : ITEMIZED_KINDS.has(record.kind)
-        ? [
-            {
-              name: record.title,
-              qty: 1,
-              unitMinor: null,
-              totalMinor: record.totalMinor,
-              shares: record.splits.filter((s) => s.owedMinor > 0).map((s) => ({ subjectId: s.subjectId, amountMinor: s.owedMinor })),
-            },
-          ]
-        : [];
-  return items.filter((item) => {
-    if (!Number.isSafeInteger(item.totalMinor) || item.totalMinor < 0 || !(item.qty > 0)) return false;
-    const seen = new Set<string>();
-    let sum = 0;
-    for (const share of item.shares) {
-      if (seen.has(share.subjectId) || !Number.isSafeInteger(share.amountMinor) || share.amountMinor < 0) return false;
-      seen.add(share.subjectId);
-      sum += share.amountMinor;
-    }
-    return sum === item.totalMinor;
-  });
-}
-
-/** The statements that write a transaction's item rows (`ledger_txn_items`, `ledger_txn_item_shares`, mode exact). */
-export function itemStatements(record: KitchenTxnRecord): SqlStatement[] {
-  return itemRowsOf(record).flatMap((item, position) => [
-    {
-      text: `INSERT INTO ledger_txn_items (txn_id, position, name, qty, unit_minor, total_minor)
-             VALUES ($1, $2, $3, $4, $5, $6)`,
-      params: [record.id, position, itemName(item.name), item.qty, item.unitMinor, item.totalMinor],
-    },
-    ...item.shares
-      .filter((share) => share.amountMinor > 0)
-      .map((share) => ({
-        text: `INSERT INTO ledger_txn_item_shares (txn_id, item_position, subject_id, mode, value)
-               VALUES ($1, $2, $3, 'exact', $4)`,
-        params: [record.id, position, share.subjectId, share.amountMinor],
-      })),
-  ]);
-}
-
 /**
  * The batch for one transaction:
  *   1. pin the group's settings row (its currency) if the group has none;
@@ -340,7 +273,6 @@ export function txnStatements({ record, audit, extra }: TxnWrite): SqlStatement[
              VALUES ($1, $2, $3, $4, $5)`,
       params: [record.id, split.subjectId, position, split.paidMinor, split.owedMinor],
     })),
-    ...itemStatements(record),
     ...(extra ?? []),
   ];
   if (audit) statements.push(...eventWithAuditStatements(audit));

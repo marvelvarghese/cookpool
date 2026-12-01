@@ -5,21 +5,17 @@
 import {
   DEFAULT_KITCHEN_CURRENCY,
   KITCHEN_ERROR_REASONS,
-  type KitchenFlag,
   type KitchenTxn,
 } from "@saas/contracts/kitchen";
 import type { AppendEventWithAuditInput } from "@saas/db/events";
 import type {
-  KitchenFlagRecord,
   KitchenLedgerFilter,
-  KitchenLedgerTxn,
   KitchenRepository,
   KitchenResult,
   KitchenTxnRecord,
   PostedTxn,
 } from "@saas/db/kitchen";
 import type { OrgContext } from "./context.js";
-import type { Txn } from "@saas/kitchen-engine/ledger";
 import { conflict, errorResponse, successResponse, unavailable, unprocessable } from "./http.js";
 import { toPublicId, type KitchenIdPrefix } from "./ids.js";
 
@@ -55,32 +51,6 @@ export function toKitchenTxn(record: KitchenTxnRecord): KitchenTxn {
     note: record.note,
     splits: record.splits.map((s) => ({ subjectId: s.subjectId, paidMinor: s.paidMinor, owedMinor: s.owedMinor })),
   };
-}
-
-export function toKitchenFlag(record: KitchenFlagRecord): KitchenFlag {
-  return {
-    id: toPublicId("flg", record.id),
-    txnId: toPublicId("txn", record.txnId),
-    orgId: toPublicId("org", record.orgId),
-    subjectId: record.subjectId,
-    reason: record.reason,
-    state: record.state,
-    createdAt: record.createdAt.toISOString(),
-    updatedAt: record.updatedAt.toISOString(),
-  };
-}
-
-/** Stored transactions as the money engine reads them. */
-export function toEngineTxns(txns: readonly KitchenLedgerTxn[]): Txn[] {
-  return txns.map((t) => ({
-    id: t.id,
-    kind: t.kind,
-    title: t.title,
-    totalMinor: t.totalMinor,
-    occurredAt: t.occurredAt.toISOString(),
-    reverses: t.reverses,
-    splits: t.splits,
-  }));
 }
 
 /** The currency the group's ledger counts in (INR until its settings are first saved). Null on a read failure. */

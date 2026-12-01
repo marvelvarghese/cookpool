@@ -9,16 +9,13 @@
 import type {
   ClaimDishInboxItem,
   FinalizeDishInboxItem,
-  FlagInboxItem,
   InboxCounts,
   InboxDish,
   InboxItem,
-  PaymentDueInboxItem,
   UseSoonInboxItem,
 } from "@saas/contracts/kitchen";
 import { INBOX_KINDS } from "@saas/contracts/kitchen";
-import type { KitchenDishRecord, KitchenItemRecord, KitchenOpenFlagRecord, KitchenUsualRecord } from "@saas/db/kitchen";
-import type { Payment } from "@saas/kitchen-engine/ledger";
+import type { KitchenDishRecord, KitchenItemRecord, KitchenUsualRecord } from "@saas/db/kitchen";
 import { splitByWeights } from "@saas/kitchen-engine/money";
 import { isUnit } from "@saas/kitchen-engine/units";
 import type { MemberGroup } from "./groups-client.js";
@@ -29,8 +26,6 @@ import { claimedHalfOf } from "./split.js";
 
 /** The most open (and, separately, draft) dishes one inbox read takes, newest first. */
 export const INBOX_DISHES_LIMIT = 50;
-/** The most open flags one inbox read takes, oldest first. */
-export const INBOX_FLAGS_LIMIT = 50;
 /** How many of the caller's usuals are read to find the usual amount of each item close to its date. */
 export const INBOX_USUALS_LIMIT = 100;
 
@@ -171,55 +166,6 @@ export function useSoonItem(
 
 // ── Payments due ───────────────────────────────────────────
 
-/** The payments in a group's settle plan (the engine's `settlePlan`) that `me` makes. */
-export function paymentsDue(
-  me: string,
-  group: MemberGroup,
-  currency: string,
-  payments: readonly Payment[],
-  names: ReadonlyMap<string, DisplayName>,
-): PaymentDueInboxItem[] {
-  return payments
-    .filter((p) => p.fromId === me && p.amountMinor > 0)
-    .map((p) => ({
-      kind: "payment_due",
-      orgId: group.publicId,
-      groupName: group.name,
-      groupSlug: group.slug,
-      toSubjectId: p.toId,
-      toName: names.get(p.toId) ?? null,
-      amountMinor: p.amountMinor,
-      currency,
-      canRecord: SETTLE_ROLES.has(group.role),
-    }));
-}
-
-// ── Flags ──────────────────────────────────────────────────
-
-export function flagItem(
-  flag: KitchenOpenFlagRecord,
-  group: MemberGroup,
-  names: ReadonlyMap<string, DisplayName>,
-): FlagInboxItem {
-  return {
-    kind: "flag",
-    flagId: toPublicId("flg", flag.flagId),
-    txnId: toPublicId("txn", flag.txnId),
-    orgId: group.publicId,
-    groupName: group.name,
-    groupSlug: group.slug,
-    title: flag.title,
-    txnKind: flag.txnKind,
-    totalMinor: flag.totalMinor,
-    currency: flag.currency,
-    dishId: flag.sourceKind === "dish" && flag.sourceId ? toPublicId("dsh", flag.sourceId) : null,
-    flaggedBy: flag.flaggedBy,
-    flaggedByName: names.get(flag.flaggedBy) ?? null,
-    reason: flag.reason,
-    flaggedAt: flag.flaggedAt.toISOString(),
-  };
-}
-
 // ── Order and counts ───────────────────────────────────────
 
 /** How urgent a card is: lower first (InboxResponse in @saas/contracts/kitchen lists the order). */
@@ -249,6 +195,7 @@ function within(a: InboxItem, b: InboxItem): number {
   return 0;
 }
 
+/** The cards most urgent first, then by time; a stable sort, so equal cards keep the order they were read in. */
 /** The cards most urgent first, then by time; a stable sort, so equal cards keep the order they were read in. */
 export function inOrder(items: readonly InboxItem[], today: string): InboxItem[] {
   return items

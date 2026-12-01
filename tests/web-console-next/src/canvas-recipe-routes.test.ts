@@ -63,11 +63,11 @@ describe("the recipe routes compose the kit", () => {
     for (const words of ["<CanvasHead", "Take a photo", "From photos", "Reading the page…", "Open in editor", "Save recipe", "Type it in", "Try another photo", "<CanvasStepNumber"]) expect(photo).toContain(words);
     expect(photo).toContain('label="From a photo"');
   });
-  it("Cooked! is the white head with the dish's tile, its buttons at the foot, and Who ate? in the kit's panel", () => {
+  it("Cooked! is the white head with the dish's tile, its buttons at the foot, and no Who ate? (Split went, SX-2)", () => {
     const cooked = read("components/kitchen/cooked-ui.tsx");
     expect(cooked).toContain('data-cv="cooked"');
     expect(cooked).toContain("<CanvasFootBar stack>");
-    expect(cooked).toContain('<CanvasPanel open onClose={onClose} title="Who ate?"');
+    expect(cooked).not.toContain("SplitSheet");
     expect(cooked).not.toContain("SheetContent");
   });
   it.each(FILES)("%s keeps no pre-canvas kit pieces or raw colours", (f) => {

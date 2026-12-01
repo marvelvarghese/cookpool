@@ -5,8 +5,6 @@ import { DELEGATED, callTool, connect, dataOf, fail, listTools, ok, rpc, world, 
 
 const KITCHEN = ["pantry_list", "pantry_running_low", "what_can_i_cook", "recipe_get", "recipe_search", "shopping_list"];
 const TIMERS = ["timer_start", "timer_list", "timer_cancel"];
-const SPLITECO_READ = ["find_people", "list_groups", "get_balances", "search_expenses", "get_activity", "get_insights", "settle_up"];
-const SPLITECO_WRITE = ["draft_expense", "save_expense", "edit_expense", "move_expense", "delete_expense", "restore_expense", "add_comment", "send_reminder"];
 const ALL = ["kitchen.read", "money.read", "timers.write", "suggest.write", "money.write"];
 const WRITES = ["timer_start", "timer_cancel", "save_expense", "delete_expense", "restore_expense", "add_comment", "send_reminder"];
 
@@ -19,12 +17,12 @@ async function connected(scopes: string[] = ALL): Promise<{ w: World; token: str
 describe("tools are listed only for the scopes allowed", () => {
   test.each([
     [["kitchen.read"], KITCHEN],
-    [["money.read"], ["balances", ...SPLITECO_READ]],
-    [["money.write"], SPLITECO_WRITE],
-    [["money.read", "money.write"], ["balances", ...SPLITECO_READ, ...SPLITECO_WRITE]],
+    // Money went with SX-2: neither money scope lists a tool.
+    [["money.read"], []],
+    [["money.write"], []],
     [["timers.write"], TIMERS],
     [["kitchen.read", "timers.write"], [...KITCHEN, ...TIMERS]],
-    [ALL, [...KITCHEN, "balances", ...TIMERS, ...SPLITECO_READ, ...SPLITECO_WRITE]],
+    [ALL, [...KITCHEN, ...TIMERS]],
   ])("%j lists %j", async (scopes, expected) => {
     const { w, token } = await connected(scopes);
     expect(await listTools(w, token)).toEqual(expected);
@@ -38,7 +36,7 @@ describe("tools are listed only for the scopes allowed", () => {
   test("a tool outside the scopes can't be called, and api-edge is never asked", async () => {
     const { w, token } = await connected(["kitchen.read"]);
     const before = w.edge.calls.length;
-    const res = await rpc(w, token, "tools/call", { name: "balances", arguments: {} });
+    const res = await rpc(w, token, "tools/call", { name: "timer_list", arguments: {} });
     const body = (await res.json()) as { result?: { isError?: boolean }; error?: unknown };
     expect(body.error ?? body.result?.isError).toBeTruthy();
     expect(w.edge.calls.length).toBe(before);
@@ -275,36 +273,6 @@ describe("each tool calls api-edge as the person, with the delegated token", () 
     expect(result.content[0]!.text).toBe("1 recipe.");
   });
 
-  test("balances → GET /v1/kitchen/me/balances, money in each currency", async () => {
-    const { w, token } = await connected();
-    w.edge.on("GET /v1/kitchen/me/balances", () =>
-      ok({
-        groups: [{ orgId: flat.orgId, slug: "flat", name: "Flat 4B", currency: "INR", balanceMinor: 90000, role: "builder", memberCount: 3 }],
-        people: [
-          { subjectId: "usr_anu", displayName: "Anu", groups: [{ orgId: flat.orgId, slug: "flat", name: "Flat 4B", currency: "INR", netMinor: 120000 }] },
-          { subjectId: "usr_ravi", displayName: null, groups: [{ orgId: flat.orgId, slug: "flat", name: "Flat 4B", currency: "INR", netMinor: -30000 }] },
-          { subjectId: "usr_zero", displayName: "Zed", groups: [{ orgId: flat.orgId, slug: "flat", name: "Flat 4B", currency: "INR", netMinor: 0 }] },
-        ],
-        totals: [{ currency: "INR", owedToYouMinor: 120000, youOweMinor: 30000, netMinor: 90000 }],
-      }),
-    );
-    const result = await callTool(w, token, "balances");
-    expect(result.content[0]!.text).toBe("You're owed ₹1,200.00 and you owe ₹300.00.");
-    expect(dataOf(result)).toEqual({
-      totals: [{ currency: "INR", owedToYou: "₹1,200.00", youOwe: "₹300.00", net: "₹900.00" }],
-      groups: [{ id: flat.orgId, name: "Flat 4B", balance: "₹900.00", getsBack: true }],
-      people: [
-        { id: "usr_anu", name: "Anu", groups: [{ group: "Flat 4B", theyPayYou: true, amount: "₹1,200.00" }] },
-        { id: "usr_ravi", name: "Someone", groups: [{ group: "Flat 4B", theyPayYou: false, amount: "₹300.00" }] },
-      ],
-    });
-  });
-
-  test("balances when settled", async () => {
-    const { w, token } = await connected();
-    w.edge.on("GET /v1/kitchen/me/balances", () => ok({ groups: [], people: [], totals: [] }));
-    expect((await callTool(w, token, "balances")).content[0]!.text).toBe("All settled: nothing owed either way.");
-  });
 
   test("timer_start → POST /v1/kitchen/me/timers with an Idempotency-Key and endsAt minutes from now", async () => {
     const { w, token } = await connected();

@@ -210,24 +210,9 @@ describe("Home's inbox: each card kind and its action (CP-23)", () => {
     expect(card.action).toMatchObject({ qtyMilli: 250_000, usual: false });
   });
 
-  it("a payment due: who, how much, I paid — and none for a viewer", () => {
-    const card = inboxCard(pay, ctx)!;
-    expect(card.title).toBe("You owe Dev ₹45.75");
-    // No ledger words (SM-15), and People's place for settling up since SM-11 (no hop through /settle).
-    expect(card.meta).toBe("Flat 4B");
-    expect(card.href).toBe("/people?group=flat-4b-k3x9");
-    expect(card.action).toEqual({
-      kind: "pay",
-      orgId: FLAT.orgId,
-      toSubjectId: DEV,
-      toLabel: "Dev",
-      amountMinor: 4575,
-      currency: "INR",
-      canRecord: true,
-      groupName: "Flat 4B",
-    });
-    const viewer = inboxCard({ ...pay, canRecord: false, toName: null } as InboxItem, { meId: ME, names: new Map(), now: NOW })!;
-    expect(viewer.action).toMatchObject({ canRecord: false, toLabel: "Member · 3f9a" });
+  it("a payment due shows nothing: payments are SplitEco's (SX-2)", () => {
+    expect(inboxCard(pay, ctx)).toBeNull();
+    expect(homeTodo(pay, ctx)).toBeNull();
   });
 
   it("a flag: who flagged what, what they said, and a link to the entry (a dish's charge opens the dish)", () => {
@@ -245,9 +230,9 @@ describe("Home's inbox: each card kind and its action (CP-23)", () => {
 describe("Home's inbox: order, heading and All clear (CP-23)", () => {
   it("keeps the server's order (most urgent first), each card once", () => {
     const view = inboxView(response([yogurt, claim, finalizeOpen, milk, pay, flag, claim]), ctx);
-    expect(view.cards.map((c) => c.kind)).toEqual(["use_soon", "claim_dish", "finalize_dish", "use_soon", "payment_due", "flag"]);
+    expect(view.cards.map((c) => c.kind)).toEqual(["use_soon", "claim_dish", "finalize_dish", "use_soon", "flag"]);
     expect(new Set(view.cards.map((c) => c.key)).size).toBe(view.cards.length);
-    expect(view.heading).toBe("Needs you · 6 to do");
+    expect(view.heading).toBe("Needs you · 5 to do");
     expect(view.empty).toBe(false);
   });
 
@@ -256,7 +241,7 @@ describe("Home's inbox: order, heading and All clear (CP-23)", () => {
     expect(view).toEqual({ cards: [], heading: "Needs you", empty: true });
     expect(inboxHeading(1)).toBe("Needs you · 1 to do");
     const unknown = { kind: "something_new" } as unknown as InboxItem;
-    expect(inboxView(response([unknown, pay]), ctx).heading).toBe("Needs you · 1 to do");
+    expect(inboxView(response([unknown, pay, claim]), ctx).heading).toBe("Needs you · 1 to do");
   });
 
   it("Pantry's soonest items leave out what is excluded", () => {
@@ -289,18 +274,18 @@ describe("Home's to-dos (SM-10: a compact list, three at most)", () => {
     expect(HOME_TODOS).toBe(3);
     const todos = homeTodos(response(all), ctx);
     expect(todos.rows.map((r) => r.kind)).toEqual(["use_soon", "claim_dish", "finalize_dish"]);
-    expect(todos).toMatchObject({ total: 9, more: 6 });
+    expect(todos).toMatchObject({ total: 8, more: 5 });
     const seeAll = homeTodos(response(all), ctx, { all: true });
-    expect(seeAll.rows).toHaveLength(9);
+    expect(seeAll.rows).toHaveLength(8);
     expect(seeAll.more).toBe(0);
-    expect(homeTodos(response([milk, pay]), ctx)).toMatchObject({ total: 2, more: 0 });
+    expect(homeTodos(response([milk, pay]), ctx)).toMatchObject({ total: 1, more: 0 });
     expect(homeTodos(response([]), ctx)).toEqual({ rows: [], total: 0, more: 0 });
   });
 
-  it("lists each thing once — a debt the server repeats is still one row", () => {
+  it("lists each thing once — a dish the server repeats is still one row", () => {
     const todos = homeTodos(response([pay, claim, pay, { ...pay } as InboxItem, claim]), ctx);
-    expect(todos.rows.map((r) => r.key)).toEqual([`payment_due:${FLAT.orgId}:${DEV}`, "claim_dish:dsh_00000000000000000000000000000002"]);
-    expect(todos.total).toBe(2);
+    expect(todos.rows.map((r) => r.key)).toEqual(["claim_dish:dsh_00000000000000000000000000000002"]);
+    expect(todos.total).toBe(1);
   });
 
   it("is a word or two and one line of numbers per row, as the canvas draws it", () => {
@@ -315,13 +300,11 @@ describe("Home's to-dos (SM-10: a compact list, three at most)", () => {
     expect(row(yogurt)).toEqual(["Greek yogurt", "Expired", "expired"]);
     expect(row(milk)).toEqual(["Milk", "Tomorrow", "soon"]);
     expect(row(eggs)).toEqual(["Eggs", "Today", "soon"]);
-    expect(row(pay)).toEqual(["Pay Dev", "₹45.75", "owe"]);
     expect(row(flag)).toEqual(["Anu flagged Tomatoes", "“I wasn't there for this one”", "muted"]);
     expect(homeTodo({ ...flag, reason: "  " } as InboxItem, ctx)!.sub).toBe("₹12.00");
   });
 
-  it("keeps each card's one action, and shows the face of who you pay", () => {
-    expect(homeTodo(pay, ctx)).toMatchObject({ faceId: DEV, action: { kind: "pay", canRecord: true } });
+  it("keeps each card's one action", () => {
     expect(homeTodo(claim, ctx)).toMatchObject({ faceId: null, action: { kind: "claim" } });
     expect(homeTodo(milk, ctx)!.action).toMatchObject({ kind: "use", words: "1 glass", qtyMilli: 250_000 });
     expect(homeTodo(finalizeDraft, ctx)!.action).toMatchObject({ kind: "split" });
