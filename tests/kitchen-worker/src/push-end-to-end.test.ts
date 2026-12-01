@@ -155,16 +155,18 @@ const setPortion = (as: string, dish: KitchenDish, who: string, portionsHalf: nu
   kitchen<DishResponse>("PUT", `/v1/organizations/${flat.publicId}/kitchen/dishes/${dish.id}/claims/${who}`, as, { portionsHalf });
 
 describe("Web Push, kitchen-worker to Dev's phone", () => {
-  it("a portion Anu set reaches Dev's phone once, in the app's words; a dish to claim does not until he turns it on", async () => {
+  it("a portion Anu set reaches Dev's phone once, in the app's words; a dish to claim is on by default (SX-5)", async () => {
     const devPhone = await phone(DEV_PHONE);
     expect((await asPerson(DEV, "POST", "/v1/notifications/push-subscriptions", devPhone.subscription)).status).toBe(200);
     const key = (await (await asPerson(DEV, "GET", "/v1/notifications/push-key")).json()) as { data: { publicKey: string } };
     expect(key.data.publicKey).toBe(notificationsEnv.VAPID_PUBLIC_KEY);
 
-    // Off until turned on: the dish Rahul posts is emailed to Dev, not pushed.
+    // Dish ready is on by default (SX-5): the dish Rahul posts is emailed to Dev and pushed.
     const dish = await eggFriedRice();
     expect(emails).toContain("dev@example.com: Rahul made Egg fried rice — claim yours");
-    expect(pushes).toEqual([]);
+    expect(pushes.map((p) => p.endpoint)).toEqual([DEV_PHONE]);
+    expect(await devPhone.decrypt(pushes[0]!.body)).toMatchObject({ kind: "kitchen.dish_posted", body: "Egg fried rice is ready to claim" });
+    pushes.length = 0;
 
     // Dev turns on "someone set my portion" only.
     const on = await asPerson(DEV, "PUT", "/v1/notifications/preferences", {
@@ -207,6 +209,8 @@ describe("Web Push, kitchen-worker to Dev's phone", () => {
     await asPerson(ANU, "PUT", "/v1/notifications/preferences", { subjectKind: "user", subjectId: ANU, channel: "push", kinds: { "kitchen.portion_set": true } });
 
     const dish = await eggFriedRice();
+    // Dev hears the dish (dish ready is on by default); that is not what this is about.
+    pushes.length = 0;
     expect((await setPortion(DEV, dish, ANU, 2)).status).toBe(200);
     // Anu turned it on but has no device; Dev has a device but set it himself.
     expect(pushes).toEqual([]);
