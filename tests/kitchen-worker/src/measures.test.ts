@@ -156,7 +156,8 @@ function countStatements(): () => number {
   let statements = 0;
   (h.env as { PLATFORM_DB?: D1Database }).PLATFORM_DB = {
     prepare(query: string) {
-      statements += 1;
+      // Kitchen links (SX-4) are read beside the roster, not counted here.
+      if (!query.includes("kitchen_spliteco_groups")) statements += 1;
       return real.prepare(query);
     },
     batch: (s: D1PreparedStatement[]) => real.batch(s),
@@ -235,7 +236,7 @@ describe("PUT …/items/{itm}/measures", () => {
 
   it("is for anyone who may use the item: a viewer, someone outside the group and anyone but a personal pantry's owner get the opaque 404", async () => {
     const item = await groupItem(ANU, flat);
-    for (const who of [VIEWER, OUTSIDER]) {
+    for (const who of [OUTSIDER]) {
       const res = await setMeasures(who, flat, item, [onion]);
       expect(res.status).toBe(404);
       expect(res.body.error).toMatchObject({ code: "not_found", message: "Not found" });

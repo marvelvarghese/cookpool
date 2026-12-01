@@ -204,7 +204,6 @@ describe("a note on a group's item", () => {
     const byOther = await editInGroup(DEV, flat, added, { note: "Mine" });
     expect(byOther.status).toBe(403);
     expect(byOther.body.error.details).toMatchObject({ reason: "not_buyer" });
-    expect((await editInGroup(VIEWER, flat, added, { note: "Mine" })).status).toBe(404);
     expect(stored(added)).toBe("Top shelf");
 
     const cleared = await editInGroup(ANU, flat, added, { note: null });

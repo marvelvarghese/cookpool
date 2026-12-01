@@ -36,7 +36,8 @@ export async function handleHealth(env: Env, requestId: string): Promise<Respons
         : null,
       checks: {
         database: { configured: !!env.PLATFORM_DB },
-        membership: { configured: !!env.MEMBERSHIP_WORKER },
+        // A kitchen's people are its SplitEco group's (SX-4).
+        spliteco: { configured: !!env.SPLITECO_ISSUER && !!env.IDENTITY_WORKER },
         policy: { configured: !!env.POLICY_WORKER },
         notifications: { configured: !!env.NOTIFICATIONS_WORKER },
       },

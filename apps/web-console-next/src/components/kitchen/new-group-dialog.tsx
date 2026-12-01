@@ -3,47 +3,67 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { PublicOrganization } from "@saas/contracts/membership";
-import { DEFAULT_KITCHEN_CURRENCY, DEFAULT_WASTE_POLICY, type WastePolicy } from "@saas/contracts/kitchen";
+import {
+  DEFAULT_KITCHEN_CURRENCY,
+  DEFAULT_WASTE_POLICY,
+  type ImportableSplitecoGroup,
+  type WastePolicy,
+} from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { wrap } from "@/lib/api";
-import { qk } from "@/lib/query";
+import { qk, useApiQuery } from "@/lib/query";
 import { useSession } from "@/lib/session";
 import { recordRecentGroup } from "@/lib/recent-groups";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SkeletonRow } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { GROUP_CURRENCIES, GROUP_NAME_MAX, WASTE_RULES, groupSlug, validateGroupName } from "./groups";
-import { CLOSE_44, K_BUTTON, K_INPUT, K_ROWS } from "./kit";
+import { GROUP_CURRENCIES, GROUP_NAME_MAX, WASTE_RULES, validateGroupName } from "./groups";
+import { CLOSE_44, K_BUTTON, K_BUTTON_QUIET, K_INPUT, K_ROWS } from "./kit";
+import { Segmented } from "./ledger-ui";
 import { useKitchenRouter } from "./transition-ui";
 
-/** Six random base-36 characters for a new group's slug. */
-function slugSuffix(): string {
-  const bytes = new Uint8Array(6);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => (b % 36).toString(36)).join("");
-}
+type Mode = "import" | "create";
+const MODES = [
+  { id: "import", label: "Import from SplitEco" },
+  { id: "create", label: "Create new" },
+] as const;
+
+/** The SplitEco groups Import can link, under their own cache key. */
+const IMPORTABLE_KEY = ["kitchen", "splitecoGroups"] as const;
 
 /**
- * New group (CP-5): a name, the group's currency (INR by default) and its
- * waste rule. Creates the organization, then saves its kitchen settings, then
- * opens the group. If the settings save fails the group still exists: the
- * person is told, and can set the rules on the group page.
+ * Start a kitchen (CP-5; SX-4): a kitchen is a SplitEco group. Import one of
+ * your SplitEco groups that is not a kitchen yet — its people and their roles
+ * come with it — or Create new, which makes a plain group in SplitEco with you
+ * as its admin. Either way the currency and waste rule are then saved as the
+ * kitchen's settings and the kitchen opens. If the settings save fails the
+ * kitchen still exists: the person is told, and can set the rules later.
  */
 export function NewGroupDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useKitchenRouter();
   const qc = useQueryClient();
   const { client } = useSession();
   const { toast } = useToast();
+  const [mode, setMode] = React.useState<Mode>("import");
+  const [picked, setPicked] = React.useState<string | null>(null);
   const [name, setName] = React.useState("");
   const [currency, setCurrency] = React.useState(DEFAULT_KITCHEN_CURRENCY);
   const [waste, setWaste] = React.useState<WastePolicy>(DEFAULT_WASTE_POLICY);
   const [showErrors, setShowErrors] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const importable = useApiQuery<ImportableSplitecoGroup[]>(
+    IMPORTABLE_KEY,
+    () => wrap(async () => (await client.kitchen.importableSplitecoGroups()).groups),
+    { enabled: open },
+  );
 
   const reset = () => {
+    setMode("import");
+    setPicked(null);
     setName("");
     setCurrency(DEFAULT_KITCHEN_CURRENCY);
     setWaste(DEFAULT_WASTE_POLICY);
@@ -63,47 +83,47 @@ export function NewGroupDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     e.preventDefault();
     setShowErrors(true);
     setServerError(null);
-    if (nameError) return;
-    const trimmed = name.trim();
+    if (mode === "create" && nameError) return;
+    if (mode === "import" && !picked) return;
     setBusy(true);
 
-    const created = await wrap(() =>
-      client.organizations.create(
-        { name: trimmed, slug: groupSlug(trimmed, slugSuffix()) },
-        { idempotencyKey: crypto.randomUUID() },
-      ),
+    const started = await wrap(() =>
+      client.kitchen.startKitchen(mode === "create" ? { name: name.trim() } : { splitecoGroupId: picked! }, {
+        idempotencyKey: crypto.randomUUID(),
+      }),
     );
-    if (!created.ok) {
+    if (!started.ok) {
       setBusy(false);
       setServerError(
-        created.error.reason === "groups_per_person"
-          ? "You're in as many groups as you can be. Leave one you no longer use to start another."
-          : created.error.message,
+        started.error.reason === "already_a_kitchen" ? "That SplitEco group is already a kitchen." : started.error.message,
       );
+      void qc.invalidateQueries({ queryKey: IMPORTABLE_KEY });
       return;
     }
-    const org = created.data.organization;
+    const kitchen = started.data.kitchen;
+    const org: PublicOrganization = { id: kitchen.id, name: kitchen.name, slug: kitchen.slug, createdAt: kitchen.createdAt };
 
-    // Show the new group at once (the group page resolves its slug from this
-    // list), then refetch the real list in the background.
+    // Show the new kitchen at once (its page resolves the slug from this list),
+    // then refetch the real list in the background.
     qc.setQueryData<PublicOrganization[]>(qk.orgs(), (old) => (old ? [...old, org] : [org]));
     void qc.invalidateQueries({ queryKey: qk.orgs() });
+    void qc.invalidateQueries({ queryKey: IMPORTABLE_KEY });
 
     const settings = await wrap(() =>
-      client.kitchen.updateSettings(
-        org.id,
-        { currency, wastePolicy: waste },
-        { idempotencyKey: crypto.randomUUID() },
-      ),
+      client.kitchen.updateSettings(org.id, { currency, wastePolicy: waste }, { idempotencyKey: crypto.randomUUID() }),
     );
     if (settings.ok) {
       qc.setQueryData(qk.kitchenSettings(org.id), settings.data);
-      toast({ kind: "success", title: `${org.name} is ready`, description: "Invite people with its join link." });
+      toast({
+        kind: "success",
+        title: `${org.name} is ready`,
+        description: mode === "create" ? "Add people in its settings, or in SplitEco." : undefined,
+      });
     } else {
       toast({
         kind: "warning",
-        title: `${org.name} created, but its rules weren't saved`,
-        description: "Set the currency and waste rule on the group page.",
+        title: `${org.name} started, but its rules weren't saved`,
+        description: "Set the currency and waste rule in its settings.",
       });
     }
 
@@ -121,11 +141,68 @@ export function NewGroupDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     >
       <DialogContent className={cn("max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[22px] sm:max-w-md", CLOSE_44)}>
         <DialogHeader>
-          <DialogTitle className="text-xl font-medium">New group</DialogTitle>
-          <DialogDescription className="sr-only">For a flat, a lunch club, or anyone you cook and shop with.</DialogDescription>
+          <DialogTitle className="text-xl font-medium">Start a kitchen</DialogTitle>
+          <DialogDescription className="text-[15px] font-normal text-muted-foreground">
+            A kitchen is a SplitEco group: its people come from there.
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-5" noValidate>
+          <Segmented label="How to start" value={mode} options={MODES} onChange={(m) => { setMode(m); setServerError(null); }} />
+
+          {mode === "import" ? (
+            <fieldset className="space-y-2">
+              <legend className="mb-2 text-sm font-medium">Your SplitEco groups</legend>
+              {importable.loading ? (
+                <div className={K_ROWS} aria-hidden>
+                  <SkeletonRow />
+                  <SkeletonRow />
+                </div>
+              ) : importable.error ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm text-muted-foreground">Couldn&apos;t load your SplitEco groups.</p>
+                  <Button type="button" variant="ghost" className={K_BUTTON_QUIET} onClick={importable.reload}>
+                    Try again
+                  </Button>
+                </div>
+              ) : (importable.data ?? []).length === 0 ? (
+                <p className="rounded-xl bg-muted p-3 text-[15px] font-normal text-muted-foreground">
+                  Every SplitEco group you&apos;re in is a kitchen already. Create a new one instead.
+                </p>
+              ) : (
+                <div className={K_ROWS}>
+                  {(importable.data ?? []).map((g) => (
+                    <label
+                      key={g.id}
+                      className={cn(
+                        "flex min-h-14 cursor-pointer items-center gap-3 px-3.5 py-2.5 transition-colors",
+                        picked === g.id ? "bg-cp-accent-tint" : "hover:bg-accent/60",
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="import-group"
+                        value={g.id}
+                        checked={picked === g.id}
+                        onChange={() => setPicked(g.id)}
+                        className="h-5 w-5 shrink-0 accent-[hsl(var(--primary))]"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[15px] font-medium">{g.name}</span>
+                        <span className="block text-[13px] font-normal text-muted-foreground">
+                          {g.memberCount} {g.memberCount === 1 ? "person" : "people"}
+                          {g.admin ? " · you're an admin" : ""}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {showErrors && !picked && (importable.data ?? []).length > 0 ? (
+                <p className="text-sm font-medium text-destructive">Pick a group</p>
+              ) : null}
+            </fieldset>
+          ) : (
           <div className="space-y-2">
             <Label htmlFor="new-group-name">Name</Label>
             <Input
@@ -145,6 +222,7 @@ export function NewGroupDialog({ open, onOpenChange }: { open: boolean; onOpenCh
               </p>
             ) : null}
           </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="new-group-currency">Currency</Label>
@@ -205,7 +283,7 @@ export function NewGroupDialog({ open, onOpenChange }: { open: boolean; onOpenCh
               Cancel
             </Button>
             <Button type="submit" className={K_BUTTON} loading={busy}>
-              Create group
+              {mode === "create" ? "Create kitchen" : "Import"}
             </Button>
           </div>
         </form>

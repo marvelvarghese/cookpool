@@ -125,7 +125,7 @@ export function itemAskFields(
 /** May the caller manage the group's items (owner, admin)? The policy engine's answer; false on any failed hop. */
 export async function managesItems(ctx: RequestContext, orgId: string): Promise<boolean> {
   const denied = await ctx.timings.measure("authz", () =>
-    requireOrgAction(ctx.env, ctx.requestId, ctx.actor, orgId as Uuid, "kitchen.item.manage"),
+    requireOrgAction(ctx, orgId as Uuid, "kitchen.item.manage"),
   );
   return denied === null;
 }

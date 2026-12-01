@@ -17,7 +17,7 @@ import {
   handleRevokeDelegation,
   handleUpdateDelegation,
 } from "./handlers/delegations.js";
-import { handleInternalSplitecoDisconnect, handleInternalSplitecoToken } from "./handlers/internal-spliteco.js";
+import { handleInternalSplitecoDisconnect, handleInternalSplitecoPeople, handleInternalSplitecoToken } from "./handlers/internal-spliteco.js";
 import { handleCreateHandoff, handleExchangeHandoff } from "./handlers/handoff.js";
 import { errorResponse, notFound, methodNotAllowed } from "./http.js";
 
@@ -143,6 +143,11 @@ export async function route(request: Request, env: Env): Promise<Response> {
     if (url.pathname === "/v1/internal/spliteco/token") {
       if (request.method !== "POST") return notFound(requestId, url.pathname);
       return handleInternalSplitecoToken(request, env, requestId);
+    }
+
+    if (url.pathname === "/v1/internal/spliteco/people") {
+      if (request.method !== "POST") return notFound(requestId, url.pathname);
+      return handleInternalSplitecoPeople(request, env, requestId);
     }
 
     if (url.pathname === "/v1/internal/spliteco/disconnect") {

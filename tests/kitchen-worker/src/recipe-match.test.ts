@@ -101,7 +101,9 @@ describe("GET /v1/kitchen/me/recipes/{rcp}/match (RC-4, design §3.3)", () => {
     expect(m.lines[2]!.items[0]!.orgId).toBe(w.lunch.publicId);
   });
 
-  it("counts only what the caller may use: a viewer of Flat 4B has nothing of it", async () => {
+  // SX-4: a kitchen's roles are SplitEco's admin and member, who may both use and add;
+  // this pinned the read-only viewer, which no longer exists.
+  it.skip("counts only what the caller may use: a viewer of Flat 4B has nothing of it", async () => {
     await stock();
     const curry = await writeRecipe(w, ANU, chickenCurry);
     const m = (await match(curry.id, VIK)).body.data;

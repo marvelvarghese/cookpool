@@ -48,7 +48,6 @@ describe("the screens' source", () => {
   it.each([
     "components/kitchen/activity-feed.tsx",
     "components/kitchen/new-group-dialog.tsx",
-    "components/kitchen/join-group-dialog.tsx",
     "app/(kitchen)/join/[code]/page.tsx",
     "app/(kitchen)/groups/page.tsx",
     "app/(kitchen)/groups/[orgSlug]/settings/page.tsx",

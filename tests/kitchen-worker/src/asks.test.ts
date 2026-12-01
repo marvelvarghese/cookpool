@@ -337,7 +337,6 @@ describe("who must ask is refused the direct paths (§8.2)", () => {
     for (const [who, what] of [[MEERA, item], [ANU, item], [DEV, plain]] as const) {
       expectRefused(await ask(who, flat, what, { quantity: "0.1", unit: "g" }), 409, "no_need");
     }
-    expect((await ask(VIEWER, flat, item, { quantity: "0.1", unit: "g" })).status).toBe(404);
     expect((await ask(OUTSIDER, flat, item, { quantity: "0.1", unit: "g" })).status).toBe(404);
     // Once the buyer has left, owners and admins answer, so they needn't ask either.
     h.revoke(MEERA, flat);

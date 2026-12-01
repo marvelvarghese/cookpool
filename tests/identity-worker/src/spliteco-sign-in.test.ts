@@ -8,6 +8,7 @@ import { handleOAuthCallback } from "../../../apps/identity-worker/src/handlers/
 import { handleOAuthProviders } from "../../../apps/identity-worker/src/handlers/oauth-providers";
 import {
   handleInternalSplitecoDisconnect,
+  handleInternalSplitecoPeople,
   handleInternalSplitecoToken,
 } from "../../../apps/identity-worker/src/handlers/internal-spliteco";
 import { createAuthService } from "../../../apps/identity-worker/src/services/auth";
@@ -295,5 +296,25 @@ describe("SplitEco tokens: the helper other workers use", () => {
     expect(res.status).toBe(200);
     const session = await createAuthService({ repo: w.repo, now: () => w.now }).getSession(token);
     expect(session).toMatchObject({ error: "unauthenticated" });
+  });
+});
+
+describe("SplitEco people: who is who, for kitchen-worker (SX-4)", () => {
+  it("answers the (usr_…, sub) pairs for the user ids and subs it knows, and nothing for the rest", async () => {
+    const w = await world();
+    const { userId } = await signIn(w);
+    const sub = w.links._rows.get(userId)!.splitecoSub;
+    const call = (body: unknown) =>
+      handleInternalSplitecoPeople(
+        new Request("http://identity/v1/internal/spliteco/people", { method: "POST", body: JSON.stringify(body) }),
+        ENV,
+        "r",
+        { links: w.links },
+      );
+    const res = await call({ userIds: [userPublicId(userId), "usr_00000000000000000000000000000000"], subs: [sub, "someone_else"] });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { data: unknown }).data).toEqual({ people: [{ userId: userPublicId(userId), sub }] });
+    expect((await call({ userIds: "nope" })).status).toBe(422);
+    expect((await call({ subs: Array.from({ length: 201 }, (_, i) => `s${i}`) })).status).toBe(422);
   });
 });

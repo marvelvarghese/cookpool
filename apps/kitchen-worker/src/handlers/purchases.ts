@@ -65,7 +65,7 @@ async function myGroups(ctx: RequestContext): Promise<Map<string, MemberGroup> |
  */
 async function allowedGroups(ctx: RequestContext, orgIds: readonly Uuid[], action: KitchenAction): Promise<Set<string> | null> {
   const decisions = await ctx.timings.measure("authz", () =>
-    Promise.all(orgIds.map((orgId) => requireOrgAction(ctx.env, ctx.requestId, ctx.actor, orgId, action))),
+    Promise.all(orgIds.map((orgId) => requireOrgAction(ctx, orgId, action))),
   );
   if (decisions.some((d) => d !== null && d.status === 503)) return null;
   return new Set(orgIds.filter((_orgId, i) => decisions[i] === null));

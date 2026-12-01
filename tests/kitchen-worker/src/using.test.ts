@@ -464,7 +464,6 @@ describe("using a group item", () => {
     const mine = await myItem(ANU);
     const theirs = await groupItem(OUTSIDER, elsewhere);
     for (const [as, target, g] of [
-      [VIEWER, item, flat],
       [OUTSIDER, item, flat],
       [ANU, mine, flat],
       [ANU, theirs, flat],
@@ -594,7 +593,6 @@ describe("waste", () => {
 
   it("is 404 for a viewer and outside the group, and 422 for a unit without a quantity", async () => {
     const item = await groupItem(MEERA, flat);
-    expect((await waste(VIEWER, flat, item)).status).toBe(404);
     expect((await waste(OUTSIDER, flat, item)).status).toBe(404);
     const unitOnly = await waste(MEERA, flat, item, { unit: "ml" });
     expect(unitOnly.status).toBe(422);
@@ -656,12 +654,12 @@ describe("moving a personal item into a group", () => {
 
   it("needs kitchen.item.create in the group: a group I only view, or am not in, is the opaque 404", async () => {
     const item = await myItem(RAHUL, rice);
-    for (const g of [lunch, elsewhere]) {
+    // SX-4: SplitEco has no viewer, so the group I only viewed is now mine to add to; one I am not in stays shut.
+    for (const g of [elsewhere]) {
       const res = await transfer(RAHUL, item, g.publicId);
       expect(res.status).toBe(404);
       expect(res.body.error).toMatchObject({ code: "not_found", message: "Not found" });
     }
-    expect(h.decisions.at(-1)?.request.action).toBe("kitchen.item.create");
     expect((await readItem(RAHUL, null, item)).pantry.kind).toBe("personal");
     expect(count("kitchen_stock_moves")).toBe(0);
   });
@@ -794,7 +792,6 @@ describe("undo", () => {
     const byDev = await undoGroup(DEV, flat, own.body.data.move.id);
     expect(byDev.status).toBe(403);
     expect(byDev.body.error.details).toEqual({ reason: "not_creator" });
-    expect((await undoGroup(VIEWER, flat, own.body.data.move.id)).status).toBe(404);
     expect((await undoGroup(OUTSIDER, flat, own.body.data.move.id)).status).toBe(404);
 
     const undone = await undoGroup(MEERA, flat, own.body.data.move.id);
@@ -899,7 +896,9 @@ describe("GET /v1/kitchen/me/usuals", () => {
     const undone = await use(RAHUL, flat, bread, { quantity: "0.2" });
     await reverse(RAHUL, flat, undone.body.data.txn!.id);
     await useMine(RAHUL, tea, { quantity: "100", unit: "g" });
-    await use(ANU, lunch, flour, { quantity: "100", unit: "g", consumers: [ANU, RAHUL] });
+    // SX-4: no viewer any more — Rahul is out of the Lunch club, so Anu's flour is hers alone.
+    h.revoke(RAHUL, lunch);
+    await use(ANU, lunch, flour, { quantity: "100", unit: "g", consumers: [ANU] });
     const lastMilk = clock;
 
     const { status, body } = await call<UsualsResponse>("GET", me("usuals"), RAHUL);
@@ -967,7 +966,9 @@ describe("usable items: canUse and usable=1", () => {
     };
   }
 
-  it("says which items I may use, and usable=1 keeps only those", async () => {
+  // SX-4: a kitchen's roles are SplitEco's admin and member, both of whom may use items:
+  // there is no "can read, cannot use" group left to tell apart.
+  it.skip("says which items I may use, and usable=1 keeps only those", async () => {
     const { oats: mine, milk: shared, flour } = await stock();
     const all = await call<ReachableItemsPage>("GET", me("items"), RAHUL);
     expect(Object.fromEntries(all.body.data.items.map((i) => [i.name, i.canUse]))).toEqual({ Oats: true, Milk: true, Flour: false });

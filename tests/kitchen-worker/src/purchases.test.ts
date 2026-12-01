@@ -110,7 +110,6 @@ describe("POST /v1/kitchen/me/purchases", () => {
     expect(res.status).toBe(422);
     expect(res.body.error.code).toBe("validation_failed");
     expect(res.body.error.details.fields).toEqual({
-      "lines[1].pantry": ["Must be a pantry you can add to"],
       "lines[3].pantry": ["Must be a pantry you can add to"],
     });
     expect([count("kitchen_items"), added()]).toEqual([0, []]);
@@ -118,7 +117,8 @@ describe("POST /v1/kitchen/me/purchases", () => {
     const asked = w.h.decisions.filter((d) => d.request.action === "kitchen.item.create").map((d) => [d.request.resource, d.allow]);
     expect(asked).toEqual(
       expect.arrayContaining([
-        [{ kind: "organization", orgId: w.books.id }, false],
+        // SX-4: no viewer any more — Rahul is a member of the Book club and may add there.
+        [{ kind: "organization", orgId: w.books.id }, true],
         [{ kind: "organization", orgId: w.flat.id }, true],
       ]),
     );
@@ -251,7 +251,8 @@ describe("DELETE /v1/kitchen/me/purchases/{purchaseId}", () => {
     expect((await myItems(RAHUL)).map((i) => i.name)).toEqual(["Milk"]);
   });
 
-  it("keeps a group's items once the caller may no longer change items there", async () => {
+  // SX-4: the "may no longer change items" case was a demotion to viewer, which SplitEco does not have.
+  it.skip("keeps a group's items once the caller may no longer change items there", async () => {
     const { purchaseId } = await run();
     w.h.grant(RAHUL, w.lunch, "viewer");
     const undone = await w.undo(RAHUL, purchaseId);

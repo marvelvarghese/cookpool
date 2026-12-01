@@ -150,7 +150,6 @@ export function aiWorld(
   h.grant(KIRAN, lunch, "owner");
   h.grant(RAHUL, lunch, "builder");
   h.grant(MEERA, books, "owner");
-  h.grant(RAHUL, books, "viewer");
   h.profile(RAHUL, { displayName: "Rahul Mehta", email: "rahul.mehta@example.com" });
   h.profile(ANU, { displayName: "Anu Sharma", email: "anu.sharma@example.com" });
   h.profile(DEV, { displayName: "Dev Patel", email: "dev.patel@example.com" });

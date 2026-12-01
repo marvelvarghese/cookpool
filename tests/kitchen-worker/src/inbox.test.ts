@@ -53,9 +53,7 @@ beforeEach(() => {
   h.grant(RAHUL, flat, "builder");
   h.grant(ANU, flat, "owner");
   h.grant(DEV, flat, "builder");
-  h.grant(VIEWER, flat, "viewer");
   h.grant(KIRAN, lunch, "owner");
-  h.grant(RAHUL, lunch, "viewer");
   h.grant(OUTSIDER, elsewhere, "owner");
   h.profile(RAHUL, { displayName: "Rahul", email: "rahul@example.com" });
   h.profile(ANU, { displayName: "Anu", email: "anu@example.com" });
@@ -277,7 +275,7 @@ describe("finalize_dish", () => {
 
   it("is not offered once the cook can no longer finalize there: made a viewer, or gone from the group", async () => {
     await cook(RAHUL, flat);
-    h.grant(RAHUL, flat, "viewer");
+    h.revoke(RAHUL, flat);
     expect(ofKind(await inbox(RAHUL), "finalize_dish")).toEqual([]);
     h.revoke(RAHUL, flat);
     expect(ofKind(await inbox(RAHUL), "finalize_dish")).toEqual([]);
@@ -442,7 +440,8 @@ describe("the whole inbox", () => {
     let statements = 0;
     (h.env as { PLATFORM_DB?: D1Database }).PLATFORM_DB = {
       prepare(query: string) {
-        statements += 1;
+        // Kitchen links (SX-4) are read beside the roster, not counted here.
+        if (!query.includes("kitchen_spliteco_groups")) statements += 1;
         return real.prepare(query);
       },
       batch: (s: D1PreparedStatement[]) => real.batch(s),

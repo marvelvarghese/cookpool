@@ -54,6 +54,12 @@ import type {
   DishesPage,
   DishesQuery,
   GroupMembersResponse,
+  AddKitchenMemberRequest,
+  ImportableSplitecoGroupsResponse,
+  MyKitchensResponse,
+  RenameKitchenRequest,
+  StartKitchenRequest,
+  StartKitchenResponse,
   InboxResponse,
   MyBalancesResponse,
   PersonViewResponse,
@@ -970,6 +976,43 @@ export class KitchenClient {
   /** GET /v1/organizations/:orgId/kitchen/members — who is in the group, by name and role (any member). */
   groupMembers(orgId: string, opts: RequestOptions = {}): Promise<GroupMembersResponse> {
     return this.transport.request<GroupMembersResponse>({ method: "GET", path: this.groupPath(orgId, "members") }, opts);
+  }
+
+  // -------------------------------------------------------------------------
+  // Kitchens are SplitEco groups (cookpool-on-spliteco SX-4)
+  // -------------------------------------------------------------------------
+
+  /** GET /v1/kitchen/me/kitchens — the caller's kitchens: the SplitEco groups they are in that are kitchens. */
+  myKitchens(opts: RequestOptions = {}): Promise<MyKitchensResponse> {
+    return this.transport.request<MyKitchensResponse>({ method: "GET", path: this.mePath("kitchens") }, opts);
+  }
+
+  /** GET /v1/kitchen/me/spliteco-groups — the caller's SplitEco groups that Import can make kitchens. */
+  importableSplitecoGroups(opts: RequestOptions = {}): Promise<ImportableSplitecoGroupsResponse> {
+    return this.transport.request<ImportableSplitecoGroupsResponse>({ method: "GET", path: this.mePath("spliteco-groups") }, opts);
+  }
+
+  /** POST /v1/kitchen/kitchens — Start a kitchen: `{ name }` creates a SplitEco group, `{ splitecoGroupId }` imports one. */
+  startKitchen(body: StartKitchenRequest, opts: RequestOptions = {}): Promise<StartKitchenResponse> {
+    return this.transport.request<StartKitchenResponse>({ method: "POST", path: "/v1/kitchen/kitchens", body }, opts);
+  }
+
+  /** PATCH /v1/organizations/:orgId/kitchen/group — rename the kitchen and its SplitEco group (admins). */
+  renameKitchen(orgId: string, body: RenameKitchenRequest, opts: RequestOptions = {}): Promise<StartKitchenResponse> {
+    return this.transport.request<StartKitchenResponse>({ method: "PATCH", path: this.groupPath(orgId, "group"), body }, opts);
+  }
+
+  /** POST /v1/organizations/:orgId/kitchen/members — add someone to the kitchen's SplitEco group (admins). */
+  addKitchenMember(orgId: string, body: AddKitchenMemberRequest, opts: RequestOptions = {}): Promise<GroupMembersResponse> {
+    return this.transport.request<GroupMembersResponse>({ method: "POST", path: this.groupPath(orgId, "members"), body }, opts);
+  }
+
+  /** DELETE /v1/organizations/:orgId/kitchen/members/:subjectId — remove someone (admins), or leave (yourself). */
+  removeKitchenMember(orgId: string, subjectId: string, opts: RequestOptions = {}): Promise<GroupMembersResponse> {
+    return this.transport.request<GroupMembersResponse>(
+      { method: "DELETE", path: this.groupPath(orgId, `members/${encodeURIComponent(subjectId)}`) },
+      opts,
+    );
   }
 
   // -------------------------------------------------------------------------

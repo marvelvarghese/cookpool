@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "@/components/kitchen/link";
-import { Plus, Ticket } from "lucide-react";
+import { Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -85,7 +85,7 @@ export function TodayHome() {
 
 /**
  * Was your money in one line (SM-10). The money is gone
- * (SX-2); with no group yet it still offers New group and Join.
+ * (SX-2); with no kitchen yet it offers Start a kitchen (SX-4).
  */
 function MoneyCard() {
   const balances = useMyBalances();
@@ -103,22 +103,14 @@ function MoneyCard() {
     );
   }
   if (money.noGroups) {
-    // Nothing to owe yet: start a group, or join one.
+    // No kitchen yet: start one — import a SplitEco group or create one (SX-4).
     return (
-      <div className="grid grid-cols-2 gap-2">
-        <Button asChild className={cn(K_BUTTON, "h-12")}>
-          <Link href="/groups?new=1">
-            <Plus aria-hidden />
-            New group
-          </Link>
-        </Button>
-        <Button asChild variant="outline" className={cn(K_BUTTON, "h-12")}>
-          <Link href="/groups?join=1">
-            <Ticket aria-hidden />
-            Join
-          </Link>
-        </Button>
-      </div>
+      <Button asChild className={cn(K_BUTTON, "h-12 w-full")}>
+        <Link href="/groups?new=1">
+          <Plus aria-hidden />
+          Start a kitchen
+        </Link>
+      </Button>
     );
   }
   // Your money went with the ledger (SX-2): with a group, the card has nothing to say.

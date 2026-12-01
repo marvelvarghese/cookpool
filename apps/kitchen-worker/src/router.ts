@@ -49,9 +49,16 @@ import {
   unauthenticated,
   withTimings,
 } from "./http.js";
-import { createGroups } from "./groups-client.js";
 import { generateRequestId, parseOrgPublicId } from "./ids.js";
-import { createRoster } from "./roster-client.js";
+import { createKitchenDirectory } from "./kitchen-groups.js";
+import {
+  handleAddKitchenMember,
+  handleImportableGroups,
+  handleMyKitchens,
+  handleRemoveKitchenMember,
+  handleRenameKitchen,
+  handleStartKitchen,
+} from "./handlers/kitchens.js";
 import { createPeople } from "./identity-client.js";
 import { handleGroupMembers } from "./handlers/people.js";
 import { handleInbox } from "./handlers/inbox.js";
@@ -174,7 +181,18 @@ const ORG_ROUTES: readonly OrgRoute[] = [
   {
     name: "kitchen.members",
     pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/members$/,
-    methods: { GET: handleGroupMembers },
+    methods: { GET: handleGroupMembers, POST: handleAddKitchenMember },
+  },
+  // Kitchens are SplitEco groups (SX-4): people changes write through to SplitEco.
+  {
+    name: "kitchen.member",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/members\/([^/]+)$/,
+    methods: { DELETE: handleRemoveKitchenMember },
+  },
+  {
+    name: "kitchen.group",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/group$/,
+    methods: { PATCH: handleRenameKitchen },
   },
   // Using things (CP-11).
   {
@@ -298,6 +316,10 @@ const ME_ROUTES: readonly MeRoute[] = [
   ...AI_ROUTES,
   // Always have per pantry and the shopping list (RV-21, see staples-routes.ts).
   ...STAPLE_ME_ROUTES,
+  // Start a kitchen (SX-4): your kitchens, your SplitEco groups to import, and import or create.
+  { name: "kitchen.me.kitchens", pattern: /^\/v1\/kitchen\/me\/kitchens$/, methods: { GET: handleMyKitchens } },
+  { name: "kitchen.me.spliteco_groups", pattern: /^\/v1\/kitchen\/me\/spliteco-groups$/, methods: { GET: handleImportableGroups } },
+  { name: "kitchen.kitchens", pattern: /^\/v1\/kitchen\/kitchens$/, methods: { POST: handleStartKitchen } },
   {
     name: "kitchen.me.pantries",
     pattern: /^\/v1\/kitchen\/me\/pantries$/,
@@ -526,14 +548,17 @@ export function deferrer(deps: Pick<KitchenDeps, "waitUntil">): RequestContext["
 }
 
 function requestContext(env: Env, requestId: string, actor: RequestContext["actor"], deps: KitchenDeps): RequestContext {
+  // A kitchen's people are its SplitEco group's, read as the caller (SX-4).
+  const directory = createKitchenDirectory(env, requestId, { as: actor.subjectId });
   return {
     env,
     requestId,
     actor,
     timings: createTimings(),
     now: deps.now ?? (() => new Date()),
-    roster: createRoster(env.MEMBERSHIP_WORKER, requestId),
-    groups: createGroups(env.MEMBERSHIP_WORKER, requestId),
+    directory,
+    roster: directory.roster,
+    groups: directory.groups,
     people: createPeople(env.IDENTITY_WORKER, requestId),
     defer: deferrer(deps),
     ...(deps.aiProvider ? { aiProvider: deps.aiProvider } : {}),

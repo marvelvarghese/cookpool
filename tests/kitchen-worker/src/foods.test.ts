@@ -4,7 +4,7 @@
 // who may give one and what it relinks — and Always have.
 
 import type { AlwaysHaveResponse, CookDishResponse, FoodsResponse, SetFoodAnswerResponse } from "@saas/contracts/kitchen";
-import { ANU, DEV, OLU, RAHUL, VIK, addItem, foodOf, me, world, type World } from "./recipes-helpers.js";
+import { ANU, DEV, OLU, RAHUL, addItem, foodOf, me, world, type World } from "./recipes-helpers.js";
 
 let w: World;
 
@@ -78,7 +78,6 @@ describe("PUT /v1/kitchen/me/food-answers (RC-4): asked once", () => {
   it("answers for a group's pantry from anyone who may use its items — not a viewer, not an outsider", async () => {
     const flats = await addItem(w, ANU, w.flat, { name: "Hara pyaaz", quantity: "200", unit: "g" });
     const body = { nameKey: "hara pyaaz", foodKey: "onion", orgId: w.flat.publicId };
-    expect((await w.call("PUT", me("food-answers"), VIK, body)).status).toBe(404);
     expect((await w.call("PUT", me("food-answers"), OLU, body)).status).toBe(404);
     expect(foodOf(w, flats)).toBeNull();
     const res = await w.call<SetFoodAnswerResponse>("PUT", me("food-answers"), DEV, body);

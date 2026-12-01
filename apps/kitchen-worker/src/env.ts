@@ -24,6 +24,14 @@ export interface Env {
    * routes answer 503.
    */
   KITCHEN_HUB?: DurableObjectNamespace;
+  /**
+   * SplitEco (cookpool-on-spliteco SX-4): its api-edge origin, the same value
+   * as identity-worker's SPLITECO_ISSUER. A kitchen is a SplitEco group, and
+   * its members and roles are read from there (src/spliteco-client.ts).
+   */
+  SPLITECO_ISSUER?: string;
+  /** Test seam: SplitEco's HTTP surface. Unset in every deployed environment (plain fetch). */
+  SPLITECO?: Fetcher;
   ENVIRONMENT: string;
   /** The app's origin (https://cookpool.store, https://stage.cookpool.store): links in emails start here. */
   APP_URL?: string;

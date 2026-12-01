@@ -8,6 +8,8 @@
 //     → { disconnected: true }       a worker saw SplitEco answer 401 with this
 //                                    person's token: forget it, end their sessions
 //
+//   POST /v1/internal/spliteco/people       { userIds?, subs? } → { people: [{ userId, sub }] } (SX-4)
+//
 // Service-internal: reached over a service binding only. api-edge routes
 // nothing under /v1/internal/.
 
@@ -16,7 +18,7 @@ import type { SplitecoLinksRepository } from "@saas/db/identity";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createSplitecoLinksRepository } from "@saas/db/identity";
 import { errorResponse, successResponse, validationError } from "../http.js";
-import { parseUserPublicId } from "../ids.js";
+import { parseUserPublicId, userPublicId } from "../ids.js";
 import { createEncryptionAdapter } from "../spliteco/encryption.js";
 import { getSplitecoConfig } from "../spliteco/oidc.js";
 import { disconnectSpliteco, getSplitecoAccessToken } from "../spliteco/tokens.js";
@@ -87,4 +89,41 @@ export async function handleInternalSplitecoDisconnect(
   });
   if (!done) return errorResponse("internal_error", "Service unavailable", 503, requestId);
   return successResponse({ disconnected: true }, requestId, 200);
+}
+
+/**
+ *   POST /v1/internal/spliteco/people   { userIds?: ["usr_…"], subs?: ["…"] }
+ *     → { people: [{ userId: "usr_…", sub }] }   who is who, for the ids that have a link
+ *
+ * kitchen-worker (SX-4) reads a kitchen's people from its SplitEco group, keyed
+ * on SplitEco subs, and needs the Cookpool user behind each (and back). At
+ * most 200 ids in all; tokens are never read or returned.
+ */
+export async function handleInternalSplitecoPeople(
+  request: Request,
+  env: Env,
+  requestId: string,
+  deps?: InternalSplitecoDeps,
+): Promise<Response> {
+  let body: { userIds?: unknown; subs?: unknown };
+  try {
+    body = ((await request.json()) ?? {}) as typeof body;
+  } catch {
+    return validationError(requestId, { body: ["Must be a JSON object"] });
+  }
+  const strings = (v: unknown): string[] | null =>
+    v === undefined ? [] : Array.isArray(v) && v.every((x) => typeof x === "string") ? (v as string[]) : null;
+  const userIds = strings(body.userIds);
+  const subs = strings(body.subs);
+  if (!userIds || !subs) return validationError(requestId, { body: ["userIds and subs must be arrays of strings"] });
+  if (userIds.length + subs.length > 200) return validationError(requestId, { body: ["At most 200 ids"] });
+
+  const uuids = userIds.map((id) => parseUserPublicId(id)).filter((id): id is string => id !== null);
+  const pairs = await withLinks(env, deps, (links) => links.pairs({ userIds: uuids, subs }));
+  if (!pairs) return errorResponse("internal_error", "Service unavailable", 503, requestId);
+  return successResponse(
+    { people: pairs.map((p) => ({ userId: userPublicId(p.userId), sub: p.splitecoSub })) },
+    requestId,
+    200,
+  );
 }

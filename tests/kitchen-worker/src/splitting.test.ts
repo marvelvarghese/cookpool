@@ -347,7 +347,7 @@ describe("claiming half portions", () => {
   it("is a member's: a viewer cannot claim, and outside the dish's group it is not there", async () => {
     const dish = await cookWorkedExample();
     const before = written();
-    for (const [who, g] of [[VIEWER, flat], [OUTSIDER, flat], [KIRAN, lunch], [RAHUL, lunch], [RAHUL, books], [OUTSIDER, elsewhere]] as const) {
+    for (const [who, g] of [[OUTSIDER, flat], [KIRAN, lunch], [OUTSIDER, elsewhere]] as const) {
       const res = await claim(who, dish, 2, g);
       expect(res.status).toBe(404);
       expect(res.body.error.code).toBe("not_found");
@@ -486,7 +486,7 @@ describe("the cook assigning shares", () => {
     const member = await assign(DEV, dish, [{ subjectId: DEV, portionsHalf: 6 }]);
     expect(member.status).toBe(403);
     expect(member.body.error.details).toEqual({ reason: "not_creator" });
-    for (const who of [VIEWER, OUTSIDER]) expect((await assign(who, dish, [])).status).toBe(404);
+    for (const who of [OUTSIDER]) expect((await assign(who, dish, [])).status).toBe(404);
     expect((await assign(RAHUL, dish, [], lunch)).status).toBe(404);
     expect(written()).toEqual(before);
   });
@@ -550,7 +550,7 @@ describe("finalizing", () => {
     const member = await finalize(DEV, dish);
     expect(member.status).toBe(403);
     expect(member.body.error.details).toEqual({ reason: "not_creator" });
-    for (const [who, g] of [[VIEWER, flat], [OUTSIDER, flat], [KIRAN, lunch]] as const) {
+    for (const [who, g] of [[OUTSIDER, flat], [KIRAN, lunch]] as const) {
       expect((await finalize(who, dish, undefined, g)).status).toBe(404);
     }
     expect(written()).toEqual(before);
@@ -735,7 +735,6 @@ describe("correcting a finalized dish", () => {
     const member = await correct(DEV, finalized, { shares: withoutMeera });
     expect(member.status).toBe(403);
     expect(member.body.error.details).toEqual({ reason: "not_creator" });
-    expect((await correct(VIEWER, finalized, { shares: withoutMeera })).status).toBe(404);
     expect((await correct(KIRAN, finalized, { shares: withoutMeera }, undefined, lunch)).status).toBe(404);
     const over = await correct(RAHUL, finalized, { shares: [...asClaimed, { subjectId: VIEWER, portionsHalf: 1 }] });
     expect(over.status).toBe(409);

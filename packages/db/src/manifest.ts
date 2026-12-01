@@ -570,5 +570,14 @@ export const manifest: MigrationManifest = {
       description:
         "Sign-in is SplitEco's: identity_spliteco_links (one row per user, unique spliteco_sub, AES-GCM-encrypted access and refresh tokens, access_expires_at, scope). Drops identity_passkey_challenges, identity_passkeys and identity_login_challenges with no conversion (cookpool-on-spliteco SX-3)",
     },
+    {
+      id: "650_kitchen_spliteco_groups",
+      context: "kitchen",
+      path: "650_kitchen_spliteco_groups/up.sql",
+      checksum:
+        "38d33f612650a743422e8eefdea8a9848ae553583f8462d311c3ceb0b69a7281",
+      description:
+        "A kitchen is a SplitEco group: kitchen_spliteco_groups (org_id, unique slug, name, spliteco_org_id, unique spliteco_group_id, linked_by). Members and roles are read from SplitEco (cookpool-on-spliteco SX-4)",
+    },
   ],
 };
