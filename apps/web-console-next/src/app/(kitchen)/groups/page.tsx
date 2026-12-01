@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "@/components/kitchen/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronRight, Link2, Plus, Search } from "lucide-react";
+import { ChevronRight, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { newFrame } from "@/lib/features";
 import { Button } from "@/components/ui/button";
@@ -15,15 +15,15 @@ import { showGroupSearch } from "@/components/kitchen/group-page";
 import { GroupAvatar, KCard, K_BUTTON, K_BUTTON_QUIET, K_CARD, K_ROWS, K_SECTION, K_TITLE } from "@/components/kitchen/kit";
 import { useMyBalances } from "@/components/kitchen/people-data";
 import { NewGroupDialog } from "@/components/kitchen/new-group-dialog";
-import { JoinGroupDialog } from "@/components/kitchen/join-group-dialog";
 
 /**
- * Groups (CP-5; SM-11; the revamp RV-5, the canvas's `RvGroups`): New group
- * and Join with link as two quiet buttons at the top, then the search (always
+ * Groups (CP-5; SM-11; the revamp RV-5, the canvas's `RvGroups`): Start a
+ * kitchen (SX-4: import a SplitEco group or create one; joining happens in
+ * SplitEco) as one quiet button at the top, then the search (always
  * in the new frame, past 8 groups in today's), then one list, the groups you
  * opened last first, each on one line under its name: "4 people · +₹87.00",
  * the amount coloured by direction, "settled" at zero; no role words and no
- * sort control. The search finds groups by name or by the people in them (RV-23). `?new=1` / `?join=1` open the two from elsewhere (Home's
+ * sort control. The search finds groups by name or by the people in them (RV-23). `?new=1` opens it from elsewhere (Home's
  * empty state).
  *
  * From 900px it is the same list (SM-15): a row opens the group's page,
@@ -45,11 +45,9 @@ export default function GroupsPage() {
   const recentSlugs = useRecentGroupSlugs();
   const [query, setQuery] = React.useState("");
   const [newOpen, setNewOpen] = React.useState(false);
-  const [joinOpen, setJoinOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (searchParams?.get("new") === "1") setNewOpen(true);
-    else if (searchParams?.get("join") === "1") setJoinOpen(true);
   }, [searchParams]);
 
   // Closing a dialog opened from the URL drops the parameter, so a reload or
@@ -76,16 +74,10 @@ export default function GroupsPage() {
         <h1 className={cn(K_TITLE, "min-w-0 flex-1")}>Groups</h1>
       </header>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <Button variant="ghost" className={QUIET} onClick={() => setNewOpen(true)}>
-          <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
-          New group
-        </Button>
-        <Button variant="ghost" className={QUIET} onClick={() => setJoinOpen(true)}>
-          <Link2 className="h-[18px] w-[18px]" aria-hidden />
-          Join with link
-        </Button>
-      </div>
+      <Button variant="ghost" className={cn(QUIET, "w-full")} onClick={() => setNewOpen(true)}>
+        <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
+        Start a kitchen
+      </Button>
 
       {searching ? (
         <label className={cn(K_CARD, "flex min-h-[54px] items-center gap-2.5 rounded-[18px] px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring")}>
@@ -155,13 +147,6 @@ export default function GroupsPage() {
         open={newOpen}
         onOpenChange={(open) => {
           setNewOpen(open);
-          if (!open) dropParams();
-        }}
-      />
-      <JoinGroupDialog
-        open={joinOpen}
-        onOpenChange={(open) => {
-          setJoinOpen(open);
           if (!open) dropParams();
         }}
       />

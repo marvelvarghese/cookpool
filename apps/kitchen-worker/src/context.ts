@@ -2,9 +2,8 @@ import type { Timings } from "@saas/contracts/timing";
 import type { AiProvider } from "./ai/provider.js";
 import type { Uuid } from "@saas/db/ids";
 import type { Env } from "./env.js";
-import type { Groups } from "./groups-client.js";
 import type { People } from "./identity-client.js";
-import type { Roster } from "./roster-client.js";
+import type { Groups, KitchenDirectory, Roster } from "./kitchen-groups.js";
 
 /** Who is calling: set by api-edge from the resolved session or API key. */
 export interface ActorContext {
@@ -38,9 +37,11 @@ export interface RequestContext {
   /** Phases (`authz`, `db`, …) land in the response's Server-Timing header. */
   timings: Timings;
   now(): Date;
-  /** Who is in a group: fetched from membership-worker once per group per request. */
+  /** SplitEco and the kitchen links behind `roster` and `groups` (SX-4). */
+  directory: KitchenDirectory;
+  /** Who is in a kitchen: its SplitEco group's members, read once per kitchen per request. */
   roster: Roster;
-  /** Which groups someone is in: fetched from membership-worker once per person per request. */
+  /** Which kitchens someone is in: their SplitEco groups that are kitchens, read once per person per request. */
   groups: Groups;
   /** What people are called: fetched from identity-worker once per person per request (CP-9). */
   people: People;

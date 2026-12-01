@@ -86,7 +86,7 @@ export async function handleCookDish(ctx: RequestContext, request: Request): Pro
     const orgId = dish.orgId;
     // Sharing a dish with a group is cooking for it.
     const denied = await ctx.timings.measure("authz", () =>
-      requireOrgAction(ctx.env, ctx.requestId, ctx.actor, orgId, "kitchen.dish.cook"),
+      requireOrgAction(ctx, orgId, "kitchen.dish.cook"),
     );
     if (denied) return denied;
     shared = groups.find((g) => g.orgId === orgId) ?? null;
@@ -155,7 +155,7 @@ export async function handleCookDish(ctx: RequestContext, request: Request): Pro
       for (const orgId of new Set(found.value.flatMap((item) => (item.orgId ? [item.orgId] : [])))) {
         if (allowed.has(orgId)) continue;
         const denied = await ctx.timings.measure("authz", () =>
-          requireOrgAction(ctx.env, ctx.requestId, ctx.actor, orgId as Uuid, "kitchen.item.use"),
+          requireOrgAction(ctx, orgId as Uuid, "kitchen.item.use"),
         );
         if (denied) return denied;
         allowed.add(orgId);

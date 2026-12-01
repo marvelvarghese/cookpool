@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "@/components/kitchen/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Crown, DoorOpen, MoreVertical, RefreshCw, Share2, ShieldCheck, UserMinus } from "lucide-react";
+import { DoorOpen, MoreVertical, UserMinus, UserPlus } from "lucide-react";
 import type { PublicOrganization } from "@saas/contracts/membership";
 import type {
   KitchenMember,
@@ -21,7 +21,6 @@ import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton, SkeletonRow } from "@/components/ui/skeleton";
-import { CopyButton } from "@/components/ui/copy-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
@@ -32,7 +31,6 @@ import {
 import { useGroups, useProfile } from "@/components/kitchen/data";
 import { GROUP_CURRENCIES, WASTE_RULES, roleFromKitchen, wasteRuleLabel, type GroupRole } from "@/components/kitchen/groups";
 import { roleWords } from "@/components/kitchen/group-page";
-import { formatJoinCode, joinUrl } from "@/components/kitchen/join-code";
 import { KCard, K_BUTTON, K_BUTTON_QUIET, K_SECTION } from "@/components/kitchen/kit";
 import { BackButton } from "@/components/kitchen/back-ui";
 import { useGroupRole } from "@/components/kitchen/ledger-data";
@@ -43,13 +41,14 @@ import { useMemberNames } from "@/components/kitchen/people-data";
 import { useKitchenRouter } from "@/components/kitchen/transition-ui";
 
 /**
- * A group's settings (SM-11): everything that is not everyday, off the
- * group's page and behind its one Settings entry — the invite (owners and
- * admins: the code, Copy link, Share, a new link), what happens to food that
- * goes off and the currency (owners and admins change them; Save appears
- * once something changed), who is in it (owners make someone an owner or
- * admin), and Leave. Short labels, no explanations: the confirm dialogs keep
- * the one line each that a step you can't undo needs.
+ * A kitchen's settings (SM-11; SX-4): everything that is not everyday, off the
+ * kitchen's page and behind its one Settings entry — its name and Add people
+ * (admins), what happens to food that goes off and the currency (admins change
+ * them; Save appears once something changed), who is in it, and Leave.
+ *
+ * A kitchen is a SplitEco group (SX-4): its people and their roles are the
+ * group's. Adding or removing someone here changes the SplitEco group; who is
+ * an admin is set in SplitEco. There is no join link or owner any more.
  */
 export default function GroupSettingsPage() {
   const slug = usePathParam("/groups/:orgSlug/settings", "orgSlug");
@@ -94,7 +93,7 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
       <div className="grid gap-4 min-[900px]:grid-cols-2 min-[900px]:items-start">
         <div className="min-w-0 space-y-4">
           {manager ? <NameCard group={group} /> : null}
-          {manager ? <InviteCard group={group} /> : null}
+          {manager ? <AddPeopleCard group={group} /> : null}
           <RulesCard group={group} manager={manager} roleKnown={roleKnown} />
         </div>
         <div className="min-w-0 space-y-4">
@@ -108,8 +107,7 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
             myRole={role}
             names={names}
           />
-          <LeaveCard group={group} onLeft={onLeft} owner={role === "owner"} />
-          {role === "owner" ? <DeleteCard group={group} /> : null}
+          <LeaveCard group={group} onLeft={onLeft} myId={myId} />
         </div>
       </div>
     </div>
@@ -118,9 +116,9 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
 
 const CARD_TITLE = K_SECTION;
 
-// ── cookpool-masala TM-15: name, remove, delete ──────────
+// ── Name and people (SX-4: written through to SplitEco) ──────────
 
-/** The group's name, for owners and admins: Rename appears once it changes (TM-19's PATCH). */
+/** The kitchen's name, for admins: Rename appears once it changes; the SplitEco group is renamed too. */
 function NameCard({ group }: { group: PublicOrganization }) {
   const { client } = useSession();
   const qc = useQueryClient();
@@ -133,14 +131,14 @@ function NameCard({ group }: { group: PublicOrganization }) {
   const save = async () => {
     if (!dirty || busy) return;
     setBusy(true);
-    const r = await wrap(() => client.memberships.rename(group.id, next));
+    const r = await wrap(() => client.kitchen.renameKitchen(group.id, { name: next }));
     setBusy(false);
     if (!r.ok) {
       toast({ kind: "error", title: "Couldn't rename the group", description: r.error.message });
       return;
     }
     void qc.invalidateQueries({ queryKey: qk.orgs() });
-    toast({ kind: "success", title: `Renamed to ${r.data.organization.name}` });
+    toast({ kind: "success", title: `Renamed to ${r.data.kitchen.name}` });
   };
   return (
     <KCard className="p-4">
@@ -168,15 +166,16 @@ function NameCard({ group }: { group: PublicOrganization }) {
   );
 }
 
-/** Remove from group: they can come back with the link. */
+/** Remove from the kitchen: they leave its SplitEco group too. */
 function RemoveDialog({ group, target, name, onClose }: { group: PublicOrganization; target: KitchenMember | null; name: string; onClose: () => void }) {
   const { client } = useSession();
   const qc = useQueryClient();
   const { toast } = useToast();
   const remove = async () => {
-    if (!target?.memberId) return;
-    const r = await wrap(() => client.memberships.removeMember(group.id, target.memberId!));
-    for (const key of [qk.kitchenMembers(group.id), qk.members(group.id), qk.kitchenMe()]) void qc.invalidateQueries({ queryKey: key });
+    if (!target) return;
+    const r = await wrap(() => client.kitchen.removeKitchenMember(group.id, target.subjectId));
+    if (r.ok) qc.setQueryData(qk.kitchenMembers(group.id), r.data.members);
+    for (const key of [qk.kitchenMembers(group.id), qk.kitchenMe()]) void qc.invalidateQueries({ queryKey: key });
     if (!r.ok) {
       toast({ kind: "error", title: `Couldn't remove ${name}`, description: r.error.message });
       return;
@@ -188,7 +187,7 @@ function RemoveDialog({ group, target, name, onClose }: { group: PublicOrganizat
       open={target !== null}
       onOpenChange={(open) => (open ? null : onClose())}
       title={`Remove ${name} from ${group.name}?`}
-      description="They can come back with the join link."
+      description="They're taken out of the SplitEco group too."
       confirmLabel="Remove"
       destructive
       onConfirm={remove}
@@ -196,125 +195,74 @@ function RemoveDialog({ group, target, name, onClose }: { group: PublicOrganizat
   );
 }
 
-/** Delete group, owners only (TM-19's DELETE). */
-function DeleteCard({ group }: { group: PublicOrganization }) {
+/**
+ * Add people (admins, SX-4): by name and email. They are added to the
+ * kitchen's SplitEco group, and show here once they use Cookpool.
+ */
+function AddPeopleCard({ group }: { group: PublicOrganization }) {
   const { client } = useSession();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const router = useKitchenRouter();
-  const [open, setOpen] = React.useState(false);
-  const del = async () => {
-    const r = await wrap(() => client.memberships.deleteGroup(group.id));
+  const [name, setName] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const ready = name.trim() !== "" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    const r = await wrap(() => client.kitchen.addKitchenMember(group.id, { displayName: name.trim(), email: email.trim() }));
+    setBusy(false);
     if (!r.ok) {
-      toast({ kind: "error", title: "Couldn't delete the group", description: r.error.message });
+      toast({ kind: "error", title: `Couldn't add ${name.trim()}`, description: r.error.message });
       return;
     }
-    forgetRecentGroup(group.slug);
-    void qc.invalidateQueries({ queryKey: qk.orgs() });
-    toast({ kind: "success", title: `${group.name} deleted` });
-    router.push("/groups");
+    qc.setQueryData(qk.kitchenMembers(group.id), r.data.members);
+    void qc.invalidateQueries({ queryKey: qk.kitchenMe() });
+    toast({ kind: "success", title: `${name.trim()} was added`, description: "They're in the SplitEco group, and here once they use Cookpool." });
+    setName("");
+    setEmail("");
   };
   return (
     <KCard className="p-4">
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex min-h-12 w-full items-center justify-center rounded-xl text-[15px] font-medium text-cp-owe disabled:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        Delete group
-      </button>
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={`Delete ${group.name}?`}
-        description="It goes for everyone: its pantry, dishes and bills. This can't be undone."
-        confirmLabel="Delete group"
-        destructive
-        onConfirm={del}
-      />
+      <h2 className={CARD_TITLE}>Add people</h2>
+      <form onSubmit={(e) => void add(e)} className="mt-2 space-y-2">
+        <Label htmlFor="add-name" className="sr-only">
+          Name
+        </Label>
+        <input
+          id="add-name"
+          value={name}
+          maxLength={100}
+          placeholder="Name"
+          autoComplete="off"
+          onChange={(e) => setName(e.target.value)}
+          className={ADD_INPUT}
+        />
+        <Label htmlFor="add-email" className="sr-only">
+          Email
+        </Label>
+        <input
+          id="add-email"
+          type="email"
+          value={email}
+          maxLength={254}
+          placeholder="Email"
+          autoComplete="off"
+          onChange={(e) => setEmail(e.target.value)}
+          className={ADD_INPUT}
+        />
+        <Button type="submit" className={cn(K_BUTTON, "w-full")} disabled={!ready || busy}>
+          <UserPlus aria-hidden />
+          Add
+        </Button>
+      </form>
     </KCard>
   );
 }
 
-// ── Invite ─────────────────────────────────────────────────────────
-
-function InviteCard({ group }: { group: PublicOrganization }) {
-  const { client } = useSession();
-  const qc = useQueryClient();
-  const { toast } = useToast();
-  const [confirmRotate, setConfirmRotate] = React.useState(false);
-  const code = useApiQuery(qk.joinCode(group.id), () =>
-    wrap(async () => (await client.memberships.getJoinCode(group.id)).code),
-  );
-  const link = code.data ? joinUrl(window.location.origin, code.data) : "";
-
-  const rotate = async () => {
-    const r = await wrap(() =>
-      client.memberships.rotateJoinCode(group.id, { idempotencyKey: crypto.randomUUID() }),
-    );
-    if (!r.ok) {
-      toast({ kind: "error", title: "Couldn't change the link", description: r.error.message });
-      return;
-    }
-    qc.setQueryData(qk.joinCode(group.id), r.data.code);
-    toast({ kind: "success", title: "New join link ready" });
-  };
-
-  // The phone's own share sheet, where there is one (WhatsApp is where a flat's link goes).
-  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
-  const share = () => {
-    if (!link) return;
-    void navigator.share({ title: group.name, url: link }).catch(() => undefined);
-  };
-
-  return (
-    <KCard className="p-4">
-      <h2 className={CARD_TITLE}>Invite</h2>
-      {code.loading ? (
-        <Skeleton className="mt-3 h-11 w-full rounded-xl" />
-      ) : code.error ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground">Couldn&apos;t load the link.</p>
-          <Button variant="ghost" className={K_BUTTON_QUIET} onClick={code.reload}>
-            Try again
-          </Button>
-        </div>
-      ) : (
-        <>
-          {/* The code, never the wrapping link: the buttons carry the link. */}
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <p className="whitespace-nowrap font-mono text-[22px] font-medium tracking-wider">
-              <span className="sr-only">Join code </span>
-              {code.data ? formatJoinCode(code.data) : ""}
-            </p>
-            <Button variant="ghost" className={cn(K_BUTTON, "shrink-0 px-3")} onClick={() => setConfirmRotate(true)}>
-              <RefreshCw aria-hidden />
-              New
-            </Button>
-          </div>
-          <div className={cn("mt-2 grid gap-2", canShare && "grid-cols-2")}>
-            <CopyButton value={link} label="Copy link" copiedLabel="Copied" variant="ghost" className={cn(K_BUTTON_QUIET, "w-full px-4")} />
-            {canShare ? (
-              <Button variant="ghost" className={cn(K_BUTTON_QUIET, "w-full")} onClick={share}>
-                <Share2 aria-hidden />
-                Share
-              </Button>
-            ) : null}
-          </div>
-        </>
-      )}
-
-      <ConfirmDialog
-        open={confirmRotate}
-        onOpenChange={setConfirmRotate}
-        title="Make a new join link?"
-        description="The old link stops working."
-        confirmLabel="Make a new link"
-        onConfirm={rotate}
-      />
-    </KCard>
-  );
-}
+const ADD_INPUT =
+  "h-12 w-full rounded-xl bg-muted px-3.5 text-base font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 // ── Rules ──────────────────────────────────────────────────────────
 
@@ -476,7 +424,6 @@ function MembersCard({
   myRole: GroupRole | null;
   names: MemberNames;
 }) {
-  const [promoting, setPromoting] = React.useState<{ member: KitchenMember; role: "owner" | "admin" } | null>(null);
   const [removing, setRemoving] = React.useState<KitchenMember | null>(null);
   const sorted = React.useMemo(() => {
     if (!members) return [];
@@ -509,10 +456,8 @@ function MembersCard({
             const words = roleWords(role);
             const label = memberLabel(m.subjectId, myId, names);
             const you = m.subjectId === myId;
-            // Owners hand over ownership (or make an admin); never of themselves.
-            const canPromote = myRole === "owner" && !you && m.memberId !== null && role !== "owner";
-            // cookpool-masala TM-15: owners remove anyone else; admins anyone but an owner.
-            const canRemove = !you && m.memberId !== null && (myRole === "owner" || (myRole === "admin" && role !== "owner"));
+            // SX-4: admins remove anyone else (from the SplitEco group too); who is an admin is set in SplitEco.
+            const canRemove = !you && (myRole === "owner" || myRole === "admin");
             const who = (
               <>
                 <Face subjectId={m.subjectId} meId={myId} names={names} className="h-9 w-9 text-xs" />
@@ -532,37 +477,19 @@ function MembersCard({
                   </Link>
                 )}
                 {words ? <span className="shrink-0 text-[13px] font-medium text-muted-foreground">{words}</span> : null}
-                {canPromote || canRemove ? (
+                {canRemove ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger
-                      aria-label={`Change ${label}'s role`}
+                      aria-label={`More for ${label}`}
                       className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <MoreVertical className="h-5 w-5" aria-hidden />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="min-w-48 rounded-xl p-1.5">
-                      {canPromote ? (
-                      <DropdownMenuItem
-                        onSelect={() => setPromoting({ member: m, role: "owner" })}
-                        className="min-h-11 rounded-lg px-3 text-[15px]"
-                      >
-                        <Crown className="h-4 w-4" aria-hidden />
-                        Make owner
-                      </DropdownMenuItem>
-                      ) : null}
-                      {canPromote && role !== "admin" ? (
-                        <DropdownMenuItem
-                          onSelect={() => setPromoting({ member: m, role: "admin" })}
-                          className="min-h-11 rounded-lg px-3 text-[15px]"
-                        >
-                          <ShieldCheck className="h-4 w-4" aria-hidden />
-                          Make admin
-                        </DropdownMenuItem>
-                      ) : null}
                       {canRemove ? (
                         <DropdownMenuItem onSelect={() => setRemoving(m)} className="min-h-11 rounded-lg px-3 text-[15px] text-cp-owe">
                           <UserMinus className="h-4 w-4" aria-hidden />
-                          Remove from group
+                          Remove from kitchen
                         </DropdownMenuItem>
                       ) : null}
                     </DropdownMenuContent>
@@ -576,98 +503,36 @@ function MembersCard({
           })}
         </ul>
       )}
-      <PromoteDialog
-        group={group}
-        target={promoting}
-        name={promoting ? memberLabel(promoting.member.subjectId, myId, names) : ""}
-        onClose={() => setPromoting(null)}
-      />
       <RemoveDialog group={group} target={removing} name={removing ? memberLabel(removing.subjectId, myId, names) : ""} onClose={() => setRemoving(null)} />
     </KCard>
-  );
-}
-
-const PROMOTE_COPY: Record<"owner" | "admin", { title: (name: string) => string; body: (group: string) => string; done: string }> = {
-  owner: {
-    title: (name) => `Make ${name} an owner?`,
-    body: () => "They can do everything you can. You stay an owner.",
-    done: "an owner",
-  },
-  admin: {
-    title: (name) => `Make ${name} an admin?`,
-    body: () => "They can change the link and the rules, and record or undo anyone's entries.",
-    done: "an admin",
-  },
-};
-
-/** Confirms a role change, then posts it through the membership API. */
-function PromoteDialog({
-  group,
-  target,
-  name,
-  onClose,
-}: {
-  group: PublicOrganization;
-  target: { member: KitchenMember; role: "owner" | "admin" } | null;
-  name: string;
-  onClose: () => void;
-}) {
-  const { client } = useSession();
-  const qc = useQueryClient();
-  const { toast } = useToast();
-  const copy = PROMOTE_COPY[target?.role ?? "owner"];
-
-  const promote = async () => {
-    if (!target?.member.memberId) return;
-    const r = await wrap(() =>
-      client.memberships.updateMemberRole(group.id, target.member.memberId!, { role: target.role }),
-    );
-    for (const key of [qk.kitchenMembers(group.id), qk.members(group.id), qk.kitchenMe()]) {
-      void qc.invalidateQueries({ queryKey: key });
-    }
-    if (!r.ok) {
-      toast({ kind: "error", title: "Couldn't change the role", description: r.error.message });
-      return;
-    }
-    toast({ kind: "success", title: `${name} is now ${copy.done}` });
-  };
-
-  return (
-    <ConfirmDialog
-      open={target !== null}
-      onOpenChange={(open) => (open ? null : onClose())}
-      title={copy.title(name)}
-      description={copy.body(group.name)}
-      confirmLabel={target?.role === "admin" ? "Make admin" : "Make owner"}
-      destructive={false}
-      onConfirm={promote}
-    />
   );
 }
 
 // ── Leave ──────────────────────────────────────────────────────────
 
 /**
- * Leaving is the one place a confirm stays (it can't be undone). It is
- * refused while you are the last owner (CP-3).
+ * Leaving is the one place a confirm stays (it can't be undone). It takes you
+ * out of the kitchen's SplitEco group (SX-4), which SplitEco may refuse — for
+ * one, while you still have a balance there; its reason is shown.
  */
-function LeaveCard({ group, onLeft, owner }: { group: PublicOrganization; onLeft: () => void; owner: boolean }) {
+function LeaveCard({ group, onLeft, myId }: { group: PublicOrganization; onLeft: () => void; myId: string | null }) {
   const { client } = useSession();
   const qc = useQueryClient();
   const router = useKitchenRouter();
   const { toast } = useToast();
   const [confirm, setConfirm] = React.useState(false);
-  const [lastOwner, setLastOwner] = React.useState(false);
+  const [refused, setRefused] = React.useState<string | null>(null);
 
   const leave = async () => {
-    setLastOwner(false);
-    const r = await wrap(() => client.memberships.leave(group.id, { idempotencyKey: crypto.randomUUID() }));
+    if (!myId) return;
+    setRefused(null);
+    const r = await wrap(() => client.kitchen.removeKitchenMember(group.id, myId));
     if (!r.ok) {
-      if (r.error.reason === "last_owner") {
-        setLastOwner(true);
+      if (r.status === 409) {
+        setRefused(r.error.message);
         return;
       }
-      toast({ kind: "error", title: "Couldn't leave the group", description: r.error.message });
+      toast({ kind: "error", title: "Couldn't leave the kitchen", description: r.error.message });
       return;
     }
     onLeft();
@@ -675,13 +540,7 @@ function LeaveCard({ group, onLeft, owner }: { group: PublicOrganization; onLeft
     router.replace("/groups");
     forgetRecentGroup(group.slug);
     qc.setQueryData<PublicOrganization[]>(qk.orgs(), (old) => old?.filter((g) => g.id !== group.id));
-    for (const key of [
-      qk.members(group.id),
-      qk.kitchenMembers(group.id),
-      qk.joinCode(group.id),
-      qk.kitchenSettings(group.id),
-      qk.kitchenLedger(group.id),
-    ]) {
+    for (const key of [qk.kitchenMembers(group.id), qk.kitchenSettings(group.id), qk.kitchenLedger(group.id)]) {
       qc.removeQueries({ queryKey: key });
     }
     void qc.invalidateQueries({ queryKey: qk.orgs() });
@@ -690,24 +549,16 @@ function LeaveCard({ group, onLeft, owner }: { group: PublicOrganization; onLeft
 
   return (
     <div className="space-y-2">
-      {lastOwner ? (
+      {refused ? (
         <div role="alert" className="rounded-xl bg-cp-soon-tint p-3 text-sm font-medium text-cp-soon">
-          <p>You&apos;re the last owner. Make someone else an owner first.</p>
-          {owner ? (
-            <a
-              href="#group-members"
-              className="mt-1 inline-flex min-h-11 items-center gap-1 rounded-lg font-medium underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              People
-              <ChevronRight className="h-4 w-4" aria-hidden />
-            </a>
-          ) : null}
+          <p>SplitEco said: {refused}</p>
         </div>
       ) : null}
       <Button
         variant="ghost"
         className={cn(K_BUTTON, "w-full border-0 bg-cp-expired-tint text-cp-expired hover:bg-cp-expired-tint/80 hover:text-cp-expired")}
         onClick={() => setConfirm(true)}
+        disabled={!myId}
       >
         <DoorOpen aria-hidden />
         Leave {group.name}
@@ -716,8 +567,8 @@ function LeaveCard({ group, onLeft, owner }: { group: PublicOrganization; onLeft
         open={confirm}
         onOpenChange={setConfirm}
         title={`Leave ${group.name}?`}
-        description="To come back you'll need its join link."
-        confirmLabel="Leave group"
+        description="You leave its SplitEco group too."
+        confirmLabel="Leave kitchen"
         onConfirm={leave}
       />
     </div>

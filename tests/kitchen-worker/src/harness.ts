@@ -7,12 +7,18 @@
 //     route, not as a mock that agreed with it.
 //   - POLICY_WORKER runs the real policy engine (@saas/policy-engine), so a
 //     test exercises the actual kitchen.* grants, not a stubbed allow.
-//   - MEMBERSHIP_WORKER answers the authorization-context hop, the group
-//     roster (/v1/internal/membership/organizations/:orgId/members) and a
-//     person's groups (/v1/internal/membership/subjects/:subjectId/organizations)
-//     from a roster the test fills with `grant` — the one thing
-//     membership-worker owns. `rosterCalls` and `groupsCalls` count those
-//     fetches; `failGroups` makes the groups fetch fail.
+//   - SPLITECO is a fake SplitEco (cookpool-on-spliteco SX-4): a kitchen is a
+//     SplitEco group, and its members and roles are read from there. `grant`
+//     links the test's group to a SplitEco group (kitchen_spliteco_groups)
+//     and puts the person in it — owner and admin as SplitEco admin, builder
+//     and viewer as member (SplitEco has no viewer); billing_admin is not in it. `rosterCalls` counts
+//     group reads (GET …/groups/{id}) and `groupsCalls` group lists (GET
+//     …/groups); `failGroups` makes the list fail. `splitecoGroup` reads the
+//     fake's state, `splitecoUnauthorized` makes every call answer 401.
+//   - IDENTITY_WORKER also mints SplitEco tokens (/v1/internal/spliteco/token),
+//     records disconnects, and answers who is who
+//     (/v1/internal/spliteco/people): every subject the test grants has a
+//     SplitEco sub `sub_<subject>`.
 //   - IDENTITY_WORKER answers the people lookup
 //     (/v1/internal/identity/users/lookup) from profiles the test fills with
 //     `profile` (CP-9); `failIdentity` makes it fail.
@@ -34,8 +40,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { authorize } from "@saas/policy-engine";
-import type { AuthorizationRequest, MembershipFact, OrganizationRole } from "@saas/contracts/policy";
-import type { RosterResponse, SubjectOrganizationsResponse } from "@saas/contracts/membership";
+import type { AuthorizationRequest, OrganizationRole } from "@saas/contracts/policy";
 import type { UsersLookupRequest, UsersLookupResponse } from "@saas/contracts/auth";
 import type { EnqueueNotificationRequest } from "@saas/contracts/notifications";
 import { manifest } from "@saas/db";
@@ -154,6 +159,14 @@ export interface Harness {
   readonly groupsCalls: number;
   /** While true, the person's-groups fetch answers 500. */
   failGroups: boolean;
+  /** The fake SplitEco group behind `group` (null before any grant). */
+  splitecoGroup(group: Group): FakeSplitecoGroup | null;
+  /** Every SplitEco request, in order: method and path (after the issuer). */
+  splitecoRequests: Array<{ method: string; path: string; as: string; body: unknown }>;
+  /** While true, SplitEco answers 401 to everything (the person disconnected Cookpool there). */
+  splitecoUnauthorized: boolean;
+  /** Every `usr_…` identity was told to disconnect from SplitEco. */
+  disconnected: string[];
   /** Every authorization decision the policy engine made, in order. */
   decisions: Array<{ request: AuthorizationRequest; allow: boolean }>;
   /**
@@ -177,6 +190,24 @@ export interface Harness {
   failNotifications: boolean;
 }
 
+/** One SplitEco group in the fake. */
+export interface FakeSplitecoGroup {
+  id: string;
+  orgId: string;
+  name: string;
+  type: string;
+  archivedAt: string | null;
+  members: Array<{ id: string; groupId: string; userId: string; displayName: string; email: string | null; avatarColor: string; role: "admin" | "member"; joinedAt: string }>;
+}
+
+/** The SplitEco sub the harness gives a Cookpool subject. */
+export function subOf(subjectId: string): string {
+  return `sub_${subjectId}`;
+}
+
+/** The SplitEco organization every fake group lives in. */
+export const SPLITECO_ORG = "org_spliteco";
+
 /** One enqueue the worker sent to notifications-worker. */
 export interface RecordedNotification {
   /** `x-internal-actor`: who called. */
@@ -195,50 +226,105 @@ export interface HarnessOptions {
 export function createHarness(options: HarnessOptions = {}): Harness {
   const db = migratedDatabase();
   let closed = false;
-  const roster = new Map<string, Map<string, OrganizationRole>>();
-  const known = new Map<string, Group>();
   const decisions: Harness["decisions"] = [];
   const pendingWrites: Array<(db: DatabaseSync) => void> = [];
 
   let rosterCalls = 0;
   let groupsCalls = 0;
-  const state = { failGroups: false };
-  const membershipWorker = fetcher(async (url, init) => {
-    const groupsMatch = new URL(url).pathname.match(/^\/v1\/internal\/membership\/subjects\/([^/]+)\/organizations$/);
-    if (groupsMatch && (init.method ?? "GET") === "GET") {
+  const state = { failGroups: false, unauthorized: false };
+  const splitecoGroups = new Map<string, FakeSplitecoGroup>();
+  const splitecoRequests: Harness["splitecoRequests"] = [];
+  const disconnected: string[] = [];
+  const linked = new Set<string>();
+  const splitecoIdOf = (group: Group) => `grp_${group.id.replace(/-/g, "")}`;
+  const now = () => "2026-11-01T00:00:00.000Z";
+  const groupJson = (g: FakeSplitecoGroup, status = 200) =>
+    Response.json({ data: { group: g }, meta: { requestId: "req_spliteco", cursor: null } }, { status });
+  const splitecoError = (status: number, code: string, message = code) =>
+    Response.json({ error: { code, message, requestId: "req_spliteco" } }, { status });
+  // SplitEco's API as one person (by the bearer token identity minted): a group
+  // reads only for its members, as SplitEco's org check would refuse others.
+  const splitecoWorker = fetcher(async (url, init) => {
+    const method = init.method ?? "GET";
+    const path = new URL(url).pathname;
+    const auth = new Headers(init.headers).get("authorization") ?? "";
+    const as = auth.replace(/^Bearer tok_/, "");
+    const body = init.body ? JSON.parse(String(init.body)) : undefined;
+    splitecoRequests.push({ method, path, as, body });
+    if (state.unauthorized || !auth.startsWith("Bearer tok_")) return splitecoError(401, "unauthenticated");
+    const me = subOf(as);
+    if (path === "/v1/organizations" && method === "GET") {
+      return Response.json({ data: { organizations: [{ id: SPLITECO_ORG, name: "Home", slug: "home" }] }, meta: { requestId: "r", cursor: null } });
+    }
+    const m = path.match(/^\/v1\/organizations\/([^/]+)\/splits(\/.*)$/);
+    if (!m || m[1] !== SPLITECO_ORG) return splitecoError(404, "not_found");
+    const rest = m[2]!;
+    if (rest === "/groups" && method === "GET") {
       groupsCalls += 1;
-      if (state.failGroups) return Response.json({ error: { code: "internal_error" } }, { status: 500 });
-      const organizations: SubjectOrganizationsResponse["organizations"] = [];
-      for (const [orgId, role] of roster.get(decodeURIComponent(groupsMatch[1]!)) ?? []) {
-        const group = known.get(orgId)!;
-        organizations.push({ orgId: group.publicId, slug: group.slug, name: group.name, role });
-      }
-      organizations.sort((a, b) => a.name.localeCompare(b.name));
-      return Response.json({
-        data: { organizations } satisfies SubjectOrganizationsResponse,
-        meta: { requestId: "req_membership", cursor: null },
-      });
+      if (state.failGroups) return splitecoError(500, "internal_error");
+      const groups = [...splitecoGroups.values()].filter((g) => g.members.some((x) => x.userId === me));
+      return Response.json({ data: { groups }, meta: { requestId: "r", cursor: null } });
     }
-    const rosterMatch = new URL(url).pathname.match(/^\/v1\/internal\/membership\/organizations\/([^/]+)\/members$/);
-    if (rosterMatch && (init.method ?? "GET") === "GET") {
+    if (rest === "/groups" && method === "POST") {
+      const id = `grp_${randomUUID().replace(/-/g, "")}`;
+      const g: FakeSplitecoGroup = {
+        id, orgId: SPLITECO_ORG, name: String(body?.name ?? ""), type: "other", archivedAt: null,
+        members: [{ id: `gmb_${as}`, groupId: id, userId: me, displayName: as, email: null, avatarColor: "#000", role: "admin", joinedAt: now() }],
+      };
+      splitecoGroups.set(id, g);
+      return groupJson(g, 201);
+    }
+    const gm = rest.match(/^\/groups\/([^/]+)(\/members(?:\/([^/]+))?)?$/);
+    if (!gm) return splitecoError(404, "not_found");
+    const g = splitecoGroups.get(decodeURIComponent(gm[1]!));
+    if (!g || !g.members.some((x) => x.userId === me)) return splitecoError(404, "not_found");
+    if (!gm[2] && method === "GET") {
       rosterCalls += 1;
-      const members: RosterResponse["members"] = [];
-      for (const [subjectId, roles] of roster) {
-        const role = roles.get(rosterMatch[1]!);
-        if (role) members.push({ subjectId, subjectType: "user", role, memberId: `mem_${subjectId}`, joinedAt: "2026-11-01T00:00:00.000Z" });
+      return groupJson(g);
+    }
+    if (!gm[2] && method === "PATCH") {
+      g.name = String(body?.name ?? g.name);
+      return groupJson(g);
+    }
+    if (gm[2] && !gm[3] && method === "POST") {
+      const userId = typeof body?.userId === "string" ? body.userId : `frn_${randomUUID().slice(0, 8)}`;
+      if (!g.members.some((x) => x.userId === userId)) {
+        g.members.push({
+          id: `gmb_${userId}`, groupId: g.id, userId, displayName: String(body?.displayName ?? ""),
+          email: typeof body?.email === "string" ? body.email : null, avatarColor: "#000",
+          role: body?.role === "admin" ? "admin" : "member", joinedAt: now(),
+        });
       }
-      return Response.json({ data: { members } satisfies RosterResponse, meta: { requestId: "req_membership", cursor: null } });
+      return groupJson(g);
     }
-    if (!url.endsWith("/v1/internal/membership/authorization-context")) {
-      return Response.json({ error: { code: "not_found" } }, { status: 404 });
+    if (gm[3] && method === "DELETE") {
+      const who = decodeURIComponent(gm[3]);
+      const at = g.members.findIndex((x) => x.userId === who);
+      if (at < 0) return splitecoError(404, "not_found", "Member not found in this group");
+      if (who.endsWith("_owes")) return splitecoError(409, "precondition_failed", "This person still has a balance in the group. Settle up before removing them.");
+      g.members.splice(at, 1);
+      return groupJson(g);
     }
-    const body = JSON.parse(String(init.body)) as { subject: { id: string }; orgId: string };
-    const role = roster.get(body.subject.id)?.get(body.orgId);
-    const memberships: MembershipFact[] = role
-      ? [{ kind: "role_assignment", role, scope: { kind: "organization", orgId: body.orgId } }]
-      : [];
-    return Response.json({ data: { memberships }, meta: { requestId: "req_membership", cursor: null } });
+    return splitecoError(405, "unsupported");
   });
+
+  /** Link `group` to a SplitEco group the first time it is granted, linked by that first person. */
+  function ensureLinked(group: Group, subjectId: string): FakeSplitecoGroup {
+    const id = splitecoIdOf(group);
+    let g = splitecoGroups.get(id);
+    if (!g) {
+      g = { id, orgId: SPLITECO_ORG, name: group.name, type: "other", archivedAt: null, members: [] };
+      splitecoGroups.set(id, g);
+    }
+    if (!linked.has(group.id)) {
+      linked.add(group.id);
+      db.prepare(
+        `INSERT OR IGNORE INTO kitchen_spliteco_groups (org_id, slug, name, spliteco_org_id, spliteco_group_id, linked_by, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(group.id, group.slug, group.name, SPLITECO_ORG, id, subjectId, now(), now());
+    }
+    return g;
+  }
 
   const policyWorker = fetcher(async (url, init) => {
     if (!url.endsWith("/v1/internal/policy/authorize")) {
@@ -254,6 +340,25 @@ export function createHarness(options: HarnessOptions = {}): Harness {
   const profiles = new Map<string, { displayName: string | null; email: string }>();
   const identityState = { calls: 0, fail: false };
   const identityWorker = fetcher(async (url, init) => {
+    const path = new URL(url).pathname;
+    if (path === "/v1/internal/spliteco/token" && init.method === "POST") {
+      const { userId } = JSON.parse(String(init.body)) as { userId: string };
+      if (disconnected.includes(userId)) return Response.json({ error: { code: "unauthenticated" } }, { status: 401 });
+      return Response.json({ data: { accessToken: `tok_${userId}`, expiresAt: "2099-01-01T00:00:00.000Z" }, meta: { requestId: "r", cursor: null } });
+    }
+    if (path === "/v1/internal/spliteco/disconnect" && init.method === "POST") {
+      const { userId } = JSON.parse(String(init.body)) as { userId: string };
+      disconnected.push(userId);
+      return Response.json({ data: { disconnected: true }, meta: { requestId: "r", cursor: null } });
+    }
+    if (path === "/v1/internal/spliteco/people" && init.method === "POST") {
+      const q = JSON.parse(String(init.body)) as { userIds?: string[]; subs?: string[] };
+      const people = [
+        ...(q.userIds ?? []).map((userId) => ({ userId, sub: subOf(userId) })),
+        ...(q.subs ?? []).filter((sub) => sub.startsWith("sub_")).map((sub) => ({ userId: sub.slice(4), sub })),
+      ];
+      return Response.json({ data: { people }, meta: { requestId: "r", cursor: null } });
+    }
     if (!url.endsWith("/v1/internal/identity/users/lookup") || init.method !== "POST") {
       return Response.json({ error: { code: "not_found" } }, { status: 404 });
     }
@@ -293,7 +398,8 @@ export function createHarness(options: HarnessOptions = {}): Harness {
     ENVIRONMENT: "test",
     APP_URL: "https://cookpool.test",
     PLATFORM_DB: d1Over(db, { beforeBatch: () => pendingWrites.shift()?.(db) }),
-    MEMBERSHIP_WORKER: membershipWorker,
+    SPLITECO: splitecoWorker,
+    SPLITECO_ISSUER: "https://spliteco.test",
     POLICY_WORKER: policyWorker,
     NOTIFICATIONS_WORKER: notificationsWorker,
     IDENTITY_WORKER: identityWorker,
@@ -320,17 +426,41 @@ export function createHarness(options: HarnessOptions = {}): Harness {
     set failGroups(value: boolean) {
       state.failGroups = value;
     },
+    splitecoGroup(group) {
+      return splitecoGroups.get(splitecoIdOf(group)) ?? null;
+    },
+    splitecoRequests,
+    get splitecoUnauthorized() {
+      return state.unauthorized;
+    },
+    set splitecoUnauthorized(value: boolean) {
+      state.unauthorized = value;
+    },
+    disconnected,
     beforeNextBatch(write) {
       pendingWrites.push(write);
     },
-    grant(subjectId, group, role) {
-      known.set(group.id, group);
-      const roles = roster.get(subjectId) ?? new Map<string, OrganizationRole>();
-      roles.set(group.id, role);
-      roster.set(subjectId, roles);
+    grant(subjectId, group, role: OrganizationRole) {
+      const g = ensureLinked(group, subjectId);
+      const sub = subOf(subjectId);
+      // SplitEco has only admin and member: a viewer is a member now (SX-4).
+      if (role === "billing_admin") {
+        g.members = g.members.filter((x) => x.userId !== sub);
+        return;
+      }
+      const splitecoRole = role === "owner" || role === "admin" ? "admin" : "member";
+      const existing = g.members.find((x) => x.userId === sub);
+      if (existing) existing.role = splitecoRole;
+      else {
+        g.members.push({
+          id: `gmb_${subjectId}`, groupId: g.id, userId: sub, displayName: subjectId, email: null,
+          avatarColor: "#000", role: splitecoRole, joinedAt: now(),
+        });
+      }
     },
     revoke(subjectId, group) {
-      roster.get(subjectId)?.delete(group.id);
+      const g = splitecoGroups.get(splitecoIdOf(group));
+      if (g) g.members = g.members.filter((x) => x.userId !== subOf(subjectId));
     },
     call(method, path, opts) {
       // The group's balances, read straight from the ledger rows (SX-2): the

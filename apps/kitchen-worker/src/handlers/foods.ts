@@ -44,7 +44,7 @@ export async function handleSetFoodAnswer(ctx: RequestContext, request: Request)
   if (orgId) {
     // Saying what a group's item is, is using its pantry: as a measure is (SM-13).
     const denied = await ctx.timings.measure("authz", () =>
-      requireOrgAction(ctx.env, ctx.requestId, ctx.actor, orgId, "kitchen.item.use"),
+      requireOrgAction(ctx, orgId, "kitchen.item.use"),
     );
     if (denied) return denied;
     owner = { kind: "group", orgId };

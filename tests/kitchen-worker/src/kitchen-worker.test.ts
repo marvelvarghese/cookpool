@@ -2,7 +2,8 @@
 // hop every group route takes (membership authorization-context → policy).
 
 import { requireOrgAction, resolveActor } from "@kitchen-worker/authz";
-import { createHarness, envelope, newGroup, type Harness } from "./harness.js";
+import { createKitchenDirectory } from "@kitchen-worker/kitchen-groups";
+import { createHarness, envelope, newGroup, type Group, type Harness } from "./harness.js";
 
 const OWNER = "usr_owner";
 const OUTSIDER = "usr_outsider";
@@ -21,7 +22,7 @@ describe("GET /health", () => {
     expect(body.data.service).toBe("kitchen-worker");
     expect(body.data.checks).toEqual({
       database: { configured: true },
-      membership: { configured: true },
+      spliteco: { configured: true },
       policy: { configured: true },
       notifications: { configured: true },
     });
@@ -122,12 +123,19 @@ describe("the actor", () => {
 
 describe("requireOrgAction", () => {
   const actor = { subjectId: OWNER, subjectType: "user" };
+  /** The check as a request would run it: the kitchen's people read from SplitEco as `who` (SX-4). */
+  const check = (who: { subjectId: string; subjectType: string }, orgId: Group["id"], action: Parameters<typeof requireOrgAction>[2]) =>
+    requireOrgAction(
+      { env: h.env, requestId: "req_t", actor: who, roster: createKitchenDirectory(h.env, "req_t", { as: who.subjectId }).roster },
+      orgId,
+      action,
+    );
 
   it("is null for a role holding the action, asking policy about the group's UUID", async () => {
     h = createHarness();
     const group = newGroup();
     h.grant(OWNER, group, "owner");
-    expect(await requireOrgAction(h.env, "req_t", actor, group.id, "kitchen.settings.manage")).toBeNull();
+    expect(await check(actor, group.id, "kitchen.settings.manage")).toBeNull();
     expect(h.decisions).toHaveLength(1);
     expect(h.decisions[0]!.request.action).toBe("kitchen.settings.manage");
     expect(h.decisions[0]!.request.resource).toEqual({ kind: "organization", orgId: group.id });
@@ -137,37 +145,35 @@ describe("requireOrgAction", () => {
   it("is the opaque 404 for a role without it, and for a non-member", async () => {
     h = createHarness();
     const group = newGroup();
-    h.grant("usr_viewer", group, "viewer");
-    for (const subjectId of ["usr_viewer", OUTSIDER]) {
-      const denied = await requireOrgAction(h.env, "req_t", { subjectId, subjectType: "user" }, group.id, "kitchen.item.create");
+    h.grant(OWNER, group, "owner");
+    h.grant("usr_member", group, "builder");
+    for (const subjectId of ["usr_member", OUTSIDER]) {
+      const denied = await check({ subjectId, subjectType: "user" }, group.id, "kitchen.settings.manage");
       expect(denied?.status).toBe(404);
       const body = (await denied!.json()) as { error: { code: string; message: string } };
       expect(body.error).toMatchObject({ code: "not_found", message: "Not found" });
     }
   });
 
-  it("is the opaque 404 when the membership hop fails", async () => {
+  it("is the opaque 404 when SplitEco fails", async () => {
     const failing = {
       fetch: () => Promise.resolve(Response.json({ error: { code: "internal_error" } }, { status: 500 })),
       connect() {
         throw new Error("not implemented");
       },
     };
-    h = createHarness({ env: { MEMBERSHIP_WORKER: failing } });
+    h = createHarness({ env: { SPLITECO: failing } });
     const group = newGroup();
     h.grant(OWNER, group, "owner");
-    expect((await requireOrgAction(h.env, "req_t", actor, group.id, "kitchen.pantry.read"))?.status).toBe(404);
+    expect((await check(actor, group.id, "kitchen.pantry.read"))?.status).toBe(404);
     expect(h.decisions).toHaveLength(0);
   });
 
-  it("is a 503 when a binding is missing", async () => {
-    for (const missing of ["MEMBERSHIP_WORKER", "POLICY_WORKER"] as const) {
-      h = createHarness({ env: { [missing]: undefined } });
-      const group = newGroup();
-      h.grant(OWNER, group, "owner");
-      expect((await requireOrgAction(h.env, "req_t", actor, group.id, "kitchen.pantry.read"))?.status).toBe(503);
-      h.close();
-    }
+  it("is a 503 when the policy binding is missing", async () => {
+    h = createHarness({ env: { POLICY_WORKER: undefined } });
+    const group = newGroup();
+    h.grant(OWNER, group, "owner");
+    expect((await check(actor, group.id, "kitchen.pantry.read"))?.status).toBe(503);
   });
 
   it("keeps groups apart: an owner of one group is a stranger to another", async () => {
@@ -175,6 +181,8 @@ describe("requireOrgAction", () => {
     const mine = newGroup();
     const theirs = newGroup();
     h.grant(OWNER, mine, "owner");
-    expect((await requireOrgAction(h.env, "req_t", actor, theirs.id, "kitchen.pantry.read"))?.status).toBe(404);
+    h.grant("usr_other", theirs, "owner");
+    expect((await check(actor, theirs.id, "kitchen.pantry.read"))?.status).toBe(404);
   });
 });
+

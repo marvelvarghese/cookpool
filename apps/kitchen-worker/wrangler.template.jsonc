@@ -34,6 +34,9 @@
     "ENVIRONMENT": "local",
     // Where the app is: the links in Cookpool's emails (CP-18) start here.
     "APP_URL": "http://localhost:3000",
+    // SplitEco's api-edge origin (SX-4): a kitchen is a SplitEco group, read
+    // and changed there with the person's token. Same as identity-worker's.
+    "SPLITECO_ISSUER": "http://localhost:8788",
     "AI_ESCALATE": "off",
     "AI_MONTHLY_BUDGET_USD": "5"
   },
@@ -63,6 +66,7 @@
       "vars": {
         "ENVIRONMENT": "dev",
         "APP_URL": "http://localhost:3000",
+        "SPLITECO_ISSUER": "http://localhost:8788",
         "AI_ESCALATE": "off",
         "AI_MONTHLY_BUDGET_USD": "5"
       }
@@ -76,6 +80,7 @@
       "vars": {
         "ENVIRONMENT": "stage",
         "APP_URL": "https://stage.cookpool.store",
+        "SPLITECO_ISSUER": "https://opensplit-api-edge-stage.cookpool.workers.dev",
         "AI_ESCALATE": "off",
         "AI_MONTHLY_BUDGET_USD": "5"
       },
@@ -114,6 +119,7 @@
       "vars": {
         "ENVIRONMENT": "prod",
         "APP_URL": "https://cookpool.store",
+        "SPLITECO_ISSUER": "https://opensplit-api-edge-prod.cookpool.workers.dev",
         "AI_ESCALATE": "off",
         "AI_MONTHLY_BUDGET_USD": "5"
       },

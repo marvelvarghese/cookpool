@@ -1,9 +1,8 @@
 import type { KitchenAction } from "@saas/contracts/kitchen";
 import type { Uuid } from "@saas/db/ids";
-import type { ActorContext, OrgContext } from "./context.js";
-import type { Env } from "./env.js";
-import { notFound, unavailable } from "./http.js";
-import { fetchAuthorizationContext } from "./membership-client.js";
+import type { MembershipFact, TenancyRole } from "@saas/contracts/policy";
+import type { ActorContext, OrgContext, RequestContext } from "./context.js";
+import { notFound, unauthenticated, unavailable } from "./http.js";
 import { authorizeViaPolicy } from "./policy-client.js";
 
 /**
@@ -18,35 +17,36 @@ export function resolveActor(request: Request): ActorContext | null {
 }
 
 /**
- * May `actor` take `action` in the group `orgId`? `null` when allowed;
+ * May the caller take `action` in the kitchen `orgId`? `null` when allowed;
  * otherwise the Response to return as is.
  *
- * The caller's role facts come from membership-worker's authorization context
- * and the decision from policy-worker, the same two hops every bounded context
- * takes. Every denial — not a member, a role without the grant, a failed hop —
- * is the opaque 404, so a caller outside a group learns nothing about it.
- * Missing bindings are a 503.
+ * The caller's role comes from the kitchen's SplitEco group (SX-4): the
+ * roster, read once per kitchen per request as the caller, says whether they
+ * are in it and as what (SplitEco admin → admin, member → builder). That role
+ * is handed to policy-worker as a role fact, so the decision is still the
+ * policy engine's. Every denial — not a member, a role without the grant, a
+ * failed read — is the opaque 404, so a caller outside a kitchen learns
+ * nothing about it; a caller whose SplitEco connection is gone gets the 401
+ * that ends their session. A missing policy or database binding is a 503.
  *
- * `orgId` is the decoded UUID (membership facts and the policy resource are
- * keyed by it), not the `org_…` public id: decode with `parseOrgPublicId`.
+ * `orgId` is the decoded UUID, not the `org_…` public id: decode with
+ * `parseOrgPublicId`.
  */
 export async function requireOrgAction(
-  env: Env,
-  requestId: string,
-  actor: ActorContext,
+  ctx: Pick<RequestContext, "env" | "requestId" | "actor" | "roster">,
   orgId: Uuid,
   action: KitchenAction,
 ): Promise<Response | null> {
-  if (!env.MEMBERSHIP_WORKER || !env.POLICY_WORKER) return unavailable(requestId);
+  const { env, requestId, actor } = ctx;
+  if (!env.POLICY_WORKER || !env.PLATFORM_DB) return unavailable(requestId);
 
-  const membership = await fetchAuthorizationContext(
-    env.MEMBERSHIP_WORKER,
-    actor.subjectId,
-    actor.subjectType,
-    orgId,
-    requestId,
-  );
-  if (!membership.ok) return notFound(requestId);
+  const roster = await ctx.roster.members(orgId);
+  if (!roster.ok) return roster.reason === "disconnected" ? unauthenticated(requestId) : notFound(requestId);
+  const me = roster.members.find((m) => m.subjectId === actor.subjectId && m.subjectType === actor.subjectType);
+  if (!me?.role) return notFound(requestId);
+  const memberships: MembershipFact[] = [
+    { kind: "role_assignment", role: me.role as TenancyRole, scope: { kind: "organization", orgId } },
+  ];
 
   const decision = await authorizeViaPolicy(
     env.POLICY_WORKER,
@@ -54,7 +54,7 @@ export async function requireOrgAction(
     actor.subjectType,
     action,
     { kind: "organization", orgId },
-    membership.memberships,
+    memberships,
     requestId,
   );
   return decision.allow ? null : notFound(requestId);
@@ -63,7 +63,7 @@ export async function requireOrgAction(
 /** `requireOrgAction` for the request's own group, timed as `authz`. */
 export function requireGroupAction(ctx: OrgContext, action: KitchenAction): Promise<Response | null> {
   return ctx.timings.measure("authz", () =>
-    requireOrgAction(ctx.env, ctx.requestId, ctx.actor, ctx.orgId, action),
+    requireOrgAction(ctx, ctx.orgId, action),
   );
 }
 

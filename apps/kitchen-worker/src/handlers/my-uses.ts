@@ -239,7 +239,7 @@ export async function handleTransferMyItem(ctx: RequestContext, request: Request
 
   // Moving an item into a group adds it to that group's pantry.
   const denied = await ctx.timings.measure("authz", () =>
-    requireOrgAction(ctx.env, ctx.requestId, ctx.actor, orgId, "kitchen.item.create"),
+    requireOrgAction(ctx, orgId, "kitchen.item.create"),
   );
   if (denied) return denied;
   const groups = await myGroups(ctx);

@@ -653,7 +653,11 @@ export interface KitchenItemResponse {
 // `displayName` is the name a person set on their profile, else the start of
 // their email (before the @); null when it could not be read.
 
-/** The roles that make someone part of a group's kitchen (`builder` is "member" in the app). */
+/**
+ * The roles that make someone part of a group's kitchen (`builder` is "member"
+ * in the app). Since SX-4 a kitchen's roles are its SplitEco group's: admin →
+ * `admin`, member → `builder`; `owner` and `viewer` are no longer produced.
+ */
 export const KITCHEN_GROUP_ROLES = ["owner", "admin", "builder", "viewer"] as const;
 export type KitchenGroupRole = (typeof KITCHEN_GROUP_ROLES)[number];
 
@@ -781,7 +785,7 @@ export interface KitchenMember {
   subjectId: string;
   displayName: string | null;
   role: KitchenGroupRole;
-  /** `mem_…`: what `memberships.updateMemberRole` takes. Null until membership-worker reports it. */
+  /** Their SplitEco user id in the kitchen's group (SX-4); null when unknown. */
   memberId: string | null;
   /** When they joined; null until membership-worker reports it. */
   joinedAt: string | null;
@@ -793,6 +797,64 @@ export interface KitchenMember {
  */
 export interface GroupMembersResponse {
   members: KitchenMember[];
+}
+
+// ── Kitchens are SplitEco groups (cookpool-on-spliteco SX-4) ─────
+//
+// A kitchen links to exactly one SplitEco group. Start a kitchen imports one
+// of the caller's SplitEco groups or creates a new group in SplitEco; either
+// way its members and roles are the group's (SplitEco admin → admin, member →
+// member). Adding or removing someone in Cookpool changes the SplitEco group.
+
+/** A kitchen the caller is in, shaped like the organization list the app already reads. */
+export interface KitchenSummary {
+  /** `org_…`: every kitchen route takes it. */
+  id: string;
+  name: string;
+  slug: string;
+  createdAt: string;
+  /** The SplitEco group behind it. */
+  splitecoGroupId: string;
+}
+
+/** GET /v1/kitchen/me/kitchens: the caller's kitchens, by name. */
+export interface MyKitchensResponse {
+  kitchens: KitchenSummary[];
+}
+
+/** One of the caller's SplitEco groups that is not a kitchen yet. */
+export interface ImportableSplitecoGroup {
+  id: string;
+  name: string;
+  memberCount: number;
+  /** The caller is an admin of it in SplitEco (and will be the kitchen's admin). */
+  admin: boolean;
+}
+
+/** GET /v1/kitchen/me/spliteco-groups: what Import can link. */
+export interface ImportableSplitecoGroupsResponse {
+  groups: ImportableSplitecoGroup[];
+}
+
+/** POST /v1/kitchen/kitchens: Create new (`name`) or Import (`splitecoGroupId`), exactly one. */
+export type StartKitchenRequest = { name: string } | { splitecoGroupId: string };
+
+/** POST /v1/kitchen/kitchens → 201. */
+export interface StartKitchenResponse {
+  kitchen: KitchenSummary;
+}
+
+/**
+ * POST /v1/organizations/{org}/kitchen/members (admins): add someone to the
+ * kitchen's SplitEco group — a Cookpool person by `subjectId`, or anyone by
+ * name and email (they join the group in SplitEco, and the kitchen once they
+ * use Cookpool). Answers the members after the change.
+ */
+export type AddKitchenMemberRequest = { subjectId: string } | { displayName: string; email: string };
+
+/** PATCH /v1/organizations/{org}/kitchen/group (admins): rename the kitchen and its SplitEco group. */
+export interface RenameKitchenRequest {
+  name: string;
 }
 
 // ── Using things (CP-11) ────────────────────────────────────

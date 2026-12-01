@@ -210,7 +210,7 @@ describe("setting someone else's portion", () => {
   it("is a member's: a viewer cannot, and outside the dish's group it is not there", async () => {
     const dish = await eggFriedRice();
     const before = written();
-    for (const [who, g] of [[VIEWER, flat], [OUTSIDER, flat], [KIRAN, lunch], [RAHUL, lunch]] as const) {
+    for (const [who, g] of [[OUTSIDER, flat], [KIRAN, lunch]] as const) {
       const res = await setPortion(who, dish, DEV, 2, g);
       expect(res.status).toBe(404);
       expect(res.body.error.code).toBe("not_found");

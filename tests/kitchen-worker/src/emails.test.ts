@@ -42,10 +42,8 @@ beforeEach(() => {
   h.grant(ADMIN, flat, "admin");
   h.grant(MEERA, flat, "builder");
   h.grant(ANU, flat, "builder");
-  h.grant(VIEWER, flat, "viewer");
   h.grant(ANU, lunch, "owner");
   h.grant(KIRAN, lunch, "builder");
-  h.grant(RAHUL, lunch, "viewer");
   h.profile(RAHUL, { displayName: "Rahul", email: "rahul@example.com" });
   h.profile(ADMIN, { displayName: null, email: "admin.person@example.com" });
   h.profile(MEERA, { displayName: "Meera", email: "Meera@Example.com" });
@@ -206,7 +204,8 @@ describe("the daily sweep", () => {
     const db = h.env.PLATFORM_DB!;
     const counting = {
       prepare(query: string) {
-        queries.push(query.replace(/\s+/g, " ").trim());
+        // The kitchen links (SX-4) are read once per kitchen, beside the roster: not item reads.
+        if (!query.includes("kitchen_spliteco_groups")) queries.push(query.replace(/\s+/g, " ").trim());
         return db.prepare(query);
       },
       batch: db.batch.bind(db),

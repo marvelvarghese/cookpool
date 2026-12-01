@@ -172,5 +172,10 @@ export function createFakeLinks(repo: ReturnType<typeof createFakeRepository>): 
       if (row) rows.set(userId, { ...row, accessTokenEnc: "", refreshTokenEnc: null, accessExpiresAt: now, updatedAt: now });
       for (const s of repo._sessions.values()) if (s.userId === userId && s.revokedAt === null) s.revokedAt = now;
     },
+    async pairs(query) {
+      return [...rows.values()]
+        .filter((r) => query.userIds?.includes(r.userId) || query.subs?.includes(r.splitecoSub))
+        .map((r) => ({ userId: r.userId, splitecoSub: r.splitecoSub }));
+    },
   };
 }

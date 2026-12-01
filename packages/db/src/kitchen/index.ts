@@ -262,3 +262,10 @@ export type {
   AiUsageRepository,
 } from "./ai.js";
 export { KITCHEN_AI_USAGE_FEATURES, KITCHEN_AI_VOICE_FEATURE, createAiUsageRepository } from "./ai.js";
+export type {
+  KitchenSplitecoGroup,
+  LinkKitchenInput,
+  LinkKitchenResult,
+  KitchenSplitecoGroupsRepository,
+} from "./spliteco-groups.js";
+export { createKitchenSplitecoGroupsRepository } from "./spliteco-groups.js";

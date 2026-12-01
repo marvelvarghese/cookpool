@@ -341,7 +341,6 @@ describe("live notifications", () => {
   });
 
   it("cook started is a cook's: a viewer is refused, an empty name is a 422", async () => {
-    expect((await h.call("POST", groupPath(flat, "cooks"), { as: VIEWER, body: { name: "Tea" } })).status).toBe(404);
     expect((await h.call("POST", groupPath(flat, "cooks"), { as: ANU, body: { name: " " } })).status).toBe(422);
     expect(hub.published()).toEqual([]);
   });
@@ -368,6 +367,7 @@ describe("live notifications", () => {
       actor: { subjectType: "user", subjectId: MEERA },
       timings: createTimings(),
       now: () => NOW,
+      directory: {} as RequestContext["directory"],
       roster: { members: async () => ({ ok: false }) },
       groups: { of: async () => ({ ok: false }) } as unknown as RequestContext["groups"],
       people: { users: async (ids: readonly string[]) => new Map(ids.map((id) => [id, { subjectId: id, displayName: id, email: `${id}@example.com` }])) } as unknown as RequestContext["people"],
@@ -403,6 +403,8 @@ describe("the claim nudge", () => {
   });
 
   it("an hour-old open dish nudges each member who can claim and has not — once, grouped per person", async () => {
+    // SX-4: SplitEco has no viewer; the one who only viewed is out of the kitchen here.
+    h.revoke(VIEWER, flat);
     clock = new Date(NOW.getTime() - 90 * 60_000);
     const item = await addItem(MEERA);
     const cook = async (name: string) => {

@@ -16,11 +16,10 @@ import type { Uuid } from "@saas/db/ids";
 import type { RequestContext } from "./context.js";
 import { CLAIM_ROLES } from "./emails.js";
 import type { Env } from "./env.js";
-import { createGroups } from "./groups-client.js";
 import { createPeople } from "./identity-client.js";
 import { generateRequestId, orgPublicId, toPublicId } from "./ids.js";
 import { sendLiveNote } from "./live.js";
-import { createRoster } from "./roster-client.js";
+import { createKitchenDirectory } from "./kitchen-groups.js";
 
 /** Open this long before the nudge… */
 export const CLAIM_NUDGE_AFTER_MS = 60 * 60 * 1000;
@@ -64,14 +63,17 @@ export async function runClaimSweep(env: Env, options: { now?: () => Date } = {}
     await executor.dispose();
   }
 
+  // No caller: each kitchen is read as the person who linked it (SX-4).
+  const directory = createKitchenDirectory(env, requestId, { as: null });
   const ctx: RequestContext = {
     env,
     requestId,
     actor: { subjectType: "system", subjectId: "kitchen-worker" },
     timings: createTimings(),
     now: clock,
-    roster: createRoster(env.MEMBERSHIP_WORKER, requestId),
-    groups: createGroups(env.MEMBERSHIP_WORKER, requestId),
+    directory,
+    roster: directory.roster,
+    groups: directory.groups,
     people: createPeople(env.IDENTITY_WORKER, requestId),
     defer: async (work) => {
       try {

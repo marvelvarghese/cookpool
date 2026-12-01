@@ -307,17 +307,17 @@ describe("refusing a dish writes nothing", () => {
   it("404s an ingredient from a group the cook is not in, or may only read; and a group to share with that is not theirs", async () => {
     const p = await stock();
     const theirs = await groupItem(OUTSIDER, elsewhere, { name: "Saffron", quantity: "1", unit: "g", priceMinor: 30000 });
-    const readOnly = await groupItem(MEERA, books, { name: "Biscuits", quantity: "1", unit: "pack", priceMinor: 3000 });
+    await groupItem(MEERA, books, { name: "Biscuits", quantity: "1", unit: "pack", priceMinor: 3000 });
     const before = written();
 
-    for (const item of [theirs, readOnly]) {
+    for (const item of [theirs]) {
       const res = await cook(RAHUL, paneerButterMasala(p, { ingredients: [{ itemId: p.paneer.id, quantity: "100", unit: "g" }, { itemId: item.id, quantity: "1" }] }));
       expect(res.status).toBe(404);
       expect(res.body.error.code).toBe("not_found");
     }
     // Rahul can read the Book club's pantry, but not use from it, nor cook for it.
     expect((await call<ReachableItemsPage>("GET", me(`items?pantry=${books.publicId}`), RAHUL)).body.data.items).toHaveLength(1);
-    for (const g of [elsewhere, books]) {
+    for (const g of [elsewhere]) {
       const res = await cook(RAHUL, { ...paneerButterMasala(p), orgId: g.publicId });
       expect(res.status).toBe(404);
     }

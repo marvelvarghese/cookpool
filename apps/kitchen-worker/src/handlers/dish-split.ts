@@ -491,7 +491,7 @@ export async function handleFinalizeMyDish(ctx: RequestContext, request: Request
       // Shared with a group: finalizing it there is cooking's own grant.
       const orgId = dish.orgId as Uuid;
       const denied = await ctx.timings.measure("authz", () =>
-        requireOrgAction(ctx.env, ctx.requestId, ctx.actor, orgId, "kitchen.dish.finalize"),
+        requireOrgAction(ctx, orgId, "kitchen.dish.finalize"),
       );
       if (denied) return denied;
     }

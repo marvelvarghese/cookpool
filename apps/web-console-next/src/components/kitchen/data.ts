@@ -18,7 +18,11 @@ import { NAME_READS } from "./you";
 type Client = ReturnType<typeof useSession>["client"];
 
 export function loadGroups(client: Client) {
-  return wrap(async () => (await client.organizations.list()).organizations);
+  // A kitchen is a SplitEco group (SX-4): the list is the caller's SplitEco
+  // groups that are kitchens, shaped like the organization list it replaces.
+  return wrap(async (): Promise<PublicOrganization[]> =>
+    (await client.kitchen.myKitchens()).kitchens.map((k) => ({ id: k.id, name: k.name, slug: k.slug, createdAt: k.createdAt })),
+  );
 }
 
 export function useGroups(): AsyncState<PublicOrganization[]> & { fetching: boolean } {

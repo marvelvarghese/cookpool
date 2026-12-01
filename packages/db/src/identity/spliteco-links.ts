@@ -42,6 +42,11 @@ export interface SplitecoLinksRepository {
   ): Promise<boolean>;
   /** Forget the tokens (SplitEco disconnected Cookpool) and end every session of the user. */
   disconnect(userId: string, now: Date): Promise<void>;
+  /**
+   * Who is who (SX-4): the (user, sub) pairs for any of these user ids or
+   * subs, in one read per 90 ids. Tokens are not read.
+   */
+  pairs(query: { userIds?: readonly string[]; subs?: readonly string[] }): Promise<Array<{ userId: string; splitecoSub: string }>>;
 }
 
 type Row = Record<string, unknown>;
@@ -131,6 +136,24 @@ export function createSplitecoLinksRepository(executor: SqlExecutor): SplitecoLi
         [userId, at],
       );
       await executor.execute(`UPDATE identity_sessions SET revoked_at = $2 WHERE user_id = $1 AND revoked_at IS NULL`, [userId, at]);
+    },
+
+    async pairs(query) {
+      const out = new Map<string, { userId: string; splitecoSub: string }>();
+      const read = async (column: "user_id" | "spliteco_sub", values: readonly string[]) => {
+        const unique = [...new Set(values)];
+        for (let i = 0; i < unique.length; i += 90) {
+          const chunk = unique.slice(i, i + 90);
+          const r = await executor.execute<Row>(
+            `SELECT user_id, spliteco_sub FROM identity_spliteco_links WHERE ${column} IN (${chunk.map((_, k) => `$${k + 1}`).join(", ")})`,
+            chunk,
+          );
+          for (const row of r.rows) out.set(String(row.user_id), { userId: String(row.user_id), splitecoSub: String(row.spliteco_sub) });
+        }
+      };
+      if (query.userIds?.length) await read("user_id", query.userIds);
+      if (query.subs?.length) await read("spliteco_sub", query.subs);
+      return [...out.values()];
     },
   };
 }

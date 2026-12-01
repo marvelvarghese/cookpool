@@ -25,11 +25,11 @@ import type { Uuid } from "@saas/db/ids";
 import { createKitchenRepository, type KitchenItemRecord } from "@saas/db/kitchen";
 import { SYSTEM_ORG_ID, appLink, mailKey, sendAll, type KitchenMail } from "./emails.js";
 import type { Env } from "./env.js";
-import { USE_ROLES, createGroups } from "./groups-client.js";
+import { USE_ROLES } from "./groups-client.js";
+import { createKitchenDirectory } from "./kitchen-groups.js";
 import { createPeople, displayNameOf } from "./identity-client.js";
 import { generateRequestId } from "./ids.js";
 import { PERSONAL_PANTRY_NAME, addDays, isoDay } from "./pantry.js";
-import { createRoster } from "./roster-client.js";
 
 /** The most items one run reads: a bound on one invocation's memory, far above a day's worth. */
 export const SWEEP_MAX_ITEMS = 5000;
@@ -106,7 +106,9 @@ export async function runUseSoonSweep(env: Env, options: SweepOptions = {}): Pro
     const items = found.value;
 
     // Who may use each group's items: its members whose role holds kitchen.item.use.
-    const roster = createRoster(env.MEMBERSHIP_WORKER, requestId);
+    // No caller: each kitchen is read as the person who linked it (SX-4).
+    const directory = createKitchenDirectory(env, requestId, { as: null });
+    const roster = directory.roster;
     const orgIds = [...new Set(items.flatMap((i) => (i.ownerKind === "group" && i.orgId ? [i.orgId] : [])))];
     const usersOf = new Map<string, string[]>();
     await Promise.all(
@@ -121,7 +123,7 @@ export async function runUseSoonSweep(env: Env, options: SweepOptions = {}): Pro
     );
 
     // Each group's name, through one of its members: one answer names every group that member is in.
-    const groups = createGroups(env.MEMBERSHIP_WORKER, requestId);
+    const groups = directory.groups;
     const groupNames = new Map<string, string>();
     for (const orgId of orgIds) {
       if (groupNames.has(orgId)) continue;

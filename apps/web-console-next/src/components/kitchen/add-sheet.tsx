@@ -82,7 +82,7 @@ export function AddSheet({ open, onOpenChange, initialPick = null }: { open: boo
                   <p className="text-[15px] font-semibold">No group yet</p>
                   <Button asChild className={K_BUTTON}>
                     <Link href="/groups?new=1" onClick={close}>
-                      New group
+                      Start a kitchen
                     </Link>
                   </Button>
                 </div>
