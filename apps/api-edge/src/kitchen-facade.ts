@@ -76,3 +76,38 @@ export async function handleKitchenRoute(
     }
   });
 }
+
+// The live kitchen's socket (cookpool-on-spliteco SX-5): GET
+// /v1/kitchen/{org}/live?ticket=… with `Upgrade: websocket`. A browser cannot
+// put the session on a WebSocket, so this one route resolves none: the
+// one-use ticket the caller minted with a session (POST
+// /v1/organizations/{org}/kitchen/live/ticket, an ordinary kitchen route) is
+// the authentication, checked by the kitchen's hub. Only the path, the ticket
+// and the upgrade go on, and the 101 comes back as it is — index.ts answers it
+// before CORS, which would rebuild the response and drop its socket.
+const LIVE_SOCKET_RE = /^\/v1\/kitchen\/org_[A-Za-z0-9]+\/live$/;
+
+export function isKitchenLiveSocket(request: Request, pathname: string): boolean {
+  return LIVE_SOCKET_RE.test(pathname) && request.headers.get("upgrade")?.toLowerCase() === "websocket";
+}
+
+export async function handleKitchenLiveSocket(
+  request: Request,
+  env: Env,
+  requestId: string,
+  pathname: string,
+): Promise<Response> {
+  if (request.method !== "GET") return errorResponse("unsupported", "Method not allowed", 405, requestId);
+  if (!env.KITCHEN_WORKER) return errorResponse("internal_error", "Kitchen service unavailable", 503, requestId);
+  const ticket = new URL(request.url).searchParams.get("ticket") ?? "";
+  const target = new URL(pathname, "https://kitchen.internal");
+  target.searchParams.set("ticket", ticket);
+  try {
+    return await env.KITCHEN_WORKER.fetch(target.toString(), {
+      method: "GET",
+      headers: { upgrade: "websocket", "x-request-id": requestId },
+    });
+  } catch {
+    return errorResponse("internal_error", "Kitchen service unavailable", 503, requestId);
+  }
+}

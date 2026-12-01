@@ -64,7 +64,8 @@ import { NOTIFY_SCREEN, READ_STORE, deviceRows, parseRead, unreadKeys, type Devi
 /**
  * You → Notifications (cookpool-app PW-6, the `AppNotify` artboard): the
  * three kinds and the icon badge, each a switch with its one-line example,
- * all off until turned on. Turning a kind on is what asks the phone for
+ * off until turned on (dish ready and the live kitchen's on until turned off,
+ * SX-5). Turning a kind on is what asks the phone for
  * permission — never on load. The rules are `src/lib/push.ts`.
  */
 

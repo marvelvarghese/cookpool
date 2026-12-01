@@ -17,6 +17,7 @@ import type { AddAction } from "@/components/kitchen/nav";
 import { SessionBar } from "@/components/kitchen/session-bar";
 import { DesktopRail } from "@/components/kitchen/desktop-rail";
 import { AppNotify } from "@/components/kitchen/notify-device";
+import { KitchenLive } from "@/components/kitchen/live-kitchen";
 import { BackTrailRecorder } from "@/components/kitchen/back-ui";
 import { PageTransitions } from "@/components/kitchen/transition-ui";
 import { EdgeSwipeBack, PullToRefresh, TabSwipe } from "@/components/kitchen/gestures-ui";
@@ -49,7 +50,9 @@ import { firstRunRedirect } from "@/components/kitchen/first-run-name";
  * back there; see `useAskForNameOnce`.
  *
  * Signed in, `AppNotify` keeps the icon badge on Home's to-do count and
- * this device's push subscription on the server (cookpool-app PW-6).
+ * this device's push subscription on the server (cookpool-app PW-6), and
+ * `KitchenLive` keeps a socket on each kitchen so others' writes show at once
+ * (cookpool-on-spliteco SX-5).
  *
  * The frame's gestures (PW-7, gestures-ui.tsx): the lists pull to refresh in
  * `<main>`, and on the installed iPhone a swipe from the left edge goes back
@@ -188,6 +191,8 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
       {ready && !barHidden ? <KitchenTabBar onAdd={openAdd} addOpen={addOpen} newFrame={frameNew} onPickBill={pickBill} /> : null}
       {ready && addAsked ? <AddSheet open={addOpen} onOpenChange={onAddOpenChange} initialPick={addPick} /> : null}
       {ready ? <AppNotify /> : null}
+      {/* The live kitchen (SX-5): every kitchen's events re-read its screens. */}
+      {ready ? <KitchenLive /> : null}
       {ready ? <EdgeSwipeBack frame={frame} page={main} /> : null}
       {/* Swiping between the five tabs on a phone (RV-9), in the new frame only. */}
       {frameNew ? <TabSwipe page={main} /> : null}

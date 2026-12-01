@@ -96,6 +96,15 @@ import { COMMUNITY_ROUTES } from "./community-routes.js";
 import { AI_ROUTES } from "./ai-routes.js";
 // Always have per pantry and the shopping list (RV-21).
 import { STAPLE_ME_ROUTES, STAPLE_ORG_ROUTES } from "./staples-routes.js";
+// The live kitchen (SX-5).
+import {
+  LIVE_SOCKET_RE,
+  handleCookStarted,
+  handleLiveSocket,
+  handleLiveTicket,
+  publishForMeRoute,
+  publishForRoute,
+} from "./live.js";
 
 const REQUEST_ID_RE = /^[\w-]{1,128}$/;
 
@@ -262,6 +271,17 @@ const ORG_ROUTES: readonly OrgRoute[] = [
   },
   // Always have per pantry and the shopping list (RV-21, see staples-routes.ts).
   ...STAPLE_ORG_ROUTES,
+  // The live kitchen (SX-5, see live.ts): a ticket for the kitchen's socket, and "I started cooking".
+  {
+    name: "kitchen.live.ticket",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/live\/ticket$/,
+    methods: { POST: handleLiveTicket },
+  },
+  {
+    name: "kitchen.cooks",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/cooks$/,
+    methods: { POST: handleCookStarted },
+  },
 ];
 
 // The caller's own routes, /v1/kitchen/me/…: their personal pantry, and every
@@ -538,6 +558,10 @@ export async function route(request: Request, env: Env, deps: KitchenDeps = {}):
       return request.method === "GET" ? await handleHealth(env, requestId) : methodNotAllowed(requestId);
     }
 
+    // The live kitchen's socket (SX-5): no actor — the ticket is the authentication (live.ts).
+    const live = url.pathname.match(LIVE_SOCKET_RE);
+    if (live) return await handleLiveSocket(request, env, live[1]!, requestId);
+
     for (const r of ORG_ROUTES) {
       const match = url.pathname.match(r.pattern);
       if (!match) continue;
@@ -554,6 +578,8 @@ export async function route(request: Request, env: Env, deps: KitchenDeps = {}):
       const ctx: OrgContext = { ...requestContext(env, requestId, actor, deps), orgId };
       const endTotal = ctx.timings.start("total");
       const response = await handler(ctx, request, match.slice(2));
+      // The live kitchen (SX-5): a committed write tells everyone viewing it.
+      await publishForRoute(ctx, r.name, request.method, match.slice(2), response);
       endTotal();
       return withTimings(response, requestId, `${r.name}.${request.method.toLowerCase()}`, ctx.timings);
     }
@@ -571,6 +597,7 @@ export async function route(request: Request, env: Env, deps: KitchenDeps = {}):
       const ctx = requestContext(env, requestId, actor, deps);
       const endTotal = ctx.timings.start("total");
       const response = await handler(ctx, request, match.slice(1));
+      await publishForMeRoute(ctx, r.name, request.method, response);
       endTotal();
       return withTimings(response, requestId, `${r.name}.${request.method.toLowerCase()}`, ctx.timings);
     }

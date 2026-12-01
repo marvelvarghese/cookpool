@@ -161,7 +161,11 @@ describe("kitchen emails through notifications-worker", () => {
     expect(outbox[0]!.subject).toBe("Anu logged 250 ml of Milk for you");
     expect(outbox[0]!.text).toContain("Your share: ₹7.50.");
     expect(outbox[0]!.html).toContain(`href="https://cookpool.test/groups/${flat.slug}"`);
-    expect(rows()).toHaveLength(1);
+    // The email once — and (SX-5) the "you used" push, recorded once, its email never sent.
+    expect(rows()).toEqual([
+      { template_key: "kitchen.logged_for_you", recipient_address: "rahul@example.com", status: "sent", org_id: flat.id },
+      { template_key: "kitchen.you_used", recipient_address: "rahul@example.com", status: "suppressed", org_id: "00000000-0000-0000-0000-000000000000" },
+    ]);
   });
 
   it("emails a portion someone else set once per dish, rendered, however often it changes after (SM-6)", async () => {

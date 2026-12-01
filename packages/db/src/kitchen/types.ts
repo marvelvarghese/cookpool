@@ -831,6 +831,11 @@ export interface KitchenRepository extends AsksRepository, CommunityRepository, 
   getDishByIdemKey(cook: string, idemKey: string): Promise<KitchenResult<KitchenDishRecord | null>>;
   /** The dishes the scope can see, newest first (see `KitchenDishesQuery`). */
   listDishes(query: KitchenDishesQuery): Promise<KitchenResult<KitchenDishesPage>>;
+  /**
+   * The live kitchen's claim nudge (SX-5): open dishes shared for claims,
+   * cooked in [from, to), oldest first, at most `limit`, with their shares.
+   */
+  listOpenClaimDishesCookedBetween(from: Date, to: Date, limit: number): Promise<KitchenResult<KitchenDishRecord[]>>;
   /** Cancel a dish that is not finalized, in ONE batch (see `CancelDishInput`). */
   cancelDish(input: CancelDishInput): Promise<KitchenDishResult<KitchenDishRecord>>;
 

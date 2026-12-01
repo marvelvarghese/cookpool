@@ -160,6 +160,8 @@ const FACADE_SAMPLES = [
   // Words kitchen-worker routes where an id could sit.
   "/v1/kitchen/me/items/history",
   "/v1/kitchen/me/recipes/copies",
+  // The live kitchen's socket (SX-5): never an assistant's.
+  `/v1/kitchen/org_${HEX}/live`,
 ];
 
 const KITCHEN = kitchenRoutes();

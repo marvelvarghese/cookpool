@@ -1,3 +1,4 @@
+import { notifyYouUsed } from "../live.js";
 import {
   KITCHEN_ERROR_REASONS,
   type MovesResponse,
@@ -342,6 +343,12 @@ export async function planGroupWaste(
  * and neither has waste.
  */
 export async function emailUse(ctx: OrgContext, result: StockMoved, group: MemberGroup): Promise<void> {
+  // The live kitchen (SX-5): "you used X" to each person it was logged for by
+  // someone else, grouped per kitchen — money or not.
+  if (result.move.kind === "use") {
+    const consumers = (result.move.consumers ?? []).filter((id) => id !== ctx.actor.subjectId);
+    if (consumers.length > 0) await ctx.defer(() => notifyYouUsed(ctx, ctx.orgId, consumers, result.item.name));
+  }
   const txn = result.txn;
   if (!txn || result.move.kind !== "use") return;
   await ctx.defer(() => emailLoggedForYou(ctx, { kind: "use", txn, item: result.item, move: result.move }, group));

@@ -488,8 +488,17 @@ describe("Activity", () => {
 // ── Notifications, and today's frame ──────────────────────────────
 
 describe("with newFrame false nothing changes", () => {
-  it("lists today's three push kinds, and Community's five only in the new frame", () => {
-    expect(pushRows(false).map((r) => r.kind)).toEqual(["kitchen.portion_set", "kitchen.dish_posted", "kitchen.paid_you"]);
+  it("lists today's three push kinds and (SX-5) the live kitchen's five, and Community's five only in the new frame", () => {
+    expect(pushRows(false).map((r) => r.kind)).toEqual([
+      "kitchen.portion_set",
+      "kitchen.dish_posted",
+      "kitchen.paid_you",
+      "kitchen.cook_started",
+      "kitchen.you_used",
+      "kitchen.claim_needed",
+      "kitchen.about_to_finalize",
+      "kitchen.sent_to_spliteco",
+    ]);
     expect(pushRows(true).slice(3, 8).map((r) => r.title)).toEqual(["New followers", "Follow requests", "Comments", "Yums", "Cooked your recipe"]);
   });
 

@@ -26,6 +26,7 @@ import type {
   PushSubscriptionRequest,
   PushTestResponse,
 } from "@saas/contracts/notifications";
+import { pushKindOn } from "@saas/contracts/notifications";
 
 // ── The words ────────────────────────────────────────────────────────
 
@@ -55,6 +56,12 @@ export const PUSH_ROWS: readonly { kind: NotificationKind; title: string; exampl
   { kind: "kitchen.commented", title: "Comments", example: "Kabir commented: Roast the spices first…", newFrameOnly: true },
   { kind: "kitchen.yum", title: "Yums", example: "Meera said Yum to your Chicken curry", newFrameOnly: true },
   { kind: "kitchen.cooked_yours", title: "Cooked your recipe", example: "Dev cooked your Chicken curry · 1 kg", newFrameOnly: true },
+  // The live kitchen (cookpool-on-spliteco SX-5): "a dish to claim" above is its "dish ready".
+  { kind: "kitchen.cook_started", title: "Someone started cooking", example: "Anu started cooking Egg fried rice" },
+  { kind: "kitchen.you_used", title: "Someone logged what I used", example: "Anu logged that you used Rice" },
+  { kind: "kitchen.claim_needed", title: "A dish waiting for my claim", example: "Egg fried rice is waiting for your claim" },
+  { kind: "kitchen.about_to_finalize", title: "About to go to SplitEco", example: "Egg fried rice goes to SplitEco in 10 minutes" },
+  { kind: "kitchen.sent_to_spliteco", title: "Sent to SplitEco", example: "Egg fried rice was sent to SplitEco" },
 ]);
 
 /** The switches a frame lists: today's three, or all eight in the new frame. */
@@ -132,11 +139,12 @@ export function badgeAsksPermission(env: NotifyEnv): boolean {
 
 export type KindsOn = Record<NotificationKind, boolean>;
 
-/** The person's push kinds (GET …/preferences?channel=push): only an explicit `true` is on (push is opt-in). */
+/** The person's push kinds (GET …/preferences?channel=push): an explicit value wins; unset is PUSH_DEFAULT_ON_KINDS' default. */
 export function kindsOn(preferences: readonly Pick<NotificationPreference, "channel" | "kinds">[] | null | undefined): KindsOn {
   const row = preferences?.find((p) => p.channel === "push");
   const out = {} as KindsOn;
-  for (const { kind } of PUSH_ROWS) out[kind] = row?.kinds?.[kind] === true;
+  // Most kinds are opt-in; the live kitchen's and dish ready are on until turned off (SX-5).
+  for (const { kind } of PUSH_ROWS) out[kind] = pushKindOn(kind, row?.kinds?.[kind]);
   return out;
 }
 

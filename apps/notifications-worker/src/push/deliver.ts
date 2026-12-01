@@ -13,6 +13,7 @@
 import {
   PUSH_PREFERENCES_ORG_ID,
   isNotificationKind,
+  pushKindOn,
   type PushMessage,
   type PushTestResponse,
 } from "@saas/contracts/notifications";
@@ -198,8 +199,11 @@ export async function pushForTemplate(deps: TemplatePushDeps, push: TemplatePush
       return { ...NOTHING, skipped: "push_off" };
     }
     const prefs = await deps.prefs.listPreferences(PUSH_PREFERENCES_ORG_ID as Uuid, "user", push.subjectId, "push");
-    // A preference that cannot be read is off: push is opt-in.
-    if (!prefs.ok || !prefs.value.some((p) => p.kinds[push.templateKey] === true)) return null;
+    // A preference that cannot be read is off. Most kinds are opt-in; the
+    // live kitchen's and dish ready are on until turned off (PUSH_DEFAULT_ON_KINDS, SX-5).
+    if (!prefs.ok) return null;
+    const stored = prefs.value.find((p) => p.kinds[push.templateKey] !== undefined && p.kinds[push.templateKey] !== null)?.kinds[push.templateKey];
+    if (!pushKindOn(push.templateKey, stored)) return null;
     const message = renderPushMessage(push.templateKey, push.templateData, push.tag);
     if (!message) return null;
     return await pushToDevices(deps, push.subjectId, message);

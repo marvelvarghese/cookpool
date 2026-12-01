@@ -425,7 +425,8 @@ describe("logged for you", () => {
     const m = await milk();
     const res = await call("POST", groupPath(flat, `items/${m.id}/uses`), ANU, { quantity: "100", unit: "ml", consumers: [RAHUL] });
     expect(res.status).toBe(201);
-    expect(deferred).toHaveLength(1);
+    // The email — and (SX-5) the "you used" note and the live kitchen's events, each its own deferred work.
+    expect(deferred.length).toBeGreaterThanOrEqual(1);
     await Promise.all(deferred);
     expect(firstSends("kitchen.logged_for_you").map(to)).toEqual([RAHUL]);
   });

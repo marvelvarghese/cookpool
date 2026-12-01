@@ -18,6 +18,7 @@ import {
   type PushMessage,
   type PushSubscriptionRequest,
   type UpdateNotificationPreferencesRequest,
+  LIVE_KITCHEN_KINDS,
 } from "@saas/contracts/notifications";
 
 describe("push kinds", () => {
@@ -31,6 +32,11 @@ describe("push kinds", () => {
       KITCHEN_EMAILS.COMMENTED,
       KITCHEN_EMAILS.YUM,
       KITCHEN_EMAILS.COOKED_YOURS,
+      KITCHEN_EMAILS.COOK_STARTED,
+      KITCHEN_EMAILS.YOU_USED,
+      KITCHEN_EMAILS.CLAIM_NEEDED,
+      KITCHEN_EMAILS.ABOUT_TO_FINALIZE,
+      KITCHEN_EMAILS.SENT_TO_SPLITECO,
     ]);
     expect(NOTIFICATION_KINDS).toEqual([
       "kitchen.portion_set",
@@ -41,6 +47,12 @@ describe("push kinds", () => {
       "kitchen.commented",
       "kitchen.yum",
       "kitchen.cooked_yours",
+      // The live kitchen (SX-5).
+      "kitchen.cook_started",
+      "kitchen.you_used",
+      "kitchen.claim_needed",
+      "kitchen.about_to_finalize",
+      "kitchen.sent_to_spliteco",
     ]);
     for (const kind of NOTIFICATION_KINDS) expect(isNotificationKind(kind)).toBe(true);
     for (const other of [KITCHEN_EMAILS.USE_SOON, KITCHEN_EMAILS.LOGGED_FOR_YOU, "invitation.created", "", null, 3]) {
@@ -49,7 +61,16 @@ describe("push kinds", () => {
   });
 
   it("never email the five social kinds (CM-3): they are push only", () => {
-    expect(PUSH_ONLY_KINDS).toEqual(["kitchen.followed", "kitchen.follow_request", "kitchen.commented", "kitchen.yum", "kitchen.cooked_yours"]);
+    expect(PUSH_ONLY_KINDS).toEqual([
+      "kitchen.followed",
+      "kitchen.follow_request",
+      "kitchen.commented",
+      "kitchen.yum",
+      "kitchen.cooked_yours",
+      // The live kitchen's five (SX-5): push only too, and no money kind among them.
+      ...LIVE_KITCHEN_KINDS,
+    ]);
+    expect(LIVE_KITCHEN_KINDS.join(" ")).not.toMatch(/paid|owe|settle|balance/);
     for (const kind of PUSH_ONLY_KINDS) {
       expect(isNotificationKind(kind)).toBe(true);
       expect(isPushOnlyKind(kind)).toBe(true);

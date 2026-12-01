@@ -43,11 +43,23 @@
   // Declared once, at the top level, so every environment inherits both — the
   // rendered stage and prod configs carry them (tests/config-worker asserts so).
   // A scheduled() without a trigger never runs, and fails silently (risks CP-N).
+  // The live kitchen (SX-5): one KitchenHub Durable Object per kitchen
+  // (src/live-hub.ts), on the WebSocket Hibernation API, so an idle kitchen
+  // costs nothing. Bindings and migrations are not inherited: every
+  // environment below declares them again.
+  "durable_objects": {
+    "bindings": [{ "name": "KITCHEN_HUB", "class_name": "KitchenHub" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["KitchenHub"] }],
   "triggers": {
     "crons": ["30 2 * * *", "* * * * *"]
   },
   "env": {
     "dev": {
+      "durable_objects": {
+        "bindings": [{ "name": "KITCHEN_HUB", "class_name": "KitchenHub" }]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["KitchenHub"] }],
       "vars": {
         "ENVIRONMENT": "dev",
         "APP_URL": "http://localhost:3000",
@@ -57,6 +69,10 @@
     },
     "stage": {
       "workers_dev": false,
+      "durable_objects": {
+        "bindings": [{ "name": "KITCHEN_HUB", "class_name": "KitchenHub" }]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["KitchenHub"] }],
       "vars": {
         "ENVIRONMENT": "stage",
         "APP_URL": "https://stage.cookpool.store",
@@ -91,6 +107,10 @@
     },
     "prod": {
       "workers_dev": false,
+      "durable_objects": {
+        "bindings": [{ "name": "KITCHEN_HUB", "class_name": "KitchenHub" }]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["KitchenHub"] }],
       "vars": {
         "ENVIRONMENT": "prod",
         "APP_URL": "https://cookpool.store",

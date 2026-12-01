@@ -311,3 +311,32 @@ describe("kitchen-worker's internal routes through the edge", () => {
     expect(new Headers(k.calls[0]!.init.headers as HeadersInit).get("x-internal-actor")).toBeNull();
   });
 });
+
+describe("the live kitchen's socket (SX-5)", () => {
+  const LIVE = `/v1/kitchen/${ORG}/live?ticket=abc123`;
+
+  it("goes to kitchen-worker with no session: only the path, the ticket and the upgrade, and its answer comes back as it is", async () => {
+    const k = kitchen(200, { upgraded: true });
+    const res = await worker.fetch(
+      req(LIVE, "GET", { auth: false, headers: { upgrade: "websocket", origin: "https://cookpool.store", cookie: "a=b" } }),
+      env(k.fetcher) as never,
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ upgraded: true });
+    // Untouched: no CORS rebuild (which would drop a socket).
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+    expect(k.calls).toHaveLength(1);
+    expect(k.calls[0]!.url).toBe(`https://kitchen.internal/v1/kitchen/${ORG}/live?ticket=abc123`);
+    const headers = new Headers(k.calls[0]!.init.headers);
+    expect(headers.get("upgrade")).toBe("websocket");
+    expect(headers.get("x-actor-subject-id")).toBeNull();
+    expect(headers.get("cookie")).toBeNull();
+  });
+
+  it("without an upgrade it is an ordinary kitchen route, which needs a session", async () => {
+    const k = kitchen();
+    const res = await worker.fetch(req(LIVE, "GET", { auth: false }), env(k.fetcher) as never);
+    expect(res.status).toBe(401);
+    expect(k.calls).toHaveLength(0);
+  });
+});

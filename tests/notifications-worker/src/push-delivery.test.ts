@@ -227,7 +227,7 @@ describe("the push that goes with an email", () => {
     tag: `${templateKey}:dsh_x:${DEV}`,
   });
 
-  it("is off by default: no push row, nothing sent", async () => {
+  it("is off by default for an opt-in kind: no push row, nothing sent", async () => {
     const { service, deps } = await setup();
     expect(await pushForTemplate(deps, push("kitchen.portion_set"))).toBeNull();
     expect(service.requests).toHaveLength(0);
@@ -266,6 +266,25 @@ describe("the push that goes with an email", () => {
     off.prefs.set(DEV, "push", { "kitchen.yum": false, "kitchen.cooked_yours": false });
     expect(await pushForTemplate(off.deps, yum)).toBeNull();
     expect(off.service.requests).toHaveLength(0);
+  });
+
+  it("pushes dish ready and the live kitchen's five (SX-5) by default, until the person turns one off", async () => {
+    const { service, prefs, deps } = await setup();
+    const cook = push("kitchen.cook_started", { actorName: "Anu", dishName: "Dal", url: "" });
+    // No push row at all: on.
+    expect(await pushForTemplate(deps, cook)).toEqual({ devices: 3, sent: 3, gone: 0, failed: 0 });
+    expect(await pushForTemplate(deps, push("kitchen.dish_posted", { dishName: "Dal", dishUrl: "" }))).toEqual({ devices: 3, sent: 3, gone: 0, failed: 0 });
+    // An opt-in kind is still off.
+    expect(await pushForTemplate(deps, push("kitchen.portion_set"))).toBeNull();
+    expect(service.requests).toHaveLength(6);
+    // Turned off (null is unset, still on).
+    prefs.set(DEV, "push", { "kitchen.cook_started": false, "kitchen.you_used": null });
+    expect(await pushForTemplate(deps, cook)).toBeNull();
+    expect(await pushForTemplate(deps, push("kitchen.you_used", { actorName: "Anu", itemName: "Rice", url: "" }))).toEqual({ devices: 3, sent: 3, gone: 0, failed: 0 });
+    // Someone else's off switch is not theirs.
+    const other = await setup();
+    other.prefs.set(ANU, "push", { "kitchen.cook_started": false });
+    expect(await pushForTemplate(other.deps, cook)).toEqual({ devices: 3, sent: 3, gone: 0, failed: 0 });
   });
 
   it("is a person's own: someone else's push row turns nothing on for them", async () => {
@@ -360,5 +379,41 @@ describe("the push messages", () => {
     // A path that a browser would read as another host ("//other.example") is not a path in the app.
     expect(appPath("https://cookpool.store//other.example/x")).toBe("/home");
     expect(appPath("https://cookpool.store/dishes/dsh_1?from=push")).toBe("/dishes/dsh_1?from=push");
+  });
+});
+
+describe("the live kitchen's pushes (SX-5)", () => {
+  const url = "https://cookpool.test/dishes/dsh_1";
+  it("say what happened in one line, never an amount, and group on the kitchen's tag", () => {
+    const tag = "kitchen.cook_started:org_1";
+    expect(renderPushMessage("kitchen.cook_started", { actorName: "Anu", dishName: "Egg fried rice", url: "", tag }, "key")).toMatchObject({
+      kind: "kitchen.cook_started",
+      body: "Anu started cooking Egg fried rice",
+      url: "/home",
+      tag,
+    });
+    expect(renderPushMessage("kitchen.you_used", { actorName: "Anu", itemName: "Rice", url: "", tag: "t1" }, "key")).toMatchObject({
+      body: "Anu logged that you used Rice",
+      url: "/pantry",
+      tag: "t1",
+    });
+    expect(renderPushMessage("kitchen.claim_needed", { dishName: "Egg fried rice", dishCount: 1, url }, "key")).toMatchObject({
+      body: "Egg fried rice is waiting for your claim",
+      url: "/dishes/dsh_1",
+      // No kitchen tag: the key.
+      tag: "key",
+    });
+    expect(renderPushMessage("kitchen.claim_needed", { dishName: "Egg fried rice", dishCount: 3, url: "" }, "key")!.body).toBe(
+      "3 dishes are waiting for your claim",
+    );
+    expect(renderPushMessage("kitchen.about_to_finalize", { runName: "Egg fried rice", minutesLeft: 10, url }, "k")!.body).toBe(
+      "Egg fried rice goes to SplitEco in 10 minutes",
+    );
+    expect(renderPushMessage("kitchen.about_to_finalize", { runName: "", minutesLeft: null, url }, "k")!.body).toBe("A bill goes to SplitEco soon");
+    expect(renderPushMessage("kitchen.sent_to_spliteco", { runName: "Groceries", url }, "k")!.body).toBe("Groceries was sent to SplitEco");
+  });
+
+  it("a non-live kind keeps its key as the tag, whatever its data says", () => {
+    expect(renderPushMessage("kitchen.dish_posted", { dishName: "Dal", dishUrl: url, tag: "x" }, "key")!.tag).toBe("key");
   });
 });

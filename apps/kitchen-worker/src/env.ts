@@ -18,6 +18,12 @@ export interface Env {
   // People's names (CP-9) and email addresses (CP-18):
   // POST /v1/internal/identity/users/lookup.
   IDENTITY_WORKER?: Fetcher;
+  /**
+   * The live kitchen (SX-5): one KitchenHub Durable Object per kitchen, by its
+   * `org_…` id (src/live-hub.ts). Without it no write publishes and the socket
+   * routes answer 503.
+   */
+  KITCHEN_HUB?: DurableObjectNamespace;
   ENVIRONMENT: string;
   /** The app's origin (https://cookpool.store, https://stage.cookpool.store): links in emails start here. */
   APP_URL?: string;
