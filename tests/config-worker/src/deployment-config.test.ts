@@ -251,6 +251,12 @@ describe("kitchen-worker deployment config", () => {
     expect(template.name).toBe("cookpool-kitchen-worker");
   });
 
+  // Open in SplitEco (cookpool-on-spliteco SX-7): SplitEco's web app per environment.
+  test("stage and prod name SplitEco's web app", () => {
+    expect(rendered.env["stage"]?.vars?.["SPLITECO_APP_URL"]).toBe("https://stage.spliteco.app");
+    expect(rendered.env["prod"]?.vars?.["SPLITECO_APP_URL"]).toBe("https://spliteco.app");
+  });
+
   for (const envName of ["stage", "prod"]) {
     test(`${envName} binds PLATFORM_DB to cookpool-${envName}-apac through a wiring token`, () => {
       const db = (template.env[envName]?.d1_databases ?? []).find((b) => b.binding === "PLATFORM_DB");

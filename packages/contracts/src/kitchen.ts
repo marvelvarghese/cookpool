@@ -2298,3 +2298,5 @@ export const SERVING_STEP_MILLI: Readonly<Record<ServingWord, number>> = { porti
 export * from "./kitchen-live.js";
 // Finalized bills go to SplitEco (SX-6): ./kitchen-runs.ts.
 export * from "./kitchen-runs.js";
+// A kitchen's balances, read from SplitEco (SX-7): ./kitchen-balances.ts.
+export * from "./kitchen-balances.js";

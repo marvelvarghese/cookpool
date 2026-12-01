@@ -81,6 +81,8 @@
         "ENVIRONMENT": "stage",
         "APP_URL": "https://stage.cookpool.store",
         "SPLITECO_ISSUER": "https://opensplit-api-edge-stage.cookpool.workers.dev",
+        // SplitEco's web app (SX-7): Open in SplitEco on balances and sent runs.
+        "SPLITECO_APP_URL": "https://stage.spliteco.app",
         "AI_ESCALATE": "off",
         "AI_MONTHLY_BUDGET_USD": "5"
       },
@@ -120,6 +122,8 @@
         "ENVIRONMENT": "prod",
         "APP_URL": "https://cookpool.store",
         "SPLITECO_ISSUER": "https://opensplit-api-edge-prod.cookpool.workers.dev",
+        // SplitEco's web app (SX-7): Open in SplitEco on balances and sent runs.
+        "SPLITECO_APP_URL": "https://spliteco.app",
         "AI_ESCALATE": "off",
         "AI_MONTHLY_BUDGET_USD": "5"
       },

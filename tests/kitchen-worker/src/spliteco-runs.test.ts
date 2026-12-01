@@ -254,6 +254,37 @@ describe("edits after posting", () => {
     expect(h.splitecoExpenses).toHaveLength(1);
   });
 
+  it("a PATCH whose answer was lost is Cookpool's own write, not Changed in SplitEco (SX-7)", async () => {
+    const { dish, expenseId } = await sentTikka();
+    await call("POST", groupPath(`dishes/${dish.id}/correct`), RAHUL, { shares: [{ subjectId: ANU, portionsHalf: 6 }] }, { "idempotency-key": "fix-1" });
+    h.splitecoDropNextAnswer = true;
+    at(11);
+    await sweep();
+    // The PATCH landed in SplitEco; Cookpool never heard back.
+    expect(h.splitecoExpenses.find((x) => x.id === expenseId)!.updatedBy).toBe(subOf(RAHUL));
+    expect((await run(dish.id)).status).toBe("waiting");
+    at(20);
+    expect(await sweep()).toMatchObject({ changed: 0 });
+    expect(await run(dish.id)).toMatchObject({ status: "sent" });
+    // And it keeps following Cookpool's edits.
+    await call("POST", groupPath(`dishes/${dish.id}/correct`), RAHUL, { shares: [{ subjectId: DEV, portionsHalf: 6 }] }, { "idempotency-key": "fix-2" });
+    at(30);
+    expect(await sweep()).toMatchObject({ updated: 1, changed: 0 });
+    expect(h.splitecoExpenses.find((x) => x.id === expenseId)!.participants[0]!.userId).toBe(subOf(DEV));
+  });
+
+  it("the starter's own edit in SplitEco that changes the money is still Changed in SplitEco", async () => {
+    const { dish, expenseId } = await sentTikka();
+    const e = h.splitecoExpenses.find((x) => x.id === expenseId)!;
+    h.editInSpliteco(expenseId, RAHUL);
+    e.participants = [{ userId: subOf(ANU), items: [{ label: "All of it", amountCents: e.amountCents }] }];
+    at(11);
+    await call("POST", groupPath(`dishes/${dish.id}/correct`), RAHUL, { shares: [{ subjectId: DEV, portionsHalf: 6 }] }, { "idempotency-key": "fix-1" });
+    at(12);
+    expect(await sweep()).toMatchObject({ changed: 1 });
+    expect((await run(dish.id)).status).toBe("changed");
+  });
+
   it("an edit made in SplitEco marks the run Changed in SplitEco, and Cookpool stops writing to it", async () => {
     const { dish, expenseId } = await sentTikka();
     h.editInSpliteco(expenseId, ANU);
