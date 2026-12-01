@@ -170,10 +170,10 @@ describe("the switches", () => {
     expect(qk.pushPrefs()).toEqual(["push", "prefs"]);
   });
 
-  it("are all off until turned on: only an explicit true is on, and only the push row counts", () => {
+  it("are off until turned on, but dish ready and the live kitchen's five are on until turned off (SX-5); only the push row counts", () => {
     expect(kindsOn([])).toEqual({
       "kitchen.portion_set": false,
-      "kitchen.dish_posted": false,
+      "kitchen.dish_posted": true,
       "kitchen.paid_you": false,
       // Community's five (CM-6), off until turned on like the rest.
       "kitchen.followed": false,
@@ -181,20 +181,27 @@ describe("the switches", () => {
       "kitchen.commented": false,
       "kitchen.yum": false,
       "kitchen.cooked_yours": false,
-      "kitchen.cook_started": false,
-      "kitchen.you_used": false,
-      "kitchen.claim_needed": false,
-      "kitchen.about_to_finalize": false,
-      "kitchen.sent_to_spliteco": false,
+      "kitchen.cook_started": true,
+      "kitchen.you_used": true,
+      "kitchen.claim_needed": true,
+      "kitchen.about_to_finalize": true,
+      "kitchen.sent_to_spliteco": true,
     });
     const email = { ...push({ "kitchen.paid_you": true }), channel: "email" as const };
     expect(kindsOn([email])["kitchen.paid_you"]).toBe(false);
     expect(kindsOn([push({ "kitchen.paid_you": true, "kitchen.dish_posted": null, "kitchen.yum": true })])).toMatchObject({
       "kitchen.portion_set": false,
-      "kitchen.dish_posted": false,
+      // null is unset: dish ready's default, on.
+      "kitchen.dish_posted": true,
       "kitchen.paid_you": true,
       "kitchen.yum": true,
       "kitchen.followed": false,
+    });
+    // Turned off, it stays off.
+    expect(kindsOn([push({ "kitchen.cook_started": false, "kitchen.dish_posted": false })])).toMatchObject({
+      "kitchen.cook_started": false,
+      "kitchen.dish_posted": false,
+      "kitchen.you_used": true,
     });
   });
 

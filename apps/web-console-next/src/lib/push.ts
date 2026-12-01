@@ -26,6 +26,7 @@ import type {
   PushSubscriptionRequest,
   PushTestResponse,
 } from "@saas/contracts/notifications";
+import { pushKindOn } from "@saas/contracts/notifications";
 
 // ── The words ────────────────────────────────────────────────────────
 
@@ -138,11 +139,12 @@ export function badgeAsksPermission(env: NotifyEnv): boolean {
 
 export type KindsOn = Record<NotificationKind, boolean>;
 
-/** The person's push kinds (GET …/preferences?channel=push): only an explicit `true` is on (push is opt-in). */
+/** The person's push kinds (GET …/preferences?channel=push): an explicit value wins; unset is PUSH_DEFAULT_ON_KINDS' default. */
 export function kindsOn(preferences: readonly Pick<NotificationPreference, "channel" | "kinds">[] | null | undefined): KindsOn {
   const row = preferences?.find((p) => p.channel === "push");
   const out = {} as KindsOn;
-  for (const { kind } of PUSH_ROWS) out[kind] = row?.kinds?.[kind] === true;
+  // Most kinds are opt-in; the live kitchen's and dish ready are on until turned off (SX-5).
+  for (const { kind } of PUSH_ROWS) out[kind] = pushKindOn(kind, row?.kinds?.[kind]);
   return out;
 }
 

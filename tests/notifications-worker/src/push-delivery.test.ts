@@ -227,7 +227,7 @@ describe("the push that goes with an email", () => {
     tag: `${templateKey}:dsh_x:${DEV}`,
   });
 
-  it("is off by default: no push row, nothing sent", async () => {
+  it("is off by default for an opt-in kind: no push row, nothing sent", async () => {
     const { service, deps } = await setup();
     expect(await pushForTemplate(deps, push("kitchen.portion_set"))).toBeNull();
     expect(service.requests).toHaveLength(0);
@@ -266,6 +266,25 @@ describe("the push that goes with an email", () => {
     off.prefs.set(DEV, "push", { "kitchen.yum": false, "kitchen.cooked_yours": false });
     expect(await pushForTemplate(off.deps, yum)).toBeNull();
     expect(off.service.requests).toHaveLength(0);
+  });
+
+  it("pushes dish ready and the live kitchen's five (SX-5) by default, until the person turns one off", async () => {
+    const { service, prefs, deps } = await setup();
+    const cook = push("kitchen.cook_started", { actorName: "Anu", dishName: "Dal", url: "" });
+    // No push row at all: on.
+    expect(await pushForTemplate(deps, cook)).toEqual({ devices: 3, sent: 3, gone: 0, failed: 0 });
+    expect(await pushForTemplate(deps, push("kitchen.dish_posted", { dishName: "Dal", dishUrl: "" }))).toEqual({ devices: 3, sent: 3, gone: 0, failed: 0 });
+    // An opt-in kind is still off.
+    expect(await pushForTemplate(deps, push("kitchen.portion_set"))).toBeNull();
+    expect(service.requests).toHaveLength(6);
+    // Turned off (null is unset, still on).
+    prefs.set(DEV, "push", { "kitchen.cook_started": false, "kitchen.you_used": null });
+    expect(await pushForTemplate(deps, cook)).toBeNull();
+    expect(await pushForTemplate(deps, push("kitchen.you_used", { actorName: "Anu", itemName: "Rice", url: "" }))).toEqual({ devices: 3, sent: 3, gone: 0, failed: 0 });
+    // Someone else's off switch is not theirs.
+    const other = await setup();
+    other.prefs.set(ANU, "push", { "kitchen.cook_started": false });
+    expect(await pushForTemplate(other.deps, cook)).toEqual({ devices: 3, sent: 3, gone: 0, failed: 0 });
   });
 
   it("is a person's own: someone else's push row turns nothing on for them", async () => {

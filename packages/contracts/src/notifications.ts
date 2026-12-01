@@ -260,6 +260,20 @@ export function isPushOnlyKind(value: unknown): value is PushOnlyKind {
   return typeof value === "string" && (PUSH_ONLY_KINDS as readonly string[]).includes(value);
 }
 
+/**
+ * The kinds that are ON for push until a person turns them off (SX-5): the
+ * live kitchen's five and "dish ready" (`kitchen.dish_posted`). Every other
+ * kind stays opt-in. Only an explicit `false` stops one of these.
+ */
+export const PUSH_DEFAULT_ON_KINDS = ["kitchen.dish_posted", ...LIVE_KITCHEN_KINDS] as const satisfies readonly NotificationKind[];
+
+/** Is `kind` on for push, given the person's stored value for it (`true`, `false`, `null` or missing)? */
+export function pushKindOn(kind: string, stored: boolean | null | undefined): boolean {
+  if (stored === true) return true;
+  if (stored === false) return false;
+  return (PUSH_DEFAULT_ON_KINDS as readonly string[]).includes(kind);
+}
+
 export function isNotificationKind(value: unknown): value is NotificationKind {
   return typeof value === "string" && (NOTIFICATION_KINDS as readonly string[]).includes(value);
 }
