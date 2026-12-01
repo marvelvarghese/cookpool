@@ -195,6 +195,27 @@ export interface NotificationCategoryPreferences {
  *   kitchen.dish_posted   a dish to claim ("Egg fried rice is ready to claim")
  *   kitchen.paid_you      someone paid me ("Dev paid you ₹400.00 · UPI")
   */
+/**
+ * The live kitchen's kinds (cookpool-on-spliteco SX-5, design §4), each its
+ * own toggle, push only. "Dish ready" is `kitchen.dish_posted`. Cookpool
+ * sends no money kinds: balances, settling and reminders are SplitEco's.
+ *
+ *   kitchen.cook_started       "Anu started cooking Egg fried rice"
+ *   kitchen.you_used           "Anu logged that you used Rice" (grouped per kitchen)
+ *   kitchen.claim_needed       "Egg fried rice is waiting for your claim"
+ *   kitchen.about_to_finalize  "Egg fried rice goes to SplitEco in 10 minutes"
+ *   kitchen.sent_to_spliteco   "Egg fried rice was sent to SplitEco"
+ */
+export const LIVE_KITCHEN_KINDS = [
+  "kitchen.cook_started",
+  "kitchen.you_used",
+  "kitchen.claim_needed",
+  "kitchen.about_to_finalize",
+  "kitchen.sent_to_spliteco",
+] as const;
+
+export type LiveKitchenKind = (typeof LIVE_KITCHEN_KINDS)[number];
+
 export const NOTIFICATION_KINDS = [
   "kitchen.portion_set",
   "kitchen.dish_posted",
@@ -205,6 +226,8 @@ export const NOTIFICATION_KINDS = [
   "kitchen.commented",
   "kitchen.yum",
   "kitchen.cooked_yours",
+  // The live kitchen (cookpool-on-spliteco SX-5): push only — see PUSH_ONLY_KINDS.
+  ...LIVE_KITCHEN_KINDS,
 ] as const;
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
@@ -228,6 +251,7 @@ export const PUSH_ONLY_KINDS = [
   "kitchen.commented",
   "kitchen.yum",
   "kitchen.cooked_yours",
+  ...LIVE_KITCHEN_KINDS,
 ] as const satisfies readonly NotificationKind[];
 
 export type PushOnlyKind = (typeof PUSH_ONLY_KINDS)[number];

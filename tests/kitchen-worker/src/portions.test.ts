@@ -382,7 +382,8 @@ describe("the portion email", () => {
     deferred.length = 0;
     const res = await setPortion(ANU, dish, DEV, 2);
     expect(res.status).toBe(200);
-    expect(deferred).toHaveLength(1);
+    // The email, and the live kitchen's claim event (SX-5).
+    expect(deferred).toHaveLength(2);
     await Promise.all(deferred);
     expect(firstSends().map(to)).toEqual([DEV]);
   });

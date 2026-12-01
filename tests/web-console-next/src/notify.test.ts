@@ -141,6 +141,12 @@ describe("the switches", () => {
       ["kitchen.portion_set", "Someone set my portion", "Anu said you had 1 portion"],
       ["kitchen.dish_posted", "A dish to claim", "Egg fried rice is ready"],
       ["kitchen.paid_you", "Someone paid me", "Dev paid you ₹400"],
+      // The live kitchen (SX-5), in every frame.
+      ["kitchen.cook_started", "Someone started cooking", "Anu started cooking Egg fried rice"],
+      ["kitchen.you_used", "Someone logged what I used", "Anu logged that you used Rice"],
+      ["kitchen.claim_needed", "A dish waiting for my claim", "Egg fried rice is waiting for your claim"],
+      ["kitchen.about_to_finalize", "About to go to SplitEco", "Egg fried rice goes to SplitEco in 10 minutes"],
+      ["kitchen.sent_to_spliteco", "Sent to SplitEco", "Egg fried rice was sent to SplitEco"],
     ]);
     // The new frame adds Community's five (cookpool-community CM-6), plainly labelled.
     expect(PUSH_ROWS).toEqual(pushRows(true));
@@ -153,6 +159,11 @@ describe("the switches", () => {
       ["kitchen.commented", "Comments"],
       ["kitchen.yum", "Yums"],
       ["kitchen.cooked_yours", "Cooked your recipe"],
+      ["kitchen.cook_started", "Someone started cooking"],
+      ["kitchen.you_used", "Someone logged what I used"],
+      ["kitchen.claim_needed", "A dish waiting for my claim"],
+      ["kitchen.about_to_finalize", "About to go to SplitEco"],
+      ["kitchen.sent_to_spliteco", "Sent to SplitEco"],
     ]);
     expect(BADGE_ROW).toEqual({ title: "To-dos on the app icon", example: "3" });
     expect(qk.pushKey()).toEqual(["push", "key"]);
@@ -170,6 +181,11 @@ describe("the switches", () => {
       "kitchen.commented": false,
       "kitchen.yum": false,
       "kitchen.cooked_yours": false,
+      "kitchen.cook_started": false,
+      "kitchen.you_used": false,
+      "kitchen.claim_needed": false,
+      "kitchen.about_to_finalize": false,
+      "kitchen.sent_to_spliteco": false,
     });
     const email = { ...push({ "kitchen.paid_you": true }), channel: "email" as const };
     expect(kindsOn([email])["kitchen.paid_you"]).toBe(false);

@@ -1,4 +1,7 @@
 import type {
+  CookStartedRequest,
+  CookStartedResponse,
+  KitchenLiveTicketResponse,
   ActivityPage,
   ActivityQuery,
   BalancesResponse,
@@ -847,6 +850,29 @@ export class KitchenClient {
       { method: "POST", path: this.groupPath(orgId, `dishes/${encodeURIComponent(dishId)}/finalize`), body: {} },
       opts,
     );
+  }
+
+  /**
+   * POST /v1/organizations/:orgId/kitchen/live/ticket (cookpool-on-spliteco SX-5)
+   *
+   * A one-use ticket, good for 30 seconds, for the kitchen's live socket: open
+   * `wss://<api>{path}` with it. Members only (the opaque 404 otherwise).
+   */
+  liveTicket(orgId: string, opts: RequestOptions = {}): Promise<KitchenLiveTicketResponse> {
+    return this.transport.request<KitchenLiveTicketResponse>(
+      { method: "POST", path: this.groupPath(orgId, "live/ticket"), body: {} },
+      opts,
+    );
+  }
+
+  /**
+   * POST /v1/organizations/:orgId/kitchen/cooks (SX-5)
+   *
+   * "I started cooking `name`": everyone viewing the kitchen sees it, and the
+   * rest of the kitchen who turned it on get a push.
+   */
+  cookStarted(orgId: string, body: CookStartedRequest, opts: RequestOptions = {}): Promise<CookStartedResponse> {
+    return this.transport.request<CookStartedResponse>({ method: "POST", path: this.groupPath(orgId, "cooks"), body }, opts);
   }
 
   /**

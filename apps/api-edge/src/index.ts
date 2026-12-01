@@ -19,7 +19,7 @@ import {
   handleIntegrationsRoute,
   handleIntegrationsIngressRoute,
 } from "./integrations-facade";
-import { isKitchenRoute, handleKitchenRoute } from "./kitchen-facade";
+import { isKitchenRoute, handleKitchenRoute, isKitchenLiveSocket, handleKitchenLiveSocket } from "./kitchen-facade";
 import { isJoinPreviewRoute, handleJoinPreviewRoute } from "./join-preview-facade";
 import { isSoloMode, isSoloSuppressed } from "./solo-mode";
 import { withTrustedClientIp, type ClientIpSource } from "./client-ip";
@@ -59,6 +59,13 @@ export default {
         const actor = await resolveActor(request, env, requestId);
         if ("error" in actor) delegatedRefusal = actor.error;
       }
+    }
+
+    // The live kitchen's socket (SX-5): its ticket is its authentication, and
+    // its 101 goes back untouched, before CORS (./kitchen-facade.ts). A
+    // delegated token is refused above like anywhere else.
+    if (!delegatedRefusal && isKitchenLiveSocket(request, url.pathname)) {
+      return handleKitchenLiveSocket(request, env, requestId, url.pathname);
     }
 
     if (delegatedRefusal) {

@@ -16,6 +16,16 @@
  *   kitchen.yum             "Meera said Yum to your Chicken curry"
  *   kitchen.cooked_yours    "Dev cooked your Chicken curry · 1 kg"
  *
+ * and the live kitchen's kinds (cookpool-on-spliteco SX-5), push only too;
+ * their tag is the kitchen's (`templateData.tag`), so a burst replaces the
+ * one notification on the phone rather than stacking:
+ *
+ *   kitchen.cook_started       "Anu started cooking Egg fried rice"
+ *   kitchen.you_used           "Anu logged that you used Rice"
+ *   kitchen.claim_needed       "Egg fried rice is waiting for your claim" / "3 dishes are waiting for your claim"
+ *   kitchen.about_to_finalize  "Egg fried rice goes to SplitEco in 10 minutes"
+ *   kitchen.sent_to_spliteco   "Egg fried rice was sent to SplitEco"
+ *
  * The title is the app's name; `url` is the path in the app the email links
  * to (the service worker opens it on its own origin); `tag` is the caller's
  * idempotency key, which names what it is about and for whom, so a repeat
@@ -25,6 +35,7 @@
 
 import { KITCHEN_EMAILS } from "@saas/contracts/kitchen";
 import {
+  LIVE_KITCHEN_KINDS,
   PUSH_MESSAGE_MAX_BYTES,
   isNotificationKind,
   type NotificationKind,
@@ -108,13 +119,46 @@ const RENDERERS: Record<NotificationKind, PushRenderer> = {
     const cooked = `${actor} cooked your ${recipe}`;
     return { body: size ? `${cooked} · ${size}` : cooked, url: appPath(str(data, "url"), "/community/activity") };
   },
+  // The live kitchen (SX-5). Never an amount: SplitEco says what anyone owes.
+  [KITCHEN_EMAILS.COOK_STARTED]: (data) => {
+    const actor = oneLine(str(data, "actorName")) || "Someone";
+    const dish = oneLine(str(data, "dishName"));
+    return { body: dish ? `${actor} started cooking ${dish}` : `${actor} started cooking`, url: appPath(str(data, "url")) };
+  },
+  [KITCHEN_EMAILS.YOU_USED]: (data) => {
+    const actor = oneLine(str(data, "actorName")) || "Someone";
+    const item = oneLine(str(data, "itemName"));
+    return { body: item ? `${actor} logged that you used ${item}` : `${actor} logged something you used`, url: appPath(str(data, "url"), "/pantry") };
+  },
+  [KITCHEN_EMAILS.CLAIM_NEEDED]: (data) => {
+    const count = typeof data.dishCount === "number" ? data.dishCount : 1;
+    const dish = oneLine(str(data, "dishName")) || "A dish";
+    return {
+      body: count > 1 ? `${count} dishes are waiting for your claim` : `${dish} is waiting for your claim`,
+      url: appPath(str(data, "url")),
+    };
+  },
+  [KITCHEN_EMAILS.ABOUT_TO_FINALIZE]: (data) => {
+    const run = oneLine(str(data, "runName")) || "A bill";
+    const minutes = typeof data.minutesLeft === "number" && data.minutesLeft > 0 ? data.minutesLeft : null;
+    const when = minutes === null ? "soon" : minutes === 1 ? "in 1 minute" : `in ${minutes} minutes`;
+    return { body: `${run} goes to SplitEco ${when}`, url: appPath(str(data, "url")) };
+  },
+  [KITCHEN_EMAILS.SENT_TO_SPLITECO]: (data) => {
+    const run = oneLine(str(data, "runName")) || "A bill";
+    return { body: `${run} was sent to SplitEco`, url: appPath(str(data, "url")) };
+  },
 };
+
+const LIVE_KINDS: ReadonlySet<string> = new Set(LIVE_KITCHEN_KINDS);
 
 /** The push for a template, or null when the template is not one of the kinds. */
 export function renderPushMessage(templateKey: string, data: TemplateData, tag: string): PushMessage | null {
   if (!isNotificationKind(templateKey)) return null;
   const { body, url } = RENDERERS[templateKey](data);
-  return boundedMessage({ kind: templateKey, title: PUSH_TITLE, body, url, tag });
+  // A live kind groups on its kitchen's tag: the newest replaces the last on the phone.
+  const liveTag = LIVE_KINDS.has(templateKey) ? oneLine(str(data, "tag")) : "";
+  return boundedMessage({ kind: templateKey, title: PUSH_TITLE, body, url, tag: liveTag || tag });
 }
 
 /** A push that tells a person their device gets notifications ("Send me a test"). */

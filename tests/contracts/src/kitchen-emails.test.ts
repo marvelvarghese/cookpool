@@ -35,6 +35,12 @@ describe("kitchen emails", () => {
       COMMENTED: "kitchen.commented",
       YUM: "kitchen.yum",
       COOKED_YOURS: "kitchen.cooked_yours",
+      // SX-5: the live kitchen's kinds, pushed only.
+      COOK_STARTED: "kitchen.cook_started",
+      YOU_USED: "kitchen.you_used",
+      CLAIM_NEEDED: "kitchen.claim_needed",
+      ABOUT_TO_FINALIZE: "kitchen.about_to_finalize",
+      SENT_TO_SPLITECO: "kitchen.sent_to_spliteco",
     });
     expect(KITCHEN_EMAIL_CATEGORY).toBe("product");
     expect(NOTIFICATIONS_INTERNAL_ACTOR_VALUES).toContain("kitchen-worker");

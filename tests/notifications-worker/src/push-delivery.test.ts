@@ -362,3 +362,39 @@ describe("the push messages", () => {
     expect(appPath("https://cookpool.store/dishes/dsh_1?from=push")).toBe("/dishes/dsh_1?from=push");
   });
 });
+
+describe("the live kitchen's pushes (SX-5)", () => {
+  const url = "https://cookpool.test/dishes/dsh_1";
+  it("say what happened in one line, never an amount, and group on the kitchen's tag", () => {
+    const tag = "kitchen.cook_started:org_1";
+    expect(renderPushMessage("kitchen.cook_started", { actorName: "Anu", dishName: "Egg fried rice", url: "", tag }, "key")).toMatchObject({
+      kind: "kitchen.cook_started",
+      body: "Anu started cooking Egg fried rice",
+      url: "/home",
+      tag,
+    });
+    expect(renderPushMessage("kitchen.you_used", { actorName: "Anu", itemName: "Rice", url: "", tag: "t1" }, "key")).toMatchObject({
+      body: "Anu logged that you used Rice",
+      url: "/pantry",
+      tag: "t1",
+    });
+    expect(renderPushMessage("kitchen.claim_needed", { dishName: "Egg fried rice", dishCount: 1, url }, "key")).toMatchObject({
+      body: "Egg fried rice is waiting for your claim",
+      url: "/dishes/dsh_1",
+      // No kitchen tag: the key.
+      tag: "key",
+    });
+    expect(renderPushMessage("kitchen.claim_needed", { dishName: "Egg fried rice", dishCount: 3, url: "" }, "key")!.body).toBe(
+      "3 dishes are waiting for your claim",
+    );
+    expect(renderPushMessage("kitchen.about_to_finalize", { runName: "Egg fried rice", minutesLeft: 10, url }, "k")!.body).toBe(
+      "Egg fried rice goes to SplitEco in 10 minutes",
+    );
+    expect(renderPushMessage("kitchen.about_to_finalize", { runName: "", minutesLeft: null, url }, "k")!.body).toBe("A bill goes to SplitEco soon");
+    expect(renderPushMessage("kitchen.sent_to_spliteco", { runName: "Groceries", url }, "k")!.body).toBe("Groceries was sent to SplitEco");
+  });
+
+  it("a non-live kind keeps its key as the tag, whatever its data says", () => {
+    expect(renderPushMessage("kitchen.dish_posted", { dishName: "Dal", dishUrl: url, tag: "x" }, "key")!.tag).toBe("key");
+  });
+});

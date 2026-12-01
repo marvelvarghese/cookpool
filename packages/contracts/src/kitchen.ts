@@ -1777,6 +1777,18 @@ export const KITCHEN_EMAILS = {
   YUM: "kitchen.yum",
   /** Someone posted a cook of your recipe. */
   COOKED_YOURS: "kitchen.cooked_yours",
+  // The live kitchen's kinds (cookpool-on-spliteco SX-5, design §4): push
+  // only, like the social ones. "Dish ready" is DISH_POSTED above.
+  /** Someone in your kitchen started cooking. */
+  COOK_STARTED: "kitchen.cook_started",
+  /** Someone else logged that you used something (a confirmation, grouped per kitchen). */
+  YOU_USED: "kitchen.you_used",
+  /** A dish you could claim has been waiting an hour without your claim. */
+  CLAIM_NEEDED: "kitchen.claim_needed",
+  /** A run is about to be finalized and sent to SplitEco (the undo window, SX-6). */
+  ABOUT_TO_FINALIZE: "kitchen.about_to_finalize",
+  /** A run was sent to SplitEco as one expense (SX-6). */
+  SENT_TO_SPLITECO: "kitchen.sent_to_spliteco",
 } as const;
 
 export type KitchenEmail = (typeof KITCHEN_EMAILS)[keyof typeof KITCHEN_EMAILS];
@@ -2215,3 +2227,6 @@ export type ServingWord = "portion" | "bowl" | "plate" | "piece" | "g";
 export const SERVING_WORDS: readonly ServingWord[] = ["portion", "bowl", "plate", "piece", "g"];
 /** How much of its word one step (one of `portionsHalf`) is, in thousandths: ½ a portion, bowl or plate; 1 piece; 50 g. */
 export const SERVING_STEP_MILLI: Readonly<Record<ServingWord, number>> = { portion: 500, bowl: 500, plate: 500, piece: 1000, g: 50_000 };
+
+// The live kitchen (SX-5): ./kitchen-live.ts (also `@saas/contracts/kitchen-live`).
+export * from "./kitchen-live.js";

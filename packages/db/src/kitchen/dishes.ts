@@ -64,6 +64,7 @@ export type DishesRepository = Pick<
   | "getDish"
   | "getDishByIdemKey"
   | "listDishes"
+  | "listOpenClaimDishesCookedBetween"
   | "cancelDish"
   | "claimDish"
   | "setDishShares"
@@ -528,6 +529,22 @@ export function createDishesRepository(executor: SqlExecutor): DishesRepository 
           nextCursor = { cookedAt: last.cookedAt.toISOString(), id: last.id };
         }
         return { ok: true, value: { dishes, nextCursor } };
+      } catch (err) {
+        return internal(err);
+      }
+    },
+
+    async listOpenClaimDishesCookedBetween(from, to, limit) {
+      try {
+        const result = await executor.execute(
+          `SELECT ${DISH_COLUMNS} FROM kitchen_dishes d
+           WHERE d.state = 'open' AND d.split_mode = 'claims' AND d.org_id IS NOT NULL
+             AND d.cooked_at >= $1 AND d.cooked_at < $2
+           ORDER BY d.cooked_at ASC, d.id ASC
+           LIMIT $3`,
+          [from.toISOString(), to.toISOString(), limit],
+        );
+        return { ok: true, value: await withParts(result.rows) };
       } catch (err) {
         return internal(err);
       }
