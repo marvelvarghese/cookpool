@@ -25,6 +25,7 @@ import { hasTimedSteps, recipePlanHref, stepRows } from "./guided-steps";
 import { LongPrepCard } from "./long-prep-ui";
 import { RecipeNotFound, RecipeSkeleton, SaveCopyView, UseAllChip } from "./recipe-views";
 import { useKitchenRouter } from "./transition-ui";
+import { useMinWidth } from "./use-min-width";
 
 /**
  * A recipe, exactly the Recipe board (cookpool-canvas CV-9), `/recipes/[id]`,
@@ -85,6 +86,7 @@ function RecipeView({ recipe, code, initialFactor }: { recipe: KitchenRecipe; co
   const settled = useSettled(factor, MATCH_SETTLE_MS);
   const match = useRecipeMatch(recipe.id, settled, code);
   const [sharing, setSharing] = React.useState(false);
+  const wide = useMinWidth(1024);
   const back = useBack();
   const staples = useStaples();
   const stapleActions = useStapleActions();
@@ -115,11 +117,9 @@ function RecipeView({ recipe, code, initialFactor }: { recipe: KitchenRecipe; co
     <SaveCopyButton recipe={recipe} code={code} />
   );
 
-  return (
-    <div data-cv="recipe" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
-      <RecipeHead name={recipe.name} meta={recipeMeta(recipe)} icon={main?.name ?? recipe.name} back={<CanvasBackButton onBack={back} />} actions={actions} />
-      <div className="flex flex-col gap-3.5 px-5 py-4">
-        <HowMuchCard
+  const ingredients = (
+    <>
+      <HowMuchCard
           line={howMuchLine(recipe, factor)}
           serves={portionsAt(recipe, factor).label}
           canFewer={fewer !== factor}
@@ -136,9 +136,32 @@ function RecipeView({ recipe, code, initialFactor }: { recipe: KitchenRecipe; co
           </button>
         ) : null}
         <FoodAsks recipe={recipe} match={match.data} />
-        {stepByStep ? <RecipeSteps steps={steps} /> : null}
-      </div>
-      <RecipeBar planHref={hasTimedSteps(recipe) ? recipePlanHref(recipe.id, factor, code) : null} startHref={sessionHref(recipe.id, factor)} stepByStep={stepByStep} />
+    </>
+  );
+
+  return (
+    <div data-cv="recipe" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
+      <RecipeHead name={recipe.name} meta={recipeMeta(recipe)} icon={main?.name ?? recipe.name} back={<CanvasBackButton onBack={back} />} actions={actions} />
+      {wide && stepByStep ? (
+        // Desktop (cookpool-desktop DK-7, design.md §5): the ingredients | the steps, with the foot under the steps.
+        <div data-desktop="" className="grid grid-cols-2 items-start gap-6 px-6 py-6">
+          <div className="flex flex-col gap-3.5">
+            {ingredients}
+          </div>
+          <div className="sticky top-6 flex flex-col gap-3.5">
+            <RecipeSteps steps={steps} />
+            <RecipeBar planHref={hasTimedSteps(recipe) ? recipePlanHref(recipe.id, factor, code) : null} startHref={sessionHref(recipe.id, factor)} stepByStep={stepByStep} />
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-col gap-3.5 px-5 py-4">
+            {ingredients}
+            {stepByStep ? <RecipeSteps steps={steps} /> : null}
+          </div>
+          <RecipeBar planHref={hasTimedSteps(recipe) ? recipePlanHref(recipe.id, factor, code) : null} startHref={sessionHref(recipe.id, factor)} stepByStep={stepByStep} />
+        </>
+      )}
       {canShareRecipe(recipe) ? <ShareSheet recipe={recipe} open={sharing} onOpenChange={setSharing} /> : null}
     </div>
   );

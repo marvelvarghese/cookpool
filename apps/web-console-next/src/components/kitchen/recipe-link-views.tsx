@@ -55,7 +55,7 @@ export function RecipeLinkView({
   const names = new Map([[recipe.ownerId, recipe.isSystem ? "Cookpool" : recipe.ownerName]]);
   const steps = recipe.steps.map((text, i) => ({ number: i + 1, text, sub: null }));
   return (
-    <div data-cv="recipe-link" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
+    <div data-cv="recipe-link" className="cv-rise min-[1024px]:mx-auto min-[1024px]:w-full min-[1024px]:max-w-[720px] -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
       <RecipeHead name={recipe.name} meta={servesLine(recipe)} icon={lines[0]?.name ?? recipe.name} back={back ?? <span />} />
       <div className="flex flex-col gap-3.5 px-5 py-4">
         <div className={cn("rounded-[24px] bg-card px-3.5", CV_LINE)}>

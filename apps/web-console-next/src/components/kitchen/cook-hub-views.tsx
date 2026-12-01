@@ -71,7 +71,7 @@ export function CookHubView({
   const now = (cookNow ? cookNowHubRows(cookNow) : []).filter((r) => hubMatches(r, query));
   const mine = (saved ?? []).filter((r) => hubMatches(r, query));
   return (
-    <div data-cook-hub="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4">
+    <div data-cook-hub="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] min-[1024px]:max-w-[720px] flex-col gap-4">
       <header className="flex min-h-[52px] items-center gap-3">
         <h1 className="min-w-0 flex-1 text-[26px] font-extrabold tracking-[-0.02em]">Cook</h1>
         <Link href={BLANK_SESSION_HREF} className={cn(cvRowButton(true), "h-11 gap-1.5 rounded-[14px] px-4 text-[14px]")}>
