@@ -18,6 +18,7 @@ import { useGroups, useProfile } from "@/components/kitchen/data";
 import { KCard, K_BUTTON, K_BUTTON_QUIET } from "@/components/kitchen/kit";
 import { BackButton, useBack } from "@/components/kitchen/back-ui";
 import { CanvasDish } from "@/components/kitchen/canvas-dish-ui";
+import { RunStatusCard } from "@/components/kitchen/run-ui";
 import { canManageGroup, canWriteInGroup, roleFromKitchen } from "@/components/kitchen/groups";
 import { memberLabel, sortMembers } from "@/components/kitchen/members";
 import { useMembersOf } from "@/components/kitchen/pantry-data";
@@ -437,6 +438,7 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
                   Open the leftovers
                 </Link>
               ) : null}
+              {!editing && dish.orgId ? <RunStatusCard orgId={dish.orgId} runId={dish.id} /> : null}
               {!editing ? <DishMoney dish={dish} summary={summary} flow={flow} people={people} now={now} /> : null}
               {!editing && offersSaveAsRecipe(newFrame(), dish) ? <SaveAsRecipeButton dishId={dish.id} /> : null}
               {!editing && (next.post === "offer" || next.split) ? (
@@ -545,6 +547,7 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
               />
             </div>
           ) : null}
+          {dish.orgId ? <RunStatusCard orgId={dish.orgId} runId={dish.id} /> : null}
           <DishMoney dish={dish} summary={finalizing ? [] : summary} flow={flow} people={people} now={now} />
         </div>
       </div>

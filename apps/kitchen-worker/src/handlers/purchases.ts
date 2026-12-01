@@ -20,6 +20,7 @@ import { isoDay, itemErrorResponse } from "../pantry.js";
 import { inheritedSettings, lineCurrency, parsePurchase, parsePurchasePayer, presentItems, type ParsedLine } from "../purchases.js";
 import { notInGroup } from "../roster-client.js";
 import { withRestockRepos } from "../restock.js";
+import { touchPurchaseRuns } from "../runs.js";
 
 // Shopping runs (PN-3, cookpool-pantry design §6.3–§6.4):
 //
@@ -250,6 +251,8 @@ export async function handleUndoPurchase(ctx: RequestContext, _request: Request,
       purchases.undoPurchase({ purchaseId, createdBy: me, scope: { ownerSubjectId: me, orgIds: [...allowed] }, now: ctx.now() }),
     );
     if (!undone.ok) return unavailable(ctx.requestId);
+    // Its runs (SX-6): what is left is sent again, or the expense is deleted when nothing is.
+    await touchPurchaseRuns(ctx, purchaseId);
     const after = await ctx.timings.measure("db", () => purchases.purchaseItems(purchaseId, me, scope));
     if (!after.ok) return unavailable(ctx.requestId);
 

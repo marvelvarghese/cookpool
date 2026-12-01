@@ -65,8 +65,46 @@ export interface AddSplitecoMember {
   role?: SplitecoRole;
 }
 
+/** A SplitEco expense, as Cookpool reads it back (SX-6). */
+export interface SplitecoExpense {
+  id: string;
+  groupId: string | null;
+  amountCents: number;
+  /** The partner app that posted it (`cookpool`), set by SplitEco from the token. */
+  source: string | null;
+  sourceRef: string | null;
+  updatedAt: string;
+  /** Who last changed it; null until it was first edited. */
+  updatedBy: string | null;
+  deletedAt: string | null;
+}
+
+/** An itemized expense as Cookpool posts it: finalized, so it counts in balances at once. */
+export interface SplitecoExpenseBody {
+  groupId: string;
+  description: string;
+  category: "food" | "groceries";
+  currency: string;
+  amountCents: number;
+  splitMethod: "itemized";
+  payers: Array<{ userId: string; paidCents: number }>;
+  participants: Array<{ userId: string; items: Array<{ label: string; amountCents: number }> }>;
+  expenseDate: string;
+  notes: string | null;
+  status: "finalized";
+  sourceRef: string;
+}
+
 /** SplitEco as one Cookpool person. */
 export interface SplitecoSession {
+  /** POST …/expenses with an Idempotency-Key: a retry gets the first answer back. */
+  createExpense(body: SplitecoExpenseBody, idempotencyKey: string): Promise<SplitecoResult<SplitecoExpense>>;
+  /** GET …/expenses/{id}: a deleted one still reads, with `deletedAt`. */
+  getExpense(expenseId: string): Promise<SplitecoResult<SplitecoExpense>>;
+  updateExpense(expenseId: string, body: Omit<SplitecoExpenseBody, "groupId" | "status">, idempotencyKey: string): Promise<SplitecoResult<SplitecoExpense>>;
+  deleteExpense(expenseId: string, idempotencyKey: string): Promise<SplitecoResult<SplitecoExpense>>;
+  /** Cookpool's own expenses in a group (`?source=cookpool`). */
+  listOwnExpenses(groupId: string): Promise<SplitecoResult<SplitecoExpense[]>>;
   /** Every group the person can see in SplitEco (personal spaces and archived groups left out). */
   listGroups(): Promise<SplitecoResult<SplitecoGroup[]>>;
   getGroup(groupId: string): Promise<SplitecoResult<SplitecoGroup>>;
@@ -97,6 +135,24 @@ function parseMember(value: unknown): SplitecoMember | null {
     joinedAt: typeof value.joinedAt === "string" ? value.joinedAt : null,
   };
 }
+
+export function parseSplitecoExpense(value: unknown): SplitecoExpense | null {
+  if (!isRecord(value) || typeof value.id !== "string") return null;
+  const s = (v: unknown): string | null => (typeof v === "string" ? v : null);
+  return {
+    id: value.id,
+    groupId: s(value.groupId),
+    amountCents: typeof value.amountCents === "number" ? value.amountCents : 0,
+    source: s(value.source),
+    sourceRef: s(value.sourceRef),
+    updatedAt: s(value.updatedAt) ?? "",
+    updatedBy: s(value.updatedBy),
+    deletedAt: s(value.deletedAt),
+  };
+}
+
+/** The partner id SplitEco stamps on Cookpool's expenses. */
+export const SPLITECO_SOURCE = "cookpool";
 
 export function parseSplitecoGroup(value: unknown): SplitecoGroup | null {
   if (!isRecord(value) || typeof value.id !== "string" || typeof value.name !== "string") return null;
@@ -195,7 +251,7 @@ export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps =
     }
 
     /** One SplitEco call; the `data` object on success. */
-    async function call(method: string, path: string, body?: unknown): Promise<SplitecoResult<Record<string, unknown>>> {
+    async function call(method: string, path: string, body?: unknown, idempotencyKey?: string): Promise<SplitecoResult<Record<string, unknown>>> {
       if (!issuer) return fail("unavailable", "SplitEco is not configured");
       const t = await token();
       if (!t.ok) return t;
@@ -208,6 +264,7 @@ export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps =
             accept: "application/json",
             "x-request-id": requestId,
             ...(body !== undefined ? { "content-type": "application/json" } : {}),
+            ...(idempotencyKey ? { "idempotency-key": idempotencyKey } : {}),
           },
           ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
         });
@@ -238,11 +295,19 @@ export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps =
       return pending;
     }
 
-    async function splits(method: string, rest: string, body?: unknown): Promise<SplitecoResult<Record<string, unknown>>> {
+    async function splits(method: string, rest: string, body?: unknown, idempotencyKey?: string): Promise<SplitecoResult<Record<string, unknown>>> {
       const org = await home();
       if (!org.ok) return org;
-      return call(method, `/v1/organizations/${encodeURIComponent(org.value)}/splits${rest}`, body);
+      return call(method, `/v1/organizations/${encodeURIComponent(org.value)}/splits${rest}`, body, idempotencyKey);
     }
+
+    async function expenseCall(method: string, rest: string, body?: unknown, key?: string): Promise<SplitecoResult<SplitecoExpense>> {
+      const r = await splits(method, rest, body, key);
+      if (!r.ok) return r;
+      const expense = parseSplitecoExpense(r.value.expense);
+      return expense ? { ok: true, value: expense } : fail("unavailable", "Bad SplitEco expense");
+    }
+    const e = (id: string) => `/expenses/${encodeURIComponent(id)}`;
 
     async function groupCall(method: string, rest: string, body?: unknown): Promise<SplitecoResult<SplitecoGroup>> {
       const r = await splits(method, rest, body);
@@ -268,6 +333,16 @@ export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps =
       renameGroup: (id, name) => groupCall("PATCH", g(id), { name }),
       addMember: (id, member) => groupCall("POST", `${g(id)}/members`, member),
       removeMember: (id, member) => groupCall("DELETE", `${g(id)}/members/${encodeURIComponent(member)}`),
+      createExpense: (body, key) => expenseCall("POST", "/expenses", body, key),
+      getExpense: (id) => expenseCall("GET", e(id)),
+      updateExpense: (id, body, key) => expenseCall("PATCH", e(id), body, key),
+      deleteExpense: (id, key) => expenseCall("DELETE", e(id), undefined, key),
+      async listOwnExpenses(groupId) {
+        const r = await splits("GET", `/expenses?groupId=${encodeURIComponent(groupId)}&source=${SPLITECO_SOURCE}&limit=200`);
+        if (!r.ok) return r;
+        const raw = Array.isArray(r.value.expenses) ? r.value.expenses : [];
+        return { ok: true, value: raw.map(parseSplitecoExpense).filter((x): x is SplitecoExpense => x !== null) };
+      },
     };
   }
 

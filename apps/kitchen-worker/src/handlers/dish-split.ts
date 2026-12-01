@@ -40,6 +40,7 @@ import {
 } from "../split.js";
 import { Fields, subjectId as subjectIdOf, text } from "../validate.js";
 import { dishResponse, myGroups, readable } from "./dishes.js";
+import { closeFinalizedDish, touchRun } from "../runs.js";
 
 // Splitting a dish shared with a group (CP-16), /v1/organizations/{org}/kitchen/dishes/{dsh}/…
 //
@@ -431,7 +432,7 @@ async function planCorrect(
  * refused once canceled, else planned and written — once more from a fresh
  * read if a claim or assignment landed in between.
  */
-async function finalize(
+export async function finalize(
   ctx: RequestContext,
   repo: KitchenRepository,
   first: KitchenDishRecord,
@@ -445,7 +446,11 @@ async function finalize(
     const plan = planFinalize(ctx, dish, idemKey);
     if (plan instanceof Response) return plan;
     const result = await ctx.timings.measure("db", () => repo.finalizeDish(plan));
-    if (result.ok) return dishResponse(ctx, result.value.dish);
+    if (result.ok) {
+      // Finalized straight away (no undo window): its run posts on the next sweep (SX-6).
+      await closeFinalizedDish(ctx, result.value.dish);
+      return dishResponse(ctx, result.value.dish);
+    }
     if (result.error.kind !== "stale" || attempt > 0) return refused(ctx, result.error, "finalized");
     const fresh = await ctx.timings.measure("db", () => repo.getDish(dish.id as Uuid, scope));
     if (!fresh.ok) return fresh.error.kind === "not_found" ? notFound(ctx.requestId) : unavailable(ctx.requestId);
@@ -532,7 +537,11 @@ export async function handleCorrectDish(ctx: OrgContext, request: Request, param
       const plan = await planCorrect(ctx, repo, dish, { shares: parsed.shares, note: parsed.note, idemKey: idem.key });
       if (plan instanceof Response) return plan;
       const result = await ctx.timings.measure("db", () => repo.correctDish(plan));
-      if (result.ok) return dishResponse(ctx, result.value.dish);
+      if (result.ok) {
+        // Sent already: SplitEco's expense catches up (SX-6).
+        await touchRun(ctx, ctx.orgId, "dish", dish.id, "edited");
+        return dishResponse(ctx, result.value.dish);
+      }
       if (result.error.kind !== "stale" || attempt > 0) return refused(ctx, result.error, "corrected until it is finalized");
       const fresh = await groupDish(ctx, repo, dishId);
       if (!fresh.ok) return fresh.response;

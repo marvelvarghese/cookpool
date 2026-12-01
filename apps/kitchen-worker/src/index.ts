@@ -6,6 +6,7 @@ import { claimSweepLine, isClaimSweepMinute, runClaimSweep } from "./claim-sweep
 // build it for the KITCHEN_HUB binding.
 export { KitchenHub } from "./live-hub.js";
 import { TIMER_SWEEP_CRON, runTimerSweep, timerSweepLine } from "./timer-sweep.js";
+import { runRunSweep, runSweepLine } from "./runs.js";
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -15,7 +16,8 @@ export default {
 
   // Two jobs, one per cron trigger in the wrangler template, picked by
   // controller.cron:
-  //   "* * * * *"   the timer sweep (GC-3): every due timer pushed once, old ones purged
+  //   "* * * * *"   the timer sweep (GC-3): every due timer pushed once, old ones purged;
+  //                 and the runs going to SplitEco (SX-6)
   //   "30 2 * * *"  the daily use-soon sweep (CP-18), 08:00 IST, for the
   //                 trigger's scheduled day — and any other trigger, as before
   async scheduled(controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
@@ -26,6 +28,9 @@ export default {
         throw new Error("[scheduled] timer sweep: the due timers could not be read");
       }
       console.warn(timerSweepLine(timers));
+      // Finalized bills (SX-6): idle runs closed, windows ended posted, edits caught up.
+      const runs = await runRunSweep(env, { now: () => new Date(controller.scheduledTime) });
+      console.warn(runs ? runSweepLine(runs) : "[scheduled] runs: the database is not bound");
       // The claim nudge (SX-5): the top of each hour's run also nudges.
       if (isClaimSweepMinute(new Date(controller.scheduledTime))) {
         const claims = await runClaimSweep(env, { now: () => new Date(controller.scheduledTime) });

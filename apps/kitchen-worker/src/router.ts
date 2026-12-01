@@ -83,6 +83,7 @@ import {
 import { handleCancelTimer, handleCreateTimer, handleListTimers } from "./handlers/timers.js";
 // Restocking and shopping runs (PN-3).
 import { handleCreatePurchase, handleUndoPurchase } from "./handlers/purchases.js";
+import { handleCloseRun, handleGetRun, handleUndoRun } from "./runs.js";
 import { handleRestock } from "./handlers/restock.js";
 
 // The stock check (PN-4).
@@ -248,6 +249,22 @@ const ORG_ROUTES: readonly OrgRoute[] = [
     name: "kitchen.dish.finalize",
     pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/dishes\/([^/]+)\/finalize$/,
     methods: { POST: handleFinalizeDish },
+  },
+  // Finalized bills go to SplitEco (SX-6): a dish's or a grocery run's close, its undo, its state.
+  {
+    name: "kitchen.run",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/runs\/([^/]+)$/,
+    methods: { GET: handleGetRun },
+  },
+  {
+    name: "kitchen.run.close",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/runs\/([^/]+)\/close$/,
+    methods: { POST: handleCloseRun },
+  },
+  {
+    name: "kitchen.run.undo",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/runs\/([^/]+)\/undo$/,
+    methods: { POST: handleUndoRun },
   },
   {
     name: "kitchen.dish.correct",

@@ -47,11 +47,10 @@ function d1(db: DatabaseSync): Parameters<typeof createSqlExecutor>[0] {
 }
 
 describe(ID, () => {
-  it("is registered under kitchen, last, with the up.sql's checksum", () => {
+  it("is registered under kitchen, with the up.sql's checksum", () => {
     const entry = manifest.migrations.find((m) => m.id === ID);
     expect(entry).toBeDefined();
     expect(entry!.context).toBe("kitchen");
-    expect(manifest.migrations[manifest.migrations.length - 1]!.id).toBe(ID);
     expect(entry!.checksum).toBe(createHash("sha256").update(readFileSync(resolve(MIGRATIONS_ROOT, `${ID}/up.sql`))).digest("hex"));
   });
 

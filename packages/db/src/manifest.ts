@@ -579,5 +579,14 @@ export const manifest: MigrationManifest = {
       description:
         "A kitchen is a SplitEco group: kitchen_spliteco_groups (org_id, unique slug, name, spliteco_org_id, unique spliteco_group_id, linked_by). Members and roles are read from SplitEco (cookpool-on-spliteco SX-4)",
     },
+    {
+      id: "660_kitchen_runs",
+      context: "kitchen",
+      path: "660_kitchen_runs/up.sql",
+      checksum:
+        "0f0df2f6d551950d4408de2632cc67cca720cbfdde6c44d3071bbbcb59c2ec05",
+      description:
+        "A finished run goes to SplitEco: kitchen_runs (org_id + run id, kind dish|purchase, source_id, started_by, state, undo window closes_at, version/synced_version, delete_wanted, SplitEco expense id with its last updatedAt/updatedBy, retry attempts and next_attempt_at, lease_until) (cookpool-on-spliteco SX-6)",
+    },
   ],
 };
