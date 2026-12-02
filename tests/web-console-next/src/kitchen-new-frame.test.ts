@@ -163,16 +163,19 @@ describe("the home-screen shortcuts in each frame (design §1.2)", () => {
     expect(names(buildManifest("cookpool", { newFrame: false }))).toEqual(MANIFEST_SHORTCUTS.map((s) => [s.name, s.url]));
   });
 
-  it("follow the host the manifest is asked for on: stage gets the new ones, prod keeps today's", async () => {
+  it("follow the host the manifest is asked for on: prod and stage both get the unified shortcuts (TSK-5)", async () => {
     const served = async (url?: string) => names((await GET(url ? new Request(url) : undefined).json()) as ReturnType<typeof buildManifest>);
     expect(await served("https://stage.cookpool.store/manifest.webmanifest")).toEqual([
       ["What did you use?", "/use"],
       ["Start cooking", "/cook"],
     ]);
     expect(await served("https://cookpool-web-console-next-stage.cookpool.workers.dev/manifest.webmanifest")).toHaveLength(2);
-    expect(await served("https://cookpool.store/manifest.webmanifest")).toEqual(MANIFEST_SHORTCUTS.map((s) => [s.name, s.url]));
-    expect(await served("https://cookpool-web-console-next-prod.cookpool.workers.dev/manifest.webmanifest")).toHaveLength(3);
-    // A host that names no environment, or no request at all: today's, so prod's can never change by accident.
+    expect(await served("https://cookpool.store/manifest.webmanifest")).toEqual([
+      ["What did you use?", "/use"],
+      ["Start cooking", "/cook"],
+    ]);
+    expect(await served("https://cookpool-web-console-next-prod.cookpool.workers.dev/manifest.webmanifest")).toHaveLength(2);
+    // A host that names no environment, or no request at all: today's default.
     expect(await served("http://localhost:3001/manifest.webmanifest")).toHaveLength(3);
     expect(await served()).toHaveLength(3);
   });

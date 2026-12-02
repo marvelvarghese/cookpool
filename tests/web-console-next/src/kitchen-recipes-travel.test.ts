@@ -537,11 +537,11 @@ describe("a feed card's recipe", () => {
 // ── Where the new pages are ────────────────────────────────────────
 
 describe("Explore and /r/<code> exist only in the new frame", () => {
-  it("send a prod visitor Home", () => {
+  it("stay put on prod and stage in the unified frame (TSK-5)", () => {
     expect(frameRedirect("/explore", false)).toBe("/home");
     expect(frameRedirect("/r/:code", false)).toBe("/home");
-    expect(onHost("cookpool.store", () => frameRedirect("/explore", newFrame()))).toBe("/home");
-    expect(onHost("cookpool.store", () => frameRedirect("/r/:code", newFrame()))).toBe("/home");
+    expect(onHost("cookpool.store", () => frameRedirect("/explore", newFrame()))).toBeNull();
+    expect(onHost("cookpool.store", () => frameRedirect("/r/:code", newFrame()))).toBeNull();
   });
 
   it("stay put on stage", () => {

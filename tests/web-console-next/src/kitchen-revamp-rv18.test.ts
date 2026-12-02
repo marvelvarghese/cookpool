@@ -82,7 +82,7 @@ describe("Community (RvCommunity)", () => {
     expect(read("components/kitchen/community-feed-ui.tsx")).not.toContain("border-dashed");
     const label = html(React.createElement(SectionLabel, { id: "x", children: "From your groups" }));
     expect(label).not.toContain("uppercase");
-    expect(label).toContain("text-[17px] font-medium");
+    expect(label).toContain("text-[17px] font-semibold");
   });
 
   it("names search for what it finds, and keeps Activity's No quiet with no helper line", () => {

@@ -233,7 +233,7 @@ describe("a profile: the relationship decides the button", () => {
     expect(green).toContain('aria-pressed="false"');
     const following = html(React.createElement(FollowButtonView, { button: followButton(rel("accepted"), "public"), onClick: () => undefined }));
     expect(following).toContain('aria-pressed="true"');
-    expect(following).toContain("bg-cp-accent-tint");
+    expect(following).toContain("--sw-btn-grey");
     expect(following).not.toContain("border-border");
     const edit = html(React.createElement(FollowButtonView, { button: followButton(rel("none", { isYou: true }), "public"), href: HANDLE_SETUP_HREF }));
     expect(edit).toContain('href="/you/profile"');
@@ -329,10 +329,10 @@ describe("Community's pages: Cook's, files, new frame only", () => {
     expect(PEOPLE_SEARCH_HREF).toBe("/community/search");
   });
 
-  it("with newFrame false nothing changes: each sends today's visitor away", () => {
+  it("with newFrame false nothing changes: each sends today's visitor away; prod uses unified frame (TSK-5)", () => {
     for (const p of COOK) expect([p, frameRedirect(p, false)]).toEqual([p, "/home"]);
     for (const p of YOU) expect([p, frameRedirect(p, false)]).toEqual([p, "/you"]);
-    expect(onHost("cookpool.store", () => frameRedirect("/u/:handle", newFrame()))).toBe("/home");
+    expect(onHost("cookpool.store", () => frameRedirect("/u/:handle", newFrame()))).toBeNull();
     expect(onHost("stage.cookpool.store", () => frameRedirect("/u/:handle", newFrame()))).toBeNull();
     expect(onHost("stage.cookpool.store", () => frameRedirect("/community", newFrame()))).toBeNull();
   });

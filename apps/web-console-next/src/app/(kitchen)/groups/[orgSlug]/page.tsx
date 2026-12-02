@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGroups, useProfile } from "@/components/kitchen/data";
 import { KCard, K_BUTTON, K_BUTTON_QUIET } from "@/components/kitchen/kit";
+import { PatternCover, ROUND_BTN } from "@/components/kitchen/sw-ui";
 import { BackButton } from "@/components/kitchen/back-ui";
 import { useGroupRole } from "@/components/kitchen/ledger-data";
 import { ActivityFeed } from "@/components/kitchen/activity-feed";
@@ -83,15 +84,24 @@ function GroupView({ group }: { group: PublicOrganization }) {
 
   return (
     <div className="space-y-4">
-      <header className="flex min-h-11 items-center gap-1">
-        <BackButton />
-        <h1 className="min-w-0 flex-1 truncate text-[26px] font-medium leading-tight tracking-tight">{group.name}</h1>
-        <Link href={`/groups/${group.slug}/settings`} aria-label="Settings" className={cn(ICON_LINK, "-mr-2")}>
-          <Settings className="h-5 w-5" aria-hidden />
-        </Link>
-      </header>
+      <div className="-mx-[var(--cp-gutter,16px)] md:-mt-4">
+        <div className="relative h-24 w-full overflow-hidden border-b border-[var(--sw-line)]">
+          <PatternCover seed={group.id} />
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between px-3 py-2.5">
+            <BackButton />
+            <Link href={`/groups/${group.slug}/settings`} aria-label="Settings" className={ROUND_BTN}>
+              <Settings className="h-5 w-5" aria-hidden />
+            </Link>
+          </div>
+          <div className="absolute inset-x-0 bottom-0 px-4 pb-2.5">
+            <h1 className="truncate text-[22px] font-semibold leading-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+              {group.name}
+            </h1>
+          </div>
+        </div>
+      </div>
 
-      <div className="grid gap-4 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,340px)] min-[900px]:items-start min-[900px]:gap-6">
+      <div className="space-y-4">
         <div className="min-w-0 space-y-4">
           <section aria-labelledby="group-activity" className="space-y-2">
             <h2 id="group-activity" className={SECTION_TITLE}>
@@ -126,9 +136,7 @@ function GroupView({ group }: { group: PublicOrganization }) {
   );
 }
 
-const ICON_LINK =
-  "-ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const SECTION_TITLE = "text-lg font-medium tracking-tight";
+const SECTION_TITLE = "text-[15px] font-semibold uppercase tracking-wide text-[var(--sw-muted)]";
 /** The group's pantry as one row: how many items, opening Pantry on it. */
 function PantryRow({ orgId }: { orgId: string }) {
   const pantries = usePantries();
@@ -137,7 +145,7 @@ function PantryRow({ orgId }: { orgId: string }) {
     <Link
       id="group-pantry"
       href={`/pantry?pantry=${encodeURIComponent(orgId)}`}
-      className="flex min-h-14 items-center gap-3 rounded-[22px] border bg-card px-4 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-h-[54px] items-center gap-3 rounded-[6px] border border-[var(--sw-line)] bg-[var(--sw-bg)] px-3.5 transition-colors hover:bg-[var(--sw-bg-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="min-w-0 flex-1 text-lg font-medium tracking-tight">Pantry</span>
       {pantry ? <span className="shrink-0 text-sm text-muted-foreground">{countWords(pantry.itemCount, "item")}</span> : null}

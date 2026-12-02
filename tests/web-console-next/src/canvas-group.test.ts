@@ -64,7 +64,7 @@ describe("a group's words and rules", () => {
   it("draws the kit's rows card and line", () => {
     const html = renderToStaticMarkup(React.createElement(CanvasRowsCard, null, React.createElement(CanvasLineBody, { title: "Anu", sub: "owes you", amount: "₹600", tone: "get" })));
     expect(html).toContain('data-cv="rows-card"');
-    expect(html).toContain("rounded-[22px]");
+    expect(html).toContain("rounded-[6px]");
     expect(html).toContain("owes you");
     expect(html).toContain("₹600");
   });

@@ -155,7 +155,7 @@ describe("the tab bar's finger", () => {
     expect(barDirection(-1, 2)).toBeNull();
   });
 
-  it("at rest the current tab is the one stretched pill, with the + beside the bar; its drags are its own (TM-4)", () => {
+  it("at rest the current tab is highlighted with a tinted pill, with the floating Add pill above; its drags are its own (TSK-5)", () => {
     const html = renderToStaticMarkup(
       React.createElement(PathnameContext.Provider, { value: "/pantry" }, React.createElement(KitchenTabBar, { onAdd: () => undefined, addOpen: false, newFrame: true })),
     );
@@ -166,8 +166,8 @@ describe("the tab bar's finger", () => {
     const current = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]).filter((a) => a.includes('aria-current="page"'));
     expect(current).toHaveLength(1);
     expect(current[0]).toContain('href="/pantry"');
-    expect(current[0]).toContain("bg-cp-accent-tint text-primary");
-    expect(html).toMatch(/flex-grow:2\.3/);
+    expect(current[0]).toContain("text-[var(--sw-link)]");
+    expect(html).toContain("bg-[var(--sw-tint)]");
     expect(html).toContain('data-plus=""');
     expect(html).toContain('aria-haspopup="menu"');
   });

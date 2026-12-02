@@ -8,12 +8,12 @@ const read = (f: string) => readFileSync(`${src}/${f}`, "utf8");
 describe("Home on the canvas (CV-4)", () => {
   const ui = read("canvas-home-ui.tsx");
 
-  it("heads with the kitchen switcher, which shares Kitchen's kept choice, and the ink avatar", () => {
+  it("heads with the kitchen switcher, which shares Kitchen's kept choice, and the SplitEco PatternAvatar", () => {
     expect(ui).toContain("{title} ▾</span>");
     expect(ui).toContain('<CanvasSheet open={open} onClose={() => setOpen(false)} title="Cook from">');
     expect(ui).toContain('import { useKitchenView } from "./kitchen-view";');
     expect(read("pantry-new-ui.tsx")).toContain('import { useKitchenView } from "./kitchen-view";');
-    expect(ui).toContain("bg-foreground text-[17px] font-extrabold text-background");
+    expect(ui).toContain("<PatternAvatar");
     expect(ui).toContain('`${people} ${people === 1 ? "person" : "people"} cooking`');
   });
 
@@ -22,11 +22,10 @@ describe("Home on the canvas (CV-4)", () => {
     expect(ui).toContain("`/pantry?q=${encodeURIComponent(t)}`");
   });
 
-  it("draws Cook tonight as the compact white card with its dish floating", () => {
-    expect(ui).toContain("relative block h-[116px] overflow-hidden rounded-[22px] bg-card p-4");
+  it("draws Cook tonight as a crisp SplitEco banner row", () => {
+    expect(ui).toContain('data-home="cook-tonight"');
     expect(ui).toContain(">COOK TONIGHT</span>");
-    expect(ui).toContain('className="cv-float absolute -bottom-3.5 -right-2"');
-    expect(read("../canvas/canvas.css")).toContain("@keyframes cv-float");
+    expect(ui).toContain("border-[var(--sw-line)] bg-[var(--sw-bg-2)]");
   });
 
   it("gives Needs you a card per row on Home", () => {

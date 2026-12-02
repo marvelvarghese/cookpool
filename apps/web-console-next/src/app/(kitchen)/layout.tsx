@@ -15,7 +15,7 @@ import { KitchenTabBar } from "@/components/kitchen/tab-bar";
 import dynamic from "next/dynamic";
 import type { AddAction } from "@/components/kitchen/nav";
 import { SessionBar } from "@/components/kitchen/session-bar";
-import { DesktopRail } from "@/components/kitchen/desktop-rail";
+import { DesktopRail, DesktopRightAside, DesktopTopBar } from "@/components/kitchen/desktop-rail";
 import { AppNotify } from "@/components/kitchen/notify-device";
 import { KitchenLive } from "@/components/kitchen/live-kitchen";
 import { BackTrailRecorder } from "@/components/kitchen/back-ui";
@@ -23,7 +23,7 @@ import { PageTransitions } from "@/components/kitchen/transition-ui";
 import { EdgeSwipeBack, PullToRefresh, TabSwipe } from "@/components/kitchen/gestures-ui";
 import { KITCHEN_NEW_LOOK_CLASS, KITCHEN_THEME_CLASSES } from "@/components/kitchen/theme";
 import { useKitchenBodyTheme } from "@/components/kitchen/theme-scope";
-import { isWideKitchenPage, tabBarHidden } from "@/components/kitchen/nav";
+import { tabBarHidden } from "@/components/kitchen/nav";
 import { useProfile } from "@/components/kitchen/data";
 import { firstRunRedirect } from "@/components/kitchen/first-run-name";
 
@@ -96,7 +96,6 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   // Read only where `ready` (the browser, after hydration): the host names the environment.
   const frameNew = ready && newFrame();
   const pathname = usePathname();
-  const wide = isWideKitchenPage(pathname);
   // The query (Cooked! is `?cooked=1`) is read in a Suspense'd probe, so the page stays static.
   const [search, setSearch] = React.useState("");
   const barHidden = tabBarHidden(frameNew, pathname, search);
@@ -134,9 +133,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
       className={cn(
         ...KITCHEN_THEME_CLASSES,
         newLook && KITCHEN_NEW_LOOK_CLASS,
-        frameNew
-          ? "flex h-dvh flex-col overflow-hidden bg-background text-foreground min-[1024px]:flex-row"
-          : "min-h-dvh overflow-x-clip bg-background text-foreground min-[900px]:flex",
+        "flex h-dvh flex-col overflow-hidden bg-[var(--sw-bg-page)] text-[var(--sw-fg)]",
       )}
     >
       <React.Suspense fallback={null}>
@@ -144,47 +141,43 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
       </React.Suspense>
       <a
         href="#kitchen-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-card focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[4px] focus:bg-[var(--sw-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg"
       >
         Skip to content
       </a>
 
-      {/* Today's frame has the sidebar from 900px; the new frame is the boards' one column at every width (CV-17). */}
-      {!ready ? (
-        <aside aria-hidden className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r bg-card min-[900px]:block" />
-      ) : frameNew ? (
-        // From 1024px the desktop rail stands in for the floating tab bar (cookpool-desktop DK-2); hidden below.
-        <DesktopRail onPickBill={pickBill} />
-      ) : (
-        <KitchenSidebar onAdd={openAdd} addOpen={addOpen} />
-      )}
+      {/* SplitEco 50px desktop top bar (md+) */}
+      {ready ? <DesktopTopBar /> : <div aria-hidden className="hidden h-[50px] shrink-0 bg-[var(--sw-teal)] md:block" />}
 
-      <main
-        ref={main}
-        id="kitchen-main"
-        className={cn(
-          "mx-auto w-full min-w-0 max-w-2xl",
-          frameNew && "min-h-0 flex-1 overflow-y-auto overscroll-contain",
-          // The boards' page edge (RV-23 / SF-3): a compact 14 px gutter in the new frame,
-          // kept in `--cp-gutter` so sticky headers and full-bleed strips match it; today's 16/20 otherwise.
-          frameNew
-            ? "px-[var(--cp-gutter)] pt-[calc(env(safe-area-inset-top)+8px)] [--cp-gutter:14px]"
-            : "px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)]",
-          "pb-[var(--cp-main-bottom,calc(env(safe-area-inset-bottom)+6.5rem))]",
-          frameNew
-            ? // Desktop (DK-2): the column beside the rail, capped at 1280px and centred.
-              "max-w-lg min-[1024px]:max-w-[1280px] min-[1024px]:flex-1"
-            : cn(
-                "min-[900px]:max-w-5xl min-[900px]:flex-1",
-                "min-[900px]:px-10 min-[900px]:pb-14 min-[900px]:pt-10",
-                wide && "min-[1280px]:max-w-[90rem]",
-              ),
-        )}
-      >
-        <PullToRefresh surface={main} enabled={ready}>
-          {ready ? children : null}
-        </PullToRefresh>
-      </main>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto flex w-full max-w-[1110px] items-start">
+          {/* SplitEco 200px sticky left navigation (md+) */}
+          {!ready ? (
+            <aside aria-hidden className="sticky top-0 hidden h-[calc(100dvh-50px)] w-[200px] shrink-0 md:block" />
+          ) : (
+            <DesktopRail onPickBill={pickBill} />
+          )}
+
+          {/* SplitEco center column: crisp bordered surface on desktop, full-bleed on mobile */}
+          <main
+            ref={main}
+            id="kitchen-main"
+            className={cn(
+              "min-w-0 flex-1 bg-[var(--sw-bg)]",
+              "min-h-dvh md:min-h-[calc(100dvh-50px)] md:border-x md:border-[var(--sw-line)] md:shadow-[0_0_12px_rgba(0,0,0,0.08)]",
+              "px-[var(--cp-gutter)] pt-[calc(env(safe-area-inset-top)+8px)] [--cp-gutter:16px] md:pt-4",
+              "pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-10",
+            )}
+          >
+            <PullToRefresh surface={main} enabled={ready}>
+              {ready ? children : null}
+            </PullToRefresh>
+          </main>
+
+          {/* SplitEco 220px contextual right sidebar (lg+) */}
+          {ready ? <DesktopRightAside /> : <aside aria-hidden className="hidden w-[220px] shrink-0 lg:block" />}
+        </div>
+      </div>
 
       <KitchenSplash ready={ready} frameNew={frameNew} hadSaved={hadSaved} />
       {frameNew ? <SessionBar /> : null}
@@ -232,7 +225,6 @@ function useNewLook(): boolean {
 // sidebar) are their own chunks. The new frame never draws the sidebar and
 // never opens this sheet (its + is the tab bar's menu), so it never loads
 // them; today's frame loads the sheet the first time + is tapped.
-const KitchenSidebar = dynamic(() => import("@/components/kitchen/sidebar").then((m) => m.KitchenSidebar), { ssr: false });
 const AddSheet = dynamic(() => import("@/components/kitchen/add-sheet").then((m) => m.AddSheet), { ssr: false });
 
 function useAskForNameOnce(ready: boolean): void {

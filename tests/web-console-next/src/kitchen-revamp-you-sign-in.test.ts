@@ -41,10 +41,10 @@ describe("Sign in (RvSignIn, SX-3)", () => {
     expect(start({ available: false })).toMatch(/<button[^>]*disabled/);
   });
 
-  it("draws the welcome panel in the accent, with no chips", () => {
+  it("draws the SplitEco-style welcome header cleanly with no chips", () => {
     const out = renderToStaticMarkup(React.createElement(WelcomeHero, { title: "Good to see you again." }));
-    expect(out).toContain("bg-primary");
-    expect(out).toContain("text-primary-foreground");
+    expect(out).toContain("bg-[var(--sw-bg)]");
+    expect(out).toContain("text-[var(--sw-fg)]");
     expect(out).toContain("Good to see you again.");
     expect(out).not.toContain("You&#x27;re square");
   });
@@ -74,9 +74,9 @@ describe("the new look's rules in RV-6's screens", () => {
     "app/login/help/page.tsx",
   ];
 
-  it.each(FILES)("%s uses tokens and weights 400/500 only", (file) => {
+  it.each(FILES)("%s uses tokens and SplitEco weights (no raw hex or heavy bold)", (file) => {
     const text = readFileSync(`${SRC}/${file}`, "utf8");
     expect(text).not.toMatch(/#[0-9A-Fa-f]{6}\b/);
-    expect(text).not.toMatch(/\bfont-(semibold|bold|extrabold|black)\b/);
+    expect(text).not.toMatch(/\bfont-(bold|extrabold|black)\b/);
   });
 });

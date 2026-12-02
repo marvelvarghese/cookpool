@@ -35,37 +35,36 @@
 .cv-morph .cv-in { opacity: 0; transform: translateY(14px); transition: opacity .3s ease, transform .5s cubic-bezier(.22,1,.36,1); }
 .cv-morph[data-open="true"] .cv-in { opacity: 1; transform: none; transition-delay: .18s; }
 
-.cv-sheet-veil { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.32); opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.cv-sheet-veil { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.48); opacity: 0; transition: opacity .18s ease; pointer-events: none; }
 .cv-sheet-veil[data-open="true"] { opacity: 1; pointer-events: auto; }
-.cv-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 88dvh; overflow-y: auto; border-radius: 28px 28px 0 0;
-  background: hsl(var(--cp-card)); padding: 8px 20px calc(20px + env(safe-area-inset-bottom)); transform: translateY(105%);
-  transition: transform .55s cubic-bezier(.22,1,.36,1); }
+.cv-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 90dvh; overflow-y: auto; border-radius: 10px 10px 0 0;
+  background: var(--sw-bg, hsl(var(--cp-card))); padding: 0 0 calc(16px + env(safe-area-inset-bottom)); transform: translateY(105%);
+  transition: transform .26s ease-out; box-shadow: 0 -3px 16px rgba(0,0,0,.25); }
 .cv-sheet[data-open="true"] { transform: none; }
 /* Closed sheets and panels are hidden, not only moved away: nothing of them can show through. */
-.cv-sheet, .cv-panel { visibility: hidden; transition: transform .55s cubic-bezier(.22,1,.36,1), visibility 0s linear .55s; }
-.cv-sheet[data-open="true"], .cv-panel[data-open="true"] { visibility: visible; transition: transform .55s cubic-bezier(.22,1,.36,1), visibility 0s; }
-/* CV-6: the kitchen's tall sheet (the Main board's KITCHEN SHEET): cream, radius 30, its height the board's share. */
-.cv-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; display: flex; flex-direction: column; border-radius: 30px 30px 0 0;
-  background: hsl(var(--background)); transform: translateY(105%); transition: transform .55s cubic-bezier(.22,1,.36,1); }
+.cv-sheet, .cv-panel { visibility: hidden; transition: transform .26s ease-out, visibility 0s linear .26s; }
+.cv-sheet[data-open="true"], .cv-panel[data-open="true"] { visibility: visible; transition: transform .26s ease-out, visibility 0s; }
+/* SplitEco modal/sheet panel: crisp surface, colored header bar, scrolling body. */
+.cv-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; display: flex; flex-direction: column; border-radius: 10px 10px 0 0; overflow: hidden;
+  background: var(--sw-bg, hsl(var(--background))); transform: translateY(105%); transition: transform .26s ease-out; box-shadow: 0 -3px 16px rgba(0,0,0,.25); }
 .cv-panel[data-open="true"] { transform: none; }
-@media (min-width: 640px) { .cv-panel { margin: 0 auto; max-width: 576px; } }
+@media (min-width: 640px) { .cv-panel { margin: 0 auto; max-width: 540px; } }
 
-/* cookpool-desktop DK-3: from 1024px a sheet or a panel is a centred dialog on the veil (480, panels
-   560), radius 28, capped in height with its own scroll; it fades and settles instead of rising.
-   The amount sheet and the + menu, given what was clicked, are popovers beside it (.cv-pop, placed
-   inline). Below 1024px none of this applies. */
-@media (min-width: 1024px) {
-  .cv-sheet, .cv-panel { left: 50%; right: auto; top: 50%; bottom: auto; margin: 0; max-width: none; border-radius: 28px;
-    opacity: 0; transform: translate(-50%, -48%) scale(.97);
-    transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .25s ease, visibility 0s linear .35s; }
+/* SplitEco desktop modal (TSK-5): from 768px a sheet or panel is a crisp 6px-radius centered dialog
+   with a Tamarind header bar, sliding down gently from above (SwModal convention). */
+@media (min-width: 768px) {
+  .cv-sheet, .cv-panel { left: 50%; right: auto; top: 50%; bottom: auto; margin: 0; max-width: none; border-radius: 6px;
+    border: 1px solid rgba(0,0,0,.25); box-shadow: 0 3px 12px rgba(0,0,0,.3);
+    opacity: 0; transform: translate(-50%, -56%);
+    transition: transform .22s ease-out, opacity .18s ease, visibility 0s linear .22s; }
   .cv-sheet[data-open="true"], .cv-panel[data-open="true"] { opacity: 1; transform: translate(-50%, -50%);
-    transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .25s ease, visibility 0s; }
-  .cv-sheet { width: 480px; max-height: min(86dvh, 760px); padding: 20px 24px 24px; }
-  .cv-panel { width: 560px; height: auto !important; max-height: min(86dvh, 820px); }
+    transition: transform .22s ease-out, opacity .18s ease, visibility 0s; }
+  .cv-sheet { width: 440px; max-height: min(86dvh, 740px); padding: 0; }
+  .cv-panel { width: 520px; height: auto !important; max-height: min(86dvh, 780px); }
   .cv-sheet .cv-handle, .cv-panel .cv-handle { display: none; }
   .cv-sheet[data-cv="plus-menu"] { bottom: auto !important; margin: 0 !important; }
-  .cv-sheet.cv-pop { top: auto; bottom: auto; left: auto; width: 360px; border-radius: 28px !important; padding: 16px !important;
-    box-shadow: var(--cp-shadow-nav); transform: scale(.97); }
+  .cv-sheet.cv-pop { top: auto; bottom: auto; left: auto; width: 340px; border-radius: 6px !important; padding: 0 !important;
+    box-shadow: 0 5px 14px rgba(0,0,0,.22); transform: translateY(-6px); }
   .cv-sheet.cv-pop[data-open="true"] { transform: none; }
 }
 

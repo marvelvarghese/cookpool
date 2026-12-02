@@ -33,10 +33,9 @@ describe("each frame downloads only its own tab", () => {
 describe("the kitchen layout carries only what every tab needs", () => {
   const layout = read("src/app/(kitchen)/layout.tsx");
 
-  it("today's + Add sheet and sidebar are chunks, the sheet mounted the first time it is asked for", () => {
+  it("the + Add sheet is dynamically imported and mounted the first time it is asked for", () => {
     expect(layout).not.toMatch(/^import \{ (AddSheet|KitchenSidebar) \} from/m);
     expect(layout).toContain('dynamic(() => import("@/components/kitchen/add-sheet")');
-    expect(layout).toContain('dynamic(() => import("@/components/kitchen/sidebar")');
     expect(layout).toContain("{ready && addAsked ? <AddSheet");
   });
 

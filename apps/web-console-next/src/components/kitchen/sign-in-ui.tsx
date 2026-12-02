@@ -25,13 +25,12 @@ import {
  * `SignIn` artboard's fourth step; You (`Account`) reuses its avatar.
  */
 
-/** 54px rounded buttons and 52px fields: the sign-in page's touch sizes. */
+/** SplitEco login buttons & fields in Cookpool's Tamarind palette (TSK-5). */
 export const SIGN_IN_PRIMARY =
-  "h-14 w-full rounded-[18px] px-5 text-base font-medium focus-visible:ring-offset-background";
-/** "Sign in" before a full, untried code: grey, not a faded green. */
-export const SIGN_IN_PRIMARY_IDLE = "disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100";
+  "h-12 w-full rounded-full bg-[var(--sw-teal)] px-5 text-[17px] font-semibold text-white transition-opacity hover:brightness-95 disabled:opacity-40";
+export const SIGN_IN_PRIMARY_IDLE = "disabled:bg-[var(--sw-bg-3)] disabled:text-[var(--sw-muted)] disabled:opacity-100";
 export const SIGN_IN_INPUT =
-  "h-[52px] w-full rounded-2xl border-[1.5px] border-input bg-card px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+  "h-12 w-full rounded-xl border border-[var(--sw-line-strong)] bg-transparent px-4 text-[17px] text-[var(--sw-fg)] placeholder:text-[var(--sw-muted)] outline-none focus:border-[var(--sw-teal)] disabled:opacity-60";
 
 /** The cookpool mark: the pot in a rounded square, and the wordmark. */
 export function SignInMark({
@@ -89,17 +88,17 @@ export function PitchPanel({ title, className }: { title: string; className?: st
     <section
       aria-label="About Cookpool"
       className={cn(
-        "flex-[1_1_480px] flex-col justify-between gap-10 bg-primary px-[clamp(24px,5vw,72px)] py-10 text-primary-foreground",
+        "flex-[1_1_480px] flex-col justify-between gap-10 bg-[var(--sw-teal)] px-[clamp(24px,5vw,72px)] py-10 text-white",
         className,
       )}
     >
       <SignInMark inverse large />
-      <div className="flex max-w-[34rem] flex-col gap-6">
-        <p className="text-[clamp(34px,4vw,54px)] font-medium leading-[1.05] tracking-[-0.03em]">{title}</p>
+      <div className="flex max-w-[34rem] flex-col gap-5">
+        <p className="text-[clamp(32px,3.8vw,48px)] font-semibold leading-[1.08] tracking-[-0.02em]">{title}</p>
         <PanelChips large />
-        <p className="text-[17px] leading-normal text-primary-foreground/85">{PANEL_LINE}</p>
+        <p className="text-[17px] leading-normal text-white/85">{PANEL_LINE}</p>
       </div>
-      <p className="text-[13px] text-primary-foreground/75">{PANEL_FOOTER}</p>
+      <p className="text-[13px] text-white/75">{PANEL_FOOTER}</p>
     </section>
   );
 }
@@ -138,7 +137,7 @@ export function NoticeBox({
  * in dark, where the card has none (RV-18, `CARD_EDGE`).
  */
 export const SIGN_IN_SECONDARY = cn(
-  "flex h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl border-0 bg-card px-4 text-[15px] font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70",
+  "flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[var(--sw-line-strong)] bg-[var(--sw-bg)] px-4 text-[17px] font-semibold text-[var(--sw-fg)] transition-colors hover:bg-[var(--sw-bg-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
   CARD_EDGE,
 );
 

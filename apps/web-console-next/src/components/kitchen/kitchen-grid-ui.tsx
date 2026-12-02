@@ -52,27 +52,27 @@ function TileBody({ tile, onPick }: { tile: GridTile; onPick: (row: PantryRow, e
     <>
       <span
         className={cn(
-          "relative flex aspect-square w-full max-w-[84px] items-center justify-center rounded-[20px] bg-cp-card transition-shadow duration-300",
-          chip ? "shadow-[0_0_0_3px_hsl(var(--primary))]" : "shadow-none",
+          "relative flex aspect-square w-full max-w-[84px] items-center justify-center rounded-[6px] border bg-[var(--sw-bg)] transition-colors",
+          chip ? "border-[var(--sw-teal)] ring-2 ring-[var(--sw-teal)] bg-[var(--sw-tint)]/40" : "border-[var(--sw-line)] hover:bg-[var(--sw-bg-2)]",
         )}
       >
-        <FoodIcon name={foodIconFor(row.name)} size={42} />
-        {low ? <span aria-hidden data-low="" className="absolute right-2 top-2 h-2 w-2 rounded-full bg-cp-owe shadow-[0_0_0_2px_hsl(var(--cp-card))]" /> : null}
+        <FoodIcon name={foodIconFor(row.name)} size={38} />
+        {low ? <span aria-hidden data-low="" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--sw-neg)] ring-2 ring-[var(--sw-bg)]" /> : null}
         {chip ? (
           <span
             data-pick-chip=""
-            className="absolute -bottom-2 left-1/2 flex h-5 -translate-x-1/2 items-center whitespace-nowrap cv-bump rounded-full bg-primary px-2 text-[11px] font-extrabold tabular-nums text-primary-foreground shadow-[0_0_0_2px_hsl(var(--background))]"
+            className="absolute -bottom-2 left-1/2 flex h-5 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-[var(--sw-teal)] px-2 text-[11px] font-semibold tabular-nums text-white ring-2 ring-[var(--sw-bg)]"
           >
             {chip}
           </span>
         ) : null}
       </span>
-      <span className={cn("mt-2 block w-full truncate text-center text-[13px] font-extrabold leading-tight", row.struck && "line-through")}>{row.name}</span>
-      <span className={cn("block w-full truncate text-center text-[11px] font-bold leading-tight tabular-nums", low ? "text-cp-owe" : "text-muted-foreground")}>{row.levelText}</span>
-      {from ? <span className="block w-full truncate text-center text-[11px] font-semibold text-muted-foreground">{from}</span> : null}
+      <span className={cn("mt-2 block w-full truncate text-center text-[13px] font-semibold leading-tight text-[var(--sw-fg)]", row.struck && "line-through")}>{row.name}</span>
+      <span className={cn("block w-full truncate text-center text-[12px] leading-tight tabular-nums", low ? "font-semibold text-[var(--sw-neg)]" : "text-[var(--sw-muted)]")}>{row.levelText}</span>
+      {from ? <span className="block w-full truncate text-center text-[11px] text-[var(--sw-muted)]">{from}</span> : null}
     </>
   );
-  const cls = cn("cv-press flex w-full flex-col items-center rounded-[20px]", RING);
+  const cls = cn("flex w-full flex-col items-center rounded-[6px]", RING);
   if (tile.pickable) {
     return (
       <button
@@ -96,15 +96,15 @@ function TileBody({ tile, onPick }: { tile: GridTile; onPick: (row: PantryRow, e
 /** "You can make N dishes": one strip into cooking (TM-7: it opens the cook list sheet; without `onOpen`, Cook). CV-5: the board's 72px strip, the pot on its tint, 16/800 over 12/600. */
 export function CookStrip({ can, onOpen }: { can: number | null; onOpen?: () => void }) {
   const words = can === null ? "What can I cook?" : can === 0 ? "Nothing to cook yet" : `You can make ${can} ${can === 1 ? "dish" : "dishes"}`;
-  const cls = cn("cv-press flex h-[56px] w-full items-center gap-2.5 rounded-[18px] bg-cp-card px-3 text-left", RING);
+  const cls = cn("flex min-h-[52px] w-full items-center gap-3 rounded-[6px] border border-[var(--sw-line)] bg-[var(--sw-bg-2)] px-3 py-2 text-left transition-colors hover:bg-[var(--sw-tint)]/50", RING);
   const body = (
     <>
-      <FoodIcon name="pot" size={26} tile={38} />
+      <FoodIcon name="pot" size={24} tile={36} />
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-extrabold leading-tight tabular-nums">{words}</span>
-        <span className="block text-xs font-semibold text-muted-foreground">From what&apos;s on your shelves</span>
+        <span className="block text-[15px] font-semibold leading-tight tabular-nums text-[var(--sw-fg)]">{words}</span>
+        <span className="block text-[13px] text-[var(--sw-muted)]">From what&apos;s on your shelves</span>
       </span>
-      <ChevronRight className="h-[18px] w-[18px] text-muted-foreground" aria-hidden />
+      <ChevronRight className="h-[18px] w-[18px] text-[var(--sw-muted)]" aria-hidden />
     </>
   );
   return onOpen ? (

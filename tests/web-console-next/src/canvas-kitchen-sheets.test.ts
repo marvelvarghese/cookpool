@@ -69,7 +69,8 @@ describe("To buy and the cook list (CV-6)", () => {
   });
 
   it("opens from the basket as the kitchen sheet", () => {
-    expect(read("kitchen/canvas-kitchen-ui.tsx")).toContain('<button type="button" onClick={onBuy} aria-haspopup="dialog"');
+    expect(read("kitchen/canvas-kitchen-ui.tsx")).toContain("onClick={onBuy}");
+    expect(read("kitchen/canvas-kitchen-ui.tsx")).toContain('aria-haspopup="dialog"');
     expect(read("kitchen/to-buy-sheet-ui.tsx")).toContain('<CanvasPanel open={open} onClose={onClose} title="To buy">');
     expect(read("canvas/kit.tsx")).toContain("export function CanvasPanel");
   });

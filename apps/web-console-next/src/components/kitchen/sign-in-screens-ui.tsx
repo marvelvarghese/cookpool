@@ -18,20 +18,20 @@ import { NoticeBox, SIGN_IN_PRIMARY, SignInMark } from "./sign-in-ui";
  */
 
 /**
- * The phone's welcome panel (`RvSignIn`): the accent, rounded at the bottom,
- * the mark and the headline. Gold with dark text in dark mode.
+ * SplitEco-style clean mobile welcome header in Cookpool's Tamarind palette (TSK-5):
+ * centered brand mark + 28px semibold headline, no heavy rounded hero blob.
  */
 export function WelcomeHero({ title, className }: { title: string; className?: string }) {
   return (
     <section
       aria-label="Cookpool"
       className={cn(
-        "flex flex-col gap-[22px] rounded-b-[32px] bg-primary px-[22px] pb-[30px] pt-[calc(env(safe-area-inset-top)+24px)] text-primary-foreground",
+        "flex flex-col items-center gap-4 border-b border-[var(--sw-line)] bg-[var(--sw-bg)] px-6 pb-6 pt-[calc(env(safe-area-inset-top)+32px)] text-center text-[var(--sw-fg)]",
         className,
       )}
     >
-      <SignInMark inverse />
-      <h1 id="sign-in-title" className="text-[30px] font-medium leading-[1.1] tracking-[-0.03em]">
+      <SignInMark large />
+      <h1 id="sign-in-title" className="text-[26px] font-semibold leading-tight tracking-[-0.01em]">
         {title}
       </h1>
     </section>

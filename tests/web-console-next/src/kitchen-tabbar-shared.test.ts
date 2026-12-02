@@ -95,7 +95,7 @@ describe("the tab bar's room as CSS variables (RV-19)", () => {
     for (const f of ["src/app/(kitchen)/pantry/new/page.tsx", "src/components/kitchen/stock-check-canvas-ui.tsx"]) {
       expect([f, read(f).includes(fallback)]).toEqual([f, true]);
     }
-    expect(read("src/app/(kitchen)/layout.tsx")).toContain("pb-[var(--cp-main-bottom,calc(env(safe-area-inset-bottom)+6.5rem))]");
+    expect(read("src/app/(kitchen)/layout.tsx")).toContain("pb-[calc(env(safe-area-inset-bottom)+7.5rem)]");
   });
 });
 

@@ -74,7 +74,7 @@ describe("the tokens (design §1)", () => {
       "cp-cook": "#8A4B2A",
       "cp-cook-bg": "#FFFFFF",
     });
-    expect(light["cp-shadow-card"]).toBe("0 1px 2px rgba(23, 32, 27, 0.06), 0 4px 14px rgba(23, 32, 27, 0.06)");
+    expect(light["cp-shadow-card"]).toBe("0 1px 2px rgba(43, 29, 20, 0.06)");
   });
 
   it("carry the dark values: black with Tamarind's light brown (TM-2), money back in green, money owed in coral", () => {
@@ -142,56 +142,53 @@ describe("one font (MY-24)", () => {
   });
 });
 
-describe("the kit (design §3)", () => {
-  it("has borderless cards with the soft shadow and radius 22, and rows split by the line", () => {
-    expect(K_CARD).toBe("rounded-cp-card bg-card text-card-foreground shadow-cp-card");
-    expect(K_CARD).not.toMatch(/\bborder\b/);
-    expect(K_ROWS).toContain("divide-cp-line");
+describe("the kit (TSK-5 SplitEco conventions)", () => {
+  it("uses crisp SplitEco hairline-bordered cards and rows", () => {
+    expect(K_CARD).toContain("rounded-[6px]");
+    expect(K_CARD).toContain("border-[var(--sw-line)]");
+    expect(K_ROWS).toContain("divide-[var(--sw-line)]");
   });
 
-  it("sizes titles instead of bolding them, and keeps buttons at 44px and Medium", () => {
-    expect(K_TITLE).toContain("text-[26px]");
+  it("uses SplitEco iOS typography scale (20/17/15 semibold) and compact 40px buttons", () => {
+    expect(K_TITLE).toContain("text-[20px]");
     expect(K_SECTION).toContain("text-[17px]");
     for (const c of [K_TITLE, K_SECTION, K_BUTTON, K_BUTTON_QUIET]) {
-      expect(c).toContain("font-medium");
-      expect(c).not.toMatch(/font-(semibold|bold|extrabold)/);
+      expect(c).toContain("font-semibold");
+      expect(c).not.toMatch(/font-(bold|extrabold)/);
     }
-    expect(K_BUTTON).toContain("h-11");
-    expect(K_BUTTON_QUIET).toContain("bg-cp-accent-tint text-cp-accent-text");
+    expect(K_BUTTON).toContain("h-10");
+    expect(K_BUTTON_QUIET).toContain("--sw-btn-grey");
   });
 });
 
-describe("the floating tab bar (design §3)", () => {
+describe("the SplitEco mobile tab bar (TSK-5)", () => {
   const bar = (path: string, frame: boolean) =>
     renderToStaticMarkup(
       React.createElement(PathnameContext.Provider, { value: path }, React.createElement(KitchenTabBar, { onAdd: () => undefined, addOpen: false, newFrame: frame })),
     );
 
-  it("floats white 12px from the left and `--cp-bar-bottom` from the bottom, radius 24, with the + beside it on the right (TM-4)", () => {
+  it("renders a full-width fixed 4-tab bar with hairline top border and floating Add pill", () => {
     const html = bar("/home", true);
     const nav = html.match(/<nav[^>]*>/)![0];
-    expect(nav).toContain("left-3");
-    expect(nav).toContain("right-[calc(12px+var(--cp-bar-h)+8px)]");
-    expect(nav).toContain("bottom-[var(--cp-bar-bottom)]");
-    expect(nav).toContain("h-[var(--cp-bar-h)]");
-    expect(nav).toContain("rounded-[22px]");
-    expect(nav).toContain("bg-cp-nav-bg");
+    expect(nav).toContain("fixed inset-x-0 bottom-0");
+    expect(nav).toContain("border-t border-[var(--sw-line)]");
+    expect(nav).toContain("bg-[var(--sw-bg)]");
     const plus = html.match(/<button[^>]*data-plus=""[^>]*>/)![0];
     expect(plus).toContain('aria-label="Add"');
     expect(plus).toContain('aria-expanded="false"');
-    expect(plus).toContain("right-3");
+    expect(plus).toContain("rounded-full bg-[var(--sw-teal)]");
   });
 
-  it("stretches the current tab into a labelled pill; the others are icons alone", () => {
+  it("highlights the active tab with a tinted rounded-2xl pill", () => {
     const html = bar("/pantry/me:itm_1", true);
     const tabs = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]).filter((a) => !a.includes('role="menuitem"'));
     expect(tabs).toHaveLength(4);
     const current = tabs.filter((a) => a.includes('aria-current="page"'));
     expect(current).toHaveLength(1);
     expect(current[0]).toContain('href="/pantry"');
-    expect(current[0]).toContain("bg-cp-accent-tint text-primary");
-    for (const a of tabs.filter((t) => !t.includes("aria-current"))) expect(a).toContain("text-cp-nav-ink");
-    expect((html.match(/flex-grow:2\.3/g) ?? []).length).toBe(1);
+    expect(current[0]).toContain("text-[var(--sw-link)]");
+    for (const a of tabs.filter((t) => !t.includes("aria-current"))) expect(a).toContain("text-[var(--sw-muted)]");
+    expect(html).toContain("bg-[var(--sw-tint)]");
   });
 
   it("keeps the + menu's three ways in hidden and out of the tab order until the + opens it", () => {
@@ -206,9 +203,9 @@ describe("the floating tab bar (design §3)", () => {
     expect(html).not.toContain("Paid a bill");
   });
 
-  it("leaves today's frame on its own bar", () => {
+  it("uses the unified SplitEco bar regardless of frame flag", () => {
     const html = bar("/home", false);
-    expect(html).not.toContain("bg-cp-nav-bg");
     expect(html).toContain("inset-x-0 bottom-0");
+    expect(html).toContain("border-t border-[var(--sw-line)]");
   });
 });
