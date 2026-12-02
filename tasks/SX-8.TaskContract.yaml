@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: SX-8
+  title: "An outdated app copy still signs in"
+spec:
+  goal: "A phone holding an old saved copy of Cookpool can sign in with SplitEco without clearing site data."
+  affects:
+    - apps/identity-worker/**
+    - apps/web-console-next/**
+    - tests/identity-worker/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-on-spliteco/**
+    - tasks/SX-8.TaskContract.yaml
+  doneWhen:
+    - "on /login (not its Name step) a waiting new build takes over at once, with no offer"
+    - "a browser opening start with no usable return_to is sent to the console callback with error app_outdated, not JSON"
+    - "a non-browser call with a bad return_to still gets 422"
+  gates: []

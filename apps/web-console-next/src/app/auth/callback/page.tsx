@@ -16,6 +16,7 @@ import { SignInMark, SIGN_IN_PRIMARY } from "@/components/kitchen/sign-in-ui";
 // Human-readable copy for the `error` codes the identity-worker callback may
 // return in the URL fragment.
 const ERROR_COPY: Record<string, string> = {
+  app_outdated: "Cookpool just updated. Please try signing in again.",
   access_denied: "Sign-in was cancelled.",
   email_required: "Your SplitEco account has no email Cookpool can use. Add one in SplitEco, then try again.",
   exchange_failed: "Could not complete the handshake with SplitEco. Please try again.",

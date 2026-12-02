@@ -7,7 +7,7 @@ import {
   STATE_TTL_MS,
   buildProviderRedirectUri,
   getStateSecret,
-  isAllowedReturnTo,
+  isAllowedReturnTo, defaultConsoleOrigin,
   isLocalEnv,
 } from "../oauth/config.js";
 import { splitecoReady } from "../oauth/providers.js";
@@ -49,6 +49,15 @@ export async function handleOAuthStart(
 
   const returnTo = url.searchParams.get("return_to");
   if (!returnTo || !isAllowedReturnTo(returnTo, env)) {
+    // A person's browser (most often an outdated copy of the app) lands back
+    // on the console's callback with a readable error, not on raw JSON.
+    const home = request.headers.get("sec-fetch-mode") === "navigate" ? defaultConsoleOrigin(env) : null;
+    if (home) {
+      return new Response(null, {
+        status: 302,
+        headers: { location: `${home}/auth/callback#error=app_outdated`, "cache-control": "no-store" },
+      });
+    }
     return validationError(requestId, { return_to: ["A valid, allow-listed return_to is required"] });
   }
 

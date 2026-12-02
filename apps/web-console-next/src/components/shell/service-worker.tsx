@@ -19,6 +19,7 @@ import {
   tellWorkerAccount,
   tellWorkerSignedOut,
   updateOffered,
+  updatesSilently,
   workersSupported,
 } from "@/lib/sw-client";
 
@@ -53,7 +54,8 @@ const CHECK_EVERY_MS = 60_000;
  *   offers "New version · Reload" — never while a write is on its way or its
  *   Undo is on screen, never offline, never on sign-in. Reload: the waiting
  *   worker takes over, and the page reloads once. Brought back after more
- *   than a day with a build waiting, the app reloads itself.
+ *   than a day with a build waiting, the app reloads itself. On the sign-in
+ *   page the waiting build takes over at once (SX-8).
  */
 export function ServiceWorker() {
   useWorkerAccount();
@@ -158,6 +160,18 @@ function useWorkerUpdates(): void {
     if (!waiting) return;
     let hiding = false;
     const tick = () => {
+      if (
+        updatesSilently({
+          waiting: !applying.current,
+          writesInFlight: writesInFlight(qc),
+          offline: isOffline(),
+          pathname: window.location.pathname,
+          search: window.location.search,
+        })
+      ) {
+        apply(waiting);
+        return;
+      }
       const show = updateOffered({
         waiting: !applying.current,
         writesInFlight: writesInFlight(qc),

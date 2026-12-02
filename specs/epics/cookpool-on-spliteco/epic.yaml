@@ -43,3 +43,7 @@ spec:
         - "each kitchen shows its SplitEco balances with Open in SplitEco"
         - "receipt scan on a grocery run works through SplitEco's AI"
       tasks: [SX-7]
+    - name: "SX7 — an outdated app copy still signs in"
+      exitCriteria:
+        - "an outdated copy on the sign-in page updates itself, and a bad start link lands back on Cookpool"
+      tasks: [SX-8]

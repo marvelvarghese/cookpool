@@ -15,7 +15,7 @@ import {
 import { createClient, wrap } from "@/lib/api";
 import { beginWrite } from "@/components/kitchen/optimistic-data";
 import { trackWrite, writesInFlight } from "@/lib/optimistic";
-import { AWAY_RELOAD_MS, isSignInPath, pageBuildId, reloadsOnReturn, updateOffered, type UpdateGate } from "@/lib/sw-client";
+import { AWAY_RELOAD_MS, isSignInPath, pageBuildId, reloadsOnReturn, updateOffered, updatesSilently, type UpdateGate } from "@/lib/sw-client";
 import { CACHED_AT_HEADER } from "@web-console-next/service-worker/protocol.mjs";
 
 // Cookpool PW-4: offline, the app shows what it saw last and holds every
@@ -232,5 +232,20 @@ describe("New version · Reload", () => {
     expect(reloadsOnReturn({ ...back, waiting: false })).toBe(false);
     expect(reloadsOnReturn({ ...back, writesInFlight: 1 })).toBe(false);
     expect(reloadsOnReturn({ ...back, pathname: "/login" })).toBe(false);
+  });
+});
+
+describe("the sign-in page updates itself (SX-8)", () => {
+  const g = { waiting: true, writesInFlight: 0, offline: false, pathname: "/login", search: "?next=%2Fk" };
+  it("takes a waiting build at once on /login", () => {
+    expect(updatesSilently(g)).toBe(true);
+  });
+  it("not on the Name step, offline, mid-write, elsewhere or with nothing waiting", () => {
+    expect(updatesSilently({ ...g, search: "?step=name" })).toBe(false);
+    expect(updatesSilently({ ...g, offline: true })).toBe(false);
+    expect(updatesSilently({ ...g, writesInFlight: 1 })).toBe(false);
+    expect(updatesSilently({ ...g, pathname: "/auth/callback" })).toBe(false);
+    expect(updatesSilently({ ...g, pathname: "/home" })).toBe(false);
+    expect(updatesSilently({ ...g, waiting: false })).toBe(false);
   });
 });

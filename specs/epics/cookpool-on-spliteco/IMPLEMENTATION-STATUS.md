@@ -86,3 +86,15 @@
 - SX-7: SplitEco's `/scan` says neither whether a line is food nor its unit,
   so every item is read as food, and an amount printed in its name ("1kg",
   "500 ml") is its quantity, else pieces.
+
+## SX-8 — an outdated app copy still signs in (as built)
+
+Found on 2026-12-02: a phone with an older saved copy of Cookpool reached
+`/v1/auth/oauth/spliteco/start` without a usable `return_to` and was shown raw
+JSON. Clearing site data fixed it for the owner; this makes it unnecessary.
+- `sw-client.ts` `updatesSilently`: on `/login` (not `?step=`), a waiting
+  build takes over at once, when nothing is in flight and the app is online.
+- identity-worker start: a browser navigation (`Sec-Fetch-Mode: navigate`)
+  with no allow-listed `return_to` is sent to the first allow-listed console
+  origin's `/auth/callback#error=app_outdated`, whose copy says Cookpool
+  updated and to try again. Other callers still get 422.
