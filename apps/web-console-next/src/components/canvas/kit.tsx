@@ -9,6 +9,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { FoodIcon } from "../kitchen/food-icon-ui";
 import type { FoodIconName } from "../kitchen/food-icons";
 import { useMinWidth } from "../kitchen/use-min-width";
@@ -80,7 +81,7 @@ export function CanvasHeader({ title, back, trailing }: { title: React.ReactNode
 export function CanvasBack({ href, label = "Back" }: { href: string; label?: string }) {
   return (
     <Link href={href} aria-label={label} data-cv="back" className={ROUND_BTN}>
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden />
     </Link>
   );
 }
@@ -312,7 +313,7 @@ export function CanvasGroupCard({ title, children }: { title: string; children: 
     </section>
   );
 }
-const CHEVRON = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-[var(--sw-muted)]"><path d="M9 6l6 6-6 6" /></svg>;
+const CHEVRON = <ChevronRight className="h-4 w-4 shrink-0 text-[var(--sw-muted)]" strokeWidth={2.2} aria-hidden />;
 export function CanvasMenuRow({ icon, label, value, href, onClick, accent = false }: {
   icon: React.ReactNode; label: string; value?: React.ReactNode; href?: string; onClick?: () => void; accent?: boolean;
 }) {
@@ -418,7 +419,7 @@ export function CanvasSheet({ open, onClose, title, children }: { open: boolean;
         <div className="flex items-center justify-between bg-[var(--sw-teal)] px-4 py-2.5 text-white">
           <h2 className="text-[18px] font-semibold leading-6">{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose} data-cv="close" className="rounded p-1 text-white/80 transition-colors hover:bg-white/10 hover:text-white">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            <X className="h-5 w-5" strokeWidth={2.4} aria-hidden />
           </button>
         </div>
         <div className="p-4">{children}</div>

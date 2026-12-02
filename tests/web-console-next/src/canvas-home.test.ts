@@ -9,7 +9,8 @@ describe("Home on the canvas (CV-4)", () => {
   const ui = read("canvas-home-ui.tsx");
 
   it("heads with the kitchen switcher, which shares Kitchen's kept choice, and the SplitEco PatternAvatar", () => {
-    expect(ui).toContain("{title} ▾</span>");
+    expect(ui).toContain("{title}</span>");
+    expect(ui).toContain("<ChevronDown");
     expect(ui).toContain('<CanvasSheet open={open} onClose={() => setOpen(false)} title="Cook from">');
     expect(ui).toContain('import { useKitchenView } from "./kitchen-view";');
     expect(read("pantry-new-ui.tsx")).toContain('import { useKitchenView } from "./kitchen-view";');

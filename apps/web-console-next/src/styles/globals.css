@@ -178,7 +178,15 @@
     --sw-line: #EADBCB;        /* Hairline divider */
     --sw-line-strong: #C9B5A0; /* Strong border / input underline */
     --sw-tint: #F5E6DA;        /* Active tab pill & hover tint */
-    --sw-btn-grey: linear-gradient(#FFFFFF, #F2E8DE);
+    --sw-btn-primary: linear-gradient(180deg, #9A5834 0%, #7D4122 100%);
+    --sw-btn-orange: linear-gradient(180deg, #D68438 0%, #BA6A24 100%);
+    --sw-btn-grey: linear-gradient(180deg, #FFFFFF 0%, #F4ECE4 100%);
+    --sw-btn-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 0 #5B2E16, 0 4px 10px rgba(43, 29, 20, 0.18);
+    --sw-btn-shadow-primary-active: inset 0 1px 2px rgba(43, 29, 20, 0.28), 0 0 0 #5B2E16;
+    --sw-btn-shadow-orange: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 0 #8E4D14, 0 4px 10px rgba(43, 29, 20, 0.16);
+    --sw-btn-shadow-grey: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 0 #DFCBB7, 0 3px 6px rgba(43, 29, 20, 0.07);
+    --sw-btn-shadow-grey-active: inset 0 1px 2px rgba(43, 29, 20, 0.12), 0 0 0 #DFCBB7;
+    --sw-tile-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 0 #E5D4C2, 0 3px 8px rgba(43, 29, 20, 0.06);
     --sw-note-bg: #FCEFD2;
     --sw-note-fg: #8A6410;
     --sw-err-bg: #FADFDA;
@@ -309,7 +317,15 @@
       --sw-line: #2C2622;
       --sw-line-strong: #4A403A;
       --sw-tint: #2E1F16;
-      --sw-btn-grey: linear-gradient(#2A2522, #1F1B19);
+      --sw-btn-primary: linear-gradient(180deg, #9E5A35 0%, #7E4223 100%);
+      --sw-btn-orange: linear-gradient(180deg, #D17F35 0%, #B26320 100%);
+      --sw-btn-grey: linear-gradient(180deg, #2B2623 0%, #201C1A 100%);
+      --sw-btn-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #4B2410, 0 4px 12px rgba(0, 0, 0, 0.45);
+      --sw-btn-shadow-primary-active: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 #4B2410;
+      --sw-btn-shadow-orange: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #703B0E, 0 4px 12px rgba(0, 0, 0, 0.45);
+      --sw-btn-shadow-grey: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #12100E, 0 3px 8px rgba(0, 0, 0, 0.35);
+      --sw-btn-shadow-grey-active: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 #12100E;
+      --sw-tile-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 0 #0E0C0B, 0 3px 8px rgba(0, 0, 0, 0.35);
       --sw-note-bg: #2E2405;
       --sw-note-fg: #FCD34D;
       --sw-err-bg: #3A1C17;
@@ -473,7 +489,15 @@
     --sw-line: #2C2622;
     --sw-line-strong: #4A403A;
     --sw-tint: #2E1F16;
-    --sw-btn-grey: linear-gradient(#2A2522, #1F1B19);
+    --sw-btn-primary: linear-gradient(180deg, #9E5A35 0%, #7E4223 100%);
+    --sw-btn-orange: linear-gradient(180deg, #D17F35 0%, #B26320 100%);
+    --sw-btn-grey: linear-gradient(180deg, #2B2623 0%, #201C1A 100%);
+    --sw-btn-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #4B2410, 0 4px 12px rgba(0, 0, 0, 0.45);
+    --sw-btn-shadow-primary-active: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 #4B2410;
+    --sw-btn-shadow-orange: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #703B0E, 0 4px 12px rgba(0, 0, 0, 0.45);
+    --sw-btn-shadow-grey: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #12100E, 0 3px 8px rgba(0, 0, 0, 0.35);
+    --sw-btn-shadow-grey-active: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 #12100E;
+    --sw-tile-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 0 #0E0C0B, 0 3px 8px rgba(0, 0, 0, 0.35);
     --sw-note-bg: #2E2405;
     --sw-note-fg: #FCD34D;
     --sw-err-bg: #3A1C17;

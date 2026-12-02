@@ -3,12 +3,13 @@
 import * as React from "react";
 import Link from "./link";
 import { useSearchParams } from "next/navigation";
+import { Ban, Bell, Bot, Download, FileText, HelpCircle, Pencil, Sparkles, SunMoon, X } from "lucide-react";
 import { COOKING_AI_ON } from "@/lib/features";
 import { cannotInstallLine, ROW_TITLE } from "@/lib/install";
 import { LOOKS, LOOK_KEY, applyLook, parseLook, type Look } from "@/lib/look";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CV_LINE, CanvasGroupCard, CanvasLineBody, CanvasLineIcon, CanvasLineTile, CanvasMenuRow, CanvasMorph, CanvasPanel, CanvasSegmented, CanvasSplit, useDesk } from "../canvas/kit";
-import { PatternAvatar } from "./sw-ui";
+import { CV_LINE, CanvasGroupCard, CanvasLineBody, CanvasLineTile, CanvasMenuRow, CanvasMorph, CanvasPanel, CanvasSegmented, CanvasSplit, useDesk } from "../canvas/kit";
+import { PatternAvatar, SW_BTN, SW_BTN_GREY } from "./sw-ui";
 import { parseSplitOpen, withSplitOpen } from "../canvas/split";
 import { useGroups, useProfile } from "./data";
 import { IosInstallSheet, useInstall } from "./install-ui";
@@ -28,19 +29,6 @@ import { HELP_CENTRE, HELP_CENTRE_HREF, PRIVACY_AND_TERMS, PRIVACY_HREF, PUSH_TI
 import { SIGN_OUT_BODY, YOU_SHEET_HEIGHT, YOU_SHEET_TITLE, blockedValue, cookLine, weekBars, youSheetFrom, type YouSheet } from "./you-canvas";
 
 const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
-
-/** The board's row icons (`pf.account`, `pf.ai`). */
-const ICON = {
-  shield: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z",
-  install: "M12 3v12M7 10l5 5 5-5M5 21h14",
-  look: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18",
-  bell: "M6 16V11a6 6 0 1112 0v5l2 2H4zM10 20a2 2 0 004 0",
-  ai: "M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z",
-  chat: "M4 5h16v11H8l-4 4z",
-  blocked: "M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8",
-  help: "M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 114 2c-.8.5-1.5 1-1.5 2M12 17h.01",
-  doc: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
-} as const;
 
 /**
  * cookpool-canvas CV-13: You, the Main board's YOU. Centred: the 96px avatar
@@ -87,7 +75,7 @@ export function CanvasYou() {
           <button type="button" onClick={() => setSheet("edit")} aria-label="Edit profile" className="relative flex h-16 w-16 items-center justify-center rounded-full">
             {user ? <PatternAvatar seed={user.id} initial={name.charAt(0)} me size={64} /> : <Skeleton className="h-16 w-16 rounded-full" />}
             <span aria-hidden className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--sw-fg)] text-[var(--sw-bg)] ring-2 ring-[var(--sw-bg)]">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
+              <Pencil className="h-3 w-3" strokeWidth={2.4} />
             </span>
           </button>
           {profile.loading ? <Skeleton className="mt-2 h-6 w-36" /> : <h1 className="mt-2 max-w-full truncate text-[20px] font-semibold text-[var(--sw-fg)]">{name}</h1>}
@@ -122,7 +110,7 @@ export function CanvasYou() {
       </CanvasGroupCard>
 
       <CanvasGroupCard title="Notifications on this phone">
-        <CanvasMenuRow icon={<CanvasLineIcon d={ICON.bell} />} label={PUSH_TITLE} value="On this phone" href="/you/notifications" />
+        <CanvasMenuRow icon={<Bell className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />} label={PUSH_TITLE} value="On this phone" href="/you/notifications" />
       </CanvasGroupCard>
 
       <CanvasGroupCard title="AI & assistants">
@@ -132,12 +120,12 @@ export function CanvasYou() {
 
       <CanvasGroupCard title="Privacy">
         <BlockedRow onOpen={() => setSheet("blocked")} />
-        <CanvasMenuRow icon={<CanvasLineIcon d={ICON.help} />} label={HELP_CENTRE} href={HELP_CENTRE_HREF} />
-        <CanvasMenuRow icon={<CanvasLineIcon d={ICON.doc} />} label={PRIVACY_AND_TERMS} href={PRIVACY_HREF} />
+        <CanvasMenuRow icon={<HelpCircle className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />} label={HELP_CENTRE} href={HELP_CENTRE_HREF} />
+        <CanvasMenuRow icon={<FileText className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />} label={PRIVACY_AND_TERMS} href={PRIVACY_HREF} />
       </CanvasGroupCard>
 
       <div className="cv-rise">
-        <button type="button" onClick={() => setSheet("signout")} className="h-11 w-full rounded-[4px] border border-[var(--sw-err-line)] bg-[var(--sw-err-bg)] text-[15px] font-semibold text-[var(--sw-err-fg)] hover:brightness-95">
+        <button type="button" onClick={() => setSheet("signout")} className="h-11 w-full rounded-[8px] border border-[var(--sw-err-line)] bg-[var(--sw-err-bg)] text-[15px] font-semibold text-[var(--sw-err-fg)] shadow-[var(--sw-btn-shadow-grey)] transition-[transform,filter] duration-150 hover:brightness-95 active:translate-y-[1px]">
           {SIGN_OUT}
         </button>
       </div>
@@ -149,9 +137,9 @@ export function CanvasYou() {
             {sheet && inPane ? (
               <div data-you-pane={sheet} className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-8 pb-8 pt-6">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-[20px] font-extrabold">{YOU_SHEET_TITLE[sheet]}</h2>
-                  <button type="button" aria-label="Close" onClick={close} className="cv-press flex h-10 w-10 items-center justify-center rounded-full bg-background">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  <h2 className="text-[20px] font-semibold">{YOU_SHEET_TITLE[sheet]}</h2>
+                  <button type="button" aria-label="Close" onClick={close} className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--sw-line)] bg-[var(--sw-bg-2)] text-[var(--sw-fg)]">
+                    <X className="h-4 w-4" strokeWidth={2.4} aria-hidden />
                   </button>
                 </div>
                 <YouSheetBody sheet={sheet} meId={user?.id ?? null} close={close} />
@@ -215,7 +203,7 @@ function CookingCard({ meId, onOpen }: { meId: string; onOpen: () => void }) {
         type="button"
         onClick={onOpen}
         aria-label={`Your cooking: ${cooked} dishes, ${recipes.data?.length ?? 0} recipes, ${groups.data?.length ?? 0} groups, ${cooksAWeekText(weeks)}`}
-        className="cv-press flex w-full flex-col gap-3.5 rounded-[24px] bg-card p-4 text-left"
+        className="flex w-full flex-col gap-3.5 rounded-[10px] border border-[var(--sw-line)] bg-[var(--sw-bg-2)] p-4 text-left shadow-[var(--sw-tile-shadow)] transition-[transform,background-color] duration-150 hover:bg-[var(--sw-tint)]/50 active:translate-y-[1px]"
       >
         <div className="grid grid-cols-3 text-center">
           {stat(cooked, "dishes cooked")}
@@ -312,7 +300,7 @@ function InstallRow() {
   };
   return (
     <>
-      <CanvasMenuRow icon={<CanvasLineIcon d={ICON.install} />} label={ROW_TITLE} value={value} onClick={act} />
+      <CanvasMenuRow icon={<Download className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />} label={ROW_TITLE} value={value} onClick={act} />
       {way === "ios" ? <IosInstallSheet open={open} onOpenChange={setOpen} userAgent={userAgent} /> : null}
     </>
   );
@@ -343,7 +331,7 @@ function useLook(): [Look, (l: Look) => void] {
 
 function AppearanceRow({ onOpen }: { onOpen: () => void }) {
   const [look] = useLook();
-  return <CanvasMenuRow icon={<CanvasLineIcon d={ICON.look} />} label="Appearance" value={LOOKS.find((l) => l.id === look)?.label ?? null} onClick={onOpen} />;
+  return <CanvasMenuRow icon={<SunMoon className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />} label="Appearance" value={LOOKS.find((l) => l.id === look)?.label ?? null} onClick={onOpen} />;
 }
 
 function AppearanceSheet() {
@@ -353,27 +341,27 @@ function AppearanceSheet() {
 
 function AiRow({ onOpen }: { onOpen: () => void }) {
   const { view } = useAiView();
-  return <CanvasMenuRow accent icon={<CanvasLineIcon d={ICON.ai} />} label="AI" value={aiUsedValue(view)} onClick={onOpen} />;
+  return <CanvasMenuRow accent icon={<Sparkles className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />} label="AI" value={aiUsedValue(view)} onClick={onOpen} />;
 }
 
 function AssistantsRow({ onOpen }: { onOpen: () => void }) {
-  return <CanvasMenuRow accent icon={<CanvasLineIcon d={ICON.chat} />} label="Assistants" value={useAssistantsValue()} onClick={onOpen} />;
+  return <CanvasMenuRow accent icon={<Bot className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />} label="Assistants" value={useAssistantsValue()} onClick={onOpen} />;
 }
 
 function BlockedRow({ onOpen }: { onOpen: () => void }) {
   const blocks = useBlocks();
-  return <CanvasMenuRow icon={<CanvasLineIcon d={ICON.blocked} />} label="Blocked people" value={blockedValue(blocks.data ? blocks.data.blocks.length : null)} onClick={onOpen} />;
+  return <CanvasMenuRow icon={<Ban className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />} label="Blocked people" value={blockedValue(blocks.data ? blocks.data.blocks.length : null)} onClick={onOpen} />;
 }
 
-/** The board's confirm: its line, Cancel and the red Sign out (this device's push first, then the session). */
+/** Sign out confirm with calm 3D tactile buttons. */
 function SignOutSheet({ onCancel }: { onCancel: () => void }) {
   const { busy, signOut } = useSignOut();
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[15px] font-semibold leading-normal text-muted-foreground">{SIGN_OUT_BODY}</p>
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={onCancel} className="cv-press h-[52px] rounded-[18px] bg-card text-[15px] font-extrabold">Cancel</button>
-        <button type="button" onClick={signOut} disabled={busy} aria-busy={busy || undefined} className="cv-press h-[52px] rounded-[18px] bg-[hsl(var(--cp-owe))] text-[15px] font-extrabold text-primary-foreground disabled:opacity-60">
+      <p className="text-[15px] leading-normal text-[var(--sw-muted)]">{SIGN_OUT_BODY}</p>
+      <div className="grid grid-cols-2 gap-2.5">
+        <button type="button" onClick={onCancel} className={cx(SW_BTN, SW_BTN_GREY, "h-11")}>Cancel</button>
+        <button type="button" onClick={signOut} disabled={busy} aria-busy={busy || undefined} className="inline-flex h-11 items-center justify-center rounded-[8px] border border-[var(--sw-neg)] bg-[var(--sw-neg)] px-4 text-[15px] font-semibold text-white shadow-[var(--sw-btn-shadow-primary)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-[1.5px] disabled:opacity-60">
           {SIGN_OUT}
         </button>
       </div>

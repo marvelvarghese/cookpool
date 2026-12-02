@@ -158,15 +158,17 @@ export function IconBubble({
 export const CLOSE_44 =
   "[&>button:last-child]:grid [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:place-items-center [&>button:last-child]:right-2 [&>button:last-child]:top-2 [&>button:last-child]:rounded-full";
 
-/** SplitEco-style button inside the kitchen (4px radius, 15px semibold). */
-export const K_BUTTON = "h-10 rounded-[4px] px-4 text-[15px] font-semibold";
+/** Calm tactile 3D button inside the kitchen (8px radius, 15px semibold). */
+export const K_BUTTON =
+  "h-10 rounded-[8px] px-4 text-[15px] font-semibold shadow-[var(--sw-btn-shadow-primary)] transition-[transform,filter,box-shadow] duration-150 active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-primary-active)]";
 
-/** A quiet button's colours: SplitEco grey gradient with hairline border. */
-export const K_QUIET = "border border-[var(--sw-line-strong)] bg-[image:var(--sw-btn-grey)] text-[var(--sw-fg)] shadow-none hover:brightness-95";
+/** A quiet button's colours: calm 3D neutral surface with hairline border. */
+export const K_QUIET =
+  "border border-[var(--sw-line-strong)] bg-[image:var(--sw-btn-grey)] text-[var(--sw-fg)] shadow-[var(--sw-btn-shadow-grey)] hover:brightness-[1.02] active:shadow-[var(--sw-btn-shadow-grey-active)]";
 
 /** A quiet 40px button. */
 export const K_BUTTON_QUIET = `${K_BUTTON} ${K_QUIET}`;
-export const K_INPUT = "h-10 rounded-[4px] border-[var(--sw-line-strong)] bg-[var(--sw-bg)] text-[15px]";
+export const K_INPUT = "h-10 rounded-[8px] border-[var(--sw-line-strong)] bg-[var(--sw-bg)] text-[15px]";
 
 /**
  * A short date in the app's one style (`dayText`, CP-23): "today",

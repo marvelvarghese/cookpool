@@ -12,7 +12,8 @@ describe("Kitchen on the canvas (CV-5)", () => {
 
   it("heads with the unified kitchen switcher (shared with Home), which opens Cook from on the kept choice Home shares", () => {
     expect(ui).toContain('data-vt-keep="kitchen-header"');
-    expect(ui).toContain("{title} ▾</span>");
+    expect(ui).toContain("{title}</span>");
+    expect(ui).toContain("<ChevronDown");
     expect(ui).toContain('title="Cook from"');
     expect(ui).toContain('"All pantries", caption: "Everything you can cook from"');
     expect(ui).toContain("Cook with items from any of them — each one is charged to its own pantry.");
@@ -26,8 +27,8 @@ describe("Kitchen on the canvas (CV-5)", () => {
     expect(screen).toContain("buyCount={listCount}");
   });
 
-  it("has one SplitEco pill search bar with a round clear", () => {
-    expect(ui).toContain("h-10 items-center gap-2 rounded-full");
+  it("has one calm Tamarind-bordered search bar with a round clear", () => {
+    expect(ui).toContain("h-10 items-center gap-2 rounded-[8px]");
     expect(ui).toContain('aria-label="Clear"');
     expect(ui).toContain('"Find in the kitchen"');
   });

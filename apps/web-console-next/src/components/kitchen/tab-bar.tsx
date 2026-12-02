@@ -213,7 +213,7 @@ function SplitEcoTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         })}
       </div>
 
-      {/* SplitEco-style floating action pill above bottom-right of tab bar */}
+      {/* Calm tactile 3D floating action pill above bottom-right of tab bar */}
       <button
         type="button"
         data-plus=""
@@ -222,7 +222,7 @@ function SplitEcoTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         aria-expanded={menu}
         aria-controls="plus-menu"
         onClick={() => setMenu((m) => !m)}
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+68px)] right-4 z-50 inline-flex items-center gap-2 rounded-full bg-[var(--sw-teal)] px-4 py-2.5 text-[15px] font-semibold text-white shadow-[0_4px_14px_rgba(0,0,0,0.3)] active:brightness-95 md:hidden"
+        className="fixed bottom-[calc(env(safe-area-inset-bottom)+70px)] right-4 z-50 inline-flex items-center gap-2 rounded-full border border-[var(--sw-teal)] bg-[var(--sw-teal)] bg-[image:var(--sw-btn-primary)] px-4 py-2.5 text-[15px] font-semibold text-white shadow-[var(--sw-btn-shadow-primary)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-[1.04] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-primary-active)] md:hidden"
       >
         <Plus
           className={cn("h-5 w-5 transition-transform duration-200 motion-reduce:transition-none", menu && "rotate-45")}

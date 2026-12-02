@@ -20,8 +20,8 @@ describe("cookpool-steady: fixed headers and inner scroll (SF-2)", () => {
   it("shares the exact same kitchen-selector header on Home and Kitchen with data-vt-keep", () => {
     expect(home).toContain('data-vt-keep="kitchen-header"');
     expect(kitchenHead).toContain('data-vt-keep="kitchen-header"');
-    expect(home).toContain('<FoodIcon name="house" size={20} tile={34} />');
-    expect(kitchenHead).toContain('<FoodIcon name="house" size={20} tile={34} />');
+    expect(home).toContain('<Home className="h-[18px] w-[18px]" strokeWidth={2} />');
+    expect(kitchenHead).toContain('<Home className="h-[18px] w-[18px]" strokeWidth={2} />');
     expect(globals).toContain('[data-vt-keep="kitchen-header"] { view-transition-name: kp-kitchen-header; }');
   });
 
@@ -34,7 +34,7 @@ describe("cookpool-steady: fixed headers and inner scroll (SF-2)", () => {
 describe("cookpool-steady: compact density and SplitEco nav bar (SF-3 / TSK-5)", () => {
   it("uses compact Kitchen tiles, cook strip, and SplitEco fixed bottom tab bar", () => {
     expect(grid).toContain("max-w-[84px]");
-    expect(grid).toContain("min-h-[52px]");
+    expect(grid).toContain("min-h-[54px]");
     expect(tabBar).toContain("grid-cols-4");
     expect(tabBar).toContain("border-t border-[var(--sw-line)] bg-[var(--sw-bg)]");
     expect(globals).toContain("height: 100lvh;");

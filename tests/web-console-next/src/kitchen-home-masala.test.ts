@@ -18,8 +18,8 @@ describe("Home (TM-17, rebuilt by cookpool-canvas CV-4)", () => {
     expect(parts).not.toContain("export function HomeQuickActions");
   });
 
-  it("draws the quick actions as SplitEco bordered tiles with tinted food icons", () => {
-    expect(canvas).toContain('const ACTION_FOOD: Record<HomeActionKey, FoodIconName> = { scan: "receipt", cook: "pot", groceries: "basket" };');
-    expect(canvas).toContain('<span className="grid h-9 w-9 place-items-center rounded-[6px]" style={{ background: ACTION_TINT[a.key] }}>');
+  it("draws the quick actions as calm 3D tactile tiles with Lucide icons in Tamarind tints (TSK-6)", () => {
+    expect(canvas).toContain("const ACTION_ICON: Record<HomeActionKey, { icon: LucideIcon; tone: string }>");
+    expect(canvas).toContain("shadow-[var(--sw-tile-shadow)]");
   });
 });

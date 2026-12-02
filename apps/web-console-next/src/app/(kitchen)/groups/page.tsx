@@ -71,7 +71,7 @@ export default function GroupsPage() {
 
   return (
     <div className="space-y-3.5">
-      <header className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center justify-between gap-2 border-b border-[var(--sw-line)] bg-[var(--sw-bg-2)] px-4 py-2.5 md:-mt-4">
+      <header className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center justify-between gap-2 border-b border-[var(--sw-line)] bg-[var(--sw-bg)] px-4 py-3 md:-mt-4">
         <h1 className={cn(K_TITLE, "min-w-0 flex-1 text-[var(--sw-fg)]")}>Groups</h1>
         <button type="button" className={cn(SW_BTN, SW_BTN_PRIMARY, "text-[14px]")} onClick={() => setNewOpen(true)}>
           <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
@@ -80,7 +80,7 @@ export default function GroupsPage() {
       </header>
 
       {searching ? (
-        <label className="flex h-10 items-center gap-2 rounded-full bg-[var(--sw-bg-3)] px-3.5 text-[var(--sw-muted)] focus-within:ring-2 focus-within:ring-[var(--sw-teal)]">
+        <label className="flex h-10 items-center gap-2 rounded-[8px] border border-[var(--sw-line)] bg-[var(--sw-bg-2)] px-3 text-[var(--sw-muted)] shadow-inner transition-colors focus-within:border-[var(--sw-teal)] focus-within:bg-[var(--sw-bg)]">
           <Search className="h-4 w-4 shrink-0" aria-hidden />
           <span className="sr-only">Search groups</span>
           <input
