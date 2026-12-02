@@ -15,6 +15,12 @@ export interface Env {
 
   /** SplitEco's issuer: its api-edge origin (discovery at /.well-known/openid-configuration). Plain var. */
   SPLITECO_ISSUER?: string;
+  /**
+   * SplitEco's api-edge (opensplit-api-edge-<env>) as a service binding: every
+   * server-side call to SPLITECO_ISSUER goes through it, since Cloudflare blocks
+   * same-account workers.dev fetches (1042). Unbound locally: plain fetch.
+   */
+  SPLITECO_API?: Fetcher;
   /** Cookpool's client id at SplitEco (an orun secret, so it needs no code change once registered). */
   SPLITECO_CLIENT_ID?: string;
   /** Cookpool's client secret at SplitEco (secret; client_secret_basic). */

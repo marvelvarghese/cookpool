@@ -15,6 +15,7 @@
 // their Cookpool sessions, and answers `disconnected`. Tokens and home orgs
 // are cached for the request only.
 
+import { splitecoFetcher } from "@saas/contracts/spliteco-fetch";
 import type { Env } from "./env.js";
 
 export type SplitecoRole = "admin" | "member";
@@ -312,9 +313,7 @@ export interface SplitecoDeps {
 /** A SplitEco client for one request. Missing config or bindings answer `unavailable`. */
 export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps = {}): Spliteco {
   const issuer = env.SPLITECO_ISSUER?.replace(/\/+$/, "") ?? "";
-  const bound = env.SPLITECO;
-  const http: typeof fetch =
-    deps.fetcher ?? (bound ? (input, init) => bound.fetch(input as RequestInfo, init) : (input, init) => fetch(input, init));
+  const http: typeof fetch = deps.fetcher ?? splitecoFetcher<typeof fetch>(env);
   const tokens = new Map<string, Promise<SplitecoResult<string>>>();
   const homes = new Map<string, Promise<SplitecoResult<SplitecoHome>>>();
 

@@ -30,8 +30,13 @@ export interface Env {
    * its members and roles are read from there (src/spliteco-client.ts).
    */
   SPLITECO_ISSUER?: string;
-  /** Test seam: SplitEco's HTTP surface. Unset in every deployed environment (plain fetch). */
-  SPLITECO?: Fetcher;
+  /**
+   * SplitEco's api-edge (opensplit-api-edge-<env>) as a service binding: every
+   * call to SPLITECO_ISSUER goes through it, since Cloudflare blocks
+   * same-account workers.dev fetches (1042). Unbound locally: plain fetch.
+   * Tests bind a fake SplitEco here.
+   */
+  SPLITECO_API?: Fetcher;
   /**
    * SplitEco's web app origin (SX-6): a sent run's "Open in SplitEco" links
    * there. Unset: the run answers no link.

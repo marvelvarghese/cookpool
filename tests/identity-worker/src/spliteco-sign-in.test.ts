@@ -318,3 +318,47 @@ describe("SplitEco people: who is who, for kitchen-worker (SX-4)", () => {
     expect((await call({ subs: Array.from({ length: 201 }, (_, i) => `s${i}`) })).status).toBe(422);
   });
 });
+
+describe("Sign in with SplitEco over the SPLITECO_API service binding (SX-3)", () => {
+  // Deployed, Cloudflare blocks same-account workers.dev fetches (1042), so
+  // with no injected fetcher every server-side call rides the binding — with
+  // SPLITECO_ISSUER's full public URL, so SplitEco sees its own host and path.
+  it("discovery, token, JWKS and userinfo all go through env.SPLITECO_API", async () => {
+    const w = await world();
+    const seen: string[] = [];
+    const binding = {
+      async fetch(req: Request): Promise<Response> {
+        seen.push(`${req.method} ${req.url}`);
+        const body = req.method === "GET" ? undefined : await req.text();
+        return w.spliteco.fetch(req.url, { method: req.method, headers: req.headers, ...(body !== undefined ? { body } : {}) });
+      },
+    } as unknown as NonNullable<Env["SPLITECO_API"]>;
+    const env: Env = { ...ENV, SPLITECO_API: binding };
+
+    const startRes = await handleOAuthStart(
+      new Request(`http://localhost:8787/v1/auth/oauth/spliteco/start?return_to=${encodeURIComponent(RETURN_TO)}`),
+      env,
+      "req_start",
+    );
+    expect(startRes.status).toBe(302);
+    const cookie = /sp_oauth_state=([^;]+)/.exec(startRes.headers.get("set-cookie") ?? "")![1]!;
+    const authorize = new URL(startRes.headers.get("location")!);
+    // The browser still goes to the public issuer.
+    expect(`${authorize.origin}${authorize.pathname}`).toBe(`${ISSUER}/oauth/authorize`);
+    w.spliteco.idTokenClaims = { nonce: authorize.searchParams.get("nonce") };
+
+    const url = new URL(CALLBACK);
+    url.searchParams.set("code", "code_1");
+    url.searchParams.set("state", authorize.searchParams.get("state")!);
+    const res = await handleOAuthCallback(new Request(url.toString(), { headers: { cookie: `sp_oauth_state=${cookie}` } }), env, "req_cb", {
+      repo: w.repo,
+      links: w.links,
+      now: () => w.now,
+    });
+    expect(fragmentOf(res).get("token")).toMatch(/^sps_ses_/);
+    expect(seen).toContain(`GET ${ISSUER}/.well-known/openid-configuration`);
+    expect(seen).toContain(`POST ${ISSUER}/oauth/token`);
+    expect(seen).toContain(`GET ${ISSUER}/oauth/jwks`);
+    expect(seen.every((s) => s.split(" ")[1]!.startsWith(`${ISSUER}/`))).toBe(true);
+  });
+});

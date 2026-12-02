@@ -23,14 +23,14 @@ afterEach(() => h?.close());
 
 /** A SplitEco group the kitchen does not know yet: made by `admin` in the fake. */
 async function splitecoGroupOf(admin: string, name: string, members: Array<[string, "admin" | "member"]> = []): Promise<string> {
-  const created = await h.env.SPLITECO!.fetch(`https://spliteco.test/v1/organizations/${SPLITECO_ORG}/splits/groups`, {
+  const created = await h.env.SPLITECO_API!.fetch(`https://spliteco.test/v1/organizations/${SPLITECO_ORG}/splits/groups`, {
     method: "POST",
     headers: { authorization: `Bearer tok_${admin}`, "content-type": "application/json" },
     body: JSON.stringify({ name }),
   });
   const { group } = ((await created.json()) as { data: { group: { id: string } } }).data;
   for (const [who, role] of members) {
-    await h.env.SPLITECO!.fetch(`https://spliteco.test/v1/organizations/${SPLITECO_ORG}/splits/groups/${group.id}/members`, {
+    await h.env.SPLITECO_API!.fetch(`https://spliteco.test/v1/organizations/${SPLITECO_ORG}/splits/groups/${group.id}/members`, {
       method: "POST",
       headers: { authorization: `Bearer tok_${admin}`, "content-type": "application/json" },
       body: JSON.stringify({ userId: subOf(who), displayName: who, role }),

@@ -14,6 +14,7 @@
 // nothing under /v1/internal/.
 
 import type { Env } from "../env.js";
+import { splitecoFetcher } from "@saas/contracts/spliteco-fetch";
 import type { SplitecoLinksRepository } from "@saas/db/identity";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createSplitecoLinksRepository } from "@saas/db/identity";
@@ -62,7 +63,7 @@ export async function handleInternalSplitecoToken(
   if (!cfg || !cipher) return errorResponse("unsupported", "Sign in with SplitEco is not configured", 503, requestId);
 
   const result = await withLinks(env, deps, (links) =>
-    getSplitecoAccessToken({ links, cipher, cfg, now: deps?.now ?? (() => new Date()), fetcher: deps?.fetcher }, userId),
+    getSplitecoAccessToken({ links, cipher, cfg, now: deps?.now ?? (() => new Date()), fetcher: deps?.fetcher ?? splitecoFetcher<typeof fetch>(env) }, userId),
   );
   if (!result) return errorResponse("internal_error", "Service unavailable", 503, requestId);
   if (result.ok) {

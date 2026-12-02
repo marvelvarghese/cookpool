@@ -1,4 +1,5 @@
 import type { Env } from "../env.js";
+import { splitecoFetcher } from "@saas/contracts/spliteco-fetch";
 import type { IdentityRepository, SplitecoLinksRepository } from "@saas/db/identity";
 import { SPLITECO_PROVIDER_ID, type SplitecoCallbackError } from "@saas/contracts/auth";
 import { createSqlExecutor } from "@saas/db/d1";
@@ -95,18 +96,19 @@ export async function handleOAuthCallback(
   let tokens;
   let claims;
   try {
-    const discovery = await discover(cfg, deps?.fetcher);
+    const fetcher = deps?.fetcher ?? splitecoFetcher<typeof fetch>(env);
+    const discovery = await discover(cfg, fetcher);
     try {
-      tokens = await exchangeCode(cfg, discovery, { code, redirectUri, codeVerifier: cookie.verifier, now: now() }, deps?.fetcher);
+      tokens = await exchangeCode(cfg, discovery, { code, redirectUri, codeVerifier: cookie.verifier, now: now() }, fetcher);
     } catch {
       return fail(state.r, "exchange_failed");
     }
     if (!tokens.idToken) return fail(state.r, "id_token_invalid");
-    const verified = await verifyIdToken(tokens.idToken, { cfg, discovery, nonce: state.o, now: now() }, deps?.fetcher);
+    const verified = await verifyIdToken(tokens.idToken, { cfg, discovery, nonce: state.o, now: now() }, fetcher);
     if (!verified.ok) return fail(state.r, "id_token_invalid");
     claims = verified.claims;
     if (!claims.email) {
-      const info = await fetchUserinfo(discovery, tokens.accessToken, deps?.fetcher);
+      const info = await fetchUserinfo(discovery, tokens.accessToken, fetcher);
       if (info && info.sub === claims.sub) claims = { ...claims, email: info.email, name: claims.name ?? info.name };
     }
   } catch {

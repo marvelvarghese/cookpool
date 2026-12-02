@@ -7,7 +7,7 @@
 //     route, not as a mock that agreed with it.
 //   - POLICY_WORKER runs the real policy engine (@saas/policy-engine), so a
 //     test exercises the actual kitchen.* grants, not a stubbed allow.
-//   - SPLITECO is a fake SplitEco (cookpool-on-spliteco SX-4): a kitchen is a
+//   - SPLITECO_API is a fake SplitEco (cookpool-on-spliteco SX-4): a kitchen is a
 //     SplitEco group, and its members and roles are read from there. `grant`
 //     links the test's group to a SplitEco group (kitchen_spliteco_groups)
 //     and puts the person in it — owner and admin as SplitEco admin, builder
@@ -110,7 +110,12 @@ export function d1Over(db: DatabaseSync, hooks: D1Hooks = {}): D1Database {
 
 function fetcher(handle: (url: string, init: RequestInit) => Promise<Response>): Fetcher {
   return {
-    fetch(input: string | Request | URL, init?: RequestInit): Promise<Response> {
+    async fetch(input: string | Request | URL, init?: RequestInit): Promise<Response> {
+      if (input instanceof Request && !init) {
+        // A service-binding call (splitecoFetch) arrives as one Request.
+        const body = input.method === "GET" || input.method === "HEAD" ? undefined : await input.text();
+        return handle(input.url, { method: input.method, headers: input.headers, ...(body !== undefined ? { body } : {}) });
+      }
       const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
       return handle(url, init ?? {});
     },
@@ -510,7 +515,7 @@ export function createHarness(options: HarnessOptions = {}): Harness {
     ENVIRONMENT: "test",
     APP_URL: "https://cookpool.test",
     PLATFORM_DB: d1Over(db, { beforeBatch: () => pendingWrites.shift()?.(db) }),
-    SPLITECO: splitecoWorker,
+    SPLITECO_API: splitecoWorker,
     SPLITECO_ISSUER: "https://spliteco.test",
     POLICY_WORKER: policyWorker,
     NOTIFICATIONS_WORKER: notificationsWorker,
