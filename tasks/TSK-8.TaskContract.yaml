@@ -12,6 +12,7 @@ spec:
     - "apps/web-console-next/src/components/kitchen/kitchen-tick-ui.tsx"
     - "apps/web-console-next/src/components/kitchen/canvas-you-ui.tsx"
     - "tests/web-console-next/src/canvas-fixed-layer.test.ts"
+    - "tests/web-console-next/src/canvas-kitchen-sheets.test.ts"
     - "tasks/TSK-8.TaskContract.yaml"
   doneWhen:
     - "Mobile bottom tab bar has subtle native elevation, a calm 3D tactile active pill with crisp border and press feedback, and 3D tactile Add menu pills with Tamarind semantic icon badges."

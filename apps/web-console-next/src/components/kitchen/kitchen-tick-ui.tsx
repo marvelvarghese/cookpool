@@ -264,11 +264,11 @@ export function KitchenLogBar({ lines, onLog, onShow, onCook, aboveSessionBar = 
     <div
       data-toast-above=""
       className={cn(
-        "sticky z-50 min-[900px]:bottom-6",
+        "sticky z-30 min-[900px]:bottom-6",
         // Replaces the floating + Add pill right above the tab bar so they never overlap.
         aboveSessionBar
           ? "bottom-[calc(var(--cp-bottom-bar,calc(max(14px,env(safe-area-inset-bottom))+76px))+74px)]"
-          : "bottom-[calc(env(safe-area-inset-bottom)+70px)]",
+          : "bottom-[calc(var(--cp-bottom-bar,calc(max(14px,env(safe-area-inset-bottom))+76px))+6px)]",
       )}
     >
       <div
