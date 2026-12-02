@@ -192,9 +192,9 @@ function CookingCard({ meId, onOpen }: { meId: string; onOpen: () => void }) {
   const weeks = cooksAWeek(dishes.dishes, meId, now);
   const cooked = cookCount(dishes.dishes, meId);
   const stat = (n: React.ReactNode, word: string, mid = false) => (
-    <div className={mid ? "shadow-[inset_1px_0_0_hsl(var(--cp-line)),inset_-1px_0_0_hsl(var(--cp-line))]" : undefined}>
-      <div className="cv-num text-[22px] font-extrabold">{n}</div>
-      <div className="text-[12px] font-bold text-muted-foreground">{word}</div>
+    <div className={mid ? "border-x border-[var(--sw-line)]" : undefined}>
+      <div className="cv-num text-[20px] font-semibold text-[var(--sw-fg)]">{n}</div>
+      <div className="text-[12px] font-medium text-[var(--sw-muted)]">{word}</div>
     </div>
   );
   return (
@@ -203,7 +203,7 @@ function CookingCard({ meId, onOpen }: { meId: string; onOpen: () => void }) {
         type="button"
         onClick={onOpen}
         aria-label={`Your cooking: ${cooked} dishes, ${recipes.data?.length ?? 0} recipes, ${groups.data?.length ?? 0} groups, ${cooksAWeekText(weeks)}`}
-        className="flex w-full flex-col gap-3.5 rounded-[10px] border border-[var(--sw-line)] bg-[var(--sw-bg-2)] p-4 text-left shadow-[var(--sw-tile-shadow)] transition-[transform,background-color] duration-150 hover:bg-[var(--sw-tint)]/50 active:translate-y-[1px]"
+        className="flex w-full flex-col gap-3.5 rounded-[10px] border border-[var(--sw-line)] bg-[var(--sw-bg-2)] bg-[image:var(--sw-btn-grey)] p-4 text-left shadow-[var(--sw-tile-shadow)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-[1.02] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-grey-active)]"
       >
         <div className="grid grid-cols-3 text-center">
           {stat(cooked, "dishes cooked")}

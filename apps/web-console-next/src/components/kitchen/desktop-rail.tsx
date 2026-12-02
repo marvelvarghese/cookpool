@@ -6,11 +6,17 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   ChevronDown,
+  ChevronRight,
   ClipboardList,
+  PackagePlus,
   Plus,
+  PlusCircle,
+  ReceiptText,
   Search,
+  Shield,
   ShoppingBasket,
   Tag,
+  User,
   UtensilsCrossed,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -57,13 +63,16 @@ function SideLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex w-full items-center gap-2 border-l-[6px] px-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        small ? "py-1 text-[14px]" : "py-1.5 text-[15px]",
+        "relative flex w-full items-center gap-2.5 rounded-[10px] border px-2.5 text-left transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        small ? "py-1.5 text-[14px]" : "py-2 text-[15px]",
         active
-          ? "border-[var(--sw-teal)] bg-[var(--sw-tint)]/60 font-semibold text-[var(--sw-link)]"
-          : "border-transparent text-[var(--sw-muted)] hover:bg-[var(--sw-bg-3)]/70 hover:text-[var(--sw-fg)]",
+          ? "border-[var(--sw-line)] bg-[var(--sw-tint)]/80 font-semibold text-[var(--sw-link)] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(43,29,20,0.05)]"
+          : "border-transparent font-medium text-[var(--sw-muted)] hover:bg-[var(--sw-bg-3)]/70 hover:text-[var(--sw-fg)]",
       )}
     >
+      {active ? (
+        <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[var(--sw-teal)]" />
+      ) : null}
       {children}
     </Link>
   );
@@ -71,10 +80,13 @@ function SideLink({
 
 function SideHeader({ label, addHref, addLabel }: { label: string; addHref?: string; addLabel?: string }) {
   return (
-    <div className="mt-4 mb-1 flex items-center justify-between border-y border-[var(--sw-line)] bg-[var(--sw-bg-2)] px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--sw-muted)]">
+    <div className="mt-4 mb-1 flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--sw-muted)]">
       <span>{label}</span>
       {addHref ? (
-        <Link href={addHref} className="font-normal normal-case text-[var(--sw-link)] hover:underline">
+        <Link
+          href={addHref}
+          className="rounded-full px-1.5 py-0.5 font-semibold normal-case text-[var(--sw-link)] transition-colors hover:bg-[var(--sw-tint)]"
+        >
           {addLabel ?? "+ add"}
         </Link>
       ) : null}
@@ -83,7 +95,7 @@ function SideHeader({ label, addHref, addLabel }: { label: string; addHref?: str
 }
 
 /**
- * SplitEco-style 50px desktop top bar in Cookpool's Tamarind primary color.
+ * SplitEco-style 50px desktop top bar in Cookpool's calm 3D Tamarind gradient.
  * Hidden on mobile (< 768px), where screens render their own SplitEco phone header.
  */
 export function DesktopTopBar() {
@@ -107,19 +119,19 @@ export function DesktopTopBar() {
   return (
     <header
       data-vt-keep="topbar"
-      className="hidden shrink-0 border-b border-[var(--sw-teal)] bg-[var(--sw-teal)] pt-safe text-white shadow-[0_1px_2px_rgba(0,0,0,0.15)] md:block"
+      className="hidden shrink-0 border-b border-[var(--sw-teal)] bg-[var(--sw-teal)] bg-[image:var(--sw-btn-primary)] pt-safe text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(43,29,20,0.16)] md:block"
     >
       <div className="mx-auto flex h-[50px] max-w-[1110px] items-center justify-between px-4">
         <Link
           href="/home"
           aria-label="Cookpool home"
-          className="flex items-center gap-2 rounded-[4px] text-[20px] font-semibold tracking-tight text-white hover:opacity-95"
+          className="flex items-center gap-2 rounded-[8px] px-1 py-0.5 text-[19px] font-semibold tracking-tight text-white transition-opacity hover:opacity-95"
         >
           <CookpoolBrandMark size={28} inverse />
           <span>Cookpool</span>
         </Link>
 
-        <div className="relative flex items-center gap-1.5">
+        <div className="relative flex items-center gap-2">
           <Link
             href="/you/notifications"
             aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
@@ -138,9 +150,9 @@ export function DesktopTopBar() {
           <Link
             href="/pantry?focus=1"
             aria-label="Search kitchen"
-            className="rounded-[4px] p-1.5 text-white/90 hover:bg-black/10 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white/90 transition-[background-color,transform] hover:bg-white/15 hover:text-white active:scale-95"
           >
-            <Search className="h-5 w-5" />
+            <Search className="h-[18px] w-[18px]" strokeWidth={2.1} />
           </Link>
 
           <button
@@ -148,11 +160,11 @@ export function DesktopTopBar() {
             onClick={() => setMenuOpen((v) => !v)}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
-            className="flex items-center gap-2 rounded-[4px] px-2 py-1 text-[15px] font-semibold text-white hover:bg-black/10"
+            className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1 pl-1.5 pr-2.5 text-[14px] font-semibold text-white transition-[background-color,transform] hover:bg-white/20 active:scale-[0.98]"
           >
             <PatternAvatar seed={profile.data?.id ?? name} initial={name.slice(0, 1)} size={26} />
             <span className="max-w-[140px] truncate">{name}</span>
-            <ChevronDown className="h-4 w-4 opacity-85" />
+            <ChevronDown className={cn("h-4 w-4 opacity-85 transition-transform duration-150", menuOpen && "rotate-180")} />
           </button>
 
           {menuOpen ? (
@@ -160,27 +172,31 @@ export function DesktopTopBar() {
               <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
               <ul
                 role="menu"
-                className="absolute right-0 top-[calc(100%+6px)] z-50 w-[210px] rounded-[4px] border border-black/20 bg-[var(--sw-bg)] py-1 text-[15px] font-normal text-[var(--sw-fg)] shadow-[0_5px_12px_rgba(0,0,0,0.2)]"
+                className="absolute right-0 top-[calc(100%+8px)] z-50 w-[224px] rounded-[12px] border border-[var(--sw-line)] bg-[var(--sw-bg)] p-1.5 text-[14px] font-medium text-[var(--sw-fg)] shadow-[0_12px_32px_rgba(43,29,20,0.16),0_2px_6px_rgba(43,29,20,0.08)]"
               >
                 {[
-                  { label: "Your account", href: "/you" },
-                  { label: "Start a kitchen", href: "/groups?new=1" },
-                  { label: "Add pantry item", href: "/pantry/new" },
-                  { label: "Bought groceries", href: "/pantry/run" },
-                  { label: "Shopping list", href: "/pantry/list" },
-                  ...(owner ? [{ label: "Admin console", href: "/account" }] : []),
-                ].map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      role="menuitem"
-                      onClick={() => setMenuOpen(false)}
-                      className="block w-full px-4 py-1.5 text-left text-[var(--sw-fg)] hover:bg-[var(--sw-teal)] hover:text-white"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+                  { label: "Your account", href: "/you", icon: User },
+                  { label: "Start a kitchen", href: "/groups?new=1", icon: PlusCircle },
+                  { label: "Add pantry item", href: "/pantry/new", icon: PackagePlus },
+                  { label: "Bought groceries", href: "/pantry/run", icon: ReceiptText },
+                  { label: "Shopping list", href: "/pantry/list", icon: ClipboardList },
+                  ...(owner ? [{ label: "Admin console", href: "/account", icon: Shield }] : []),
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-[var(--sw-fg)] transition-colors hover:bg-[var(--sw-tint)] hover:text-[var(--sw-link)]"
+                      >
+                        <Icon className="h-4 w-4 shrink-0 text-[var(--sw-muted)]" strokeWidth={2} aria-hidden />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </>
           ) : null}
@@ -294,16 +310,16 @@ export function DesktopRail({ onPickBill }: { onPickBill: (action: AddAction) =>
             id="rail-plus-menu"
             role="menu"
             aria-label="Add"
-            className="absolute left-0 top-[calc(100%+6px)] z-50 flex w-[210px] flex-col overflow-hidden rounded-[6px] border border-[var(--sw-line-strong)] bg-[var(--sw-bg)] py-1 shadow-[0_5px_14px_rgba(0,0,0,0.18)]"
+            className="absolute left-0 top-[calc(100%+8px)] z-50 flex w-[216px] flex-col gap-0.5 overflow-hidden rounded-[12px] border border-[var(--sw-line)] bg-[var(--sw-bg)] p-1.5 shadow-[0_12px_32px_rgba(43,29,20,0.16),0_2px_6px_rgba(43,29,20,0.08)]"
           >
             {PLUS_MENU.map((action) => {
               const Icon = kitchenIcon(action.icon);
               const cls =
-                "flex items-center gap-2.5 px-3 py-2 text-left text-[14px] font-semibold text-[var(--sw-fg)] hover:bg-[var(--sw-tint)] focus-visible:outline-none";
+                "flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-[14px] font-semibold text-[var(--sw-fg)] transition-colors hover:bg-[var(--sw-tint)] hover:text-[var(--sw-link)] focus-visible:outline-none";
               const face = (
                 <>
-                  <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-[4px]", PLUS_TONES[action.id] ?? "bg-[var(--sw-tint)] text-[var(--sw-link)]")}>
-                    <Icon className="h-4 w-4" strokeWidth={2} aria-hidden />
+                  <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full", PLUS_TONES[action.id] ?? "bg-[var(--sw-tint)] text-[var(--sw-link)]")}>
+                    <Icon className="h-4 w-4" strokeWidth={2.1} aria-hidden />
                   </span>
                   <span className="truncate">{action.label}</span>
                 </>
@@ -360,40 +376,43 @@ export function DesktopRightAside() {
   return (
     <aside
       aria-label="Kitchen summary"
-      className="sticky top-0 hidden w-[220px] shrink-0 space-y-4 px-4 pt-4 text-[14px] text-[var(--sw-fg)] lg:block"
+      className="sticky top-0 hidden w-[220px] shrink-0 space-y-3 px-3.5 pt-4 text-[14px] text-[var(--sw-fg)] lg:block"
     >
-      <div className="space-y-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--sw-muted)]">
+      <div className="space-y-2.5 rounded-[12px] border border-[var(--sw-line)] bg-[var(--sw-bg)] p-3 shadow-[0_1px_3px_rgba(43,29,20,0.04)]">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sw-muted)]">
           Quick actions
         </h3>
-        <div className="flex flex-col gap-1.5">
-          <Link href="/pantry/new" className={cn(SW_BTN, SW_BTN_PRIMARY, "w-full text-[14px]")}>
-            Add pantry item
+        <div className="flex flex-col gap-2">
+          <Link href="/pantry/new" className={cn(SW_BTN, SW_BTN_PRIMARY, "w-full text-[13px]")}>
+            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
+            <span>Add pantry item</span>
           </Link>
-          <Link href="/pantry/run" className={cn(SW_BTN, SW_BTN_ORANGE, "w-full text-[14px]")}>
-            Bought groceries
+          <Link href="/pantry/run" className={cn(SW_BTN, SW_BTN_ORANGE, "w-full text-[13px]")}>
+            <ReceiptText className="h-4 w-4" strokeWidth={2} aria-hidden />
+            <span>Bought groceries</span>
           </Link>
-          <Link href="/pantry/list" className={cn(SW_BTN, SW_BTN_GREY, "w-full text-[14px]")}>
-            <ShoppingBasket className="h-4 w-4" aria-hidden />
+          <Link href="/pantry/list" className={cn(SW_BTN, SW_BTN_GREY, "w-full text-[13px]")}>
+            <ShoppingBasket className="h-4 w-4 text-[var(--sw-link)]" strokeWidth={2} aria-hidden />
             <span>To buy{buyCount > 0 ? ` (${buyCount})` : ""}</span>
           </Link>
         </div>
       </div>
 
-      <div className="border-t border-[var(--sw-line)] pt-3">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--sw-muted)]">
+      <div className="rounded-[12px] border border-[var(--sw-line)] bg-[var(--sw-bg)] p-3 shadow-[0_1px_3px_rgba(43,29,20,0.04)]">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sw-muted)]">
           Your kitchens
         </h3>
-        <p className="mt-1 text-[13px] text-[var(--sw-muted)]">
+        <p className="mt-1.5 text-[13px] leading-snug text-[var(--sw-muted)]">
           {kitchenCount === 0
             ? "Just your personal pantry."
             : `${kitchenCount} shared ${kitchenCount === 1 ? "kitchen" : "kitchens"} synced with SplitEco.`}
         </p>
         <Link
           href="/groups"
-          className="mt-2 inline-block text-[13px] font-semibold text-[var(--sw-link)] hover:underline"
+          className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--sw-link)] hover:underline"
         >
-          Manage kitchens →
+          <span>Manage kitchens</span>
+          <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.3} aria-hidden />
         </Link>
       </div>
     </aside>
