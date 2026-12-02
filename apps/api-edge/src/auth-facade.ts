@@ -51,6 +51,9 @@ const FORWARDED_HEADERS = [
   "idempotency-key",
   // Fills the security events' user agent.
   "user-agent",
+  // OAuth start tells a person's browser (a top-level navigation) from a
+  // script when return_to is unusable (SX-8); a page cannot set it.
+  "sec-fetch-mode",
   // Forwarded so the OAuth callback can read the state cookie set by `start`
   // (double-submit CSRF defense). Cookies are first-party to api-edge.
   "cookie",

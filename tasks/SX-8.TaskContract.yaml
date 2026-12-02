@@ -6,6 +6,7 @@ metadata:
 spec:
   goal: "A phone holding an old saved copy of Cookpool can sign in with SplitEco without clearing site data."
   affects:
+    - apps/api-edge/**
     - apps/identity-worker/**
     - apps/web-console-next/**
     - tests/identity-worker/**

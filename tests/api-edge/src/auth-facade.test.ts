@@ -136,6 +136,17 @@ describe("api-edge auth facade", () => {
       expect(calls[0]!.url).toContain("/v1/auth/handoff");
     });
 
+    it("forwards Sec-Fetch-Mode on OAuth start, so a browser is told apart from a script (SX-8)", async () => {
+      const { fetcher, calls } = createFakeFetcher(new Response(null, { status: 302, headers: { location: "https://x" } }));
+      const request = new Request("https://api.example.com/v1/auth/oauth/spliteco/start", {
+        method: "GET",
+        headers: { "sec-fetch-mode": "navigate" },
+      });
+      await handleAuthRoute(request, { IDENTITY_WORKER: fetcher, ENVIRONMENT: "test" }, "req_abc", "/v1/auth/oauth/spliteco/start");
+      expect(calls).toHaveLength(1);
+      expect(new Headers(calls[0]!.init.headers).get("sec-fetch-mode")).toBe("navigate");
+    });
+
     it("forwards GET /v1/auth/session to IDENTITY_WORKER", async () => {
       const { fetcher, calls } = createFakeFetcher();
       const request = new Request("https://api.example.com/v1/auth/session", {
