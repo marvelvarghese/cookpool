@@ -8,18 +8,18 @@ const read = (f: string) => readFileSync(`${SRC}/${f}`, "utf8");
 const UI = read("components/kitchen/notify-ui.tsx");
 
 describe("Notifications (Inbox.dc.html)", () => {
-  it("has the board's header: round Back, the title and Mark all read", () => {
+  it("has the SplitEco header: round Back, title, Mark all read, and Settings gear (TSK-7)", () => {
     expect(NOTIFY_SCREEN.title).toBe("Notifications");
     expect(NOTIFY_SCREEN.markAll).toBe("Mark all read");
     expect(UI).toContain("<h1 className={CV_SCREEN_TITLE}>{NOTIFY_SCREEN.title}</h1>");
-    expect(UI).toContain('aria-label="Back" className="cv-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card"');
+    expect(UI).toContain('aria-label="Back" className={ROUND_BTN}');
   });
 
-  it("groups rows under TODAY and EARLIER in white cards, Today's buttons brown and Earlier's on the cream", () => {
+  it("groups rows under TODAY and EARLIER in flush hairline-divided SplitEco lists", () => {
     expect([NOTIFY_SCREEN.today, NOTIFY_SCREEN.earlier]).toEqual(["TODAY", "EARLIER"]);
     expect(UI).toContain('rowsCard(today, "today")');
     expect(UI).toContain('rowsCard(earlier, "earlier", deviceItems)');
-    expect(UI).toContain('className="rounded-[24px] bg-card px-3 py-1"');
+    expect(UI).toContain("divide-y divide-[var(--sw-line)] border-y border-[var(--sw-line)]");
     const row = read("components/kitchen/inbox-row-ui.tsx");
     expect(row).toContain('today: "[&>*]:bg-primary [&>*]:text-primary-foreground"');
     expect(row).toContain('earlier: "[&>*]:bg-background [&>*]:text-foreground"');

@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TSK-7
+  title: "SplitEco-style Notifications screen and header bell badge"
+spec:
+  goal: "Redesign Cookpool's Notifications screen and header notification bell to match SplitEco's crisp hairline inbox layout, circular Lucide icon badges, unread tint and inline dot, skeleton rows, centered empty state, and unread count badge in Tamarind tokens."
+  affects:
+    - "apps/web-console-next/src/components/kitchen/notify-ui.tsx"
+    - "apps/web-console-next/src/components/kitchen/canvas-home-ui.tsx"
+    - "apps/web-console-next/src/components/kitchen/desktop-rail.tsx"
+    - "tests/web-console-next/src/canvas-notifications.test.ts"
+    - "tasks/TSK-7.TaskContract.yaml"
+  doneWhen:
+    - "NotificationsScreen uses SplitEco's sticky hairline header with ROUND_BTN Back and Settings, flush hairline-divided Today/Earlier sections, unread row tint + inline dot, 4-row loading skeleton, and centered circular-Bell empty state."
+    - "Home header and DesktopTopBar render a SplitEco-style NotificationBell with live unread badge count."
+    - "Typecheck, lint, tests/web-console-next, and production build pass."
+  gates: []

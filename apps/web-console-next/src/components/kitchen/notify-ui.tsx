@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "./link";
-import { Bell, ChevronRight, Download, Settings } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, Download, Settings } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { NotificationKind, NotificationPreference } from "@saas/contracts/notifications";
 import { cn } from "@/lib/cn";
@@ -45,6 +45,7 @@ import { useToast } from "@/components/ui/toast";
 import { IosInstallSheet } from "./install-ui";
 import { WORKER_ON, useBadgeSwitch } from "./notify-device";
 import { K_BUTTON, K_BUTTON_QUIET, K_CARD } from "./kit";
+import { ROUND_BTN } from "./sw-ui";
 import { CV_LABEL, CV_ROW_SUB, CV_ROW_TITLE, CV_SCREEN_TITLE, CV_TEXT_ACTION, CanvasSheet, CanvasSplit, cvRowButton } from "@/components/canvas/kit";
 import { splitOpenValue } from "@/components/canvas/split";
 import { DeskTarget, useDeskClick, useDeskOpen } from "./desk-pane-ui";
@@ -412,74 +413,111 @@ export function NotificationsScreen() {
     else if (way === "ios") setIosSheet(true);
     else void install.prompt();
   };
-  const dot = (key: string) => (unread.includes(key) ? <span aria-label="New" className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-primary" /> : null);
-
   const rowsCard = (rows: readonly NeedsEntry[], look: "today" | "earlier", extra?: React.ReactNode) => (
     <NeedsLookContext.Provider value={look}>
-      <ul className="rounded-[24px] bg-card px-3 py-1">
-        {rows.map((e, i) => (
-          <li key={e.key} className={cn("relative", i > 0 && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
-            {list.renderRow(e)}
-            {dot(e.key)}
-          </li>
-        ))}
+      <ul className="-mx-[var(--cp-gutter,16px)] divide-y divide-[var(--sw-line)] border-y border-[var(--sw-line)] bg-[var(--sw-bg)]">
+        {rows.map((e) => {
+          const isUnread = unread.includes(e.key);
+          return (
+            <li
+              key={e.key}
+              className={cn(
+                "relative flex items-center gap-2 px-4 py-1.5 transition-colors hover:bg-[var(--sw-bg-2)]",
+                isUnread && "bg-[var(--sw-tint)]/45",
+              )}
+            >
+              <div className="min-w-0 flex-1">{list.renderRow(e)}</div>
+              {isUnread ? (
+                <span aria-label="New" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--sw-teal)]" />
+              ) : null}
+            </li>
+          );
+        })}
         {extra}
       </ul>
     </NeedsLookContext.Provider>
   );
-  const deviceItems = device.map((row, i) => (
-    <li key={row.key} className={cn("relative flex min-h-[68px] items-center gap-3 py-2", (earlier.length > 0 || i > 0) && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
-      <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-cp-accent-tint text-cp-accent-text">
-        {row.key === "device:push" ? <Bell className="h-5 w-5" strokeWidth={2} /> : <Download className="h-5 w-5" strokeWidth={2} />}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className={cn("block truncate", CV_ROW_TITLE)}>{row.title}</span>
-        <span className={cn("block truncate text-muted-foreground", CV_ROW_SUB)}>{row.sub}</span>
-      </span>
-      <button type="button" onClick={() => deviceAction(row)} className={cvRowButton(false)}>
-        {row.action}
-      </button>
-      {dot(row.key)}
-    </li>
-  ));
+  const deviceItems = device.map((row) => {
+    const isUnread = unread.includes(row.key);
+    return (
+      <li
+        key={row.key}
+        className={cn(
+          "relative flex min-h-[64px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--sw-bg-2)]",
+          isUnread && "bg-[var(--sw-tint)]/45",
+        )}
+      >
+        <span
+          aria-hidden
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--sw-teal)] text-white"
+        >
+          {row.key === "device:push" ? <Bell className="h-5 w-5" strokeWidth={2} /> : <Download className="h-5 w-5" strokeWidth={2} />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={cn("block truncate text-[var(--sw-fg)]", CV_ROW_TITLE)}>{row.title}</span>
+          <span className={cn("block truncate text-[var(--sw-muted)]", CV_ROW_SUB)}>{row.sub}</span>
+        </span>
+        <button type="button" onClick={() => deviceAction(row)} className={cvRowButton(false)}>
+          {row.action}
+        </button>
+        {isUnread ? <span aria-label="New" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--sw-teal)]" /> : null}
+      </li>
+    );
+  });
 
   return (
     <CanvasSplit open={splitOpenValue(open)} label="Notification" empty="Pick a notification">
-    <div data-notify="canvas" onClickCapture={onClickCapture} className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-2.5 min-[1024px]:max-w-none min-[1024px]:px-5 min-[1024px]:py-6">
-      <header className="mb-1 flex items-center gap-3">
-        <button type="button" onClick={back} aria-label="Back" className="cv-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+    <div data-notify="canvas" onClickCapture={onClickCapture} className="cv-rise flex w-full flex-col gap-2">
+      <header className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center gap-3 border-b border-[var(--sw-line)] bg-[var(--sw-bg)] px-4 py-3 md:-mt-4">
+        <button type="button" onClick={back} aria-label="Back" className={ROUND_BTN}>
+          <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden />
         </button>
         <h1 className={CV_SCREEN_TITLE}>{NOTIFY_SCREEN.title}</h1>
         <button type="button" onClick={markAll} disabled={unread.length === 0} className={CV_TEXT_ACTION}>
           {NOTIFY_SCREEN.markAll}
         </button>
-        <button type="button" onClick={() => setSettings(true)} aria-label={NOTIFY_SCREEN.settings} className="cv-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card">
-          <Settings className="h-5 w-5" strokeWidth={2} aria-hidden />
+        <button type="button" onClick={() => setSettings(true)} aria-label={NOTIFY_SCREEN.settings} className={ROUND_BTN}>
+          <Settings className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
         </button>
       </header>
       {inbox.loading ? (
-        <Skeleton aria-hidden className="h-[216px] w-full rounded-[24px]" />
+        <ul aria-busy="true" className="-mx-[var(--cp-gutter,16px)] divide-y divide-[var(--sw-line)]">
+          {[0, 1, 2, 3].map((i) => (
+            <li key={i} className="flex animate-pulse items-center gap-3 px-4 py-3.5">
+              <span className="h-10 w-10 shrink-0 rounded-full bg-[var(--sw-bg-3)]" />
+              <span className="flex-1 space-y-2">
+                <span className="block h-3.5 w-3/4 rounded bg-[var(--sw-bg-3)]" />
+                <span className="block h-3 w-1/2 rounded bg-[var(--sw-bg-2)]" />
+              </span>
+            </li>
+          ))}
+        </ul>
       ) : inbox.error ? (
         <RetryCard onRetry={inbox.reload} />
       ) : (
         <>
           {today.length > 0 ? (
             <>
-              <h2 className={CV_LABEL}>{NOTIFY_SCREEN.today}</h2>
+              <h2 className={cn(CV_LABEL, "pt-2")}>{NOTIFY_SCREEN.today}</h2>
               {rowsCard(today, "today")}
             </>
           ) : null}
           {earlier.length > 0 || device.length > 0 ? (
             <>
-              <h2 className={CV_LABEL}>{NOTIFY_SCREEN.earlier}</h2>
+              <h2 className={cn(CV_LABEL, "pt-2")}>{NOTIFY_SCREEN.earlier}</h2>
               {rowsCard(earlier, "earlier", deviceItems)}
             </>
           ) : null}
           {today.length === 0 && earlier.length === 0 && device.length === 0 ? (
-            <section className="flex flex-col items-center gap-1 rounded-[24px] bg-card px-6 py-10 text-center">
-              <span className={CV_ROW_TITLE}>{NOTIFY_SCREEN.empty}</span>
-              <span className={cn("text-muted-foreground", CV_ROW_SUB)}>{NOTIFY_SCREEN.emptyLine}</span>
+            <section className="flex flex-col items-center px-8 py-20 text-center">
+              <span
+                aria-hidden
+                className="flex h-16 w-16 items-center justify-center rounded-full border border-[var(--sw-line)] bg-[var(--sw-bg-2)]"
+              >
+                <Bell className="h-7 w-7 text-[var(--sw-muted)]" strokeWidth={1.8} />
+              </span>
+              <p className="mt-4 text-[17px] font-semibold text-[var(--sw-fg)]">{NOTIFY_SCREEN.empty}</p>
+              <p className="mt-1 max-w-[280px] text-[14px] text-[var(--sw-muted)]">{NOTIFY_SCREEN.emptyLine}</p>
             </section>
           ) : null}
         </>
