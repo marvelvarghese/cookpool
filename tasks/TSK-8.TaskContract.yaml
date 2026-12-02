@@ -1,0 +1,22 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TSK-8
+  title: "Revamp mobile & desktop navbars and apply mockup 3D polish"
+spec:
+  goal: "Upgrade Cookpool's mobile bottom tab bar, floating Add menu, desktop top bar, left navigation rail, right aside, and Kitchen/You cards to match the approved Cookpool x SplitEco mockup with calm 3D tactile depth, Lucide icons, and Tamarind palette harmony."
+  affects:
+    - "apps/web-console-next/src/components/kitchen/tab-bar.tsx"
+    - "apps/web-console-next/src/components/kitchen/desktop-rail.tsx"
+    - "apps/web-console-next/src/components/kitchen/kitchen-grid-ui.tsx"
+    - "apps/web-console-next/src/components/kitchen/kitchen-tick-ui.tsx"
+    - "apps/web-console-next/src/components/kitchen/canvas-you-ui.tsx"
+    - "tests/web-console-next/src/canvas-fixed-layer.test.ts"
+    - "tests/web-console-next/src/canvas-kitchen-sheets.test.ts"
+    - "tasks/TSK-8.TaskContract.yaml"
+  doneWhen:
+    - "Mobile bottom tab bar has subtle native elevation, a calm 3D tactile active pill with crisp border and press feedback, and 3D tactile Add menu pills with Tamarind semantic icon badges."
+    - "DesktopTopBar uses the calm 3D Tamarind gradient, pill-shaped profile/icon controls, and a native rounded dropdown with Lucide icons; DesktopRail uses rounded active pills and clean section headers; DesktopRightAside uses hairline Tamarind cards with Lucide icons."
+    - "Kitchen pantry grid tiles and You cooking card use the mockup's calm 3D tactile tile shadow and press-down feedback."
+    - "Typecheck, lint, tests/web-console-next, and production build pass."
+  gates: []

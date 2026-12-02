@@ -178,8 +178,8 @@ function SplitEcoTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
             </>
           );
           const cls = cn(
-            "flex h-11 origin-bottom-right items-center gap-2.5 rounded-full border border-[var(--sw-line)] bg-[var(--sw-bg)] pl-2 pr-4 text-[15px] font-semibold text-[var(--sw-fg)] shadow-[0_4px_14px_rgba(0,0,0,0.2)]",
-            "transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+            "flex h-11 origin-bottom-right items-center gap-2.5 rounded-full border border-[var(--sw-line)] bg-[var(--sw-bg)] bg-[image:var(--sw-btn-grey)] pl-2 pr-4 text-[15px] font-semibold text-[var(--sw-fg)] shadow-[var(--sw-btn-shadow-grey)]",
+            "transition-[opacity,transform,filter,box-shadow] duration-200 ease-out hover:brightness-[1.02] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-grey-active)] motion-reduce:transition-none",
             menu ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-90 opacity-0",
           );
           return action.pickGroup ? (
@@ -222,7 +222,7 @@ function SplitEcoTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         aria-expanded={menu}
         aria-controls="plus-menu"
         onClick={() => setMenu((m) => !m)}
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+70px)] right-4 z-50 inline-flex items-center gap-2 rounded-full border border-[var(--sw-teal)] bg-[var(--sw-teal)] bg-[image:var(--sw-btn-primary)] px-4 py-2.5 text-[15px] font-semibold text-white shadow-[var(--sw-btn-shadow-primary)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-[1.04] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-primary-active)] md:hidden"
+        className="fixed bottom-[calc(env(safe-area-inset-bottom)+70px)] right-4 z-50 inline-flex items-center gap-2 rounded-full border border-[var(--sw-teal)] bg-[var(--sw-teal)] bg-[image:var(--sw-btn-primary)] px-4 py-2.5 text-[15px] font-semibold text-white shadow-[var(--sw-btn-shadow-primary)] transition-[transform,opacity,filter,box-shadow] duration-200 hover:brightness-[1.04] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-primary-active)] [[data-pick-tray-open=true]_&]:pointer-events-none [[data-pick-tray-open=true]_&]:translate-y-2 [[data-pick-tray-open=true]_&]:scale-90 [[data-pick-tray-open=true]_&]:opacity-0 md:hidden"
       >
         <Plus
           className={cn("h-5 w-5 transition-transform duration-200 motion-reduce:transition-none", menu && "rotate-45")}
@@ -232,16 +232,16 @@ function SplitEcoTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         <span>{menu ? "Close" : "Add"}</span>
       </button>
 
-      {/* SplitEco-style full-width fixed 4-tab bottom bar */}
+      {/* SplitEco-style full-width fixed 4-tab bottom bar with calm 3D active pill */}
       <nav
         ref={nav}
         aria-label="Main"
         data-toast-above=""
         data-vt-keep="tabs"
         data-gestures="off"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--sw-line)] bg-[var(--sw-bg)] px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--sw-line)] bg-[var(--sw-bg)] px-2.5 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_rgba(43,29,20,0.06)] md:hidden"
       >
-        <ul ref={list} className="grid grid-cols-4 gap-1">
+        <ul ref={list} className="grid grid-cols-4 gap-1.5">
           {tabs.map((item, i) => {
             const on = i === lit;
             const Icon = kitchenIcon(item.icon);
@@ -252,18 +252,18 @@ function SplitEcoTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
                   aria-current={i === active ? "page" : undefined}
                   aria-label={item.label}
                   className={cn(
-                    "relative flex flex-col items-center gap-0.5 rounded-2xl py-1 text-[13px] transition-colors",
-                    on ? "font-semibold text-[var(--sw-link)]" : "text-[var(--sw-muted)]",
+                    "relative flex flex-col items-center gap-0.5 rounded-[14px] py-1.5 text-[12px] leading-tight transition-[transform,color] duration-150 active:scale-[0.96]",
+                    on ? "font-semibold text-[var(--sw-link)]" : "font-medium text-[var(--sw-muted)] hover:text-[var(--sw-fg)]",
                   )}
                 >
                   {on ? (
                     <span
                       aria-hidden
-                      className="absolute inset-x-2 inset-y-0 rounded-2xl bg-[var(--sw-tint)]"
+                      className="absolute inset-x-1 inset-y-0 rounded-[14px] border border-[var(--sw-line)] bg-[var(--sw-tint)] shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_1px_2px_rgba(43,29,20,0.06)]"
                     />
                   ) : null}
                   <span className="relative">
-                    <Icon className="h-5 w-5" strokeWidth={on ? 2.4 : 1.9} aria-hidden />
+                    <Icon className="h-[19px] w-[19px]" strokeWidth={on ? 2.3 : 1.9} aria-hidden />
                   </span>
                   <span className="relative truncate">{item.label}</span>
                 </Link>
@@ -277,7 +277,7 @@ function SplitEcoTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
 }
 
 export const PLUS_TONES: Record<string, string> = {
-  cook: "bg-cp-soon-tint text-cp-soon",
-  use: "bg-cp-owed-tint text-cp-owed",
-  buy: "bg-cp-slate-tint text-cp-slate",
+  cook: "bg-[var(--sw-note-bg)] text-[var(--sw-note-fg)]",
+  use: "bg-[var(--sw-ok-bg)] text-[var(--sw-ok-fg)]",
+  buy: "bg-[var(--sw-tint)] text-[var(--sw-link)]",
 };

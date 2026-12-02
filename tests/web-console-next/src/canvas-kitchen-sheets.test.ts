@@ -39,7 +39,7 @@ describe("the tray (CV-6)", () => {
 
   it("is n picked · Log · Cook, and n picked shows only the picks", () => {
     expect(tray).toContain('aria-label="Show selected"');
-    expect(tray).toContain("h-16 items-center gap-2 rounded-[22px] bg-[hsl(var(--cp-tray))]");
+    expect(tray).toContain("h-[56px] items-center gap-1.5 rounded-full border border-[var(--sw-line-strong)] bg-[var(--sw-bg)]");
     expect(page).toContain("onShow={() => setOnlyPicked(true)}");
     expect(page).toContain("Showing {pickedRows.length} picked");
   });

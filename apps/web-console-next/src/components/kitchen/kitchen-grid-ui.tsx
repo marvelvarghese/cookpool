@@ -52,8 +52,10 @@ function TileBody({ tile, onPick }: { tile: GridTile; onPick: (row: PantryRow, e
     <>
       <span
         className={cn(
-          "relative flex aspect-square w-full max-w-[84px] items-center justify-center rounded-[6px] border bg-[var(--sw-bg)] transition-colors",
-          chip ? "border-[var(--sw-teal)] ring-2 ring-[var(--sw-teal)] bg-[var(--sw-tint)]/40" : "border-[var(--sw-line)] hover:bg-[var(--sw-bg-2)]",
+          "relative flex aspect-square w-full max-w-[84px] items-center justify-center rounded-[10px] border transition-[transform,background-color,box-shadow,border-color] duration-150 group-active:translate-y-[1.5px]",
+          chip
+            ? "border-[var(--sw-teal)] bg-[var(--sw-tint)] ring-2 ring-[var(--sw-teal)]"
+            : "border-[var(--sw-line)] bg-[var(--sw-bg)] bg-[image:var(--sw-btn-grey)] shadow-[var(--sw-tile-shadow)] group-hover:brightness-[1.02] group-active:shadow-[var(--sw-btn-shadow-grey-active)]",
         )}
       >
         <FoodIcon name={foodIconFor(row.name)} size={38} />
@@ -72,7 +74,7 @@ function TileBody({ tile, onPick }: { tile: GridTile; onPick: (row: PantryRow, e
       {from ? <span className="block w-full truncate text-center text-[11px] text-[var(--sw-muted)]">{from}</span> : null}
     </>
   );
-  const cls = cn("flex w-full flex-col items-center rounded-[6px]", RING);
+  const cls = cn("group flex w-full flex-col items-center rounded-[10px]", RING);
   if (tile.pickable) {
     return (
       <button
