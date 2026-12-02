@@ -162,7 +162,7 @@ describe("requireOrgAction", () => {
         throw new Error("not implemented");
       },
     };
-    h = createHarness({ env: { SPLITECO: failing } });
+    h = createHarness({ env: { SPLITECO_API: failing } });
     const group = newGroup();
     h.grant(OWNER, group, "owner");
     expect((await check(actor, group.id, "kitchen.pantry.read"))?.status).toBe(404);

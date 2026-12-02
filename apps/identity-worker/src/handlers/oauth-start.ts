@@ -1,4 +1,5 @@
 import type { Env } from "../env.js";
+import { splitecoFetcher } from "@saas/contracts/spliteco-fetch";
 import { SPLITECO_PROVIDER_ID } from "@saas/contracts/auth";
 import { errorResponse, validationError } from "../http.js";
 import { buildStateCookie } from "../oauth/cookies.js";
@@ -53,7 +54,7 @@ export async function handleOAuthStart(
 
   let discovery;
   try {
-    discovery = await discover(cfg, deps?.fetcher);
+    discovery = await discover(cfg, deps?.fetcher ?? splitecoFetcher<typeof fetch>(env));
   } catch {
     // SplitEco is unreachable: back to the console, which says so.
     return new Response(null, {

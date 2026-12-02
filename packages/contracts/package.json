@@ -27,6 +27,7 @@
     "./idempotency": "./src/idempotency.ts",
     "./mcp-connect": "./src/mcp-connect.ts",
     "./kitchen": "./src/kitchen.ts",
+    "./spliteco-fetch": "./src/spliteco-fetch.ts",
     "./kitchen-usuals": "./src/kitchen-usuals.ts",
     "./kitchen-recipes": "./src/kitchen-recipes.ts",
     "./kitchen-timers": "./src/kitchen-timers.ts",

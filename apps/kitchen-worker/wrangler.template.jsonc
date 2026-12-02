@@ -109,6 +109,13 @@
         {
           "binding": "IDENTITY_WORKER",
           "service": "cookpool-identity-worker-stage"
+        },
+        // SplitEco (SX-3): server-side calls to SPLITECO_ISSUER go over this
+        // binding — Cloudflare blocks same-account workers.dev fetches (1042).
+        // Its script lives in the SplitEco repo (marvel-eco/opensplit).
+        {
+          "binding": "SPLITECO_API",
+          "service": "opensplit-api-edge-stage"
         }
       ]
     },
@@ -150,6 +157,13 @@
         {
           "binding": "IDENTITY_WORKER",
           "service": "cookpool-identity-worker-prod"
+        },
+        // SplitEco (SX-3): server-side calls to SPLITECO_ISSUER go over this
+        // binding — Cloudflare blocks same-account workers.dev fetches (1042).
+        // Its script lives in the SplitEco repo (marvel-eco/opensplit).
+        {
+          "binding": "SPLITECO_API",
+          "service": "opensplit-api-edge-prod"
         }
       ]
     }

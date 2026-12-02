@@ -275,6 +275,8 @@ describe("kitchen-worker deployment config", () => {
         NOTIFICATIONS_WORKER: `cookpool-notifications-worker-${envName}`,
         // People's names (CP-9): identity-worker's internal lookup.
         IDENTITY_WORKER: `cookpool-identity-worker-${envName}`,
+        // SplitEco's api-edge (SX-3): same-account workers.dev fetches are blocked.
+        SPLITECO_API: `opensplit-api-edge-${envName}`,
       });
     });
 
@@ -385,13 +387,14 @@ describe("every wrangler service binding is a declared dependsOn edge", () => {
       const brandPrefix = ownName.endsWith(app)
         ? ownName.slice(0, ownName.length - app.length)
         : "";
+      // A binding to another product's Worker (no brand prefix — e.g. SX-3's
+      // SPLITECO_API -> opensplit-api-edge-<env>, deployed from SplitEco's
+      // repo) is no component here, so it has no dependsOn edge to declare.
       const bound = new Set(
-        [...raw.matchAll(/"service":\s*"([a-z-]+?)-(?:dev|stage|prod)"/g)].map((m) => {
-          const name = m[1] ?? "";
-          return brandPrefix && name.startsWith(brandPrefix)
-            ? name.slice(brandPrefix.length)
-            : name;
-        }),
+        [...raw.matchAll(/"service":\s*"([a-z-]+?)-(?:dev|stage|prod)"/g)]
+          .map((m) => m[1] ?? "")
+          .filter((name) => !brandPrefix || name.startsWith(brandPrefix))
+          .map((name) => (brandPrefix ? name.slice(brandPrefix.length) : name)),
       );
       const componentYaml = readYaml(`apps/${app}/component.yaml`);
       const declared = new Set(
