@@ -5,27 +5,21 @@ import { frameRedirect, newFrame, newFrameFor } from "@web-console-next/lib/feat
 // wherever the app is not prod, read at runtime from the environment the
 // page's host names (one build serves every environment).
 
-describe("newFrame(): on everywhere but prod, from the page's host", () => {
+describe("newFrame(): unified SplitEco frame across all environments (TSK-5)", () => {
   const onHost = (host: string) => newFrame(browserAppConfig(host));
 
-  it("is off on prod, by its custom domain and its workers.dev host", () => {
-    expect(onHost("cookpool.store")).toBe(false);
-    expect(onHost("cookpool-web-console-next-prod.cookpool.workers.dev")).toBe(false);
-  });
-
-  it("is on on stage, by its custom domain and its workers.dev host", () => {
+  it("is on for prod as well as stage, dev, and local hosts", () => {
+    expect(onHost("cookpool.store")).toBe(true);
+    expect(onHost("cookpool-web-console-next-prod.cookpool.workers.dev")).toBe(true);
     expect(onHost("stage.cookpool.store")).toBe(true);
     expect(onHost("cookpool-web-console-next-stage.cookpool.workers.dev")).toBe(true);
-  });
-
-  it("is on on a workers.dev host that names no environment, and on localhost", () => {
     expect(onHost("cookpool-web-console-next.cookpool.workers.dev")).toBe(true);
     expect(onHost("localhost:3001")).toBe(true);
     expect(onHost("127.0.0.1:3001")).toBe(true);
   });
 
-  it("is decided by the environment alone", () => {
-    expect(newFrameFor("prod")).toBe(false);
+  it("returns true for every environment", () => {
+    expect(newFrameFor("prod")).toBe(true);
     expect(newFrameFor("stage")).toBe(true);
     expect(newFrameFor("dev")).toBe(true);
     expect(newFrameFor(undefined)).toBe(true);

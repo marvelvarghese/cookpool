@@ -34,7 +34,7 @@ describe("the canvas kit (CV-2)", () => {
     expect(out).toContain('data-cv="row"');
     expect(out).toContain(">Anu<");
     expect(out).toContain(">gets you<");
-    expect(out).toContain("--cp-owed");
+    expect(out).toContain("--sw-pos");
     expect(out).toContain('href="/money/p/anu"');
   });
 

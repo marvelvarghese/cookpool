@@ -20,27 +20,27 @@ import { dayText } from "./when";
  * on the accent for the one main action, or on the tint when quiet.
  */
 
-/** The kitchen card's surface: no border, the soft shadow, radius 22. */
-export const K_CARD = "rounded-cp-card bg-card text-card-foreground shadow-cp-card";
+/** SplitEco bordered card surface in Cookpool's Tamarind tokens (TSK-5). */
+export const K_CARD = "rounded-[6px] border border-[var(--sw-line)] bg-[var(--sw-bg)] text-[var(--sw-fg)]";
 
-/** A card of rows: the card, clipped, with a 1px `line` between rows. */
-export const K_ROWS = `${K_CARD} overflow-hidden divide-y divide-cp-line`;
+/** A card of rows: crisp hairline-divided list. */
+export const K_ROWS = `${K_CARD} overflow-hidden divide-y divide-[var(--sw-line)]`;
 
-/** A rounded surface card (no border, the soft shadow, radius 22). */
+/** A bordered surface card. */
 export function KCard({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn(K_CARD, className)} {...props} />;
 }
 
-/** A card of rows, each split from the next by the `line` token. */
+/** A card of rows, each split from the next by a 1px hairline. */
 export function KRows({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn(K_ROWS, className)} {...props} />;
 }
 
-/** A page's title: 26px, Medium. */
-export const K_TITLE = "text-[26px] font-medium leading-tight tracking-[-0.02em]";
+/** A page's title: SplitEco 20px Semibold. */
+export const K_TITLE = "text-[20px] font-semibold leading-tight tracking-[-0.01em]";
 
-/** A section's heading: 17px, Medium. */
-export const K_SECTION = "text-[17px] font-medium leading-snug";
+/** A section's heading: SplitEco 17px Semibold. */
+export const K_SECTION = "text-[17px] font-semibold leading-snug";
 
 /** A section heading (17px, Medium), with an optional muted count after it. */
 export function SectionHeading({
@@ -83,9 +83,9 @@ export function PageHeader({
 }
 
 const AVATAR_SIZES = {
-  sm: "h-9 w-9 rounded-[10px] text-xs",
-  md: "h-11 w-11 rounded-[12px] text-sm",
-  lg: "h-14 w-14 rounded-[16px] text-lg",
+  sm: "h-9 w-9 rounded-[4px] text-xs",
+  md: "h-10 w-10 rounded-[4px] text-sm",
+  lg: "h-12 w-12 rounded-[6px] text-base",
 } as const;
 
 /**
@@ -158,18 +158,15 @@ export function IconBubble({
 export const CLOSE_44 =
   "[&>button:last-child]:grid [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:place-items-center [&>button:last-child]:right-2 [&>button:last-child]:top-2 [&>button:last-child]:rounded-full";
 
-/**
- * 44px-tall buttons inside the kitchen (radius 14, Medium). With the Button's
- * default variant it sits on the accent: the screen's one main action.
- */
-export const K_BUTTON = "h-11 rounded-[14px] px-5 text-[15px] font-medium";
+/** SplitEco-style button inside the kitchen (4px radius, 15px semibold). */
+export const K_BUTTON = "h-10 rounded-[4px] px-4 text-[15px] font-semibold";
 
-/** A quiet button's colours: the accent tint with the accent text (use with K_BUTTON). */
-export const K_QUIET = "border-0 bg-cp-accent-tint text-cp-accent-text shadow-none hover:bg-cp-accent-tint/80";
+/** A quiet button's colours: SplitEco grey gradient with hairline border. */
+export const K_QUIET = "border border-[var(--sw-line-strong)] bg-[image:var(--sw-btn-grey)] text-[var(--sw-fg)] shadow-none hover:brightness-95";
 
-/** A quiet 44px button: K_BUTTON on the tint. */
+/** A quiet 40px button. */
 export const K_BUTTON_QUIET = `${K_BUTTON} ${K_QUIET}`;
-export const K_INPUT = "h-11 rounded-xl text-base sm:h-11 sm:text-[15px]";
+export const K_INPUT = "h-10 rounded-[4px] border-[var(--sw-line-strong)] bg-[var(--sw-bg)] text-[15px]";
 
 /**
  * A short date in the app's one style (`dayText`, CP-23): "today",

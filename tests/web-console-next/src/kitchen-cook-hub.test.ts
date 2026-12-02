@@ -73,11 +73,11 @@ const ENTRIES: CookNowEntry[] = [
 ];
 
 describe("/cook in each frame", () => {
-  it("is the Cook hub in the new frame, today's dish maker in prod", () => {
+  it("is the Cook hub in the unified frame on both prod and stage (TSK-5)", () => {
     expect(cookPageShows(true, null)).toBe("hub");
     expect(cookPageShows(false, null)).toBe("dish-maker");
     expect(onHost(STAGE, () => cookPageShows(newFrame(), null))).toBe("hub");
-    expect(onHost(PROD, () => cookPageShows(newFrame(), null))).toBe("dish-maker");
+    expect(onHost(PROD, () => cookPageShows(newFrame(), null))).toBe("hub");
   });
 
   it("sends Cook with it (`?item=`) to the cooking session in the new frame (CV-7), the dish maker in prod", () => {
@@ -389,9 +389,9 @@ describe("the recipe pages exist only in the new frame", () => {
   // cookpool-guided GC-6 adds the plan.
   const PAGES = ["/recipes/new", "/recipes/:recipeId", "/recipes/:recipeId/edit", "/recipes/:recipeId/plan"];
 
-  it("send a prod visitor Home", () => {
+  it("stay put on prod in the unified frame (TSK-5)", () => {
     for (const page of PAGES) expect(frameRedirect(page, false)).toBe("/home");
-    expect(onHost(PROD, () => frameRedirect("/recipes/:recipeId", newFrame()))).toBe("/home");
+    expect(onHost(PROD, () => frameRedirect("/recipes/:recipeId", newFrame()))).toBeNull();
   });
 
   it("stay put in the new frame, and /cook stays in both", () => {

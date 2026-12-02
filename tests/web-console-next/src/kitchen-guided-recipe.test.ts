@@ -135,7 +135,7 @@ describe("the recipe page's Steps: each step's flame, range at the page's size, 
     expect(html).not.toContain("aria-expanded");
     expect(html).toContain("divide-y");
     expect(html).not.toMatch(/#[0-9A-Fa-f]{6}/);
-    expect(html).not.toMatch(/font-(semibold|bold|extrabold)/);
+    expect(html).not.toMatch(/font-(bold|extrabold)/);
     expect(html).toContain('href="/recipes/rcp_curry/plan?f=450"');
     expect(html).toContain("The plan");
     expect(html).toContain("Medium flame");
@@ -414,10 +414,10 @@ describe("the plan exists only in the new frame", () => {
     }
   }
 
-  it("sends a prod visitor Home, and shows on stage", () => {
+  it("shows on both prod and stage in the unified frame (TSK-5)", () => {
     expect(frameRedirect("/recipes/:recipeId/plan", false)).toBe("/home");
     expect(frameRedirect("/recipes/:recipeId/plan", true)).toBeNull();
-    expect(onHost("cookpool.store", () => frameRedirect("/recipes/:recipeId/plan", newFrame()))).toBe("/home");
+    expect(onHost("cookpool.store", () => frameRedirect("/recipes/:recipeId/plan", newFrame()))).toBeNull();
     expect(onHost("stage.cookpool.store", () => frameRedirect("/recipes/:recipeId/plan", newFrame()))).toBeNull();
   });
 

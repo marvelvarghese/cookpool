@@ -5,11 +5,10 @@ import { cwd } from "node:process";
 const src = `${cwd()}/../../apps/web-console-next/src/components/kitchen`;
 const home = readFileSync(`${src}/new-home-ui.tsx`, "utf8");
 
-describe("Home on the desk (DK-5)", () => {
+describe("Home inside the SplitEco center column (TSK-5)", () => {
   const order = (names: string[]) => names.map((n) => home.indexOf(n));
 
-  it("is two columns at 1024px: switcher, search, actions and Cook tonight left; Up for grabs and Needs you right", () => {
-    expect(home).toContain("min-[1024px]:grid min-[1024px]:max-w-[1120px] min-[1024px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]");
+  it("places switcher, search, actions and Cook tonight before Up for grabs and Needs you", () => {
     const left = home.indexOf('data-home-col="left"');
     const right = home.indexOf('data-home-col="right"');
     expect(left).toBeGreaterThan(-1);
@@ -21,15 +20,8 @@ describe("Home on the desk (DK-5)", () => {
     for (const i of order(["<UpForGrabs", "<NeedsYou"])) expect(i).toBeGreaterThan(right);
   });
 
-  it("at 375px is the one column it was: the wrappers are display: contents, every desk class is behind min-[1024px]", () => {
-    expect(home).toContain('className="cv-rise mx-auto flex max-w-[480px] flex-col gap-3 min-[1024px]:');
-    const cols = home.match(/data-home-col="\w+" className="([^"]+)"/g) ?? [];
-    expect(cols).toHaveLength(2);
-    for (const c of cols) {
-      const classes = (c.split('className="')[1] ?? "").replace(/"$/, "").split(" ");
-      expect(classes[0]).toBe("contents");
-      for (const k of classes.slice(1)) expect(k.startsWith("min-[1024px]:")).toBe(true);
-    }
+  it("renders a single clean vertical feed inside the SplitEco 3-column shell", () => {
+    expect(home).toContain('className="cv-rise flex flex-col gap-3"');
     const ordered = order(["<HomeKitchenSwitch", "<HomeSearch", "<HomeQuickActions", "<ResumeStrip", "<HomeCookTonight", "<UpForGrabs", "<NeedsYou"]);
     expect([...ordered].sort((a, b) => a - b)).toEqual(ordered);
   });

@@ -26,9 +26,9 @@ import { appConfig, type AppConfig } from "./app-config";
  */
 export const COOKING_AI_ON: boolean = false;
 
-/** Whether an environment shows the new frame: every one but prod. */
-export function newFrameFor(deployEnv: string | null | undefined): boolean {
-  return deployEnv !== "prod";
+/** Whether an environment shows the unified SplitEco-style Cookpool frame (all environments, TSK-5). */
+export function newFrameFor(_deployEnv: string | null | undefined): boolean {
+  return true;
 }
 
 /** Whether this page shows the new frame (true everywhere but prod). */

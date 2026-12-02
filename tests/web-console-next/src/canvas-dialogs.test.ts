@@ -13,32 +13,33 @@ const css = readFileSync(`${src}/components/canvas/canvas.css`, "utf8");
 const kit = readFileSync(`${src}/components/canvas/kit.tsx`, "utf8");
 const amount = readFileSync(`${src}/components/kitchen/amount-sheet-ui.tsx`, "utf8");
 const noop = () => undefined;
-const desk = css.slice(css.indexOf("@media (min-width: 1024px)"));
+const desk = css.slice(css.indexOf("@media (min-width: 768px)"));
 
-describe("desktop dialogs (DK-3)", () => {
-  it("keeps the phone markup below 1024px: no ×, no focus target, no popover", () => {
+describe("desktop dialogs (DK-3 / TSK-5 SplitEco modals)", () => {
+  it("renders SplitEco modal header bar on sheets and panels", () => {
     const sheet = r(h(Kit.CanvasSheet, { open: true, onClose: noop, title: "Settle up" }, "body"));
     expect(sheet).toContain('data-cv="sheet"');
-    expect(sheet).not.toContain('data-cv="close"');
+    expect(sheet).toContain('data-cv="close"');
     expect(sheet).not.toContain("tabindex");
-    expect(sheet).toContain('<h2 class="mb-3 text-[18px] font-semibold">Settle up</h2>');
+    expect(sheet).toContain("bg-[var(--sw-teal)]");
+    expect(sheet).toContain(">Settle up</h2>");
     const panel = r(h(Kit.CanvasPanel, { open: true, onClose: noop, title: "To buy", height: "86%" }, "x"));
     expect(panel).toContain("height:86dvh");
+    expect(panel).toContain("bg-[var(--sw-teal)]");
     expect(panel).not.toContain("tabindex");
     const menu = r(h(Kit.CanvasPlusMenu, { open: true, onClose: noop, items: [], anchor: { left: 10, top: 10, width: 200, height: 48 } }));
     expect(menu).toContain("!bottom-[calc(88px+env(safe-area-inset-bottom))]");
     expect(menu).not.toContain("cv-pop");
   });
 
-  it("centres sheets (480) and panels (560) at radius 28 with a capped, scrolling height, only from 1024px", () => {
-    expect(css).toContain("@media (min-width: 1024px)");
-    expect(desk).toMatch(/\.cv-sheet \{ width: 480px; max-height: min\(86dvh/);
-    expect(desk).toMatch(/\.cv-panel \{ width: 560px; height: auto !important; max-height/);
-    expect(desk).toContain("border-radius: 28px");
+  it("centres sheets (440) and panels (520) at SplitEco radius 6 with a capped, scrolling height from 768px", () => {
+    expect(css).toContain("@media (min-width: 768px)");
+    expect(desk).toMatch(/\.cv-sheet \{ width: 440px; max-height: min\(86dvh/);
+    expect(desk).toMatch(/\.cv-panel \{ width: 520px; height: auto !important; max-height/);
+    expect(desk).toContain("border-radius: 6px");
     expect(desk).toContain("translate(-50%, -50%)");
     expect(desk).toMatch(/\.cv-sheet \.cv-handle, \.cv-panel \.cv-handle \{ display: none; \}/);
-    // The phone's rules are untouched: bottom sheets rising from below.
-    expect(css).toContain(".cv-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 88dvh; overflow-y: auto; border-radius: 28px 28px 0 0;");
+    expect(css).toContain(".cv-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71;");
   });
 
   it("closes on Escape, the veil or the ×, keeps the Back step and holds the focus", () => {
@@ -49,7 +50,7 @@ describe("desktop dialogs (DK-3)", () => {
       expect(body).toContain('e.key === "Escape"');
       expect(body).toContain('className="cv-sheet-veil" onClick={onClose}');
     }
-    expect(kit).toContain("<CanvasCloseX onClose={onClose} />");
+    expect(kit).toContain('aria-label="Close" onClick={onClose}');
     const hook = kit.slice(kit.indexOf("export function useDialogFocus"), kit.indexOf("export type CvAnchor"));
     expect(hook).toContain("(items()[0] ?? el).focus(");
     expect(hook).toContain('e.key !== "Tab"');

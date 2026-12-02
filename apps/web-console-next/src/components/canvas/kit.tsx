@@ -12,6 +12,7 @@ import Link from "next/link";
 import { FoodIcon } from "../kitchen/food-icon-ui";
 import type { FoodIconName } from "../kitchen/food-icons";
 import { useMinWidth } from "../kitchen/use-min-width";
+import { PatternAvatar, ROUND_BTN, SW_BTN, SW_BTN_GREY, SW_BTN_PRIMARY } from "../kitchen/sw-ui";
 import { withSplitOpen } from "./split";
 import { useDragToClose } from "./drag-close";
 
@@ -55,109 +56,112 @@ export function useLayerBack(open: boolean, close: (() => void) | undefined): vo
   }, [open]);
 }
 
-/** The screen: cream ground, 20px gutters, its children rising in a stagger. */
+/** The screen container: clean full-width column inside the SplitEco shell. */
 export function CanvasScreen({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <main data-cv="screen" className={cx("cv-rise mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-4 bg-background px-5 pb-36 pt-3 text-foreground", className)}>
+    <main data-cv="screen" className={cx("cv-rise mx-auto flex min-h-dvh w-full max-w-none flex-col gap-3 bg-[var(--sw-bg)] pb-24 pt-2 text-[var(--sw-fg)]", className)}>
       {children}
     </main>
   );
 }
 
-/** A screen's header: a back button, the title (28 bold), and one trailing action. */
+/** A screen's header: SplitEco round back button, 20px semibold title, and trailing action. */
 export function CanvasHeader({ title, back, trailing }: { title: React.ReactNode; back?: string; trailing?: React.ReactNode }) {
   return (
-    <header data-cv="header" className="flex min-h-[52px] items-center gap-3">
+    <header data-cv="header" className="flex min-h-[48px] items-center gap-3 border-b border-[var(--sw-line)] pb-2.5">
       {back ? <CanvasBack href={back} /> : null}
-      <h1 className="min-w-0 flex-1 truncate text-[28px] font-bold leading-tight">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate text-[20px] font-semibold leading-tight">{title}</h1>
       {trailing}
     </header>
   );
 }
 
-/** The round back button. */
+/** SplitEco round back button. */
 export function CanvasBack({ href, label = "Back" }: { href: string; label?: string }) {
   return (
-    <Link href={href} aria-label={label} data-cv="back" className="cv-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card shadow-[var(--cp-shadow-card)]">
+    <Link href={href} aria-label={label} data-cv="back" className={ROUND_BTN}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </Link>
   );
 }
 
-/** The white card: no border, radius 24, a soft shadow. */
+/** Crisp SplitEco bordered card surface (6px radius, 1px hairline border). */
 export function CanvasCard({ children, className, as: Tag = "section" }: { children: React.ReactNode; className?: string; as?: "section" | "div" }) {
-  return <Tag data-cv="card" className={cx("rounded-[24px] bg-card p-4 shadow-[var(--cp-shadow-card)]", className)}>{children}</Tag>;
+  return <Tag data-cv="card" className={cx("rounded-[6px] border border-[var(--sw-line)] bg-[var(--sw-bg)] p-3.5", className)}>{children}</Tag>;
 }
 
-/** A row's title and its line under it, as the boards draw them (15/700 over 12/600). */
-export const CV_ROW_TITLE = "text-[15px] font-bold";
-export const CV_ROW_SUB = "text-[12px] font-semibold";
-/** A pushed screen's title beside its round Back (the Inbox board: 24/800), and its quiet text action (13/800). */
-export const CV_SCREEN_TITLE = "min-w-0 flex-1 truncate text-[24px] font-extrabold";
-export const CV_TEXT_ACTION = "cv-press min-h-11 shrink-0 text-[13px] font-extrabold text-primary disabled:opacity-40";
-/** A row's one button (the Inbox board: 38 high, radius 13, 13/800): the main one brown, a quiet one on the cream. */
+/** Row typography following SplitEco's iOS 15/13 scale (600 semibold). */
+export const CV_ROW_TITLE = "text-[15px] font-semibold";
+export const CV_ROW_SUB = "text-[13px] font-normal";
+export const CV_SCREEN_TITLE = "min-w-0 flex-1 truncate text-[20px] font-semibold";
+export const CV_TEXT_ACTION = "min-h-9 shrink-0 text-[14px] font-semibold text-[var(--sw-link)] hover:underline disabled:opacity-40";
 export function cvRowButton(main: boolean): string {
-  return cx("cv-press inline-flex h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-[13px] px-3.5 text-[13px] font-extrabold", main ? "bg-primary text-primary-foreground" : "bg-background text-foreground");
+  return cx(SW_BTN, "h-8 px-3 py-1 text-[13px]", main ? SW_BTN_PRIMARY : SW_BTN_GREY);
 }
-/** A small caps-written group label over a card ("TODAY", "EARLIER"): 12/800, muted. */
-export const CV_LABEL = "mx-1 mt-1 text-[12px] font-extrabold text-muted-foreground";
+export const CV_LABEL = "mt-2 text-[12px] font-semibold uppercase tracking-wide text-[var(--sw-muted)]";
 
-/** A section heading as the boards draw it (18, extra bold): for screens that keep their own section markup. */
-export const CV_HEADING = "text-[18px] font-extrabold";
+export const CV_HEADING = "text-[17px] font-semibold";
 
-/** A section's small heading inside a screen. */
+/** A section's heading inside a screen. */
 export function CanvasSection({ title, action, children }: { title: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section data-cv="section" className="flex flex-col gap-2">
-      <div className="flex items-center justify-between"><h2 className="text-[18px] font-semibold">{title}</h2>{action}</div>
+      <div className="flex items-center justify-between border-b border-[var(--sw-line)] pb-1.5">
+        <h2 className="text-[15px] font-semibold uppercase tracking-wide text-[var(--sw-muted)]">{title}</h2>
+        {action}
+      </div>
       {children}
     </section>
   );
 }
 
 export type Tone = "get" | "owe" | "plain";
-const TONE: Record<Tone, string> = { get: "text-[hsl(var(--cp-owed))]", owe: "text-[hsl(var(--cp-owe))]", plain: "text-foreground" };
+const TONE: Record<Tone, string> = { get: "text-[var(--sw-pos)]", owe: "text-[var(--sw-neg)]", plain: "text-[var(--sw-fg)]" };
 
-/** A row (people, groups, items): leading tile, title and caption, and a trailing amount with its word. */
+/** A SplitEco list row: hairline-divided, clean 15/13 typography, right-aligned tabular amount. */
 export function CanvasRow({ leading, title, caption, amount, word, tone = "plain", href, onClick }: {
   leading?: React.ReactNode; title: React.ReactNode; caption?: React.ReactNode; amount?: React.ReactNode; word?: string; tone?: Tone; href?: string; onClick?: () => void;
 }) {
   const body = (
     <>
       {leading}
-      <span className="min-w-0 flex-1 text-left"><span className="block truncate font-semibold">{title}</span>{caption ? <span className="block truncate text-[13px] text-muted-foreground">{caption}</span> : null}</span>
-      {amount !== undefined ? <span className={cx("cv-num text-right font-semibold", TONE[tone])}>{amount}{word ? <span className="block text-[12px] font-normal">{word}</span> : null}</span> : null}
+      <span className="min-w-0 flex-1 text-left">
+        <span className="block truncate text-[15px] font-semibold text-[var(--sw-fg)]">{title}</span>
+        {caption ? <span className="block truncate text-[13px] text-[var(--sw-muted)]">{caption}</span> : null}
+      </span>
+      {amount !== undefined ? (
+        <span className={cx("cv-num text-right text-[15px] font-semibold", TONE[tone])}>
+          {amount}
+          {word ? <span className="block text-[12px] font-normal">{word}</span> : null}
+        </span>
+      ) : null}
     </>
   );
-  const cls = "cv-press flex min-h-16 w-full items-center gap-3.5 rounded-[24px] bg-card px-4 py-2";
+  const cls = "flex min-h-[56px] w-full items-center gap-3 rounded-[4px] border border-[var(--sw-line)] bg-[var(--sw-bg)] px-3 py-2 transition-colors hover:bg-[var(--sw-bg-2)]";
   if (href) return <Link href={href} data-cv="row" className={cls}>{body}</Link>;
   if (onClick) return <button type="button" data-cv="row" onClick={onClick} className={cls}>{body}</button>;
   return <div data-cv="row" className={cls}>{body}</div>;
 }
 
-/** A food icon on its tint tile (default 44). */
-export function CanvasFoodTile({ name, size = 44 }: { name: FoodIconName; size?: number }) {
-  return <FoodIcon name={name} tile={size} size={Math.round(size * 0.62)} />;
+/** A food icon on its tint tile (default 40). */
+export function CanvasFoodTile({ name, size = 40 }: { name: FoodIconName; size?: number }) {
+  return <FoodIcon name={name} tile={size} size={Math.round(size * 0.6)} />;
 }
 
-/** A face: initials on a round tile. */
-export function CanvasFace({ name, size = 44, me = false }: { name: string; size?: number; me?: boolean }) {
+/** A face: SplitEco geometric wave-band avatar in Cookpool's Tamarind palette. */
+export function CanvasFace({ name, size = 40, me = false }: { name: string; size?: number; me?: boolean }) {
   const initial = name.trim().charAt(0).toUpperCase() || "?";
-  return (
-    <span data-cv="face" aria-hidden="true" style={{ width: size, height: size }} className={cx("inline-flex shrink-0 items-center justify-center rounded-full font-semibold", me ? "bg-[hsl(var(--cp-face-me))] text-[hsl(var(--cp-face-me-ink))]" : "bg-[hsl(var(--cp-accent-tint))] text-[hsl(var(--cp-accent-text))]")}>
-      {initial}
-    </span>
-  );
+  return <PatternAvatar seed={name} initial={initial} me={me} size={size} />;
 }
 
-/** Buttons: primary (filled), quiet (white), chip (tint). 54 / 54 / 40 tall. */
+/** SplitEco buttons: primary (Tamarind filled), quiet (grey gradient), chip (pill). */
 export function CanvasButton({ kind = "primary", children, className, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "primary" | "quiet" | "chip" }) {
   const k = {
-    primary: "h-[54px] rounded-[18px] bg-primary px-6 text-[16px] text-primary-foreground",
-    quiet: "h-[54px] rounded-[18px] bg-card px-6 text-[16px] text-foreground shadow-[var(--cp-shadow-card)]",
-    chip: "h-10 rounded-[20px] bg-[hsl(var(--cp-accent-tint))] px-4 text-[14px] text-[hsl(var(--cp-accent-text))]",
+    primary: cx(SW_BTN, SW_BTN_PRIMARY, "h-11 px-5 text-[15px]"),
+    quiet: cx(SW_BTN, SW_BTN_GREY, "h-11 px-5 text-[15px]"),
+    chip: "inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[var(--sw-line-strong)] bg-[var(--sw-bg-2)] px-3.5 text-[14px] font-semibold text-[var(--sw-link)] hover:bg-[var(--sw-bg-3)]",
   }[kind];
-  return <button type="button" data-cv={`button-${kind}`} className={cx("cv-press inline-flex items-center justify-center gap-2 font-semibold disabled:opacity-50", k, className)} {...rest}>{children}</button>;
+  return <button type="button" data-cv={`button-${kind}`} className={cx(k, className)} {...rest}>{children}</button>;
 }
 
 /** The segmented switch (People | Groups): a pill that slides under the chosen one. */
@@ -275,69 +279,52 @@ export function CanvasPickRow({ label, value, status, statusTone = "plain", onCl
     : <div data-cv="pick-row" className={cls}>{body}</div>;
 }
 
-/**
- * The group page's rows card (CV-12, the Main board's GROUP rows): white,
- * radius 22, 4px 14px inside; its lines are 62px with a hairline between, a
- * 40px tile (radius 13), the title (15, 800) and its line (12, 600), and an
- * amount (14, 800). `CanvasLineBody` is a line's inside, for rows that wrap
- * it in their own control (a menu trigger, a link).
- */
+/** Crisp SplitEco bordered rows container with hairline dividers. */
 export function CanvasRowsCard({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
-  return <div data-cv="rows-card" className="rounded-[22px] bg-card px-3.5 py-1">{children}{footer}</div>;
+  return <div data-cv="rows-card" className="overflow-hidden rounded-[6px] border border-[var(--sw-line)] bg-[var(--sw-bg)] divide-y divide-[var(--sw-line)]">{children}{footer}</div>;
 }
-export const CV_LINE = "flex min-h-[62px] w-full items-center gap-3 text-left";
-/** A rows card's footer button ("See all", "+ Invite people"): 48px, 14/800, the primary colour, a hairline above. */
-export const CV_CARD_FOOT = "cv-press flex h-12 w-full items-center justify-center text-[14px] font-extrabold text-primary shadow-[inset_0_1px_0_hsl(var(--cp-line))]";
+export const CV_LINE = "flex min-h-[54px] w-full items-center gap-3 px-3.5 py-2 text-left transition-colors hover:bg-[var(--sw-bg-2)]";
+export const CV_CARD_FOOT = "flex h-11 w-full items-center justify-center text-[14px] font-semibold text-[var(--sw-link)] hover:bg-[var(--sw-bg-2)]";
 export function CanvasLineBody({ leading, title, sub, amount, tone = "plain", struck = false }: {
   leading?: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; amount?: React.ReactNode; tone?: Tone | "waste"; struck?: boolean;
 }) {
-  const ink = tone === "waste" ? "text-[hsl(var(--cp-expired))]" : TONE[tone];
+  const ink = tone === "waste" ? "text-[var(--sw-neg)]" : TONE[tone];
   return (
     <>
       {leading}
-      <span className="min-w-0 flex-1"><span className={cx("block truncate text-[15px] font-extrabold", struck && "text-muted-foreground line-through")}>{title}</span>{sub ? <span className="cv-num block truncate text-[12px] font-semibold text-muted-foreground">{sub}</span> : null}</span>
-      {amount ? <span className={cx("cv-num shrink-0 text-[14px] font-extrabold", struck ? "text-muted-foreground line-through" : ink)}>{amount}</span> : null}
+      <span className="min-w-0 flex-1"><span className={cx("block truncate text-[15px] font-semibold", struck && "text-[var(--sw-muted)] line-through")}>{title}</span>{sub ? <span className="cv-num block truncate text-[13px] font-normal text-[var(--sw-muted)]">{sub}</span> : null}</span>
+      {amount ? <span className={cx("cv-num shrink-0 text-[15px] font-semibold", struck ? "text-[var(--sw-muted)] line-through" : ink)}>{amount}</span> : null}
     </>
   );
 }
-/** A line's 40px tile: a food icon, or an initial on its tint. */
 export function CanvasLineTile({ icon, initial }: { icon?: FoodIconName | null; initial?: string }) {
-  if (icon) return <FoodIcon name={icon} tile={40} size={26} />;
-  return <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[hsl(var(--cp-accent-tint))] text-[15px] font-extrabold text-[hsl(var(--cp-accent-text))]">{(initial ?? "?").charAt(0).toUpperCase()}</span>;
+  if (icon) return <FoodIcon name={icon} tile={38} size={24} />;
+  return <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] bg-[var(--sw-tint)] text-[14px] font-semibold text-[var(--sw-link)]">{(initial ?? "?").charAt(0).toUpperCase()}</span>;
 }
 
-/**
- * You's grouped cards (CV-13, the Main board's YOU): a caps label (12, 800,
- * muted) over a white card (radius 22, 2px 14px inside) whose rows have a
- * hairline between them.
- */
+/** SplitEco grouped settings card: uppercase muted section header + crisp hairline-divided list. */
 export function CanvasGroupCard({ title, children }: { title: string; children: React.ReactNode }) {
   const id = `cv-group-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   return (
     <section aria-labelledby={id} data-cv="group-card" className="cv-rise">
-      <h2 id={id} className="mx-1 mb-2 text-[12px] font-extrabold uppercase text-muted-foreground">{title}</h2>
-      <div className="rounded-[22px] bg-card px-3.5 py-0.5 [&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">{children}</div>
+      <h2 id={id} className="mb-1.5 px-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--sw-muted)]">{title}</h2>
+      <div className="overflow-hidden rounded-[6px] border border-[var(--sw-line)] bg-[var(--sw-bg)] divide-y divide-[var(--sw-line)]">{children}</div>
     </section>
   );
 }
-const CHEVRON = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted-foreground"><path d="M9 6l6 6-6 6" /></svg>;
-/**
- * A menu row (58px): a 34px icon tile (radius 11; `accent` the AI tint), the
- * label (15, 800), its value (13, 700, muted) and a chevron. A link with
- * `href`, else a button.
- */
+const CHEVRON = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-[var(--sw-muted)]"><path d="M9 6l6 6-6 6" /></svg>;
 export function CanvasMenuRow({ icon, label, value, href, onClick, accent = false }: {
   icon: React.ReactNode; label: string; value?: React.ReactNode; href?: string; onClick?: () => void; accent?: boolean;
 }) {
   const body = (
     <>
-      <span aria-hidden="true" className={cx("flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]", accent ? "bg-[hsl(var(--cp-herb-tint))] text-primary" : "bg-background text-foreground")}>{icon}</span>
-      <span className="min-w-0 flex-1 truncate text-[15px] font-extrabold">{label}</span>
-      {value != null ? <span className="cv-num max-w-[45%] shrink-0 truncate text-[13px] font-bold text-muted-foreground">{value}</span> : null}
+      <span aria-hidden="true" className={cx("flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px]", accent ? "bg-[var(--sw-tint)] text-[var(--sw-link)]" : "bg-[var(--sw-bg-3)] text-[var(--sw-fg)]")}>{icon}</span>
+      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-[var(--sw-fg)]">{label}</span>
+      {value != null ? <span className="cv-num max-w-[45%] shrink-0 truncate text-[13px] font-normal text-[var(--sw-muted)]">{value}</span> : null}
       {CHEVRON}
     </>
   );
-  const cls = "cv-press flex h-[58px] w-full items-center gap-3 text-left";
+  const cls = "flex min-h-[50px] w-full items-center gap-3 px-3.5 text-left transition-colors hover:bg-[var(--sw-bg-2)]";
   return href ? <Link href={href} data-cv="menu-row" className={cls}>{body}</Link> : <button type="button" data-cv="menu-row" onClick={onClick} className={cls}>{body}</button>;
 }
 /** A 18px line icon for a menu row, from one path. */
@@ -408,16 +395,8 @@ export function popoverStyle(a: CvAnchor, width: number, view: { w: number; h: n
     : { left, bottom: view.h - a.top + 8, width, maxHeight: a.top - 24 };
 }
 
-/** The dialog's round × (desktop only: the phone closes with the handle, the veil or Back). */
-function CanvasCloseX({ onClose, className }: { onClose: () => void; className?: string }) {
-  return (
-    <button type="button" aria-label="Close" onClick={onClose} data-cv="close" className={cx("cv-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background", className)}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-    </button>
-  );
-}
 
-/** The bottom sheet: veil, drag handle, title, and a close on the veil, Escape, Back or a drag down (NV-7). From 1024px a centred dialog (480) with its ×. */
+/** SplitEco modal/sheet: Tamarind colored header bar, crisp white body, close × on right. */
 export function CanvasSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children?: React.ReactNode }) {
   useLayerBack(open, onClose);
   const desk = useDesk();
@@ -435,26 +414,21 @@ export function CanvasSheet({ open, onClose, title, children }: { open: boolean;
     <CanvasPortal>
     <>
       <div ref={veil} aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
-      <div ref={ref} tabIndex={desk ? -1 : undefined} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="sheet" data-open={open} className="cv-sheet text-foreground">
-        <span aria-hidden="true" className="cv-handle mx-auto mb-3 block h-1.5 w-10 rounded-full bg-[hsl(var(--cp-line))]" />
-        {desk ? (
-          <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-[18px] font-semibold">{title}</h2><CanvasCloseX onClose={onClose} /></div>
-        ) : (
-          <h2 className="mb-3 text-[18px] font-semibold">{title}</h2>
-        )}
-        {children}
+      <div ref={ref} tabIndex={desk ? -1 : undefined} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="sheet" data-open={open} className="cv-sheet text-[var(--sw-fg)]">
+        <div className="flex items-center justify-between bg-[var(--sw-teal)] px-4 py-2.5 text-white">
+          <h2 className="text-[18px] font-semibold leading-6">{title}</h2>
+          <button type="button" aria-label="Close" onClick={onClose} data-cv="close" className="rounded p-1 text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div className="p-4">{children}</div>
       </div>
     </>
     </CanvasPortal>
   );
 }
 
-/**
- * The kitchen's tall sheet (CV-6, the Main board's "KITCHEN SHEET": To buy,
- * What can I cook?): the cream ground, radius 30, the handle, its title (20,
- * 800) with a round close, and a body that scrolls; `height` is the board's
- * share of the screen ("62%", "86%"). From 1024px a centred dialog (560), as tall as it needs up to its cap.
- */
+/** SplitEco tall panel/modal: Tamarind colored title bar and scrolling body. */
 export function CanvasPanel({ open, onClose, title, height = "62%", children }: { open: boolean; onClose: () => void; title: string; height?: string; children?: React.ReactNode }) {
   useLayerBack(open, onClose);
   const desk = useDesk();
@@ -472,17 +446,14 @@ export function CanvasPanel({ open, onClose, title, height = "62%", children }: 
     <CanvasPortal>
     <>
       <div ref={veil} aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
-      <div ref={ref} tabIndex={desk ? -1 : undefined} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="panel" data-open={open} className="cv-panel text-foreground" style={{ height: height.replace("%", "dvh") }}>
-        <div className="px-5 pt-2.5">
-          <span aria-hidden="true" className="cv-handle mx-auto mb-3 block h-[5px] w-10 rounded-[3px] bg-[hsl(var(--cp-line))]" />
-          <div className="flex items-center justify-between">
-            <h2 className="text-[20px] font-extrabold">{title}</h2>
-            <button type="button" aria-label="Close" onClick={onClose} className="cv-press flex h-10 w-10 items-center justify-center rounded-full bg-card">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-            </button>
-          </div>
+      <div ref={ref} tabIndex={desk ? -1 : undefined} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} data-cv="panel" data-open={open} className="cv-panel text-[var(--sw-fg)]" style={{ height: height.replace("%", "dvh") }}>
+        <div className="flex shrink-0 items-center justify-between bg-[var(--sw-teal)] px-4 py-2.5 text-white">
+          <h2 className="text-[18px] font-semibold leading-6">{title}</h2>
+          <button type="button" aria-label="Close" onClick={onClose} className="rounded p-1 text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3.5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-[calc(20px+env(safe-area-inset-bottom))]">{children}</div>
       </div>
     </>
     </CanvasPortal>

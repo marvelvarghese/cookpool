@@ -50,11 +50,11 @@ describe("the screens' source", () => {
     "components/kitchen/new-group-dialog.tsx",
     "app/(kitchen)/groups/page.tsx",
     "app/(kitchen)/groups/[orgSlug]/settings/page.tsx",
-  ])("%s uses tokens, no raw hex or rgba, weights of 400 and 500 only", (file) => {
+  ])("%s uses tokens, no raw hex or rgba, and SplitEco semibold/medium weights", (file) => {
     const src = read(file);
     expect(src).not.toMatch(/#[0-9A-Fa-f]{6}\b/);
     expect(src).not.toMatch(/rgba\(/);
-    expect(src).not.toMatch(/font-(semibold|bold|extrabold|black)\b/);
+    expect(src).not.toMatch(/font-(bold|extrabold|black)\b/);
   });
 
   it.each(["app/(kitchen)/groups/[orgSlug]/page.tsx", "app/(kitchen)/people/page.tsx", "components/kitchen/inbox-ui.tsx"])(

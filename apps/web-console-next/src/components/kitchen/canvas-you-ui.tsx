@@ -8,6 +8,7 @@ import { cannotInstallLine, ROW_TITLE } from "@/lib/install";
 import { LOOKS, LOOK_KEY, applyLook, parseLook, type Look } from "@/lib/look";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CV_LINE, CanvasGroupCard, CanvasLineBody, CanvasLineIcon, CanvasLineTile, CanvasMenuRow, CanvasMorph, CanvasPanel, CanvasSegmented, CanvasSplit, useDesk } from "../canvas/kit";
+import { PatternAvatar } from "./sw-ui";
 import { parseSplitOpen, withSplitOpen } from "../canvas/split";
 import { useGroups, useProfile } from "./data";
 import { IosInstallSheet, useInstall } from "./install-ui";
@@ -82,32 +83,32 @@ export function CanvasYou() {
     <CanvasSplit open={paneOpen} label="Settings" empty="Pick a setting">
     <main data-cv="screen" data-you="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-3 pb-[100px] pt-2.5 text-foreground min-[1024px]:px-5 min-[1024px]:pb-8">
       <div className="cv-rise">
-        <header className="flex flex-col items-center pt-1 text-center">
-          <button type="button" onClick={() => setSheet("edit")} aria-label="Edit profile" className="cv-press relative flex h-16 w-16 items-center justify-center rounded-full bg-[hsl(var(--cp-accent-tint))] text-[26px] font-extrabold text-primary">
-            {user ? name.charAt(0).toUpperCase() : <Skeleton className="h-16 w-16 rounded-full" />}
-            <span aria-hidden className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background shadow-[0_0_0_2px_hsl(var(--background))]">
+        <header className="flex flex-col items-center border-b border-[var(--sw-line)] pb-4 pt-2 text-center">
+          <button type="button" onClick={() => setSheet("edit")} aria-label="Edit profile" className="relative flex h-16 w-16 items-center justify-center rounded-full">
+            {user ? <PatternAvatar seed={user.id} initial={name.charAt(0)} me size={64} /> : <Skeleton className="h-16 w-16 rounded-full" />}
+            <span aria-hidden className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--sw-fg)] text-[var(--sw-bg)] ring-2 ring-[var(--sw-bg)]">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
             </span>
           </button>
-          {profile.loading ? <Skeleton className="mt-2 h-6 w-36" /> : <h1 className="mt-2 max-w-full truncate text-[20px] font-extrabold">{name}</h1>}
+          {profile.loading ? <Skeleton className="mt-2 h-6 w-36" /> : <h1 className="mt-2 max-w-full truncate text-[20px] font-semibold text-[var(--sw-fg)]">{name}</h1>}
           {pub ? (
-            <span className="max-w-full truncate text-[14px] font-bold text-muted-foreground">@{pub.handle}</span>
+            <span className="max-w-full truncate text-[14px] text-[var(--sw-muted)]">@{pub.handle}</span>
           ) : user ? (
-            <span className="max-w-full truncate text-[14px] font-bold text-muted-foreground">{user.email}</span>
+            <span className="max-w-full truncate text-[14px] text-[var(--sw-muted)]">{user.email}</span>
           ) : null}
-          {pub?.about ? <p className="mt-1.5 max-w-[280px] text-[14px] font-semibold">{pub.about}</p> : null}
+          {pub?.about ? <p className="mt-1.5 max-w-[280px] text-[14px] text-[var(--sw-fg-2)]">{pub.about}</p> : null}
           {profile.error && !user ? (
-            <button type="button" onClick={profile.reload} className="cv-press mt-2 text-[13px] font-extrabold text-primary">Couldn&apos;t load your name · Try again</button>
+            <button type="button" onClick={profile.reload} className="mt-2 text-[13px] font-semibold text-[var(--sw-link)] hover:underline">Couldn&apos;t load your name · Try again</button>
           ) : null}
-          <div className="cv-num mt-3 flex flex-wrap justify-center gap-[18px] text-[13px] font-bold text-muted-foreground">
+          <div className="cv-num mt-3 flex flex-wrap justify-center gap-4 text-[13px] text-[var(--sw-muted)]">
             {pub ? (
               <>
-                <Link href={profileHref(pub.handle, "followers")} className="cv-press"><b className="text-foreground">{counts ? countText(counts.followers) : "–"}</b> followers</Link>
-                <Link href={profileHref(pub.handle, "following")} className="cv-press"><b className="text-foreground">{counts ? countText(counts.following) : "–"}</b> following</Link>
-                <Link href={profileHref(pub.handle)} className="cv-press text-primary">Public profile ›</Link>
+                <Link href={profileHref(pub.handle, "followers")} className="hover:underline"><b className="text-[var(--sw-fg)]">{counts ? countText(counts.followers) : "–"}</b> followers</Link>
+                <Link href={profileHref(pub.handle, "following")} className="hover:underline"><b className="text-[var(--sw-fg)]">{counts ? countText(counts.following) : "–"}</b> following</Link>
+                <Link href={profileHref(pub.handle)} className="font-semibold text-[var(--sw-link)] hover:underline">Public profile ›</Link>
               </>
             ) : mine.loading ? null : (
-              <button type="button" onClick={() => setSheet("edit")} className="cv-press text-primary">Pick a handle so cooks can follow you ›</button>
+              <button type="button" onClick={() => setSheet("edit")} className="font-semibold text-[var(--sw-link)] hover:underline">Pick a handle so cooks can follow you ›</button>
             )}
           </div>
         </header>
@@ -136,7 +137,7 @@ export function CanvasYou() {
       </CanvasGroupCard>
 
       <div className="cv-rise">
-        <button type="button" onClick={() => setSheet("signout")} className="cv-press h-[54px] w-full rounded-[18px] bg-card text-[15px] font-extrabold text-[hsl(var(--cp-owe))]">
+        <button type="button" onClick={() => setSheet("signout")} className="h-11 w-full rounded-[4px] border border-[var(--sw-err-line)] bg-[var(--sw-err-bg)] text-[15px] font-semibold text-[var(--sw-err-fg)] hover:brightness-95">
           {SIGN_OUT}
         </button>
       </div>

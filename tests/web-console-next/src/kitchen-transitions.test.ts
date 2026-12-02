@@ -112,8 +112,8 @@ describe("the kind of a step (transitionKind)", () => {
     expect(kind("/", "/home")).toBeNull();
   });
 
-  it("is none in today's frame (newFrame() false), for every step", () => {
-    const off = { newFrame: newFrame({ deployEnv: "prod" }) };
+  it("is none when newFrame is false, for every step", () => {
+    const off = { newFrame: false };
     expect(off.newFrame).toBe(false);
     for (const [from, to] of [
       ["/home", "/groups"],
@@ -778,8 +778,8 @@ describe("the kitchen Link (linkTransition): next/link's own behaviour unless it
     expect(linkTransition(click(), "/recipes/rcp_1", ctx({ ready: false }))).toBeNull();
   });
 
-  it("is next/link itself in today's frame (newFrame() false): no transition", () => {
-    expect(linkTransition(click(), "/recipes/rcp_1", ctx({ newFrame: newFrame({ deployEnv: "prod" }) }))).toBeNull();
+  it("is next/link itself when newFrame is false: no transition", () => {
+    expect(linkTransition(click(), "/recipes/rcp_1", ctx({ newFrame: false }))).toBeNull();
   });
 
   it("renders next/link's markup: the href and attributes pass through, `share` does not", () => {
@@ -815,11 +815,11 @@ describe("the parts that stay put, and the stylesheet", () => {
     }
   });
 
-  it("marks the new frame's tab bar to stay put, and today's not at all", () => {
+  it("marks the unified SplitEco tab bar to stay put (TSK-5)", () => {
     const tabBar = (frame: boolean) =>
       renderToStaticMarkup(React.createElement(KitchenTabBar, { onAdd: () => undefined, addOpen: false, newFrame: frame }));
     expect(tabBar(true)).toContain('data-vt-keep="tabs"');
-    expect(tabBar(false)).not.toContain("data-vt-keep");
+    expect(tabBar(false)).toContain('data-vt-keep="tabs"');
   });
 
   it("keeps a path's identity across a trailing slash, a query and its encoding", () => {

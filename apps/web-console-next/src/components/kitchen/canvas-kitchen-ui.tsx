@@ -10,6 +10,7 @@
  */
 import * as React from "react";
 import { CanvasRadioRows, CanvasSheet } from "@/components/canvas/kit";
+import { PILL_BTN } from "./sw-ui";
 import type { Pantry, StaplesResponse } from "@saas/contracts/kitchen";
 import { FoodIcon } from "./food-icon-ui";
 import { groupIconFor } from "./food-icons";
@@ -54,31 +55,42 @@ export function KitchenHeader({ view, pantries, staples, buyCount, onPick, onBuy
   const people = staples?.pantries.find((p) => stapleKey(p.owner) === view)?.splitAmong.length ?? 0;
   const options = cookFromOptions(pantries ?? [], staples).map((o) => ({ value: o.value, label: o.label, caption: o.caption, leading: <FoodIcon name={o.icon} size={26} tile={42} /> }));
   return (
-    <header data-kitchen="header" data-vt-keep="kitchen-header" className="flex items-center justify-between gap-2">
-      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className="cv-press flex min-h-11 min-w-0 items-center gap-2 text-left">
-        <FoodIcon name="house" size={22} tile={36} />
+    <header
+      data-kitchen="header"
+      data-vt-keep="kitchen-header"
+      className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center justify-between gap-2 border-b border-[var(--sw-line)] bg-[var(--sw-bg-2)] px-4 py-2.5 md:-mt-4"
+    >
+      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className="flex min-h-10 min-w-0 items-center gap-2.5 text-left">
+        <FoodIcon name="house" size={20} tile={34} />
         <span className="min-w-0">
-          <span className="block truncate text-[17px] font-extrabold leading-tight">{title} ▾</span>
-          <span className="block truncate text-[12px] text-muted-foreground">{kitchenSub(view, pantries?.length ?? 0, people)}</span>
+          <span className="block truncate text-[18px] font-semibold leading-tight text-[var(--sw-fg)]">{title} ▾</span>
+          <span className="block truncate text-[12px] text-[var(--sw-muted)]">{kitchenSub(view, pantries?.length ?? 0, people)}</span>
         </span>
       </button>
-      <button type="button" onClick={onBuy} aria-haspopup="dialog" aria-label={buyCount > 0 ? `To buy, ${buyCount}` : "To buy"} className="cv-press relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-card">
-        <FoodIcon name="basket" size={24} />
+      <button
+        type="button"
+        onClick={onBuy}
+        aria-haspopup="dialog"
+        aria-label={buyCount > 0 ? `To buy, ${buyCount}` : "To buy"}
+        className={`${PILL_BTN} relative`}
+      >
+        <FoodIcon name="basket" size={18} />
+        <span>To buy</span>
         {buyCount > 0 ? (
-          <span aria-hidden className="cv-num cv-bump absolute -right-1 -top-1 flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-cp-owe px-1 text-[11px] font-extrabold text-primary-foreground shadow-[0_0_0_2px_hsl(var(--background))]">
+          <span aria-hidden className="cv-num flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--sw-neg)] px-1 text-[11px] font-semibold text-white">
             {buyCount}
           </span>
         ) : null}
       </button>
       <CanvasSheet open={open} onClose={() => setOpen(false)} title="Cook from">
         <CanvasRadioRows label="Cook from" options={options} value={view} onChange={(v) => { setOpen(false); onPick(v); }} />
-        <p className="mt-1.5 text-center text-xs font-semibold text-muted-foreground">Cook with items from any of them — each one is charged to its own pantry.</p>
+        <p className="mt-2 text-center text-[13px] text-[var(--sw-muted)]">Cook with items from any of them — each one is charged to its own pantry.</p>
       </CanvasSheet>
     </header>
   );
 }
 
-/** Compact search: 44px, radius 14, white; a round clear once something is typed. Say what you used rides in it as the ✦. */
+/** SplitEco pill search bar with clear and optional AI toggle. */
 export function KitchenSearch({ inputRef, value, onChange, onClear, say, onKeyDown, busy }: {
   inputRef: React.Ref<HTMLInputElement>;
   value: string;
@@ -91,8 +103,8 @@ export function KitchenSearch({ inputRef, value, onChange, onClear, say, onKeyDo
 }) {
   const label = say.on ? "Say what you used" : "Find in the kitchen";
   return (
-    <label data-kitchen="search" className={`flex h-[44px] items-center gap-2 rounded-[14px] pl-3.5 pr-1.5 focus-within:ring-2 focus-within:ring-ring ${say.on ? "bg-cp-accent-tint" : "bg-card"}`}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted-foreground"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+    <label data-kitchen="search" className={`flex h-10 items-center gap-2 rounded-full pl-3.5 pr-1.5 focus-within:ring-2 focus-within:ring-[var(--sw-teal)] ${say.on ? "bg-[var(--sw-tint)]" : "bg-[var(--sw-bg-3)]"}`}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-[var(--sw-muted)]"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
       <input
         id="kitchen-field"
         ref={inputRef}
@@ -105,11 +117,11 @@ export function KitchenSearch({ inputRef, value, onChange, onClear, say, onKeyDo
         aria-busy={busy || undefined}
         autoComplete="off"
         enterKeyHint={say.on ? "go" : "search"}
-        className="min-w-0 flex-1 border-0 bg-transparent text-base font-semibold text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+        className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[var(--sw-fg)] outline-none placeholder:text-[var(--sw-muted)] [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
-        <button type="button" aria-label="Clear" onClick={onClear} className="cv-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true" className="text-muted-foreground"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        <button type="button" aria-label="Clear" onClick={onClear} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--sw-bg)]">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" className="text-[var(--sw-muted)]"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       ) : null}
       {say.shows ? (

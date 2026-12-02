@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TSK-5
+  title: "SplitEco UI revamp for Cookpool"
+spec:
+  goal: "Revamp Cookpool's consumer UI across all environments to adopt SplitEco's design conventions, system typography, 3-column desktop shell, mobile header/tab bar/FAB, modals, and list-row hierarchy while preserving Cookpool's Tamarind color palette."
+  affects:
+    - "apps/web-console-next/**"
+    - "tests/web-console-next/**"
+    - "tasks/TSK-5.TaskContract.yaml"
+  doneWhen:
+    - "Cookpool uses SplitEco's system font stack (-apple-system / SF Pro / system-ui), 600 semibold headings, tabular-nums, and 13/15/17 iOS scale while preserving Tamarind light and dark color tokens."
+    - "Desktop renders SplitEco's 50px primary-colored top header bar, left 200px sticky navigation sidebar, bordered center column, and contextual right rail."
+    - "Mobile renders SplitEco's hairline-bordered top header with round/pill buttons, full-width fixed 4-tab bottom bar with tinted active pill, and floating primary action pill."
+    - "Shared primitives (cards, rows, buttons, inputs, modals/sheets, avatars) and core screens (Home, Kitchen, Groups, Group detail, You, Login) follow SplitEco's crisp hairline and modal conventions across all environments."
+    - "Typecheck, lint, tests/web-console-next unit tests, and production build pass."
+  gates: []

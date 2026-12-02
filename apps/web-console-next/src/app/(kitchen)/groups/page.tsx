@@ -12,7 +12,8 @@ import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { useGroups } from "@/components/kitchen/data";
 import { filterGroups, groupMemberNames, sortGroups } from "@/components/kitchen/groups";
 import { showGroupSearch } from "@/components/kitchen/group-page";
-import { GroupAvatar, KCard, K_BUTTON, K_BUTTON_QUIET, K_CARD, K_ROWS, K_SECTION, K_TITLE } from "@/components/kitchen/kit";
+import { KCard, K_BUTTON, K_BUTTON_QUIET, K_ROWS, K_SECTION, K_TITLE } from "@/components/kitchen/kit";
+import { PatternAvatar, SW_BTN, SW_BTN_PRIMARY } from "@/components/kitchen/sw-ui";
 import { useMyBalances } from "@/components/kitchen/people-data";
 import { NewGroupDialog } from "@/components/kitchen/new-group-dialog";
 
@@ -69,19 +70,18 @@ export default function GroupsPage() {
   );
 
   return (
-    <div className="space-y-[18px] min-[900px]:max-w-2xl">
-      <header className="flex min-h-11 items-center gap-1">
-        <h1 className={cn(K_TITLE, "min-w-0 flex-1")}>Groups</h1>
+    <div className="space-y-3.5">
+      <header className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center justify-between gap-2 border-b border-[var(--sw-line)] bg-[var(--sw-bg-2)] px-4 py-2.5 md:-mt-4">
+        <h1 className={cn(K_TITLE, "min-w-0 flex-1 text-[var(--sw-fg)]")}>Groups</h1>
+        <button type="button" className={cn(SW_BTN, SW_BTN_PRIMARY, "text-[14px]")} onClick={() => setNewOpen(true)}>
+          <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
+          <span>Start a kitchen</span>
+        </button>
       </header>
 
-      <Button variant="ghost" className={cn(QUIET, "w-full")} onClick={() => setNewOpen(true)}>
-        <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
-        Start a kitchen
-      </Button>
-
       {searching ? (
-        <label className={cn(K_CARD, "flex min-h-[54px] items-center gap-2.5 rounded-[18px] px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring")}>
-          <Search className="h-5 w-5 shrink-0" aria-hidden />
+        <label className="flex h-10 items-center gap-2 rounded-full bg-[var(--sw-bg-3)] px-3.5 text-[var(--sw-muted)] focus-within:ring-2 focus-within:ring-[var(--sw-teal)]">
+          <Search className="h-4 w-4 shrink-0" aria-hidden />
           <span className="sr-only">Search groups</span>
           <input
             id="group-search"
@@ -90,7 +90,7 @@ export default function GroupsPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={newFrame() ? "Search groups or people" : "Search groups"}
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent text-base font-normal text-foreground outline-none placeholder:text-muted-foreground"
+            className="min-w-0 flex-1 bg-transparent text-[15px] font-normal text-[var(--sw-fg)] outline-none placeholder:text-[var(--sw-muted)]"
           />
         </label>
       ) : null}
@@ -128,14 +128,14 @@ export default function GroupsPage() {
               <li key={g.id}>
                 <Link
                   href={`/groups/${g.slug}`}
-                  className="flex min-h-16 items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className="flex min-h-[58px] items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-[var(--sw-bg-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                  <GroupAvatar name={g.name} id={g.id} className="h-[42px] w-[42px] rounded-[14px]" />
+                  <PatternAvatar seed={g.id} initial={g.name.slice(0, 1)} size={40} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-base font-medium">{g.name}</span>
-                    {meta ? <span className="block truncate text-[13px] font-normal text-muted-foreground">{meta}</span> : null}
+                    <span className="block truncate text-[15px] font-semibold text-[var(--sw-fg)]">{g.name}</span>
+                    {meta ? <span className="block truncate text-[13px] font-normal text-[var(--sw-muted)]">{meta}</span> : null}
                   </span>
-                  <ChevronRight className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden />
+                  <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[var(--sw-muted)]" aria-hidden />
                 </Link>
               </li>
             );
@@ -153,5 +153,3 @@ export default function GroupsPage() {
     </div>
   );
 }
-
-const QUIET = cn(K_BUTTON_QUIET, "h-12 gap-1.5 rounded-2xl");

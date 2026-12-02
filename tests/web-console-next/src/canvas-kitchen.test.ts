@@ -20,14 +20,14 @@ describe("Kitchen on the canvas (CV-5)", () => {
     expect(read("canvas-home-ui.tsx")).toContain('import { useKitchenView } from "./kitchen-view";');
   });
 
-  it("draws the basket, 44 and radius 16, with its count in red", () => {
-    expect(ui).toContain("relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-card");
-    expect(ui).toContain("bg-cp-owe");
+  it("draws the SplitEco To buy pill button with its count badge", () => {
+    expect(ui).toContain("PILL_BTN");
+    expect(ui).toContain("bg-[var(--sw-neg)]");
     expect(screen).toContain("buyCount={listCount}");
   });
 
-  it("has one search, compact 44 and radius 14, with a round clear", () => {
-    expect(ui).toContain("h-[44px] items-center gap-2 rounded-[14px]");
+  it("has one SplitEco pill search bar with a round clear", () => {
+    expect(ui).toContain("h-10 items-center gap-2 rounded-full");
     expect(ui).toContain('aria-label="Clear"');
     expect(ui).toContain('"Find in the kitchen"');
   });
@@ -42,12 +42,12 @@ describe("Kitchen on the canvas (CV-5)", () => {
     expect(read("up-for-grabs-ui.tsx")).toContain("cv-num text-[13px] font-extrabold uppercase text-muted-foreground");
   });
 
-  it("draws three-across tiles with the dot, the picked chip and, on All, the pantry", () => {
+  it("draws three-across SplitEco bordered tiles with the dot, the picked chip and, on All, the pantry", () => {
     expect(grid).toContain("grid grid-cols-3 gap-x-2 gap-y-2.5");
-    expect(grid).toContain('chip ? "shadow-[0_0_0_3px_hsl(var(--primary))]" : "shadow-none"');
+    expect(grid).toContain("ring-2 ring-[var(--sw-teal)]");
     expect(grid).toContain("data-low");
     expect(grid).toContain("data-pick-chip");
-    expect(grid).toContain("text-[11px] font-semibold text-muted-foreground\">{from}</span>");
+    expect(grid).toContain("{from}</span>");
     expect(screen).toContain('"Nothing like that in the kitchen"');
   });
 

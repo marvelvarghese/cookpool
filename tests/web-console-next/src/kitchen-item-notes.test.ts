@@ -66,9 +66,9 @@ const PROD = "cookpool.store";
 const STAGE = "stage.cookpool.store";
 
 describe("the new frame (newFrame)", () => {
-  it("is on everywhere but prod: stage, a stage or dev workers.dev host, local", () => {
-    expect(onHost(PROD, newFrame)).toBe(false);
-    expect(onHost("cookpool-web-console-next-prod.cookpool.workers.dev", newFrame)).toBe(false);
+  it("is on across all environments including prod, stage, dev, and local (TSK-5)", () => {
+    expect(onHost(PROD, newFrame)).toBe(true);
+    expect(onHost("cookpool-web-console-next-prod.cookpool.workers.dev", newFrame)).toBe(true);
     expect(onHost(STAGE, newFrame)).toBe(true);
     expect(onHost("cookpool-web-console-next-stage.cookpool.workers.dev", newFrame)).toBe(true);
     expect(onHost("localhost:3000", newFrame)).toBe(true);
@@ -102,8 +102,8 @@ describe("Bought's Note, in both frames", () => {
     // Prod: today's form, section for section.
     expect(boughtSections(false)).toEqual(["pantry", "name", "amount", "category", "useBy"]);
     expect(boughtSections(true, false)).toEqual(["pantry", "name", "amount", "category", "paidBy", "waste", "useBy"]);
-    // The page asks the host.
-    expect(onHost(PROD, () => boughtSections(true, newFrame()))).not.toContain("note");
+    // The page asks the host (all environments use the unified frame, TSK-5).
+    expect(onHost(PROD, () => boughtSections(true, newFrame())).at(-1)).toBe("note");
     expect(onHost(STAGE, () => boughtSections(true, newFrame())).at(-1)).toBe("note");
   });
 
@@ -212,8 +212,8 @@ describe("the pantry row's note, in both frames", () => {
     expect(phoneRow(item)).toBe(phoneRow(before));
     expect(phoneRow(item, false)).not.toContain("lucide-pencil");
     expect(pantryListRow(item, { showPantry: true }).note).toBeNull();
-    // The page asks the host.
-    expect(onHost(PROD, () => pantryListRow(item, { showPantry: true, notes: newFrame() }).note)).toBeNull();
+    // The page asks the host (all environments use the unified frame, TSK-5).
+    expect(onHost(PROD, () => pantryListRow(item, { showPantry: true, notes: newFrame() }).note)).toBe(CURRY);
     expect(onHost(STAGE, () => pantryListRow(item, { showPantry: true, notes: newFrame() }).note)).toBe(CURRY);
   });
 

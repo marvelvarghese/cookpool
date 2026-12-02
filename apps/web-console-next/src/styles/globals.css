@@ -154,10 +154,74 @@
     --cp-teal-tint: 171.8 47.8% 91%; /* #DDF3F0 */
     --cp-slate: 215.3 25% 26.7%; /* #334155 */
     --cp-slate-tint: 216 25% 92.2%; /* #E6EAF0 */
-    --cp-shadow-card: 0 1px 2px rgba(23, 32, 27, 0.06), 0 4px 14px rgba(23, 32, 27, 0.06);
-    --cp-shadow-nav: 0 10px 30px rgba(0, 0, 0, 0.18);
+    --cp-shadow-card: 0 1px 2px rgba(43, 29, 20, 0.06);
+    --cp-shadow-nav: 0 4px 14px rgba(43, 29, 20, 0.16);
 
-    font-family: var(--font-sans);
+    /*
+     * SplitEco design convention tokens mapped to Cookpool's Tamarind palette (TSK-5).
+     * Keeps Tamarind light/dark colors while adopting SplitEco's crisp hairline surfaces,
+     * button gradients, and iOS system typography scale.
+     */
+    --sw-teal: #8A4B2A;        /* Tamarind primary: desktop bar, filled buttons, modal headers */
+    --sw-accent: #8A4B2A;      /* Active text / icon accent */
+    --sw-orange: #C9772E;      /* Tamarind warm secondary CTA */
+    --sw-pos: #2F7D57;         /* Owed / positive */
+    --sw-neg: #B83A2E;         /* Owe / destructive */
+    --sw-muted: #7A6A5F;       /* Secondary text */
+    --sw-link: #6E3A20;        /* Link / active nav ink */
+    --sw-fg: #2B1D14;          /* Primary ink */
+    --sw-fg-2: #5A493E;        /* Secondary body ink */
+    --sw-bg: #FFFFFF;          /* Crisp surface / center column */
+    --sw-bg-page: #FBF6F0;     /* Warm cream outer ground */
+    --sw-bg-2: #FBF6F0;        /* Subtle header / footer surface */
+    --sw-bg-3: #F2E8DE;        /* Raised round/pill button & input fill */
+    --sw-line: #EADBCB;        /* Hairline divider */
+    --sw-line-strong: #C9B5A0; /* Strong border / input underline */
+    --sw-tint: #F5E6DA;        /* Active tab pill & hover tint */
+    --sw-btn-grey: linear-gradient(#FFFFFF, #F2E8DE);
+    --sw-note-bg: #FCEFD2;
+    --sw-note-fg: #8A6410;
+    --sw-err-bg: #FADFDA;
+    --sw-err-line: #EBB0A9;
+    --sw-err-fg: #B83A2E;
+    --sw-ok-bg: #E4F1E8;
+    --sw-ok-line: #C7E3D1;
+    --sw-ok-fg: #2F7D57;
+
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.01em;
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* SplitEco typography & touch conventions scoped to Cookpool (TSK-5). */
+  .cookpool :where(.font-bold, .font-extrabold, strong, b, h1, h2, h3) {
+    font-weight: 600;
+  }
+  .cookpool :where(input, textarea, select, button) {
+    font-family: inherit;
+    letter-spacing: inherit;
+  }
+  .cookpool :where(button, a, label, [role="button"]) {
+    touch-action: pan-x pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .cookpool :where(button, [role="button"]):not(:disabled) {
+    transition: transform 120ms ease, opacity 120ms ease, background-color 150ms ease;
+  }
+  @media (hover: none) {
+    .cookpool :where(button, [role="button"]):not(:disabled):active {
+      transform: scale(0.97);
+    }
+  }
+  .cookpool :where(button, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--sw-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   /*
@@ -228,6 +292,32 @@
       --cp-slate: 212.7 26.8% 83.9%; /* #CBD5E1 */
       --cp-slate-tint: 216.7 23.1% 15.3%; /* #1E2530 */
       --cp-shadow-card: none;
+
+      --sw-teal: #8A4B2A;
+      --sw-accent: #E0A47E;
+      --sw-orange: #C9772E;
+      --sw-pos: #6BCB9A;
+      --sw-neg: #F59E8B;
+      --sw-muted: #A3A3A3;
+      --sw-link: #EBC0A0;
+      --sw-fg: #F5F5F5;
+      --sw-fg-2: #C2C2C2;
+      --sw-bg: #141414;
+      --sw-bg-page: #000000;
+      --sw-bg-2: #1B1816;
+      --sw-bg-3: #262220;
+      --sw-line: #2C2622;
+      --sw-line-strong: #4A403A;
+      --sw-tint: #2E1F16;
+      --sw-btn-grey: linear-gradient(#2A2522, #1F1B19);
+      --sw-note-bg: #2E2405;
+      --sw-note-fg: #FCD34D;
+      --sw-err-bg: #3A1C17;
+      --sw-err-line: #5E2E26;
+      --sw-err-fg: #F59E8B;
+      --sw-ok-bg: #13281D;
+      --sw-ok-line: #244734;
+      --sw-ok-fg: #6BCB9A;
     }
   }
 
@@ -366,6 +456,32 @@
     --cp-slate: 212.7 26.8% 83.9%; /* #CBD5E1 */
     --cp-slate-tint: 216.7 23.1% 15.3%; /* #1E2530 */
     --cp-shadow-card: none;
+
+    --sw-teal: #8A4B2A;
+    --sw-accent: #E0A47E;
+    --sw-orange: #C9772E;
+    --sw-pos: #6BCB9A;
+    --sw-neg: #F59E8B;
+    --sw-muted: #A3A3A3;
+    --sw-link: #EBC0A0;
+    --sw-fg: #F5F5F5;
+    --sw-fg-2: #C2C2C2;
+    --sw-bg: #141414;
+    --sw-bg-page: #000000;
+    --sw-bg-2: #1B1816;
+    --sw-bg-3: #262220;
+    --sw-line: #2C2622;
+    --sw-line-strong: #4A403A;
+    --sw-tint: #2E1F16;
+    --sw-btn-grey: linear-gradient(#2A2522, #1F1B19);
+    --sw-note-bg: #2E2405;
+    --sw-note-fg: #FCD34D;
+    --sw-err-bg: #3A1C17;
+    --sw-err-line: #5E2E26;
+    --sw-err-fg: #F59E8B;
+    --sw-ok-bg: #13281D;
+    --sw-ok-line: #244734;
+    --sw-ok-fg: #6BCB9A;
   }
 
   /*
