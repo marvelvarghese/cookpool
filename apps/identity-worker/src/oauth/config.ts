@@ -46,6 +46,11 @@ function parseAllowedConsoleOrigins(env: Env): string[] {
     .filter(Boolean);
 }
 
+/** The first allow-listed console origin: where a browser with no usable return_to is sent back to. */
+export function defaultConsoleOrigin(env: Env): string | null {
+  return parseAllowedConsoleOrigins(env)[0] ?? null;
+}
+
 /**
  * Is `rawUrl` a permitted post-login redirect target? Prevents open-redirect:
  * only the configured console origins (plus localhost for dev) may be returned

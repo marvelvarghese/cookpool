@@ -362,3 +362,23 @@ describe("Sign in with SplitEco over the SPLITECO_API service binding (SX-3)", (
     expect(seen.every((s) => s.split(" ")[1]!.startsWith(`${ISSUER}/`))).toBe(true);
   });
 });
+
+describe("start with no usable return_to (SX-8)", () => {
+  it("sends a browser back to the console's callback with app_outdated", async () => {
+    const res = await handleOAuthStart(
+      new Request("http://localhost:8787/v1/auth/oauth/spliteco/start", { headers: { "sec-fetch-mode": "navigate" } }),
+      ENV,
+      "r",
+    );
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("http://localhost:3000/auth/callback#error=app_outdated");
+  });
+  it("still answers 422 to a non-browser call or a foreign return_to from a script", async () => {
+    const res = await handleOAuthStart(
+      new Request(`http://localhost:8787/v1/auth/oauth/spliteco/start?return_to=${encodeURIComponent("https://evil.example/x")}`),
+      ENV,
+      "r",
+    );
+    expect(res.status).toBe(422);
+  });
+});

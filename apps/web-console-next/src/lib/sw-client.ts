@@ -53,6 +53,15 @@ export function updateOffered(g: UpdateGate): boolean {
   return g.waiting && g.writesInFlight === 0 && g.undoOffersOpen === 0 && !g.offline && !isSignInPath(g.pathname) && !g.snoozed;
 }
 
+/**
+ * On the sign-in page (not its Name step, where a name may be half typed) a
+ * waiting build takes over at once, with no offer: an outdated copy must not
+ * be the one that starts sign-in, and nothing there can be lost.
+ */
+export function updatesSilently(g: { waiting: boolean; writesInFlight: number; offline: boolean; pathname: string; search: string }): boolean {
+  return g.waiting && g.writesInFlight === 0 && !g.offline && g.pathname === "/login" && !new URLSearchParams(g.search).has("step");
+}
+
 /** An app brought back to the foreground after more than a day, with a build waiting, reloads itself (when nothing would be lost). */
 export function reloadsOnReturn(g: { waiting: boolean; awayMs: number; writesInFlight: number; offline: boolean; pathname: string }): boolean {
   return g.waiting && g.awayMs > AWAY_RELOAD_MS && g.writesInFlight === 0 && !g.offline && !isSignInPath(g.pathname);
