@@ -4,8 +4,7 @@ import { measureInputs, measuresOf } from "./measures";
 import { useSetMeasures } from "./measures-data";
 
 import * as React from "react";
-import { Lock } from "lucide-react";
-import { FoodIcon } from "./food-icon-ui";
+import { Check, Flame, Lock } from "lucide-react";
 import type { KitchenUsual, ReachableItem } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { saveUsualUnit, useUsualUnits } from "@/lib/pantry-device";
@@ -253,28 +252,54 @@ export function useLogPicks(ticks: KitchenTicks, ctx: { meId: string | null; nam
  */
 export function KitchenLogBar({ lines, onLog, onShow, onCook, aboveSessionBar = false }: { lines: readonly PickLine[]; onLog: () => void; onShow: () => void; onCook: () => void; aboveSessionBar?: boolean }) {
   const bar = logBar(lines);
+  React.useEffect(() => {
+    if (!bar) return;
+    document.body.dataset.pickTrayOpen = "true";
+    return () => {
+      delete document.body.dataset.pickTrayOpen;
+    };
+  }, [bar !== null]);
   if (!bar) return null;
   return (
     <div
       data-toast-above=""
       className={cn(
-        "sticky z-30 min-[900px]:bottom-6",
-        // Above the tab bar's room (RV-19's --cp-bottom-bar), and the cooking bar while it shows.
+        "sticky z-50 min-[900px]:bottom-6",
+        // Replaces the floating + Add pill right above the tab bar so they never overlap.
         aboveSessionBar
           ? "bottom-[calc(var(--cp-bottom-bar,calc(max(14px,env(safe-area-inset-bottom))+76px))+74px)]"
-          : "bottom-[calc(var(--cp-bottom-bar,calc(max(14px,env(safe-area-inset-bottom))+76px))+6px)]",
+          : "bottom-[calc(env(safe-area-inset-bottom)+70px)]",
       )}
     >
-      <div data-pick-tray="" className="flex h-16 items-center gap-2 rounded-[22px] bg-[hsl(var(--cp-tray))] p-2 text-[hsl(var(--cp-on-tray))] shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
-        <button type="button" onClick={onShow} aria-label="Show selected" title={bar.sub} className="cv-press cv-num flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2.5 text-left">
-          <span key={lines.length} className="cv-bump flex h-8 min-w-8 items-center justify-center rounded-full bg-[hsl(var(--cp-on-tray)/0.16)] px-2 text-[15px] font-extrabold tabular-nums">{lines.length}</span>
-          <span className="truncate text-[15px] font-bold">picked</span>
+      <div
+        data-pick-tray=""
+        className="flex h-[56px] items-center gap-1.5 rounded-full border border-[var(--sw-line-strong)] bg-[var(--sw-bg)] p-1.5 text-[var(--sw-fg)] shadow-[0_12px_32px_rgba(43,29,20,0.22),0_2px_8px_rgba(43,29,20,0.10)]"
+      >
+        <button
+          type="button"
+          onClick={onShow}
+          aria-label="Show selected"
+          title={bar.sub}
+          className="cv-press cv-num flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-2.5 text-left transition-colors hover:bg-[var(--sw-bg-2)]"
+        >
+          <span key={lines.length} className="cv-bump flex h-7 min-w-7 items-center justify-center rounded-full border border-[var(--sw-line)] bg-[var(--sw-tint)] px-2 text-[14px] font-semibold tabular-nums text-[var(--sw-link)]">{lines.length}</span>
+          <span className="truncate text-[14px] font-semibold text-[var(--sw-fg)]">picked</span>
         </button>
-        <button type="button" onClick={onLog} aria-label={bar.label} className="cv-press h-12 shrink-0 rounded-2xl bg-[hsl(var(--cp-on-tray)/0.12)] px-4 text-[15px] font-extrabold">
+        <button
+          type="button"
+          onClick={onLog}
+          aria-label={bar.label}
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[var(--sw-line-strong)] bg-[var(--sw-bg-2)] bg-[image:var(--sw-btn-grey)] px-4 text-[14px] font-semibold text-[var(--sw-fg)] shadow-[var(--sw-btn-shadow-grey)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-[1.02] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-grey-active)]"
+        >
+          <Check className="h-4 w-4 text-[var(--sw-link)]" strokeWidth={2.4} aria-hidden />
           Log
         </button>
-        <button type="button" onClick={onCook} className="cv-press flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-[hsl(var(--cp-on-tray))] px-4 text-[15px] font-extrabold text-[hsl(var(--cp-tray))]">
-          <FoodIcon name="pot" size={20} />
+        <button
+          type="button"
+          onClick={onCook}
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[var(--sw-teal)] bg-[var(--sw-teal)] bg-[image:var(--sw-btn-primary)] px-4 text-[14px] font-semibold text-white shadow-[var(--sw-btn-shadow-primary)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-[1.04] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-primary-active)]"
+        >
+          <Flame className="h-4 w-4" strokeWidth={2.2} aria-hidden />
           Cook
         </button>
       </div>

@@ -222,7 +222,7 @@ function SplitEcoTabBar({ onPickBill }: { onPickBill: (action: AddAction) => voi
         aria-expanded={menu}
         aria-controls="plus-menu"
         onClick={() => setMenu((m) => !m)}
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+70px)] right-4 z-50 inline-flex items-center gap-2 rounded-full border border-[var(--sw-teal)] bg-[var(--sw-teal)] bg-[image:var(--sw-btn-primary)] px-4 py-2.5 text-[15px] font-semibold text-white shadow-[var(--sw-btn-shadow-primary)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-[1.04] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-primary-active)] md:hidden"
+        className="fixed bottom-[calc(env(safe-area-inset-bottom)+70px)] right-4 z-50 inline-flex items-center gap-2 rounded-full border border-[var(--sw-teal)] bg-[var(--sw-teal)] bg-[image:var(--sw-btn-primary)] px-4 py-2.5 text-[15px] font-semibold text-white shadow-[var(--sw-btn-shadow-primary)] transition-[transform,opacity,filter,box-shadow] duration-200 hover:brightness-[1.04] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-primary-active)] [[data-pick-tray-open=true]_&]:pointer-events-none [[data-pick-tray-open=true]_&]:translate-y-2 [[data-pick-tray-open=true]_&]:scale-90 [[data-pick-tray-open=true]_&]:opacity-0 md:hidden"
       >
         <Plus
           className={cn("h-5 w-5 transition-transform duration-200 motion-reduce:transition-none", menu && "rotate-45")}
