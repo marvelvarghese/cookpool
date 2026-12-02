@@ -1,0 +1,17 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: TSK-6
+  title: "UI consistency, Lucide icon pack, calm 3D buttons, and Home polish"
+spec:
+  goal: "Make Cookpool's UI visually cohesive across all screens by replacing ad-hoc inline SVGs with Lucide icons, introducing calm tactile 3D buttons across primary/secondary/quiet controls, and refining Home and Kitchen headers and cards to harmonize with the Tamarind color palette."
+  affects:
+    - "apps/web-console-next/**"
+    - "tests/web-console-next/**"
+    - "tasks/TSK-6.TaskContract.yaml"
+  doneWhen:
+    - "Primary, accent, neutral, pill, and round buttons share a calm tactile 3D surface (subtle top highlight, soft bottom lip, gentle active press-down) in Tamarind light and dark tokens."
+    - "Home, Kitchen, You, and shared kit chrome use crisp Lucide icons instead of clashing inline SVGs or cartoon tiles."
+    - "Home and Kitchen headers, search bars, quick action tiles, and Cook tonight / CookStrip cards harmonize with the Tamarind palette."
+    - "Typecheck, lint, tests/web-console-next unit tests, and production build pass."
+  gates: []

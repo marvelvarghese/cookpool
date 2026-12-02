@@ -176,7 +176,9 @@ describe("the SplitEco mobile tab bar (TSK-5)", () => {
     const plus = html.match(/<button[^>]*data-plus=""[^>]*>/)![0];
     expect(plus).toContain('aria-label="Add"');
     expect(plus).toContain('aria-expanded="false"');
-    expect(plus).toContain("rounded-full bg-[var(--sw-teal)]");
+    expect(plus).toContain("rounded-full");
+    expect(plus).toContain("bg-[var(--sw-teal)]");
+    expect(plus).toContain("shadow-[var(--sw-btn-shadow-primary)]");
   });
 
   it("highlights the active tab with a tinted rounded-2xl pill", () => {

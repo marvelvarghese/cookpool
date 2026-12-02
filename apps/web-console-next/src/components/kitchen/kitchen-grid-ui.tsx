@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "./link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Flame } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
@@ -96,15 +96,20 @@ function TileBody({ tile, onPick }: { tile: GridTile; onPick: (row: PantryRow, e
 /** "You can make N dishes": one strip into cooking (TM-7: it opens the cook list sheet; without `onOpen`, Cook). CV-5: the board's 72px strip, the pot on its tint, 16/800 over 12/600. */
 export function CookStrip({ can, onOpen }: { can: number | null; onOpen?: () => void }) {
   const words = can === null ? "What can I cook?" : can === 0 ? "Nothing to cook yet" : `You can make ${can} ${can === 1 ? "dish" : "dishes"}`;
-  const cls = cn("flex min-h-[52px] w-full items-center gap-3 rounded-[6px] border border-[var(--sw-line)] bg-[var(--sw-bg-2)] px-3 py-2 text-left transition-colors hover:bg-[var(--sw-tint)]/50", RING);
+  const cls = cn(
+    "flex min-h-[54px] w-full items-center gap-3 rounded-[10px] border border-[var(--sw-line)] bg-[var(--sw-bg-2)] px-3.5 py-2.5 text-left shadow-[var(--sw-tile-shadow)] transition-[transform,background-color,box-shadow] duration-150 hover:bg-[var(--sw-tint)]/55 active:translate-y-[1px] active:shadow-[var(--sw-btn-shadow-grey-active)]",
+    RING,
+  );
   const body = (
     <>
-      <FoodIcon name="pot" size={24} tile={36} />
+      <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] border border-[var(--sw-line)] bg-[var(--sw-note-bg)] text-[var(--sw-note-fg)]">
+        <Flame className="h-[18px] w-[18px]" strokeWidth={2} />
+      </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold leading-tight tabular-nums text-[var(--sw-fg)]">{words}</span>
         <span className="block text-[13px] text-[var(--sw-muted)]">From what&apos;s on your shelves</span>
       </span>
-      <ChevronRight className="h-[18px] w-[18px] text-[var(--sw-muted)]" aria-hidden />
+      <ChevronRight className="h-4 w-4 text-[var(--sw-muted)]" strokeWidth={2.2} aria-hidden />
     </>
   );
   return onOpen ? (

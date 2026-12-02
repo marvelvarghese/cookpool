@@ -1,14 +1,11 @@
 "use client";
 
 /**
- * cookpool-canvas CV-5: Kitchen's own pieces, exactly the Main board's
- * Kitchen, on the canvas kit. Top to bottom the board draws: "Kitchen" (26,
- * 800) over "<pantry> ▾", which opens the Cook from sheet, with the basket
- * and its count (CV-6: it opens the To buy sheet); one search (52px, radius 18); the cook strip; Up for grabs;
- * then the three-across tiles. The kept choice is `useKitchenView`, the one
- * Home's switcher keeps too.
+ * Kitchen's own pieces (TSK-6): matches Home's Tamarind header pixel-for-pixel,
+ * using Lucide icons and calm tactile 3D controls.
  */
 import * as React from "react";
+import { ChevronDown, Home, Search, ShoppingBasket, Sparkles, X } from "lucide-react";
 import { CanvasRadioRows, CanvasSheet } from "@/components/canvas/kit";
 import { PILL_BTN } from "./sw-ui";
 import type { Pantry, StaplesResponse } from "@saas/contracts/kitchen";
@@ -18,7 +15,7 @@ import { pantryKey } from "./pantry";
 import { ALL_VIEW, kitchenTitle, stapleKey } from "./kitchen-staples";
 import { kitchenSub } from "./canvas-home-ui";
 
-/** The board's names under the title: "All pantries", "Mine", or the group's. */
+/** The names under the title: "All pantries", "Mine", or the group's. */
 export function cookFromName(view: string, pantries: readonly Pantry[] | null | undefined): string {
   if (view === ALL_VIEW) return "All pantries";
   const p = pantries?.find((x) => pantryKey(x) === view);
@@ -40,14 +37,13 @@ export function cookFromOptions(pantries: readonly Pantry[], staples: StaplesRes
   ];
 }
 
-/** The unified header (SF-2): matches Home's kitchen switcher pixel-for-pixel so Home ↔ Kitchen has zero translation, with the basket (To buy) on the right. */
+/** Unified Kitchen header matching HomeKitchenSwitch pixel-for-pixel with calm 3D To buy pill. */
 export function KitchenHeader({ view, pantries, staples, buyCount, onPick, onBuy }: {
   view: string;
   pantries: readonly Pantry[] | null;
   staples: StaplesResponse | null | undefined;
   buyCount: number;
   onPick: (key: string) => void;
-  /** CV-6: the basket opens the To buy sheet. */
   onBuy: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
@@ -58,12 +54,26 @@ export function KitchenHeader({ view, pantries, staples, buyCount, onPick, onBuy
     <header
       data-kitchen="header"
       data-vt-keep="kitchen-header"
-      className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center justify-between gap-2 border-b border-[var(--sw-line)] bg-[var(--sw-bg-2)] px-4 py-2.5 md:-mt-4"
+      className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center justify-between gap-2 border-b border-[var(--sw-line)] bg-[var(--sw-bg)] px-4 py-3 md:-mt-4"
     >
-      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className="flex min-h-10 min-w-0 items-center gap-2.5 text-left">
-        <FoodIcon name="house" size={20} tile={34} />
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        className="flex min-h-10 min-w-0 items-center gap-2.5 rounded-[8px] text-left transition-opacity hover:opacity-90"
+      >
+        <span
+          aria-hidden
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] border border-[var(--sw-line)] bg-[var(--sw-tint)] text-[var(--sw-link)]"
+        >
+          <Home className="h-[18px] w-[18px]" strokeWidth={2} />
+        </span>
         <span className="min-w-0">
-          <span className="block truncate text-[18px] font-semibold leading-tight text-[var(--sw-fg)]">{title} ▾</span>
+          <span className="flex items-center gap-1 truncate text-[18px] font-semibold leading-tight text-[var(--sw-fg)]">
+            <span className="truncate">{title}</span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-[var(--sw-muted)]" strokeWidth={2.2} aria-hidden />
+          </span>
           <span className="block truncate text-[12px] text-[var(--sw-muted)]">{kitchenSub(view, pantries?.length ?? 0, people)}</span>
         </span>
       </button>
@@ -74,7 +84,7 @@ export function KitchenHeader({ view, pantries, staples, buyCount, onPick, onBuy
         aria-label={buyCount > 0 ? `To buy, ${buyCount}` : "To buy"}
         className={`${PILL_BTN} relative`}
       >
-        <FoodIcon name="basket" size={18} />
+        <ShoppingBasket className="h-4 w-4 text-[var(--sw-link)]" strokeWidth={2} aria-hidden />
         <span>To buy</span>
         {buyCount > 0 ? (
           <span aria-hidden className="cv-num flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--sw-neg)] px-1 text-[11px] font-semibold text-white">
@@ -90,21 +100,23 @@ export function KitchenHeader({ view, pantries, staples, buyCount, onPick, onBuy
   );
 }
 
-/** SplitEco pill search bar with clear and optional AI toggle. */
+/** Calm Tamarind-bordered search bar with Lucide Search, Clear, and AI Sparkles toggle. */
 export function KitchenSearch({ inputRef, value, onChange, onClear, say, onKeyDown, busy }: {
   inputRef: React.Ref<HTMLInputElement>;
   value: string;
   onChange: (v: string) => void;
   onClear: () => void;
-  /** Say what you used: the ✦ toggle, when it shows. */
   say: { shows: boolean; on: boolean; toggle: () => void };
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   busy?: boolean;
 }) {
   const label = say.on ? "Say what you used" : "Find in the kitchen";
   return (
-    <label data-kitchen="search" className={`flex h-10 items-center gap-2 rounded-full pl-3.5 pr-1.5 focus-within:ring-2 focus-within:ring-[var(--sw-teal)] ${say.on ? "bg-[var(--sw-tint)]" : "bg-[var(--sw-bg-3)]"}`}>
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-[var(--sw-muted)]"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+    <label
+      data-kitchen="search"
+      className={`flex h-10 items-center gap-2 rounded-[8px] border border-[var(--sw-line)] pl-3 pr-1.5 shadow-[inset_0_1px_2px_rgba(43,29,20,0.04)] transition-colors focus-within:border-[var(--sw-teal)] ${say.on ? "bg-[var(--sw-tint)]" : "bg-[var(--sw-bg-2)] focus-within:bg-[var(--sw-bg)]"}`}
+    >
+      <Search className="h-4 w-4 shrink-0 text-[var(--sw-muted)]" strokeWidth={2} aria-hidden />
       <input
         id="kitchen-field"
         ref={inputRef}
@@ -120,15 +132,19 @@ export function KitchenSearch({ inputRef, value, onChange, onClear, say, onKeyDo
         className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[var(--sw-fg)] outline-none placeholder:text-[var(--sw-muted)] [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
-        <button type="button" aria-label="Clear" onClick={onClear} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--sw-bg)]">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" className="text-[var(--sw-muted)]"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        <button type="button" aria-label="Clear" onClick={onClear} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--sw-bg)] text-[var(--sw-muted)] hover:text-[var(--sw-fg)]">
+          <X className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden />
         </button>
       ) : null}
       {say.shows ? (
-        <button type="button" aria-pressed={say.on} aria-label="Say what you used" onClick={say.toggle} className={`cv-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${say.on ? "bg-primary text-primary-foreground" : "text-cp-accent-text"}`}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill={say.on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
-          </svg>
+        <button
+          type="button"
+          aria-pressed={say.on}
+          aria-label="Say what you used"
+          onClick={say.toggle}
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${say.on ? "bg-[var(--sw-teal)] text-white" : "text-[var(--sw-link)] hover:bg-[var(--sw-tint)]"}`}
+        >
+          <Sparkles className="h-4 w-4" strokeWidth={2} aria-hidden />
         </button>
       ) : null}
     </label>

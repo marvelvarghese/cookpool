@@ -12,28 +12,30 @@ import { cn } from "@/lib/cn";
  */
 
 export const SW_BTN =
-  "inline-flex items-center justify-center gap-1.5 rounded-[4px] border px-3.5 py-[6px] text-[15px] font-semibold leading-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_2px_rgba(0,0,0,0.05)] transition-[filter,background-color] hover:brightness-95 active:brightness-90 active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.15)] disabled:opacity-60";
+  "inline-flex items-center justify-center gap-1.5 rounded-[8px] border px-3.5 py-[7px] text-[15px] font-semibold leading-5 transition-[transform,filter,box-shadow,background-color] duration-150 hover:brightness-[1.03] active:translate-y-[1.5px] disabled:opacity-60 disabled:active:translate-y-0";
 
-export const SW_BTN_PRIMARY = "border-[var(--sw-teal)] bg-[var(--sw-teal)] text-white";
-export const SW_BTN_ORANGE = "border-[var(--sw-orange)] bg-[var(--sw-orange)] text-white";
+export const SW_BTN_PRIMARY =
+  "border-[var(--sw-teal)] bg-[image:var(--sw-btn-primary)] text-white shadow-[var(--sw-btn-shadow-primary)] active:shadow-[var(--sw-btn-shadow-primary-active)]";
+export const SW_BTN_ORANGE =
+  "border-[var(--sw-orange)] bg-[image:var(--sw-btn-orange)] text-white shadow-[var(--sw-btn-shadow-orange)] active:shadow-[var(--sw-btn-shadow-primary-active)]";
 export const SW_BTN_GREY =
-  "border-[var(--sw-line-strong)] bg-[image:var(--sw-btn-grey)] text-[var(--sw-fg)] font-normal";
+  "border-[var(--sw-line-strong)] bg-[image:var(--sw-btn-grey)] text-[var(--sw-fg)] font-semibold shadow-[var(--sw-btn-shadow-grey)] active:shadow-[var(--sw-btn-shadow-grey-active)]";
 
 /** Inline bordered pill button ("Paid by [you]"). */
 export const SW_PILL =
-  "mx-0.5 inline-flex items-center rounded-full border border-[var(--sw-line-strong)] bg-[var(--sw-bg-2)] px-2.5 py-[1px] text-[15px] font-semibold text-[var(--sw-link)] transition-colors hover:bg-[var(--sw-bg-3)]";
+  "mx-0.5 inline-flex items-center rounded-full border border-[var(--sw-line-strong)] bg-[image:var(--sw-btn-grey)] px-2.5 py-[1px] text-[15px] font-semibold text-[var(--sw-link)] shadow-[var(--sw-btn-shadow-grey)] transition-[transform,filter] active:translate-y-[1px] active:shadow-[var(--sw-btn-shadow-grey-active)]";
 
 /** Underlined, borderless SplitEco text input. */
 export const SW_INPUT =
   "w-full border-0 border-b border-dashed border-[var(--sw-line-strong)] bg-transparent px-0.5 py-1 text-[var(--sw-fg)] outline-none placeholder:text-[var(--sw-muted)] focus:border-solid focus:border-[var(--sw-teal)]";
 
-/** Round, raised icon button used in phone headers (search, back, settings, basket). */
+/** Round, calm tactile 3D icon button used in phone headers (search, back, settings, basket). */
 export const ROUND_BTN =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--sw-bg-3)] text-[var(--sw-fg)] shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition-[filter] hover:brightness-95 active:brightness-90";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--sw-line)] bg-[image:var(--sw-btn-grey)] text-[var(--sw-fg)] shadow-[var(--sw-btn-shadow-grey)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-[1.02] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-grey-active)]";
 
-/** Raised pill button used in phone headers ("Start kitchen", "To buy"). */
+/** Raised calm tactile 3D pill button used in headers ("Start kitchen", "To buy"). */
 export const PILL_BTN =
-  "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--sw-bg-3)] px-3.5 text-[14px] font-semibold text-[var(--sw-fg)] shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition-[filter] hover:brightness-95 active:brightness-90";
+  "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--sw-line)] bg-[image:var(--sw-btn-grey)] px-3.5 text-[14px] font-semibold text-[var(--sw-fg)] shadow-[var(--sw-btn-shadow-grey)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-[1.02] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-grey-active)]";
 
 // ── Deterministic geometric patterns (avatars & group covers, from SplitEco kit) ──
 

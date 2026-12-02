@@ -25,9 +25,9 @@ import {
  * `SignIn` artboard's fourth step; You (`Account`) reuses its avatar.
  */
 
-/** SplitEco login buttons & fields in Cookpool's Tamarind palette (TSK-5). */
+/** SplitEco login buttons & fields in Cookpool's Tamarind palette (TSK-5 / TSK-6 calm 3D). */
 export const SIGN_IN_PRIMARY =
-  "h-12 w-full rounded-full bg-[var(--sw-teal)] px-5 text-[17px] font-semibold text-white transition-opacity hover:brightness-95 disabled:opacity-40";
+  "h-12 w-full rounded-full border border-[var(--sw-teal)] bg-[image:var(--sw-btn-primary)] px-5 text-[17px] font-semibold text-white shadow-[var(--sw-btn-shadow-primary)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-[1.03] active:translate-y-[1.5px] active:shadow-[var(--sw-btn-shadow-primary-active)] disabled:opacity-40";
 export const SIGN_IN_PRIMARY_IDLE = "disabled:bg-[var(--sw-bg-3)] disabled:text-[var(--sw-muted)] disabled:opacity-100";
 export const SIGN_IN_INPUT =
   "h-12 w-full rounded-xl border border-[var(--sw-line-strong)] bg-transparent px-4 text-[17px] text-[var(--sw-fg)] placeholder:text-[var(--sw-muted)] outline-none focus:border-[var(--sw-teal)] disabled:opacity-60";
