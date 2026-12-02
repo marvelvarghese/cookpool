@@ -13,15 +13,14 @@ describe("the quiet frame (CV-3)", () => {
     expect(read("components/kitchen/canvas-you-ui.tsx")).toContain("ROW_TITLE");
   });
 
-  it("puts one toast at the top, title · description on one line", () => {
+  it("puts one native floating toast banner at the top with Lucide semantic icons", () => {
     const css = read("components/canvas/canvas.css");
     expect(css).toMatch(/body\.cookpool-new \.toast-viewport \{ top: calc\(env\(safe-area-inset-top\) \+ 12px\); bottom: auto !important;/);
     expect(css).toContain("body.cookpool-new .toast-viewport > li:not(:last-child) { display: none; }");
-    expect(css).toContain("white-space: nowrap");
-    expect(css).toContain('[data-toast-desc]::before { content: " · "');
     const toast = read("components/ui/toast.tsx");
     expect(toast).toContain('data-toast-body=""');
     expect(toast).toContain('data-toast-desc=""');
+    expect(toast).toContain('from "lucide-react"');
   });
 
   it("turns the offline strip into that same top line", () => {

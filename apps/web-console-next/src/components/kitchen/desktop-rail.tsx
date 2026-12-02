@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "./link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
   ChevronDown,
   ClipboardList,
   Plus,
@@ -18,6 +19,7 @@ import { kitchenIcon } from "./icons";
 import { PLUS_TONES } from "./tab-bar";
 import { SessionBar } from "./session-bar";
 import { useGroups, useProfile } from "./data";
+import { useInbox } from "./inbox-data";
 import { useMyBalances } from "./people-data";
 import { useStaples } from "./kitchen-staples-data";
 import { shoppingCount } from "./kitchen-staples";
@@ -87,9 +89,11 @@ function SideHeader({ label, addHref, addLabel }: { label: string; addHref?: str
 export function DesktopTopBar() {
   const profile = useProfile();
   const balances = useMyBalances();
+  const inbox = useInbox();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const name = profile.data ? shownName(profile.data) : "Account";
   const owner = ownsAGroup(balances.data?.groups);
+  const unreadCount = (inbox.data?.items.length ?? 0) + (inbox.data?.asks?.length ?? 0);
 
   React.useEffect(() => {
     if (!menuOpen) return;
@@ -116,6 +120,21 @@ export function DesktopTopBar() {
         </Link>
 
         <div className="relative flex items-center gap-1.5">
+          <Link
+            href="/you/notifications"
+            aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+            className="relative rounded-[4px] p-1.5 text-white/90 hover:bg-black/10 hover:text-white"
+          >
+            <Bell className="h-5 w-5" />
+            {unreadCount > 0 ? (
+              <span
+                aria-hidden
+                className="cv-num absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--sw-neg)] px-1 text-[10px] font-semibold leading-none text-white ring-1 ring-[var(--sw-teal)]"
+              >
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            ) : null}
+          </Link>
           <Link
             href="/pantry?focus=1"
             aria-label="Search kitchen"

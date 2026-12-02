@@ -23,6 +23,7 @@ import { CanvasRadioRows, CanvasSheet } from "@/components/canvas/kit";
 import { PatternAvatar, ROUND_BTN } from "./sw-ui";
 import { usePantries } from "./pantry-data";
 import { useStaples } from "./kitchen-staples-data";
+import { useInbox } from "./inbox-data";
 import { ALL_VIEW, kitchenTitle, parseView, stapleKey } from "./kitchen-staples";
 import { pantryKey } from "./pantry";
 import { useKitchenView } from "./kitchen-view";
@@ -44,12 +45,14 @@ export function kitchenSub(view: string, kitchens: number, people: number): stri
 export function HomeKitchenSwitch({ initials }: { initials: string }) {
   const pantries = usePantries();
   const staples = useStaples();
+  const inbox = useInbox();
   const [raw, setView] = useKitchenView();
   const [open, setOpen] = React.useState(false);
   const list = pantries.data ?? null;
   const view = parseView(raw, list);
   const title = kitchenTitle(view, list);
   const people = staples.data?.pantries.find((p) => stapleKey(p.owner) === view)?.splitAmong.length ?? 0;
+  const unreadCount = (inbox.data?.items.length ?? 0) + (inbox.data?.asks?.length ?? 0);
   const options = [
     { value: ALL_VIEW, label: "All kitchens" },
     ...(list ?? []).map((p) => ({ value: pantryKey(p), label: kitchenTitle(pantryKey(p), list) })),
@@ -82,8 +85,20 @@ export function HomeKitchenSwitch({ initials }: { initials: string }) {
         </span>
       </button>
       <div className="flex shrink-0 items-center gap-2">
-        <Link href="/you/notifications" aria-label="Notifications" className={ROUND_BTN}>
+        <Link
+          href="/you/notifications"
+          aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+          className={`${ROUND_BTN} relative`}
+        >
           <Bell className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
+          {unreadCount > 0 ? (
+            <span
+              aria-hidden
+              className="cv-num absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[var(--sw-bg)] bg-[var(--sw-neg)] px-1 text-[11px] font-semibold leading-none text-white"
+            >
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          ) : null}
         </Link>
         <Link href="/you" aria-label="You" className="shrink-0 md:hidden">
           <PatternAvatar seed={initials || "me"} initial={initials || "?"} me size={36} />

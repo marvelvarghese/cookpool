@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as ToastPrimitive from "@radix-ui/react-toast";
-import { X } from "lucide-react";
+import { AlertCircle, AlertTriangle, Bell, CheckCircle2, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { OFFLINE_WRITE_TEXT, isOfflineRefusal } from "@/lib/connection";
 import { TOAST_ABOVE_ATTR, toastLift } from "@/lib/toast-lift";
@@ -101,55 +101,84 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={value}>
       <ToastPrimitive.Provider swipeDirection="right">
         {children}
-        {items.map((t) => (
-          <ToastPrimitive.Root
-            key={t.id}
-            duration={t.duration ?? 4500}
-            onOpenChange={(open) => {
-              if (open) return;
-              if (offlineId.current === t.id) offlineId.current = null;
-              setItems((cur) => cur.filter((x) => x.id !== t.id));
-              t.onClose?.();
-            }}
-            className={cn(
-              "group pointer-events-auto relative flex w-full items-center gap-3 overflow-hidden rounded-lg border p-4 pr-8 shadow-lg",
-              "data-[state=open]:animate-fade-in bg-popover text-popover-foreground",
-              t.kind === "success" && "border-success/30",
-              t.kind === "warning" && "border-warning/30",
-              t.kind === "error" && "border-destructive/30",
-            )}
-          >
-            <div data-toast-body="" className="grid min-w-0 flex-1 gap-1">
-              <ToastPrimitive.Title className="text-sm font-semibold">{t.title}</ToastPrimitive.Title>
-              {t.description && (
-                <ToastPrimitive.Description data-toast-desc="" className="text-xs text-muted-foreground">
-                  {t.description}
-                </ToastPrimitive.Description>
+        {items.map((t) => {
+          const Icon =
+            t.kind === "success"
+              ? CheckCircle2
+              : t.kind === "warning"
+                ? AlertTriangle
+                : t.kind === "error"
+                  ? AlertCircle
+                  : Bell;
+          const badgeTone =
+            t.kind === "success"
+              ? "bg-[var(--sw-ok-bg,hsl(var(--success)/0.14))] text-[var(--sw-ok-fg,hsl(var(--success)))]"
+              : t.kind === "warning"
+                ? "bg-[var(--sw-note-bg,hsl(var(--warning)/0.16))] text-[var(--sw-note-fg,hsl(var(--warning)))]"
+                : t.kind === "error"
+                  ? "bg-[var(--sw-err-bg,hsl(var(--destructive)/0.14))] text-[var(--sw-err-fg,hsl(var(--destructive)))]"
+                  : "bg-[var(--sw-tint,hsl(var(--accent)))] text-[var(--sw-link,hsl(var(--primary)))]";
+          return (
+            <ToastPrimitive.Root
+              key={t.id}
+              duration={t.duration ?? 4500}
+              onOpenChange={(open) => {
+                if (open) return;
+                if (offlineId.current === t.id) offlineId.current = null;
+                setItems((cur) => cur.filter((x) => x.id !== t.id));
+                t.onClose?.();
+              }}
+              className={cn(
+                "group pointer-events-auto relative flex w-full items-center gap-3 overflow-hidden rounded-[16px] border border-[var(--sw-line,hsl(var(--border)))] bg-[var(--sw-bg,hsl(var(--popover)))] px-3.5 py-3 text-[var(--sw-fg,hsl(var(--popover-foreground)))] shadow-[0_12px_32px_rgba(43,29,20,0.16),0_2px_6px_rgba(43,29,20,0.08)]",
+                "data-[state=open]:animate-fade-in",
               )}
-            </div>
-            {t.secondary ? (
-              <ToastPrimitive.Action
-                altText={t.secondary.label}
-                onClick={t.secondary.onClick}
-                className="-mr-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span
+                aria-hidden
+                className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full", badgeTone)}
               >
-                {t.secondary.label}
-              </ToastPrimitive.Action>
-            ) : null}
-            {t.action ? (
-              <ToastPrimitive.Action
-                altText={t.action.label}
-                onClick={t.action.onClick}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold text-primary transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
+              </span>
+              <div data-toast-body="" className="grid min-w-0 flex-1 gap-0.5">
+                <ToastPrimitive.Title className="truncate text-[14px] font-semibold leading-snug">
+                  {t.title}
+                </ToastPrimitive.Title>
+                {t.description && (
+                  <ToastPrimitive.Description
+                    data-toast-desc=""
+                    className="line-clamp-2 text-[13px] leading-snug text-[var(--sw-muted,hsl(var(--muted-foreground)))]"
+                  >
+                    {t.description}
+                  </ToastPrimitive.Description>
+                )}
+              </div>
+              {t.secondary ? (
+                <ToastPrimitive.Action
+                  altText={t.secondary.label}
+                  onClick={t.secondary.onClick}
+                  className="inline-flex h-8 shrink-0 items-center rounded-full border border-[var(--sw-line-strong,hsl(var(--border)))] bg-[image:var(--sw-btn-grey)] px-3 text-[13px] font-semibold text-[var(--sw-fg,hsl(var(--foreground)))] shadow-[var(--sw-btn-shadow-grey)] transition-[transform,filter] active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {t.secondary.label}
+                </ToastPrimitive.Action>
+              ) : null}
+              {t.action ? (
+                <ToastPrimitive.Action
+                  altText={t.action.label}
+                  onClick={t.action.onClick}
+                  className="inline-flex h-8 shrink-0 items-center rounded-full border border-[var(--sw-teal,hsl(var(--primary)))] bg-[image:var(--sw-btn-primary)] px-3 text-[13px] font-semibold text-white shadow-[var(--sw-btn-shadow-primary)] transition-[transform,filter] active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {t.action.label}
+                </ToastPrimitive.Action>
+              ) : null}
+              <ToastPrimitive.Close
+                aria-label="Dismiss"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--sw-muted,hsl(var(--muted-foreground)))] transition-colors hover:bg-[var(--sw-bg-3,hsl(var(--accent)))] hover:text-[var(--sw-fg,hsl(var(--foreground)))]"
               >
-                {t.action.label}
-              </ToastPrimitive.Action>
-            ) : null}
-            <ToastPrimitive.Close className="absolute right-2 top-2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground">
-              <X className="h-3.5 w-3.5" />
-            </ToastPrimitive.Close>
-          </ToastPrimitive.Root>
-        ))}
+                <X className="h-4 w-4" strokeWidth={2.2} />
+              </ToastPrimitive.Close>
+            </ToastPrimitive.Root>
+          );
+        })}
         <ToastPrimitive.Viewport ref={viewportRef} className="toast-viewport fixed bottom-0 right-0 z-[100] flex max-h-dvh w-full flex-col-reverse gap-2 p-4 sm:bottom-4 sm:right-4 sm:max-w-sm" />
       </ToastPrimitive.Provider>
     </Ctx.Provider>
