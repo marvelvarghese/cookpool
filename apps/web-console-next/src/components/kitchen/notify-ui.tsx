@@ -449,7 +449,7 @@ export function NotificationsScreen() {
       >
         <span
           aria-hidden
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--sw-teal)] text-white"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--sw-teal)] text-primary-foreground"
         >
           {row.key === "device:push" ? <Bell className="h-5 w-5" strokeWidth={2} /> : <Download className="h-5 w-5" strokeWidth={2} />}
         </span>
@@ -467,7 +467,7 @@ export function NotificationsScreen() {
 
   return (
     <CanvasSplit open={splitOpenValue(open)} label="Notification" empty="Pick a notification">
-    <div data-notify="canvas" onClickCapture={onClickCapture} className="cv-rise flex w-full flex-col gap-2">
+    <div data-notify="canvas" onClickCapture={onClickCapture} className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-2.5 min-[1024px]:mx-0 min-[1024px]:max-w-none">
       <header className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center gap-3 border-b border-[var(--sw-line)] bg-[var(--sw-bg)] px-4 py-3 md:-mt-4">
         <button type="button" onClick={back} aria-label="Back" className={ROUND_BTN}>
           <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden />
@@ -516,7 +516,7 @@ export function NotificationsScreen() {
               >
                 <Bell className="h-7 w-7 text-[var(--sw-muted)]" strokeWidth={1.8} />
               </span>
-              <p className="mt-4 text-[17px] font-semibold text-[var(--sw-fg)]">{NOTIFY_SCREEN.empty}</p>
+              <p className="mt-4 text-[17px] font-medium text-[var(--sw-fg)]">{NOTIFY_SCREEN.empty}</p>
               <p className="mt-1 max-w-[280px] text-[14px] text-[var(--sw-muted)]">{NOTIFY_SCREEN.emptyLine}</p>
             </section>
           ) : null}
