@@ -9,7 +9,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { CheckCircle2, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { FoodIcon } from "../kitchen/food-icon-ui";
 import type { FoodIconName } from "../kitchen/food-icons";
 import { useMinWidth } from "../kitchen/use-min-width";
@@ -557,7 +557,7 @@ export function CanvasTray({ count, noun = "picked", children }: { count: number
   );
 }
 
-/** Native-style floating popup notification banner at the top (TSK-7). */
+/** Subtle SplitEco-style floating status banner at the top (TSK-7). */
 export function CanvasToast({ message }: { message: string | null }) {
   return (
     <CanvasPortal>
@@ -566,11 +566,9 @@ export function CanvasToast({ message }: { message: string | null }) {
       aria-live="polite"
       data-cv="toast"
       data-open={message !== null}
-      className="cv-toast fixed inset-x-3.5 top-[calc(12px+env(safe-area-inset-top))] z-[80] mx-auto flex max-w-[440px] items-center gap-2.5 rounded-[16px] border border-[var(--sw-line)] bg-[var(--sw-bg)] px-3.5 py-2.5 text-[14px] font-semibold text-[var(--sw-fg)] shadow-[0_12px_32px_rgba(43,29,20,0.16),0_2px_6px_rgba(43,29,20,0.08)]"
+      className="cv-toast fixed inset-x-3.5 top-[calc(12px+env(safe-area-inset-top))] z-[80] mx-auto flex max-w-[440px] items-center gap-2 rounded-[12px] border border-[var(--sw-ok-line)] bg-[var(--sw-ok-bg)] px-3.5 py-2 text-[14px] font-semibold text-[var(--sw-ok-fg)] shadow-[0_6px_18px_rgba(43,29,20,0.08)]"
     >
-      <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--sw-ok-bg)] text-[var(--sw-ok-fg)]">
-        <CheckCircle2 className="h-4 w-4" strokeWidth={2.2} />
-      </span>
+      <Check className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate">{message ?? ""}</span>
     </div>
     </CanvasPortal>
