@@ -19,6 +19,7 @@ export {
   KsItemIcon,
   KsPressable,
   KsScreen,
+  KsStickyHeader,
   KsScreenHeader,
   KsSearch,
   KsSegmented,

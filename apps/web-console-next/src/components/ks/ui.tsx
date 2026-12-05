@@ -35,7 +35,20 @@ import { getItemIcon, type KsItemIconName } from "./item-icon";
 /** A screen's root: the canvas gradient, the KS fonts, and the 0.26s screen-enter rise. */
 export function KsScreen({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div data-ks="screen" className={cn("ks-root cookpool-canvas screen-enter -mx-[var(--cp-gutter,0px)] flex min-h-[calc(100dvh-8rem)] flex-col md:mx-0", className)}>
+    <div data-ks="screen" className={cn("ks-root cookpool-canvas -mx-[var(--cp-gutter,0px)] flex min-h-[calc(100dvh-8rem)] flex-col md:mx-0", className)}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A tab's header that stays put while the page scrolls under it (KS-12), like SplitEco's and
+ * Paytrol's: it sticks to the top of the kitchen's scroller, reaching up under the status bar, on a
+ * frosted canvas tint.
+ */
+export function KsStickyHeader({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div data-ks="sticky-header" className={cn("sticky top-0 z-20 -mt-[calc(env(safe-area-inset-top)+8px)] pt-[calc(env(safe-area-inset-top)+8px)] md:-mt-4 md:pt-4 bg-[#E1EBE5]/90 backdrop-blur-xl backdrop-saturate-150 ks-dark:bg-[#0D131A]/90", className)}>
       {children}
     </div>
   );

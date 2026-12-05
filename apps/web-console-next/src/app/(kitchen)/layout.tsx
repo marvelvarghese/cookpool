@@ -16,8 +16,8 @@ import { DesktopRail, DesktopRightAside, DesktopTopBar } from "@/components/kitc
 import { AppNotify } from "@/components/kitchen/notify-device";
 import { KitchenLive } from "@/components/kitchen/live-kitchen";
 import { BackTrailRecorder } from "@/components/kitchen/back-ui";
-import { PageTransitions } from "@/components/kitchen/transition-ui";
-import { EdgeSwipeBack, PullToRefresh, TabSwipe } from "@/components/kitchen/gestures-ui";
+import { EdgeSwipeBack, PullToRefresh } from "@/components/kitchen/gestures-ui";
+import { TabScrollMemory } from "@/components/kitchen/tab-scroll-ui";
 import { KITCHEN_NEW_LOOK_CLASS, KITCHEN_THEME_CLASSES } from "@/components/kitchen/theme";
 import { useKitchenBodyTheme } from "@/components/kitchen/theme-scope";
 import { tabBarHidden } from "@/components/kitchen/nav";
@@ -97,6 +97,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   useWarmTabs(ready);
   const frame = React.useRef<HTMLDivElement>(null);
   const main = React.useRef<HTMLElement>(null);
+  const scroller = React.useRef<HTMLDivElement>(null);
 
   const newLook = useNewLook();
   useKitchenBodyTheme(newLook);
@@ -127,7 +128,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
       {/* SplitEco 50px desktop top bar (md+) */}
       {ready ? <DesktopTopBar /> : <div aria-hidden className="hidden h-[50px] shrink-0 bg-[var(--sw-teal)] md:block" />}
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto flex w-full max-w-[1110px] items-start">
           {/* SplitEco 200px sticky left navigation (md+) */}
           {!ready ? (
@@ -166,12 +167,10 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
       {/* The live kitchen (SX-5): every kitchen's events re-read its screens. */}
       {ready ? <KitchenLive /> : null}
       {ready ? <EdgeSwipeBack frame={frame} page={main} /> : null}
-      {/* Swiping between the five tabs on a phone (RV-9), in the new frame only. */}
-      {frameNew ? <TabSwipe page={main} /> : null}
+      {/* KS-12: no swiping between tabs (it fought the pantry's swipe-to-use) and no page slides; each tab keeps its own scroll. */}
+      <TabScrollMemory scroller={scroller} />
       {/* What Back may go back to (PW-3): the screens this frame has shown. */}
       <BackTrailRecorder />
-      {/* Page transitions on phones (RC-11), in the new frame only: after the trail, whose counts they read. */}
-      {frameNew ? <PageTransitions /> : null}
     </div>
   );
 }

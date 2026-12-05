@@ -5,7 +5,7 @@ import Link from "./link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { listenForDrags, prefersReducedMotion } from "@/lib/gestures";
-import { normalizePath, transitions } from "@/lib/transitions";
+import { normalizePath } from "@/lib/transitions";
 import { NEW_FRAME_TABS, isTabActiveIn } from "./nav";
 import { barDirection } from "./tab-swipe";
 import { rememberTab } from "./tab-preview";
@@ -99,8 +99,8 @@ function SplitEcoTabBar() {
         const go = () => {
           if (!navigate(href, { kind: "tab" })) window.location.assign(href);
         };
-        if (direction) transitions.tabSwiped(direction, go);
-        else go();
+        void direction;
+        go(); // KS-12: tabs switch in place, no slide.
         window.setTimeout(() => setSlideAt(null), 1500);
       },
     });
