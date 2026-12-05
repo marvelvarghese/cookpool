@@ -1,15 +1,8 @@
-import { KsBadge, KsScreen, KsScreenHeader } from "@/components/ks";
+"use client";
 
-/**
- * SplitEco (cookpool-shared-kitchen KS-2): the prototype's Spliteco tab. KS-2 puts the screen and
- * its header in the bar; KS-9 fills it (balances and activity, through kitchen-worker's SplitEco client).
- */
+import { SplitecoTab } from "@/components/kitchen/spliteco-tab-ui";
+
+/** SplitEco (cookpool-shared-kitchen KS-9): the prototype's Spliteco tab, read from SplitEco through kitchen-worker. */
 export default function SplitEcoPage() {
-  return (
-    <KsScreen>
-      <div className="flex items-center justify-between px-5 pb-3 pt-4">
-        <KsScreenHeader title="Spliteco" badge={<KsBadge>Auto-Synced</KsBadge>} subtitle="Usage-based splits from shared pantries" />
-      </div>
-    </KsScreen>
-  );
+  return <SplitecoTab />;
 }

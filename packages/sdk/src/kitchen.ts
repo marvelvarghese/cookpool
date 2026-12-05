@@ -67,7 +67,7 @@ import type {
 } from "@saas/contracts/kitchen";
 
 import type { RequestOptions, Transport } from "./transport.js";
-import type { KitchenBalancesResponse, KitchenRunResponse } from "@saas/contracts/kitchen";
+import type { KitchenBalancesResponse, KitchenPaymentHandlesResponse, KitchenRunResponse, KitchenSplitecoActivityResponse } from "@saas/contracts/kitchen";
 // "From before" (SM-8).
 import type { ItemHistoryQuery, ItemHistoryResponse, RecipesQuery, RecipesResponse } from "@saas/contracts/kitchen";
 // Your measures (SM-13).
@@ -777,6 +777,16 @@ export class KitchenClient {
   /** GET /v1/organizations/:orgId/kitchen/spliteco/balances — the kitchen's balances, read from SplitEco (SX-7). */
   splitecoBalances(orgId: string, opts: RequestOptions = {}): Promise<KitchenBalancesResponse> {
     return this.transport.request<KitchenBalancesResponse>({ method: "GET", path: this.groupPath(orgId, "spliteco/balances") }, opts);
+  }
+
+  /** GET /v1/organizations/:orgId/kitchen/spliteco/activity — the kitchen's Cookpool-made SplitEco expenses (KS-9). */
+  splitecoActivity(orgId: string, opts: RequestOptions = {}): Promise<KitchenSplitecoActivityResponse> {
+    return this.transport.request<KitchenSplitecoActivityResponse>({ method: "GET", path: this.groupPath(orgId, "spliteco/activity") }, opts);
+  }
+
+  /** GET /v1/organizations/:orgId/kitchen/spliteco/payment-handles — the group's UPI IDs in SplitEco, for Pay UPI (KS-9). */
+  splitecoPaymentHandles(orgId: string, opts: RequestOptions = {}): Promise<KitchenPaymentHandlesResponse> {
+    return this.transport.request<KitchenPaymentHandlesResponse>({ method: "GET", path: this.groupPath(orgId, "spliteco/payment-handles") }, opts);
   }
 
   /** GET /v1/organizations/:orgId/kitchen/runs/:runId — a dish's (`dsh_…`) or grocery run's (`pur_…`) way to SplitEco (SX-6). */

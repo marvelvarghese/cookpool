@@ -85,6 +85,7 @@ import { handleCancelTimer, handleCreateTimer, handleListTimers } from "./handle
 import { handleCreatePurchase, handleUndoPurchase } from "./handlers/purchases.js";
 import { handleCloseRun, handleGetRun, handleUndoRun } from "./runs.js";
 import { handleSplitecoBalances } from "./handlers/spliteco-balances.js";
+import { handleSplitecoActivity, handleSplitecoPaymentHandles } from "./handlers/spliteco-tab.js";
 import { handleRestock } from "./handlers/restock.js";
 
 // The stock check (PN-4).
@@ -267,6 +268,17 @@ const ORG_ROUTES: readonly OrgRoute[] = [
     name: "kitchen.spliteco.balances",
     pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/spliteco\/balances$/,
     methods: { GET: handleSplitecoBalances },
+  },
+  // The SplitEco tab (KS-9): Cookpool's activity in the group, and UPI IDs for Pay UPI.
+  {
+    name: "kitchen.spliteco.activity",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/spliteco\/activity$/,
+    methods: { GET: handleSplitecoActivity },
+  },
+  {
+    name: "kitchen.spliteco.payment_handles",
+    pattern: /^\/v1\/organizations\/([^/]+)\/kitchen\/spliteco\/payment-handles$/,
+    methods: { GET: handleSplitecoPaymentHandles },
   },
   {
     name: "kitchen.run.undo",
