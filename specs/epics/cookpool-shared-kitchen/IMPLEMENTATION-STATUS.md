@@ -11,7 +11,7 @@
 | KS6 | SplitEco tab | KS-9 | Not started | |
 | KS5 | Shopping | KS-8 | Not started | |
 | KS6 | SplitEco tab | KS-9 | In review | |
-| KS7 | Settings and parity | KS-10 | Not started | |
+| KS7 | Settings and parity | KS-10 | In progress | Part 1: Settings & Profile sheet on /cook?sheet=settings |
 | KS8 | Clean-up | KS-11 | Not started | |
 
 ## Departures
@@ -27,3 +27,4 @@
 7. **Scaling floors (parity 91, 94) — KS-6.** Scaled amounts round to one decimal with a 0.1 floor, not the prototype's 1 (which turned ½ tsp into 1 at 1x); − and + move at least one whole unit, so a main of 1 can still grow.
 8. **Est cost from pantry prices only (parity 90) — KS-6.** Each ticked line costs the average price ÷ total bought of the kitchen's items it would take (any pantry's when the kitchen has none) × its amount. Recipes have no `estPrice`, so a line no item prices adds ₹0.
 9. **Timers live on the cook page (parity 132) — KS-6.** The unreachable Kitchen Timers modal and its +3/5/10/15m quick-adds don't ship; a step's "Start {n}m timer" sets a worker timer (push to a locked phone) and the page lists running timers with mm:ss, Pause/Start and delete. The worker has no pause: Pause cancels the server timer and keeps what is left on the page.
+10. **No Reset Demo Data; Settings reaches the old tabs (parity 130) — KS-10.** Reset Demo Data only reset the prototype's local demo state, so it does not ship. In its place the sheet lists a profile row and rows to what the removed Home, Groups and You tabs reached (Notifications, Kitchen groups & members, My recipes & cooks, Community, Explore, Install app, Assistants, Blocked, Account settings, Open SplitEco, Sign out with a confirm). Appearance's Light/Dark pins the existing Appearance setting (lib/look.ts); a System look shows as the phone's scheme until one is picked.
