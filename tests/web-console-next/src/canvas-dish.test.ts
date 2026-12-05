@@ -85,7 +85,10 @@ describe("the page is the board's (CV-8)", () => {
   const page = read("app/(kitchen)/dishes/[dishRef]/page.tsx");
 
   it("draws the header, bar, How much did you have, the rows, Leftovers and the button in order", () => {
-    const order = ['aria-label="Back"', "status.label", "dishHeadLine(", "bar.left", "bar.segs", "HOW MUCH DID YOU HAVE?", 'aria-label="Less"', 'aria-label="More"', 'aria-label="Who had some"', "rowAmount(", ">Leftovers<", "finalizeLabel("];
+    expect(ui).toContain("onBack={onBack}");
+    const order = ["status.label", "dishHeadLine(", "bar.left", "bar.segs", "HOW MUCH DID YOU HAVE?", 'aria-label="Less"', 'aria-label="More"', 'aria-label="Who had some"', "rowAmount(", ">Leftovers<"];
+    // The one button is the pushed screen's held footer (KS-16).
+    expect(ui).toMatch(/footer=\{[\s\S]*finalizeLabel\(/);
     const at = order.map((t) => ui.lastIndexOf(t));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

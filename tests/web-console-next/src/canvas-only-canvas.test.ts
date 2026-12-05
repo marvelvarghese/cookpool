@@ -22,10 +22,10 @@ describe("only the canvas (CV-17)", () => {
   it("draws Explore with the canvas kit", () => {
     const views = read("components/kitchen/explore-views.tsx");
     expect(views).toContain('data-explore="canvas"');
-    expect(views).toContain("<CanvasSegmented");
+    expect(views).toContain("<KsSegmented");
     expect(views).toContain("<CanvasSwitchRow");
     expect(views).toContain("<CanvasLineTile icon={foodIconFor(r.name)} />");
     expect(views).not.toContain("KCard");
-    expect(read("components/kitchen/explore-ui.tsx")).toContain("<CanvasBackButton onBack={back} />");
+    expect(read("components/kitchen/explore-ui.tsx")).toContain("onBack={back}");
   });
 });

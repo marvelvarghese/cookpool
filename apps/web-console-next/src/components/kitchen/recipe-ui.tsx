@@ -8,13 +8,16 @@ import type { KitchenRecipe } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { usePathParam } from "@/lib/page-param";
 import { Button } from "@/components/ui/button";
-import { KCard, K_BUTTON_QUIET } from "./kit";
+import { K_BUTTON_QUIET } from "./kit";
 import { useBack } from "./back-ui";
 import { useStapleActions, useStaples } from "./kitchen-staples-data";
 import { staplePantryOf } from "./kitchen-staples";
 import { PERSONAL_PANTRY } from "./pantry";
 import { howMuchLine, recipeLines, recipeMeta } from "./canvas-recipe";
-import { CanvasBackButton, HowMuchCard, RECIPE_PILL, RecipeBar, RecipeHead, RecipeLines, RecipeSteps } from "./canvas-recipe-views";
+import { HowMuchCard, RECIPE_PILL, RecipeBar, RecipeLines, RecipeSteps } from "./canvas-recipe-views";
+import { FoodIcon } from "./food-icon-ui";
+import { foodIconFor } from "./food-icons";
+import { KS_SURFACE, KsButton, KsPushedScreen } from "@/components/ks";
 import { savedCopyOf } from "./cook-hub";
 import { WRITTEN_FACTOR, canEditRecipe, clampFactor, mainLineOf, parseRecipeRef, portionsAt, recipeEditHref, recipeHref, sessionHref, stepPortions } from "./recipes";
 import { useCopyRecipe, useMyRecipes, useRecipe, useRecipeMatch, useSaveDishAsRecipe } from "./recipes-data";
@@ -55,12 +58,14 @@ function RecipeLoader({ recipeId, code, initialFactor }: { recipeId: string; cod
   if (recipe.error?.code === "not_found") return <RecipeNotFound />;
   if (recipe.error || !recipe.data) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
+      <KsPushedScreen title="Recipe">
+      <div className={cn("flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5", KS_SURFACE)}>
         <p className="text-sm text-muted-foreground">Couldn&apos;t load this recipe. {recipe.error?.message ?? ""}</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={recipe.reload}>
+        <KsButton variant="secondary" onClick={recipe.reload}>
           Try again
-        </Button>
-      </KCard>
+        </KsButton>
+      </div>
+      </KsPushedScreen>
     );
   }
   return <RecipeView recipe={recipe.data.recipe} code={code} initialFactor={initialFactor} />;
@@ -116,9 +121,19 @@ function RecipeView({ recipe, code, initialFactor }: { recipe: KitchenRecipe; co
   );
 
   return (
-    <div data-cv="recipe" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
-      <RecipeHead name={recipe.name} meta={recipeMeta(recipe)} icon={main?.name ?? recipe.name} back={<CanvasBackButton onBack={back} />} actions={actions} />
-      <div className="flex flex-col gap-3.5 px-5 py-4">
+    <KsPushedScreen
+      title={recipe.name}
+      subtitle={recipeMeta(recipe)}
+      onBack={back}
+      action={actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+      header={
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 ks-dark:bg-amber-500/15">
+          <FoodIcon name={foodIconFor(main?.name ?? recipe.name)} size={36} />
+        </span>
+      }
+      footer={<RecipeBar planHref={hasTimedSteps(recipe) ? recipePlanHref(recipe.id, factor, code) : null} startHref={sessionHref(recipe.id, factor)} stepByStep={stepByStep} />}
+    >
+      <div data-cv="recipe" className="flex flex-col gap-3.5 pt-1">
         <HowMuchCard
           line={howMuchLine(recipe, factor)}
           serves={portionsAt(recipe, factor).label}
@@ -131,16 +146,15 @@ function RecipeView({ recipe, code, initialFactor }: { recipe: KitchenRecipe; co
         <LongPrepCard recipe={recipe} code={code} />
         <RecipeLines lines={recipeLines(recipe, factor, match.data)} onNeed={need} />
         {!!match.error && !match.data ? (
-          <button type="button" onClick={match.reload} className="min-h-11 self-start rounded-lg px-1 text-sm font-semibold text-cp-accent-text hover:underline">
+          <button type="button" onClick={match.reload} className="min-h-11 self-start rounded-lg px-1 text-sm font-semibold text-emerald-700 hover:underline ks-dark:text-emerald-400">
             Check your kitchen again
           </button>
         ) : null}
         <FoodAsks recipe={recipe} match={match.data} />
         {stepByStep ? <RecipeSteps steps={steps} /> : null}
       </div>
-      <RecipeBar planHref={hasTimedSteps(recipe) ? recipePlanHref(recipe.id, factor, code) : null} startHref={sessionHref(recipe.id, factor)} stepByStep={stepByStep} />
       {canShareRecipe(recipe) ? <ShareSheet recipe={recipe} open={sharing} onOpenChange={setSharing} /> : null}
-    </div>
+    </KsPushedScreen>
   );
 }
 

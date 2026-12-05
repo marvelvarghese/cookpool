@@ -1,0 +1,17 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-16
+  title: "Every remaining kitchen screen in the KS kit"
+spec:
+  goal: "The old-design screens under app/(kitchen) stop overlapping: each is a KS pushed screen with a fixed header and round back, only its body scrolling, in the KS palette."
+  affects:
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-16.TaskContract.yaml
+  doneWhen:
+    - "item, stock check, add item, list, run, groups, group, settings, people, dish, recipe, edit, plan, new recipe, link, session, community, post, explore, connect use KsPushedScreen"
+    - "list pages keep their header and search fixed and only the list scrolls"
+    - "old canvas and Tamarind pieces left unused are deleted; redirect-only routes are named, not restyled"
+  gates: []

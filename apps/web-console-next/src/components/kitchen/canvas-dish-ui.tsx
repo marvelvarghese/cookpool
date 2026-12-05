@@ -8,6 +8,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
 import { RepeatButton } from "./row-gestures-ui";
+import { KsPushedScreen } from "@/components/ks/pushed";
+import { KS_SURFACE } from "@/components/ks/ui";
 import type { SplitView, WhoRow } from "./dish";
 import { servingOf, servingText } from "./dish";
 import { dishBar, dishHeadLine, dishStatus, finalizeLabel, hadRows, leftoversRow, myHad, rowAmount } from "./canvas-dish";
@@ -86,19 +88,14 @@ export function CanvasDish({
   const shared = dish.orgId !== null;
 
   return (
-    <div data-cv="dish" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
-      <div className="flex-1 pb-28">
-        {/* header */}
-        <div className="rounded-b-[32px] bg-card px-5 pb-5 pt-4">
-          <div className="flex items-center justify-between">
-            <button type="button" onClick={onBack} aria-label="Back" className="cv-press flex h-11 w-11 items-center justify-center rounded-full bg-background">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-            </button>
+    <KsPushedScreen
+      onBack={onBack}
+      action={
             <div className="flex items-center gap-1.5">
-              <span className={cn("flex h-[30px] items-center rounded-[15px] px-3 text-xs font-extrabold", status.done ? "bg-[hsl(var(--cp-owed-tint))] text-[hsl(var(--cp-owed))]" : "bg-cp-accent-tint text-cp-accent-text")}>{status.label}</span>
+              <span className={cn("flex h-[30px] items-center rounded-[15px] px-3 text-xs font-extrabold", status.done ? "bg-[hsl(var(--cp-owed-tint))] text-[hsl(var(--cp-owed))]" : "bg-emerald-50 text-emerald-700 ks-dark:bg-emerald-500/15 ks-dark:text-emerald-400")}>{status.label}</span>
               {menu.length > 0 ? (
                 <DropdownMenu>
-                  <DropdownMenuTrigger aria-label="More" className="cv-press flex h-11 w-11 items-center justify-center rounded-full bg-background text-lg font-extrabold">
+                  <DropdownMenuTrigger aria-label="More" className={cn("cv-press flex h-11 w-11 items-center justify-center rounded-full text-lg font-extrabold", KS_SURFACE)}>
                     ···
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-48 rounded-2xl p-1.5">
@@ -111,11 +108,32 @@ export function CanvasDish({
                 </DropdownMenu>
               ) : null}
             </div>
+      }
+      bodyClassName="px-0"
+      footer={
+        editing || button ? (
+          <div data-toast-above="">
+            {editing ?? (button ? (
+            <button
+              type="button"
+              onClick={button.onClick}
+              disabled={button.disabled || button.busy}
+              aria-busy={button.busy}
+              className={cn("cv-press cv-num h-[52px] w-full rounded-xl text-[17px] font-extrabold text-primary-foreground", button.done ? "bg-cp-line text-muted-foreground" : "bg-primary", "disabled:opacity-60")}
+            >
+              {finalizeLabel(dish, isCook, myHalf ?? 0)}
+            </button>
+          ) : null)}
           </div>
+        ) : undefined
+      }
+    >
+      <div data-cv="dish" className="flex flex-col">
+        <div className={cn("mx-5 rounded-2xl p-4", KS_SURFACE)}>
           <div className="mt-2.5 flex items-center gap-3.5">
             <FoodIcon name={foodIconFor(dish.name)} size={48} tile={72} />
             <div className="min-w-0 flex-1">
-              <h1 {...shareTarget(shareKey("dish", dish.id), "title")} className="break-words text-[22px] font-extrabold">
+              <h1 {...shareTarget(shareKey("dish", dish.id), "title")} className="break-words font-ks-display text-[22px] font-bold">
                 {dish.name}
               </h1>
               <p className="cv-num text-[13px] font-bold text-muted-foreground">{dishHeadLine(dish, groupName)}</p>
@@ -138,7 +156,7 @@ export function CanvasDish({
 
         <div className="flex flex-col gap-3.5 px-5 py-4">
           {mine && myHalf !== null && dish.state === "open" && !editing ? (
-            <section aria-label="How much did you have?" className="rounded-[24px] bg-card p-3.5">
+            <section aria-label="How much did you have?" className={cn("rounded-2xl p-3.5", KS_SURFACE)}>
               <h2 className="text-[13px] font-extrabold text-muted-foreground">HOW MUCH DID YOU HAVE?</h2>
               <div className="mt-2.5 flex items-center justify-between">
                 <RepeatButton aria-label="Less" disabled={myHalf <= 0} onStep={() => onMyStep(-1)} className="cv-press h-16 w-16 rounded-[22px] bg-background text-[28px] font-bold disabled:opacity-40">
@@ -157,7 +175,7 @@ export function CanvasDish({
           ) : null}
 
           {shared && (shown.length > 0 || left) ? (
-            <ul aria-label="Who had some" className="rounded-[24px] bg-card px-3.5 py-1">
+            <ul aria-label="Who had some" className={cn("rounded-2xl px-3.5 py-1", KS_SURFACE)}>
               {shown.map((r, i) => {
                 const step = stepFor(r);
                 const amt = rowAmount(dish, r, isCook);
@@ -209,21 +227,6 @@ export function CanvasDish({
         </div>
       </div>
 
-      {editing || button ? (
-        <div data-toast-above="" className="sticky bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.25rem))] z-30 bg-background px-5 pb-6 pt-3">
-          {editing ?? (button ? (
-            <button
-              type="button"
-              onClick={button.onClick}
-              disabled={button.disabled || button.busy}
-              aria-busy={button.busy}
-              className={cn("cv-press cv-num h-[58px] w-full rounded-[20px] text-[17px] font-extrabold text-primary-foreground", button.done ? "bg-cp-line text-muted-foreground" : "bg-primary", "disabled:opacity-60")}
-            >
-              {finalizeLabel(dish, isCook, myHalf ?? 0)}
-            </button>
-          ) : null)}
-        </div>
-      ) : null}
-    </div>
+    </KsPushedScreen>
   );
 }

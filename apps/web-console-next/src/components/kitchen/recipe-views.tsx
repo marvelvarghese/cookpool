@@ -1,14 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { KS_SURFACE, KsPushedScreen, ksButtonClass } from "@/components/ks";
 import Link from "./link";
 import { BookOpen, ChevronDown, ListOrdered } from "lucide-react";
 import { RECIPE_PILL } from "./canvas-recipe-views";
 import type { KitchenRecipe, RecipeMatchResponse } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KCard, K_BUTTON_QUIET, K_ROWS, K_SECTION } from "./kit";
+import { K_ROWS, K_SECTION } from "./kit";
 import { GuidedStepItem } from "./guided-views";
 import type { StepRow } from "./guided-steps";
 import { recipeHref, useAllFor } from "./recipes";
@@ -145,27 +145,30 @@ export function StepsSection({
 
 export function RecipeNotFound() {
   return (
-    <KCard className="flex gap-4 p-5">
-      <BookOpen className="mt-0.5 h-6 w-6 shrink-0 text-muted-foreground" aria-hidden />
-      <div className="min-w-0 space-y-3">
-        <h1 className="text-lg font-medium">This recipe isn&apos;t here</h1>
-        <Button asChild variant="ghost" className={K_BUTTON_QUIET}>
-          <Link href="/cook">Cook</Link>
-        </Button>
+    <KsPushedScreen title="Recipe">
+      <div className={cn("flex gap-4 rounded-2xl p-5", KS_SURFACE)}>
+        <BookOpen className="mt-0.5 h-6 w-6 shrink-0 text-slate-400" aria-hidden />
+        <div className="min-w-0 space-y-3">
+          <h2 className="font-ks-display text-lg font-bold">This recipe isn&apos;t here</h2>
+          <Link href="/cook" className={ksButtonClass("secondary")}>
+            Cook
+          </Link>
+        </div>
       </div>
-    </KCard>
+    </KsPushedScreen>
   );
 }
 
 export function RecipeSkeleton() {
   return (
-    <div className="flex max-w-xl flex-col gap-4" aria-hidden>
-      <Skeleton className="h-11 w-11 rounded-xl" />
-      <Skeleton className="h-8 w-56" />
-      <Skeleton className="h-4 w-32" />
-      <Skeleton className="h-[184px] w-full rounded-[22px]" />
-      <Skeleton className="h-72 w-full rounded-[22px]" />
-    </div>
+    <KsPushedScreen>
+      <div className="flex flex-col gap-4" aria-hidden>
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-[184px] w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
+      </div>
+    </KsPushedScreen>
   );
 }
 

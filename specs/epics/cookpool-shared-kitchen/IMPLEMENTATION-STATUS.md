@@ -12,6 +12,7 @@
 | KS7 | Settings and parity | KS-10 | Done | #317, this PR |
 | KS8 | Clean-up | KS-11 | Done | #319 |
 | KS9 | Native feel | KS-12 | Done | this PR |
+| KS10 | Old screens in the KS kit | KS-16 | In review | this PR |
 
 ## Departures
 
@@ -39,3 +40,4 @@
 15. **Old tab roots redirect (KS-11).** `/home` replaces itself with `/pantry`, and `/you` (with no `?sheet=`) with `/cook?sheet=settings`; the `/you/*` pages still open You's sheets (`/you?sheet=…`), which the Settings rows rely on. `/groups` stays as a page (a Settings row) but is no longer a tab root: it has a Back to Settings. The desktop rail's Quick add (Cooked · Used · Bought) stays; the phone's + Add sheet and today's 900px sidebar are gone. The manifest opens on `/pantry` (its `id` stays `/home`) and always has the two new shortcuts. SplitEco's auth handoff contracts stay: identity-worker still serves them.
 16. **No local demo data (parity 134, 135) — KS-10.** The prototype keeps everything in localStorage with seed data; Cookpool's data lives in its worker and SplitEco, so there is no seed or Reset.
 17. **Calm motion (parity 7, 8) — KS-12.** On the owner's ask the screen-enter and row-stagger animations are off, tabs don't swipe or slide, and headers are sticky; sheets keep their slide.
+18. **Old screens wear the kit through tokens (KS-16).** Every remaining kitchen screen (item, stock check, add item, list, run, groups, group, group settings, people, dish, recipe, edit, plan, new recipe, recipe link, cook session, community, activity, find people, post, explore, connect) now sits in `KsPushedScreen`: pinned, round back, fixed header, only the body scrolling, held buttons in a footer. Inner pieces still built from the Tamarind kit (rows, sheets, ui/Button where it needs `loading`) take the KS palette through the `.ks-legacy` token remap rather than being rewritten. `/home`, `/use` and `/people/[subjectId]` only redirect and were not restyled. The guided step and Cooked! keep their own shells (their header scrolls with the step). Onboarding is the admin console's and was left; sign-in takes the canvas and tokens.

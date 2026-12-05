@@ -6,11 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { CookingPot } from "lucide-react";
 import type { KitchenDish } from "@saas/contracts/kitchen";
 import { usePathParam } from "@/lib/page-param";
-import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGroups, useProfile } from "@/components/kitchen/data";
-import { KCard, K_BUTTON_QUIET } from "@/components/kitchen/kit";
+import { KsButton, KsGlassCard, KsPushedScreen, ksButtonClass } from "@/components/ks";
 import { useBack } from "@/components/kitchen/back-ui";
 import { CanvasDish } from "@/components/kitchen/canvas-dish-ui";
 import { RunStatusCard } from "@/components/kitchen/run-ui";
@@ -70,12 +69,14 @@ function DishLoader({ dishId }: { dishId: string }) {
   if (dish.error?.code === "not_found") return <DishNotFound />;
   if (dish.error || !dish.data) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-muted-foreground">Couldn&apos;t load this dish. {dish.error?.message ?? ""}</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={dish.reload}>
-          Try again
-        </Button>
-      </KCard>
+      <KsPushedScreen title="Dish">
+        <KsGlassCard className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-sm text-slate-500 ks-dark:text-slate-400">Couldn&apos;t load this dish. {dish.error?.message ?? ""}</p>
+          <KsButton variant="ghost" onClick={dish.reload}>
+            Try again
+          </KsButton>
+        </KsGlassCard>
+      </KsPushedScreen>
     );
   }
   // Its money is what SplitEco is sent: what the cook brought plus extras (SX-7).
@@ -403,28 +404,31 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
 
 function DishNotFound() {
   return (
-    <KCard className="flex gap-4 p-5">
-      <CookingPot className="mt-0.5 h-6 w-6 shrink-0 text-muted-foreground" aria-hidden />
-      <div className="min-w-0 space-y-3">
-        <h1 className="text-lg font-medium">This dish isn&apos;t here</h1>
-        <Button asChild variant="ghost" className={K_BUTTON_QUIET}>
-          <Link href="/groups">Your groups</Link>
-        </Button>
-      </div>
-    </KCard>
+    <KsPushedScreen title="Dish">
+      <KsGlassCard className="flex gap-4 p-5">
+        <CookingPot className="mt-0.5 h-6 w-6 shrink-0 text-slate-400" aria-hidden />
+        <div className="min-w-0 space-y-3">
+          <h2 className="font-ks-display text-lg font-bold">This dish isn&apos;t here</h2>
+          <Link href="/groups" className={ksButtonClass("ghost")}>
+            Your groups
+          </Link>
+        </div>
+      </KsGlassCard>
+    </KsPushedScreen>
   );
 }
 
 function DishSkeleton() {
   return (
+    <KsPushedScreen>
     <div className="space-y-4" aria-hidden>
-      <Skeleton className="h-11 w-11 rounded-xl" />
       <div className="space-y-2">
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-48" />
       </div>
       <Skeleton className="h-3 w-full" />
-      <Skeleton className="h-72 w-full rounded-[22px]" />
+      <Skeleton className="h-72 w-full rounded-2xl" />
     </div>
+    </KsPushedScreen>
   );
 }

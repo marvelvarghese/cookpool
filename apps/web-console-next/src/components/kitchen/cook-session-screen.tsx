@@ -7,11 +7,11 @@ import { cookSessions, useCookSession } from "@/lib/cook-session-store";
 import { dishHref } from "./dish";
 import { rememberStepSeed } from "./community-share-ui";
 import { readLongPrep } from "@/lib/long-prep-store";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { CLOSE_44, KCard, K_BUTTON, K_BUTTON_QUIET } from "./kit";
+import { CLOSE_44 } from "./kit";
 import { useProfile } from "./data";
+import { KsButton, KsGlassCard, KsPushedScreen } from "@/components/ks";
 import { useRecipe, useRecipeMatch } from "./cook-session-data";
 import { SESSION_SHEET } from "./cook-finish-sheet";
 import { rememberCookedSeed } from "./cooked-data";
@@ -48,12 +48,14 @@ export function CookSessionScreen() {
   if (meId) return <SessionGate meId={meId} wanted={recipeId ? { recipeId, f } : null} />;
   if (profile.error) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-muted-foreground">Couldn&apos;t load your account. {profile.error.message}</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={profile.reload}>
-          Try again
-        </Button>
-      </KCard>
+      <KsPushedScreen title="Cooking">
+        <KsGlassCard className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-sm text-slate-500 ks-dark:text-slate-400">Couldn&apos;t load your account. {profile.error.message}</p>
+          <KsButton variant="secondary" onClick={profile.reload}>
+            Try again
+          </KsButton>
+        </KsGlassCard>
+      </KsPushedScreen>
     );
   }
   return <SessionSkeleton />;
@@ -109,27 +111,28 @@ function StartFromRecipe({ meId, recipeId, f }: { meId: string; recipeId: string
   const error = recipe.error ?? match.error;
   if (error) {
     return (
-      <KCard className="space-y-3 p-5">
-        <p className="text-[15px] font-medium">Couldn&apos;t start cooking that recipe.</p>
-        <p className="text-sm text-muted-foreground">
-          {error.code === "not_found" ? "It isn't one you can see any more." : error.message}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="ghost"
-            className={K_BUTTON_QUIET}
-            onClick={() => {
-              recipe.reload();
-              match.reload();
-            }}
-          >
-            Try again
-          </Button>
-          <Button variant="ghost" className={K_BUTTON} onClick={() => router.replace(SESSION_PARENT)}>
-            Back to Cook
-          </Button>
-        </div>
-      </KCard>
+      <KsPushedScreen title="Cooking" onBack={() => router.replace(SESSION_PARENT)}>
+        <KsGlassCard className="space-y-3 p-5">
+          <p className="font-ks-display text-[15px] font-bold">Couldn&apos;t start cooking that recipe.</p>
+          <p className="text-sm text-slate-500 ks-dark:text-slate-400">
+            {error.code === "not_found" ? "It isn't one you can see any more." : error.message}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <KsButton
+              variant="secondary"
+              onClick={() => {
+                recipe.reload();
+                match.reload();
+              }}
+            >
+              Try again
+            </KsButton>
+            <KsButton variant="primary" onClick={() => router.replace(SESSION_PARENT)}>
+              Back to Cook
+            </KsButton>
+          </div>
+        </KsGlassCard>
+      </KsPushedScreen>
     );
   }
   return <SessionSkeleton />;
@@ -154,12 +157,14 @@ function AskOneAtATime({ session, onResume, onDiscard }: { session: CookSession;
 
 function SessionSkeleton() {
   return (
+    <KsPushedScreen title="Cooking">
     <div className="space-y-4" aria-hidden>
       <Skeleton className="h-6 w-40" />
       <Skeleton className="h-8 w-56" />
       <Skeleton className="h-72 w-full rounded-[22px]" />
       <Skeleton className="h-14 w-full rounded-2xl" />
     </div>
+    </KsPushedScreen>
   );
 }
 

@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { MyGroupBalance } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
+import { KsBackButton } from "@/components/ks";
 import { isOffline } from "@/lib/connection";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { cookSessions } from "@/lib/cook-session-store";
@@ -167,14 +168,16 @@ export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: strin
   const stack = eaters.filter((e) => e.half > 0).slice(0, 4);
 
   return (
-    <div data-cv="cook" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
-      <div className="flex-1 pb-28">
+    <div
+      data-cv="cook"
+      data-ks="pushed-screen"
+      className="ks-root ks-legacy cookpool-canvas fixed inset-0 z-[5] flex flex-col overflow-hidden pt-[env(safe-area-inset-top)] font-ks md:static md:inset-auto md:z-auto md:min-h-[calc(100dvh-8rem)] md:overflow-visible md:pt-0"
+    >
+      <div data-ks="pushed-scroller" className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4 [-webkit-overflow-scrolling:touch] md:overflow-visible">
         {/* header */}
-        <div className="rounded-b-[32px] bg-card px-5 pb-5 pt-4">
+        <div className="px-5 pb-5 pt-3">
           <div className="flex items-center justify-between">
-            <button type="button" onClick={minimize} aria-label="Back" className="cv-press flex h-11 w-11 items-center justify-center rounded-full bg-background">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-            </button>
+            <KsBackButton onClick={minimize} />
             {sw ? (
               <button
                 type="button"
@@ -202,7 +205,7 @@ export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: strin
               placeholder="What are you making?"
               aria-label="Dish name"
               autoComplete="off"
-              className="mt-3 w-full border-0 bg-transparent text-center text-2xl font-extrabold text-foreground outline-none placeholder:text-muted-foreground"
+              className="mt-3 w-full border-0 bg-transparent text-center font-ks-display text-2xl font-bold text-foreground outline-none placeholder:text-muted-foreground"
             />
             {again.length > 0 ? (
               <div className="mt-2 flex flex-wrap justify-center gap-1.5" aria-label="Cook again">
@@ -384,8 +387,8 @@ export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: strin
         </div>
       </div>
 
-      {/* the sticky Cook & post */}
-      <div data-toast-above="" className="sticky bottom-0 z-30 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
+      {/* Cook & post, held under the scroller */}
+      <div data-toast-above="" className="shrink-0 px-5 pb-[calc(max(10px,env(safe-area-inset-bottom))+64px)] pt-2 md:pb-4">
         {alert ? (
           <p role="alert" className="mb-2 rounded-2xl bg-cp-expired-tint p-3 text-sm font-semibold text-cp-expired">
             {alert}
@@ -395,7 +398,7 @@ export function CanvasCook({ meId, session, onLeave, onFinished }: { meId: strin
           type="button"
           onClick={() => void post()}
           aria-disabled={!canPost || busy}
-          className={cn("cv-press cv-num h-[58px] w-full rounded-[20px] text-[17px] font-extrabold text-primary-foreground transition-colors duration-300", canPost ? "bg-primary" : "bg-cp-line text-muted-foreground")}
+          className={cn("pressable cv-num h-[58px] w-full rounded-2xl text-[16px] font-bold transition-colors duration-300", canPost ? "bg-emerald-600 text-white shadow-md ks-dark:bg-emerald-500 ks-dark:text-slate-950" : "bg-slate-200 text-slate-500 ks-dark:bg-white/10 ks-dark:text-slate-400")}
         >
           {busy ? "Posting…" : cookPostLabel(postTo, group?.name ?? null, totals.totalMinor, currency)}
         </button>

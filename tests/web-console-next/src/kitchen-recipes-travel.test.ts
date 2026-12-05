@@ -122,7 +122,7 @@ describe("Explore: Cookpool | Your groups", () => {
     const out = html(React.createElement(ExploreView, { ...VIEW, source: "groups" }));
     expect(out).toMatch(/aria-checked="false"[^>]*>Cookpool</);
     expect(out).toMatch(/aria-checked="true"[^>]*>Your groups</);
-    expect(out).toContain('data-cv="segmented"');
+    expect(out).toContain('role="radiogroup"');
   });
 });
 
@@ -167,8 +167,8 @@ describe("Explore: search and kinds", () => {
     expect(out).toContain('value="dal"');
     expect(out).toContain("Search recipes");
     expect(out.match(/aria-pressed="true"[^>]*>Rice</g)).toHaveLength(1);
-    // RV-16: the chosen chip is on the tint, not ink.
-    expect(out).toMatch(/aria-pressed="true" class="[^"]*bg-primary[^"]*">Rice</);
+    // KS-16: the chosen chip is the KS emerald chip.
+    expect(out).toMatch(/aria-pressed="true" class="[^"]*bg-emerald-600[^"]*">Rice</);
     expect(out).toMatch(/aria-pressed="false"[^>]*>Snacks</);
   });
 });

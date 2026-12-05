@@ -92,11 +92,12 @@ describe("the page is the board's (CV-7)", () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 
-  it("uses the board's sizes: 92 tile radius 30 floating, 58px Cook & post at radius 20, 44px line tiles", () => {
+  it("uses the board's sizes in the KS shell (KS-16): 92 tile floating, 58px Cook & post, 44px line tiles", () => {
     expect(ui).toContain("tile={92}");
     expect(ui).toContain("cv-float");
-    expect(ui).toContain("rounded-b-[32px]");
-    expect(ui).toContain("h-[58px] w-full rounded-[20px] text-[17px] font-extrabold");
+    expect(ui).toContain('data-ks="pushed-screen"');
+    expect(ui).toContain("<KsBackButton onClick={minimize} />");
+    expect(ui).toContain("h-[58px] w-full rounded-2xl");
     expect(ui).toContain("tile={44}");
     expect(ui).toContain('title="Share with" height="62%"');
     expect(ui).toContain('title="Who ate" height="86%"');

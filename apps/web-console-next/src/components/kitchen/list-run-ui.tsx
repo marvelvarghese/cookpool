@@ -10,6 +10,7 @@ import { measureEquivalence } from "./measure-box";
 import { RowMeasureBox } from "./measure-box-ui";
 import { useProfile } from "./data";
 import { useBack } from "./back-ui";
+import { KsPushedScreen } from "@/components/ks";
 import { useMemberNames, useMyRoles } from "./people-data";
 import { useStaples } from "./kitchen-staples-data";
 import { memberLabel } from "./members";
@@ -118,16 +119,20 @@ export function ListRun() {
   if (scan.phase === "capture") return <ReceiptCapture onPhoto={scan.take} onClose={scan.reset} problem={scan.captureProblem} />;
   if (scan.phase === "reading") {
     return (
-      <div className="pb-4 min-[900px]:max-w-[640px]">
-        <ReceiptReading photoUrl={scan.photoUrl} text={readingText(scan.found)} onCancel={scan.cancel} />
-      </div>
+      <KsPushedScreen onBack={close} title="What did you buy?">
+        <div className="pb-4 min-[900px]:max-w-[640px]">
+          <ReceiptReading photoUrl={scan.photoUrl} text={readingText(scan.found)} onCancel={scan.cancel} />
+        </div>
+      </KsPushedScreen>
     );
   }
   if (scan.phase === "problem" && scan.error) {
     return (
-      <div className="pb-4 min-[900px]:max-w-[640px]">
-        <ReceiptProblem photoUrl={scan.photoUrl} error={scan.error} onRetake={scan.retake} onByHand={scan.reset} />
-      </div>
+      <KsPushedScreen onBack={close} title="What did you buy?">
+        <div className="pb-4 min-[900px]:max-w-[640px]">
+          <ReceiptProblem photoUrl={scan.photoUrl} error={scan.error} onRetake={scan.retake} onByHand={scan.reset} />
+        </div>
+      </KsPushedScreen>
     );
   }
 
@@ -139,13 +144,8 @@ export function ListRun() {
   const ready = !!view.plan;
 
   return (
-    <div data-cv="bought" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-3.5 pb-36 text-foreground min-[1024px]:grid min-[1024px]:max-w-[1040px] min-[1024px]:grid-cols-[minmax(0,1fr)_380px] min-[1024px]:items-start min-[1024px]:gap-x-8 min-[1024px]:gap-y-5 min-[1024px]:pb-10 min-[1024px]:pt-6">
-      <header className="flex items-center gap-3 min-[1024px]:col-span-2">
-        <button type="button" onClick={close} aria-label="Back" className="cv-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-        </button>
-        <h1 className="text-[22px] font-extrabold">What did you buy?</h1>
-      </header>
+    <KsPushedScreen onBack={close} title="What did you buy?">
+    <div data-cv="bought" className="mx-auto flex w-full max-w-[480px] flex-col gap-3.5 pb-4 text-foreground min-[1024px]:grid min-[1024px]:max-w-[1040px] min-[1024px]:grid-cols-[minmax(0,1fr)_380px] min-[1024px]:items-start min-[1024px]:gap-x-8 min-[1024px]:gap-y-5 min-[1024px]:pb-10 min-[1024px]:pt-6">
 
       {/* DK-8: from 1024px two columns, the lines | Goes to, Paid by, How to split and the save; below, `contents` keeps the one column. */}
       <div data-bought-col="lines" className="contents min-[1024px]:flex min-[1024px]:min-w-0 min-[1024px]:flex-col min-[1024px]:gap-3.5">
@@ -170,7 +170,7 @@ export function ListRun() {
           ) : null}
         </div>
       ) : scan.shows ? (
-        <button type="button" onClick={scan.open} data-scan-card="" className="cv-press flex h-24 w-full items-center gap-3.5 rounded-[24px] bg-card px-4 text-left">
+        <button type="button" onClick={scan.open} data-scan-card="" className="cv-press flex h-24 w-full items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821] px-4 text-left">
           {/* The way in, first and biggest (the Main board's Scan the receipt). */}
           <span aria-hidden="true" className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[20px] bg-[hsl(var(--cp-accent-tint))] text-primary">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2" /><path d="M8 9h8M8 12h8M8 15h5" /></svg>
@@ -227,7 +227,7 @@ export function ListRun() {
       </div>
 
       <div data-bought-col="split" className="contents min-[1024px]:sticky min-[1024px]:top-6 min-[1024px]:flex min-[1024px]:flex-col min-[1024px]:gap-3.5">
-      <div className="rounded-[22px] bg-card px-3.5 py-1">
+      <div className="rounded-2xl border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821] px-3.5 py-1">
         <CanvasPickRow label="Goes to" value={`${goesName} pantry`} status={goesToHow(goes, how)} onClick={() => setSheet("dest")} />
         <CanvasPickRow
           label="Paid by"
@@ -253,13 +253,13 @@ export function ListRun() {
       </div>
 
       {/* The one button at the bottom, as the board's (no tab bar here). */}
-      <div data-toast-above="" className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[480px] flex-col gap-2 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 min-[1024px]:static min-[1024px]:mx-0 min-[1024px]:max-w-none min-[1024px]:bg-transparent min-[1024px]:p-0">
+      <div data-toast-above="" className="sticky bottom-0 z-20 -mx-5 flex flex-col gap-2 px-5 pb-2 pt-3 min-[1024px]:static min-[1024px]:mx-0 min-[1024px]:max-w-none min-[1024px]:bg-transparent min-[1024px]:p-0">
         {view.problem ? <p className="text-center text-[13px] font-semibold text-muted-foreground">{view.problem}</p> : null}
         <button
           type="button"
           onClick={finish}
           aria-disabled={!ready}
-          className={`cv-press cv-num h-[58px] w-full rounded-[20px] text-[17px] font-extrabold text-primary-foreground transition-colors duration-300 ${ready ? "bg-primary" : "bg-muted-foreground/40"}`}
+          className={`pressable cv-num h-[54px] w-full rounded-xl text-[15px] font-bold text-white shadow-md transition-colors duration-300 ${ready ? "bg-emerald-600 ks-dark:bg-emerald-500 ks-dark:text-slate-950" : "bg-slate-300 ks-dark:bg-white/15"}`}
         >
           {boughtSaveLabel(view.count, total)}
         </button>
@@ -318,6 +318,7 @@ export function ListRun() {
         />
       </CanvasPanel>
     </div>
+    </KsPushedScreen>
   );
 }
 
@@ -358,7 +359,7 @@ function BoughtLine({
         ? `${row.measures.length} custom measures`
         : null;
   return (
-    <div className="cv-rise flex flex-col gap-2.5 rounded-[20px] bg-card px-3 py-2.5">
+    <div className="flex flex-col gap-2.5 rounded-[20px] bg-card px-3 py-2.5">
       <div className="flex items-center gap-3">
         <CanvasFoodTile name={foodIconFor(row.name)} size={44} />
         <span className="min-w-0 flex-1">

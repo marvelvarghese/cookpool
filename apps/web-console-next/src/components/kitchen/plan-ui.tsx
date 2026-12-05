@@ -3,7 +3,9 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { usePathParam } from "@/lib/page-param";
-import { CanvasBackButton, CanvasCard, cvRowButton } from "../canvas/kit";
+import { cn } from "@/lib/cn";
+import { cvRowButton } from "../canvas/kit";
+import { KS_SURFACE, KsPushedScreen } from "@/components/ks";
 import { useBack } from "./back-ui";
 import { factorFromQuery, planOf, planSizes } from "./guided-steps";
 import { WRITTEN_FACTOR, parseRecipeRef, sessionHref } from "./recipes";
@@ -42,18 +44,20 @@ function PlanLoader({ recipeId, code, given }: { recipeId: string; code: string 
   if (recipe.error?.code === "not_found") return <RecipeNotFound />;
   if (recipe.error || !recipe.data) {
     return (
-      <CanvasCard className="flex flex-wrap items-center justify-between gap-3">
+      <KsPushedScreen title="The plan" onBack={back}>
+      <div className={cn("flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4", KS_SURFACE)}>
         <p className="text-[13px] font-semibold text-muted-foreground">Couldn&apos;t load this recipe. {recipe.error?.message ?? ""}</p>
         <button type="button" className={cvRowButton(false)} onClick={recipe.reload}>
           Try again
         </button>
-      </CanvasCard>
+      </div>
+      </KsPushedScreen>
     );
   }
   const r = recipe.data.recipe;
   return (
     <PlanView
-      back={<CanvasBackButton onBack={back} />}
+      onBack={back}
       name={r.name}
       plan={planOf(r, factor, recipe.readAt)}
       sizes={planSizes(r, given)}

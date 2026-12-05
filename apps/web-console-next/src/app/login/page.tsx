@@ -194,7 +194,7 @@ function SignInPage({ params }: { params: LoginParams }) {
     <div className={cn(...KITCHEN_THEME_CLASSES, newLook && KITCHEN_NEW_LOOK_CLASS, "min-h-dvh bg-background text-foreground min-[900px]:flex")}>
       <PitchPanel title={WELCOME_HEADLINE} className="hidden min-[900px]:flex" />
 
-      <div className="flex min-h-dvh flex-col min-[900px]:flex-[1_1_420px]">
+      <div className="ks-root ks-legacy cookpool-canvas flex min-h-dvh flex-col font-ks min-[900px]:flex-[1_1_420px]">
         {starting ? <WelcomeHero title={WELCOME_HEADLINE} className="min-[900px]:hidden" /> : null}
 
         <main

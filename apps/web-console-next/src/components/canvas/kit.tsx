@@ -9,11 +9,11 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { FoodIcon } from "../kitchen/food-icon-ui";
 import type { FoodIconName } from "../kitchen/food-icons";
 import { useMinWidth } from "../kitchen/use-min-width";
-import { PatternAvatar, ROUND_BTN, SW_BTN, SW_BTN_GREY, SW_BTN_PRIMARY } from "../kitchen/sw-ui";
+import { PatternAvatar, SW_BTN, SW_BTN_GREY, SW_BTN_PRIMARY } from "../kitchen/sw-ui";
 import { withSplitOpen } from "./split";
 import { useDragToClose } from "./drag-close";
 
@@ -57,19 +57,7 @@ export function useLayerBack(open: boolean, close: (() => void) | undefined): vo
   }, [open]);
 }
 
-/** SplitEco round back button. */
-export function CanvasBack({ href, label = "Back" }: { href: string; label?: string }) {
-  return (
-    <Link href={href} aria-label={label} data-cv="back" className={ROUND_BTN}>
-      <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden />
-    </Link>
-  );
-}
 
-/** Crisp SplitEco bordered card surface (6px radius, 1px hairline border). */
-export function CanvasCard({ children, className, as: Tag = "section" }: { children: React.ReactNode; className?: string; as?: "section" | "div" }) {
-  return <Tag data-cv="card" className={cx("rounded-[6px] border border-[var(--sw-line)] bg-[var(--sw-bg)] p-3.5", className)}>{children}</Tag>;
-}
 
 /** Row typography following SplitEco's iOS 15/13 scale (600 semibold). */
 export const CV_ROW_TITLE = "text-[15px] font-semibold";
@@ -411,36 +399,12 @@ export function CanvasMorph({ open, from, label, onClose, children }: { open: bo
 }
 
 /**
- * CV-17: the Recipe and Guided boards' pushed page, for screens no board
- * draws (New recipe, Edit, the plan, Cooked!). `CanvasPage` is the full-bleed
- * cream page under the frame's gutter; `CanvasHead` its white head, rounded
- * below (32): the round Back and the trailing actions, then an optional tile
- * (72, radius 24), the eyebrow (13/800 muted, caps), the title (24/800) and
- * the meta line (13/600 muted).
+ * CV-17: the full-bleed cream page Cooked! still sits on. The other pushed
+ * screens moved to the KS kit's `KsPushedScreen` (KS-16).
  */
 export function CanvasPage({ children, label }: { children: React.ReactNode; label?: string }) {
   return <div data-cv="page" aria-label={label} className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">{children}</div>;
 }
-export function CanvasHead({ back, trailing, tile, eyebrow, title, meta, children }: {
-  back: React.ReactNode; trailing?: React.ReactNode; tile?: React.ReactNode; eyebrow?: React.ReactNode; title: React.ReactNode; meta?: React.ReactNode; children?: React.ReactNode;
-}) {
-  return (
-    <div data-cv="head" className="rounded-b-[32px] bg-card px-5 pb-5 pt-4">
-      <div className="flex items-center justify-between gap-2">{back}{trailing ? <div className="flex items-center gap-2">{trailing}</div> : null}</div>
-      <div className="mt-3 flex items-center gap-3.5">
-        {tile ? <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[24px] bg-[hsl(var(--cp-soon-tint))]">{tile}</span> : null}
-        <div className="min-w-0 flex-1">
-          {eyebrow ? <p className="truncate text-[13px] font-extrabold uppercase text-muted-foreground">{eyebrow}</p> : null}
-          <h1 className="break-words text-[24px] font-extrabold leading-tight">{title}</h1>
-          {meta ? <p className="cv-num text-[13px] font-semibold text-muted-foreground">{meta}</p> : null}
-        </div>
-      </div>
-      {children}
-    </div>
-  );
-}
-/** The page's body under the head: 20px gutters, 14px between its cards. */
-export const CV_PAGE_BODY = "flex flex-1 flex-col gap-3.5 px-5 py-4 pb-32";
 /** A white card's caps label inside it ("STEPS · 5", "INGREDIENTS"): 12/800 muted. */
 export const CV_CARD_LABEL = "text-[12px] font-extrabold uppercase text-muted-foreground";
 /** A field on a white card: the cream fill, radius 14, 48 tall, 15/700, no border. */
@@ -483,8 +447,6 @@ export function CanvasPushedHeader({ title, onBack, backLabel, trailing }: { tit
 /** The white field (the board's "Add an item"): wrap a label around an icon and its input. */
 export const CV_ADD_FIELD = "flex h-[52px] items-center gap-2.5 rounded-[18px] bg-card px-4";
 export const CV_ADD_FIELD_INPUT = "min-w-0 flex-1 border-0 bg-transparent text-[16px] font-semibold text-foreground outline-none placeholder:text-muted-foreground";
-/** The pushed screen's body: one column, 14px between pieces, room under for the held button. */
-export const CV_PUSHED = "cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-3.5 pb-36 text-foreground";
 /** A choice chip (a category, Use by): white, or brown when on. */
 export function cvChip(on: boolean): string {
   return cx("cv-press inline-flex min-h-10 items-center justify-center rounded-[14px] px-3.5 text-[14px] font-extrabold", on ? "bg-primary text-primary-foreground" : "bg-card text-foreground");
@@ -522,10 +484,6 @@ export function CanvasPriceBox({ prefix, value, label, onChange, placeholder, in
       <input type="text" inputMode="decimal" autoComplete="off" aria-label={label} aria-invalid={invalid || undefined} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="cv-num w-full min-w-0 border-0 bg-transparent text-right text-[16px] font-extrabold text-foreground outline-none placeholder:text-muted-foreground" />
     </label>
   );
-}
-export const CV_HELD_BAR = "fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[480px] flex-col gap-2 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3";
-export function cvHeldButton(ready: boolean): string {
-  return cx("cv-press cv-num flex h-[58px] w-full items-center justify-center gap-2 rounded-[20px] px-4 text-[17px] font-extrabold transition-colors duration-300", ready ? "bg-primary text-primary-foreground" : "bg-muted-foreground/40 text-primary-foreground");
 }
 
 /** A grey line in a white card (CV-17): an empty list, or what could not load, with its one quiet button. */

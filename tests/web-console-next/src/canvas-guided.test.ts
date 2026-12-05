@@ -90,7 +90,7 @@ describe("the board", () => {
     expect(out).toContain(">Step 2 of 5<");
     expect(out.split("h-1.5 flex-1 rounded-[3px] bg-primary").length - 1).toBe(2);
     expect(out.split("h-1.5 flex-1 rounded-[3px] bg-cp-line").length - 1).toBe(3);
-    expect(out).toContain('text-[24px] font-extrabold leading-[1.3]">Fry the onion');
+    expect(out).toContain('font-ks-display text-[24px] font-bold leading-[1.3]">Fry the onion');
     expect(out).toContain("width:36px");
     expect(out).toContain("conic-gradient(hsl(var(--primary)) 0 62%, hsl(var(--cp-line)) 62% 100%)");
     expect(out).toContain(">5:12<");

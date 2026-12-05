@@ -14,11 +14,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton, SkeletonRow } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { useProfile } from "@/components/kitchen/data";
-import { KCard, K_BUTTON, K_BUTTON_QUIET, K_CARD, K_SECTION } from "@/components/kitchen/kit";
+import { KS_SURFACE, KsButton, KsPushedScreen, ksButtonClass } from "@/components/ks";
 import { pillClass } from "@/components/kitchen/new-home-parts-ui";
 import { firstThree } from "@/components/kitchen/new-home-look";
 import { useBack } from "@/components/kitchen/back-ui";
-import { CV_CARD_FOOT, CV_HEADING, CV_PUSHED, CV_ROW_SUB, CV_ROW_TITLE, CV_TEXT_ACTION, CanvasBackButton, CanvasChoiceRows, CanvasFoodTile, CanvasMenuRow, CanvasPanel, cvRowButton } from "@/components/canvas/kit";
+import { CV_CARD_FOOT, CV_HEADING, CV_ROW_SUB, CV_ROW_TITLE, CV_TEXT_ACTION, CanvasChoiceRows, CanvasFoodTile, CanvasMenuRow, CanvasPanel, cvRowButton } from "@/components/canvas/kit";
 import { foodIconFor, groupIconFor } from "@/components/kitchen/food-icons";
 import { useGroupRole } from "@/components/kitchen/ledger-data";
 import type { MemberNames } from "@/components/kitchen/members";
@@ -92,12 +92,14 @@ function ItemLoader({ itemRef }: { itemRef: ItemRef }) {
   if (item.error?.code === "not_found") return <ItemNotFound />;
   if (item.error || !item.data) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
+      <KsPushedScreen title="Item">
+      <div className={cn("rounded-2xl", KS_SURFACE, "flex flex-wrap items-center justify-between gap-3 p-5")}>
         <p className="text-sm text-muted-foreground">Couldn&apos;t load this item. {item.error?.message ?? ""}</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={item.reload}>
+        <KsButton variant="secondary" onClick={item.reload}>
           Try again
-        </Button>
-      </KCard>
+        </KsButton>
+      </div>
+      </KsPushedScreen>
     );
   }
   const meId = profile.data?.id ?? null;
@@ -172,16 +174,12 @@ function NewItemView(ctx: ItemCtx) {
   // The canvas (CV-17): one column in the Main board's pushed look — the round Back and Cook with it, the item on its
   // food tile with whose it is, then how much is left, how much to use, the actions, History, Measures and note, and Move.
   return (
-    <div data-cv="item" className={CV_PUSHED}>
-      <header className="flex items-center gap-3">
-        <CanvasBackButton onBack={back} />
-        <span className="flex-1" />
-        {roleKnown ? <CookWithItPill itemRef={itemRef} item={item} canWrite={canWrite} names={names} /> : null}
-      </header>
+    <KsPushedScreen onBack={back} action={roleKnown ? <CookWithItPill itemRef={itemRef} item={item} canWrite={canWrite} names={names} /> : undefined}>
+    <div data-cv="item" className="mx-auto flex w-full max-w-[480px] flex-col gap-3.5 pb-4">
       <div className="flex min-w-0 items-center gap-3.5">
         <CanvasFoodTile name={foodIconFor(item.name)} size={60} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h1 className="min-w-0 break-words text-[24px] font-extrabold leading-tight">{item.name}</h1>
+          <h1 className="min-w-0 break-words font-ks-display text-[24px] font-bold leading-tight text-slate-900 ks-dark:text-white">{item.name}</h1>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <ItemOwnerChip item={item} meId={meId} names={names} />
             {ask ? <RowTagPill tag={{ label: `Ask ${ask}`, tone: "ask" }} /> : null}
@@ -202,6 +200,7 @@ function NewItemView(ctx: ItemCtx) {
       {roleKnown && canWrite ? <ItemAskSetting item={item} roster={roster} meId={meId} names={names} role={ctx.role} /> : null}
       {personal && item.state === "active" ? <MoveCard {...ctx} canvas /> : null}
     </div>
+    </KsPushedScreen>
   );
 }
 
@@ -227,7 +226,7 @@ function MeasuresAndNote({ ctx, children }: { ctx: ItemCtx; children: React.Reac
   const canEdit = roleKnown && ((item.state === "active" && canWrite) || canEditNote(item, { meId, role, canWrite }));
   const lines = [item.priceMinor > 0 ? costPerText(item) : null, measures.length > 0 ? measures.join(" · ") : null, note].filter((l): l is string => !!l);
   return (
-    <section data-cv="rows-card" className="overflow-hidden rounded-[22px] bg-card">
+    <section data-cv="rows-card" className={cn("overflow-hidden rounded-2xl", KS_SURFACE)}>
       <button
         type="button"
         aria-expanded={open}
@@ -396,9 +395,9 @@ function MoveCard({ itemRef, item, canvas = false }: ItemCtx & { canvas?: boolea
     );
   }
   return (
-    <section aria-labelledby="move-heading" className={cn(K_CARD, "space-y-3 p-4")}>
+    <section aria-labelledby="move-heading" className={cn("rounded-2xl", KS_SURFACE, "space-y-3 p-4")}>
       <div className="flex items-center justify-between gap-2">
-        <h2 id="move-heading" className={K_SECTION}>
+        <h2 id="move-heading" className="font-ks-display text-[17px] font-bold">
           {chosen ? `Move to ${chosen.name}?` : "Move to"}
         </h2>
         <button
@@ -467,23 +466,23 @@ function HistoryCard({ itemRef, item, meId, names, role, canWrite, fresh = false
 
   return (
     <section aria-labelledby="history-heading" className="space-y-2.5">
-      <h2 id="history-heading" className={fresh ? cn(CV_HEADING, "mx-1") : "text-[17px] font-extrabold"}>
+      <h2 id="history-heading" className={fresh ? cn(CV_HEADING, "mx-1 font-ks-display") : "text-[17px] font-extrabold"}>
         History
       </h2>
       {moves.loading ? (
-        <KCard className="px-4" aria-hidden>
+        <div className={cn("rounded-2xl", KS_SURFACE, "px-4")} aria-hidden>
           <SkeletonRow />
           <SkeletonRow />
-        </KCard>
+        </div>
       ) : moves.error || !shown ? (
-        <KCard className="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className={cn("rounded-2xl", KS_SURFACE, "flex flex-wrap items-center justify-between gap-3 p-4")}>
           <p className="text-sm text-muted-foreground">Couldn&apos;t load the history. {moves.error?.message ?? ""}</p>
-          <Button variant="ghost" className={K_BUTTON_QUIET} onClick={moves.reload}>
+          <KsButton variant="secondary" onClick={moves.reload}>
             Try again
-          </Button>
-        </KCard>
+          </KsButton>
+        </div>
       ) : (
-        <div className={fresh ? "overflow-hidden rounded-[22px] bg-card" : "overflow-hidden rounded-[18px] border bg-card"}>
+        <div className={fresh ? cn("overflow-hidden rounded-2xl", KS_SURFACE) : "overflow-hidden rounded-[18px] border bg-card"}>
         <ul className={fresh ? "[&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]" : "divide-y"}>
           {shown.rows.map((row) => {
             const move = byId.get(row.id);
@@ -555,27 +554,25 @@ function wholeRupees(text: string): string {
 
 function ItemNotFound() {
   return (
-    <KCard className="flex flex-col items-center px-6 py-12 text-center">
-      <h1 className="text-lg font-medium tracking-tight">This item isn&apos;t in a pantry you can see</h1>
-      <Button asChild className={cn(K_BUTTON, "mt-5")}>
-        <Link href="/pantry">Back to Kitchen</Link>
-      </Button>
-    </KCard>
+    <KsPushedScreen title="Item">
+      <div className={cn("rounded-2xl", KS_SURFACE, "flex flex-col items-center px-6 py-12 text-center")}>
+        <h2 className="font-ks-display text-lg font-bold">This item isn&apos;t in a pantry you can see</h2>
+        <Link href="/pantry" className={ksButtonClass("primary", "mt-5")}>
+          Back to Kitchen
+        </Link>
+      </div>
+    </KsPushedScreen>
   );
 }
 
 function ItemSkeleton() {
   return (
-    <div className="space-y-5" aria-hidden>
-      <Skeleton className="h-5 w-24" />
-      <Skeleton className="h-8 w-48" />
-      <div className="grid gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-        <div className="space-y-5">
-          <Skeleton className="h-56 w-full rounded-[22px]" />
-          <Skeleton className="h-72 w-full rounded-[22px]" />
-        </div>
-        <Skeleton className="h-48 w-full rounded-[22px]" />
+    <KsPushedScreen>
+      <div className="mx-auto w-full max-w-[480px] space-y-4" aria-hidden>
+        <Skeleton className="h-16 w-full rounded-2xl" />
+        <Skeleton className="h-56 w-full rounded-2xl" />
+        <Skeleton className="h-48 w-full rounded-2xl" />
       </div>
-    </div>
+    </KsPushedScreen>
   );
 }

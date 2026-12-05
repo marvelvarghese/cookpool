@@ -4,7 +4,6 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { ExploreRecipe } from "@saas/contracts/kitchen";
 import { useBack } from "./back-ui";
-import { CanvasBackButton } from "./canvas-recipe-views";
 import { useGroups } from "./data";
 import { useSettled } from "./recipe-ui";
 import { EXPLORE_SEARCH_MS, exploreHref, exploreRows, exploreSourceFrom, exploreSubtitle, type ExploreKind } from "./explore";
@@ -60,7 +59,7 @@ export function ExploreScreen() {
         const recipe = byId.get(row.id);
         return recipe ? <ExploreSave recipe={recipe} /> : null;
       }}
-      back={<CanvasBackButton onBack={back} />}
+      onBack={back}
     />
   );
 }

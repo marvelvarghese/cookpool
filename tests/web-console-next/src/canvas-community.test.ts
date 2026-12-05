@@ -25,11 +25,11 @@ const CARD: PostCard = {
 describe("Community (CV-14)", () => {
   it("draws the header, Feed | Activity and find people", () => {
     const ui = read("components/kitchen/community-canvas-ui.tsx");
-    expect(ui).toContain('text-[24px] font-extrabold">Community<');
+    expect(ui).toContain('<KsPushedScreen title="Community"');
     expect(ui).toContain('aria-label="Find people"');
-    expect(ui).toContain('{ value: "feed", label: "Feed" }');
-    expect(read("components/kitchen/community-ui.tsx")).toContain('<CommunityPanes pane="feed"');
-    expect(read("components/kitchen/community-activity-ui.tsx")).toContain('<CommunityPanes pane="activity"');
+    expect(ui).toContain('{ id: "feed", label: "Feed" }');
+    expect(read("components/kitchen/community-ui.tsx")).toContain('<CommunityShell pane="feed"');
+    expect(read("components/kitchen/community-activity-ui.tsx")).toContain('<CommunityShell pane="activity"');
     expect(activityLabel(12)).toBe("Activity · 9+");
   });
 

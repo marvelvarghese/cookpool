@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { cwd } from "node:process";
 import { renderToStaticMarkup } from "react-dom/server";
 import { howMuchLine, lineWhere, recipeLines, recipeMeta } from "@web-console-next/components/kitchen/canvas-recipe";
-import { HowMuchCard, RecipeBar, RecipeHead, RecipeLines, RecipeSteps } from "@web-console-next/components/kitchen/canvas-recipe-views";
+import { HowMuchCard, RecipeBar, RecipeLines, RecipeSteps } from "@web-console-next/components/kitchen/canvas-recipe-views";
 import { ANU, curryMatch, matchItem, recipe } from "./kitchen-recipe-fixtures";
 
 // cookpool-canvas CV-9: the recipe page, exactly the Recipe board.
@@ -20,15 +20,6 @@ describe("the head", () => {
     expect(recipeMeta(recipe({ isSystem: true, mine: false, minutes: null }))).toBe("by Cookpool");
   });
 
-  it("draws the white head rounded below, the 72 tile, the name in 24/800 and the meta in 13/600", () => {
-    const out = html(React.createElement(RecipeHead, { name: "Dal tadka", meta: "25 min · by you", icon: "Toor dal", back: React.createElement("span", null, "B"), actions: React.createElement("span", null, "Share") }));
-    expect(out).toContain("rounded-b-[32px] bg-card");
-    expect(out).toContain("h-[72px] w-[72px]");
-    expect(out).toContain('text-[24px] font-extrabold');
-    expect(out).toContain(">Dal tadka<");
-    expect(out).toContain('text-[13px] font-semibold text-muted-foreground">25 min · by you<');
-    expect(out).toContain(">Share<");
-  });
 });
 
 describe("How much", () => {
@@ -98,7 +89,8 @@ describe("the steps and the foot", () => {
 
   it("is what the page draws, and the pre-canvas parts are gone", () => {
     const page = read("components/kitchen/recipe-ui.tsx");
-    for (const part of ["<RecipeHead", "<HowMuchCard", "<RecipeLines", "<RecipeSteps", "<RecipeBar"]) expect(page).toContain(part);
+    for (const part of ["<KsPushedScreen", "<HowMuchCard", "<RecipeLines", "<RecipeSteps", "<RecipeBar"]) expect(page).toContain(part);
+    expect(page).not.toContain("CanvasBackButton");
     const views = read("components/kitchen/recipe-views.tsx");
     for (const gone of ["RecipeHeader", "IngredientsSection", "ServingsStepper", "StartCookingBar"]) expect(views).not.toContain(`export function ${gone}`);
   });

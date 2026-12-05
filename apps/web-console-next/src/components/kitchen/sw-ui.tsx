@@ -89,33 +89,6 @@ function waveBands(seed: string) {
   };
 }
 
-function patternPolys(seed: string, base: string, w: number, h: number) {
-  const r = hash(seed);
-  const pick = (k: number) => ((r >>> (k * 3)) & 7) / 7;
-  const shades = [shade(base, 0.4), shade(base, -0.35), shade(base, 0.18), shade(base, -0.55)];
-  const pts = [
-    [
-      [0, pick(0) * h],
-      [w, pick(1) * h * 0.6],
-      [w * pick(2), h],
-    ],
-    [
-      [w * pick(3), 0],
-      [w, 0],
-      [w, h * (0.4 + pick(4) * 0.6)],
-    ],
-    [
-      [0, h],
-      [w * (0.3 + pick(5) * 0.5), h * pick(6)],
-      [w * pick(7) * 0.5, 0],
-    ],
-  ];
-  return pts.map((p, i) => ({
-    d: p.map((xy) => xy.join(",")).join(" "),
-    fill: shades[(i + (r & 3)) % shades.length]!,
-  }));
-}
-
 /** SplitEco wave-band circular avatar in Cookpool's Tamarind palette. */
 export function PatternAvatar({
   seed,
@@ -168,35 +141,6 @@ export function PatternAvatar({
   );
 }
 
-/** Full-bleed geometric cover for a group/kitchen page (SplitEco PatternCover). */
-export function PatternCover({
-  seed,
-  color,
-  className,
-}: {
-  seed: string;
-  color?: string;
-  className?: string;
-}) {
-  const base = color ?? avatarColorFor(seed);
-  const polys = patternPolys(seed, base, 400, 140);
-  const gid = `cpc${hash(seed)}`;
-  return (
-    <svg viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice" className={cn("h-full w-full", className)} aria-hidden>
-      <rect width="400" height="140" fill={shade(base, -0.2)} />
-      {polys.map((p, i) => (
-        <polygon key={i} points={p.d} fill={p.fill} opacity={0.55} />
-      ))}
-      <rect width="400" height="140" fill={`url(#${gid})`} />
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.35" stopColor="#000" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.45" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
 
 /** Cookpool mark styled with SplitEco's crisp rounded-square badge geometry. */
 export function CookpoolBrandMark({ size = 28, inverse = false }: { size?: number; inverse?: boolean }) {

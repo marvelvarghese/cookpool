@@ -3,17 +3,14 @@
 import * as React from "react";
 import Link from "@/components/kitchen/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button";
 import { SkeletonRow } from "@/components/ui/skeleton";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { useGroups } from "@/components/kitchen/data";
 import { filterGroups, groupMemberNames, sortGroups } from "@/components/kitchen/groups";
-import { KCard, K_BUTTON, K_BUTTON_QUIET, K_ROWS, K_SECTION, K_TITLE } from "@/components/kitchen/kit";
-import { PatternAvatar, SW_BTN, SW_BTN_PRIMARY } from "@/components/kitchen/sw-ui";
+import { KS_SURFACE, KsAvatar, KsButton, KsGlassCard, KsPushedScreen, KsSearch } from "@/components/ks";
 import { useMyBalances } from "@/components/kitchen/people-data";
-import { BackButton } from "@/components/kitchen/back-ui";
 import { NewGroupDialog } from "@/components/kitchen/new-group-dialog";
 
 /**
@@ -68,59 +65,43 @@ export default function GroupsPage() {
   );
 
   return (
-    <div className="space-y-3.5">
-      <header className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center justify-between gap-2 border-b border-[var(--sw-line)] bg-[var(--sw-bg)] px-4 py-3 md:-mt-4">
-        {/* No longer a tab (cookpool-shared-kitchen KS-11): Settings links here, so it has a Back. */}
-        <BackButton />
-        <h1 className={cn(K_TITLE, "min-w-0 flex-1 text-[var(--sw-fg)]")}>Groups</h1>
-        <button type="button" className={cn(SW_BTN, SW_BTN_PRIMARY, "text-[14px]")} onClick={() => setNewOpen(true)}>
+    <KsPushedScreen
+      title="Groups"
+      action={
+        <KsButton variant="emerald" onClick={() => setNewOpen(true)}>
           <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
           <span>Start a kitchen</span>
-        </button>
-      </header>
-
-      {searching ? (
-        <label className="flex h-10 items-center gap-2 rounded-[8px] border border-[var(--sw-line)] bg-[var(--sw-bg-2)] px-3 text-[var(--sw-muted)] shadow-inner transition-colors focus-within:border-[var(--sw-teal)] focus-within:bg-[var(--sw-bg)]">
-          <Search className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="sr-only">Search groups</span>
-          <input
-            id="group-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search groups or people"
-            autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent text-[15px] font-normal text-[var(--sw-fg)] outline-none placeholder:text-[var(--sw-muted)]"
-          />
-        </label>
-      ) : null}
-
+        </KsButton>
+      }
+      header={searching ? <KsSearch value={query} onChange={setQuery} placeholder="Search groups or people" /> : undefined}
+      bodyClassName="gap-3.5"
+    >
       {groups.loading ? (
-        <KCard className="px-4" aria-hidden>
+        <div className={cn("rounded-2xl px-4", KS_SURFACE)} aria-hidden>
           <SkeletonRow />
           <SkeletonRow />
           <SkeletonRow />
-        </KCard>
+        </div>
       ) : groups.error ? (
-        <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
+        <KsGlassCard className="flex flex-wrap items-center justify-between gap-3 p-5">
           <p className="text-sm text-muted-foreground">Couldn&apos;t load your groups.</p>
-          <Button variant="ghost" className={K_BUTTON_QUIET} onClick={groups.reload}>
+          <KsButton variant="ghost" onClick={groups.reload}>
             Try again
-          </Button>
-        </KCard>
+          </KsButton>
+        </KsGlassCard>
       ) : all.length === 0 ? (
-        <KCard className="flex flex-col items-center px-6 py-10 text-center">
-          <h2 className={K_SECTION}>No groups yet</h2>
-        </KCard>
+        <KsGlassCard className="flex flex-col items-center px-6 py-10 text-center">
+          <h2 className="font-ks-display text-[17px] font-semibold">No groups yet</h2>
+        </KsGlassCard>
       ) : shown.length === 0 ? (
-        <KCard className="flex flex-col items-center px-6 py-6 text-center">
+        <KsGlassCard className="flex flex-col items-center px-6 py-6 text-center">
           <p className="text-[15px] font-normal text-muted-foreground">No match</p>
-          <Button variant="ghost" className={cn(K_BUTTON, "mt-1 text-cp-accent-text")} onClick={() => setQuery("")}>
+          <KsButton variant="ghost" className="mt-1" onClick={() => setQuery("")}>
             Clear search
-          </Button>
-        </KCard>
+          </KsButton>
+        </KsGlassCard>
       ) : (
-        <ul className={K_ROWS}>
+        <ul className={cn("divide-y divide-slate-100 overflow-hidden rounded-2xl ks-dark:divide-white/10", KS_SURFACE)}>
           {shown.map((g) => {
             const k = kitchen.get(g.id);
             const meta = k ? `${k.memberCount} ${k.memberCount === 1 ? "person" : "people"}` : null;
@@ -128,14 +109,14 @@ export default function GroupsPage() {
               <li key={g.id}>
                 <Link
                   href={`/groups/${g.slug}`}
-                  className="flex min-h-[58px] items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-[var(--sw-bg-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className="flex min-h-[58px] items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-slate-50 ks-dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                  <PatternAvatar seed={g.id} initial={g.name.slice(0, 1)} size={40} />
+                  <KsAvatar name={g.name} index={g.name.length} size="lg" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold text-[var(--sw-fg)]">{g.name}</span>
-                    {meta ? <span className="block truncate text-[13px] font-normal text-[var(--sw-muted)]">{meta}</span> : null}
+                    <span className="block truncate text-[15px] font-semibold text-slate-900 ks-dark:text-white">{g.name}</span>
+                    {meta ? <span className="block truncate text-xs text-slate-500 ks-dark:text-slate-400">{meta}</span> : null}
                   </span>
-                  <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[var(--sw-muted)]" aria-hidden />
+                  <ChevronRight className="h-[18px] w-[18px] shrink-0 text-slate-400" aria-hidden />
                 </Link>
               </li>
             );
@@ -150,6 +131,6 @@ export default function GroupsPage() {
           if (!open) dropParams();
         }}
       />
-    </div>
+    </KsPushedScreen>
   );
 }

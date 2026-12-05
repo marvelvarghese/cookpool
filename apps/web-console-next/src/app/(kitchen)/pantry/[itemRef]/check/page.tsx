@@ -5,10 +5,9 @@ import Link from "@/components/kitchen/link";
 import type { KitchenItem } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { usePathParam } from "@/lib/page-param";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "@/components/kitchen/data";
-import { KCard, K_BUTTON, K_BUTTON_QUIET } from "@/components/kitchen/kit";
+import { KS_SURFACE, KsButton, KsPushedScreen, ksButtonClass } from "@/components/ks";
 import { useGroupRole } from "@/components/kitchen/ledger-data";
 import { useMemberNames } from "@/components/kitchen/people-data";
 import { useKitchenItem } from "@/components/kitchen/pantry-data";
@@ -34,12 +33,14 @@ function CheckLoader({ itemRef }: { itemRef: ItemRef }) {
   if (item.error?.code === "not_found" || item.data?.state === "removed") return <CheckNotFound />;
   if (item.error || !item.data) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-muted-foreground">Couldn&apos;t load this item. {item.error?.message ?? ""}</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={item.reload}>
-          Try again
-        </Button>
-      </KCard>
+      <KsPushedScreen title="Check the amount">
+        <div className={cn("flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5", KS_SURFACE)}>
+          <p className="text-sm text-slate-500 ks-dark:text-slate-400">Couldn&apos;t load this item. {item.error?.message ?? ""}</p>
+          <KsButton variant="secondary" onClick={item.reload}>
+            Try again
+          </KsButton>
+        </div>
+      </KsPushedScreen>
     );
   }
   const meId = profile.data?.id ?? null;
@@ -65,21 +66,24 @@ function PersonalCheck({ itemRef, item, meId }: { itemRef: ItemRef; item: Kitche
 
 function CheckNotFound() {
   return (
-    <KCard className="flex flex-col items-center px-6 py-12 text-center">
-      <h1 className="text-lg font-medium tracking-tight">This item isn&apos;t in a pantry you can see</h1>
-      <Button asChild className={cn(K_BUTTON, "mt-5")}>
-        <Link href="/pantry">Back to Kitchen</Link>
-      </Button>
-    </KCard>
+    <KsPushedScreen title="Check the amount">
+      <div className={cn("flex flex-col items-center rounded-2xl px-6 py-12 text-center", KS_SURFACE)}>
+        <h2 className="font-ks-display text-lg font-bold">This item isn&apos;t in a pantry you can see</h2>
+        <Link href="/pantry" className={ksButtonClass("primary", "mt-5")}>
+          Back to Kitchen
+        </Link>
+      </div>
+    </KsPushedScreen>
   );
 }
 
 function CheckSkeleton() {
   return (
-    <div className="space-y-4" aria-hidden>
-      <Skeleton className="h-8 w-56" />
-      <Skeleton className="h-[296px] w-full rounded-[22px]" />
-      <Skeleton className="h-16 w-full rounded-2xl" />
-    </div>
+    <KsPushedScreen title="Check the amount">
+      <div className="space-y-4" aria-hidden>
+        <Skeleton className="h-[296px] w-full rounded-2xl" />
+        <Skeleton className="h-16 w-full rounded-2xl" />
+      </div>
+    </KsPushedScreen>
   );
 }

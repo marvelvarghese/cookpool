@@ -5,7 +5,7 @@ import { FoodIcon } from "./food-icon-ui";
 import type { FoodIconName } from "./food-icons";
 import type { SegmentState, StripItem, TimerBanner } from "./cook-guided-screens";
 import type { TimerPanel } from "./canvas-guided";
-import { CanvasBackButton } from "./canvas-recipe-views";
+import { KsBackButton } from "@/components/ks";
 
 /**
  * Step by step, exactly the Guided board (cookpool-canvas CV-9): the dish's
@@ -44,11 +44,15 @@ export interface CanvasStepProps {
 export function CanvasStep(p: CanvasStepProps) {
   const pct = p.timer ? Math.round(Math.min(1, Math.max(0, p.timer.fraction)) * 100) : 0;
   return (
-    <div data-cv="guided" className="-mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
-      <div className="flex flex-col gap-4 px-5 py-4">
+    <div
+      data-cv="guided"
+      data-ks="pushed-screen"
+      className="ks-root ks-legacy cookpool-canvas fixed inset-0 z-[5] flex flex-col overflow-hidden pt-[env(safe-area-inset-top)] font-ks md:static md:inset-auto md:z-auto md:min-h-[calc(100dvh-8rem)] md:overflow-visible md:pt-0"
+    >
+      <div data-ks="pushed-scroller" className="no-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-5 py-3 [-webkit-overflow-scrolling:touch] md:overflow-visible">
         {p.banner}
         <div className="flex items-center gap-3">
-          <CanvasBackButton onBack={p.onBack} />
+          <KsBackButton onClick={p.onBack} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-[13px] font-extrabold uppercase text-muted-foreground">{p.title}</div>
             <div className="cv-num text-[17px] font-extrabold">Step {p.number} of {p.of}</div>
@@ -64,7 +68,7 @@ export function CanvasStep(p: CanvasStepProps) {
         </div>
         {p.strip}
         <div className="rounded-[24px] bg-card px-5 py-[22px]">
-          <p className="text-[24px] font-extrabold leading-[1.3]">{p.text}</p>
+          <p className="font-ks-display text-[24px] font-bold leading-[1.3]">{p.text}</p>
           {p.icons.length > 0 ? (
             <ul aria-label="It uses" className="mt-3.5 flex flex-wrap gap-2">
               {p.icons.map((i) => (
@@ -102,9 +106,9 @@ export function CanvasStep(p: CanvasStepProps) {
         ) : null}
         {p.quiet}
       </div>
-      <div data-toast-above="" className="sticky bottom-0 z-30 mt-auto grid grid-cols-[1fr_2fr] gap-2.5 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
-        <button type="button" onClick={p.onBack} className="cv-press h-14 rounded-[18px] bg-card text-[16px] font-extrabold">Back</button>
-        <button type="button" onClick={p.onNext} className="cv-press h-14 rounded-[18px] bg-primary text-[16px] font-extrabold text-primary-foreground">{p.nextLabel}</button>
+      <div data-toast-above="" className="grid shrink-0 grid-cols-[1fr_2fr] gap-2.5 px-5 pb-[calc(max(10px,env(safe-area-inset-bottom))+64px)] pt-2 md:pb-4">
+        <button type="button" onClick={p.onBack} className="pressable h-14 rounded-2xl border border-slate-200 bg-white text-[15px] font-bold text-slate-800 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white">Back</button>
+        <button type="button" onClick={p.onNext} className="pressable h-14 rounded-2xl bg-emerald-600 text-[15px] font-bold text-white shadow-md ks-dark:bg-emerald-500 ks-dark:text-slate-950">{p.nextLabel}</button>
       </div>
     </div>
   );
