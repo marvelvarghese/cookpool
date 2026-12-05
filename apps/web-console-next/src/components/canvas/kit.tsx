@@ -9,7 +9,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { CheckCircle2, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { FoodIcon } from "../kitchen/food-icon-ui";
 import type { FoodIconName } from "../kitchen/food-icons";
 import { useMinWidth } from "../kitchen/use-min-width";
@@ -57,26 +57,6 @@ export function useLayerBack(open: boolean, close: (() => void) | undefined): vo
   }, [open]);
 }
 
-/** The screen container: clean full-width column inside the SplitEco shell. */
-export function CanvasScreen({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <main data-cv="screen" className={cx("cv-rise mx-auto flex min-h-dvh w-full max-w-none flex-col gap-3 bg-[var(--sw-bg)] pb-24 pt-2 text-[var(--sw-fg)]", className)}>
-      {children}
-    </main>
-  );
-}
-
-/** A screen's header: SplitEco round back button, 20px semibold title, and trailing action. */
-export function CanvasHeader({ title, back, trailing }: { title: React.ReactNode; back?: string; trailing?: React.ReactNode }) {
-  return (
-    <header data-cv="header" className="flex min-h-[48px] items-center gap-3 border-b border-[var(--sw-line)] pb-2.5">
-      {back ? <CanvasBack href={back} /> : null}
-      <h1 className="min-w-0 flex-1 truncate text-[20px] font-semibold leading-tight">{title}</h1>
-      {trailing}
-    </header>
-  );
-}
-
 /** SplitEco round back button. */
 export function CanvasBack({ href, label = "Back" }: { href: string; label?: string }) {
   return (
@@ -103,46 +83,8 @@ export const CV_LABEL = "mt-2 text-[12px] font-semibold uppercase tracking-wide 
 
 export const CV_HEADING = "text-[17px] font-semibold";
 
-/** A section's heading inside a screen. */
-export function CanvasSection({ title, action, children }: { title: string; action?: React.ReactNode; children?: React.ReactNode }) {
-  return (
-    <section data-cv="section" className="flex flex-col gap-2">
-      <div className="flex items-center justify-between border-b border-[var(--sw-line)] pb-1.5">
-        <h2 className="text-[15px] font-semibold uppercase tracking-wide text-[var(--sw-muted)]">{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 export type Tone = "get" | "owe" | "plain";
 const TONE: Record<Tone, string> = { get: "text-[var(--sw-pos)]", owe: "text-[var(--sw-neg)]", plain: "text-[var(--sw-fg)]" };
-
-/** A SplitEco list row: hairline-divided, clean 15/13 typography, right-aligned tabular amount. */
-export function CanvasRow({ leading, title, caption, amount, word, tone = "plain", href, onClick }: {
-  leading?: React.ReactNode; title: React.ReactNode; caption?: React.ReactNode; amount?: React.ReactNode; word?: string; tone?: Tone; href?: string; onClick?: () => void;
-}) {
-  const body = (
-    <>
-      {leading}
-      <span className="min-w-0 flex-1 text-left">
-        <span className="block truncate text-[15px] font-semibold text-[var(--sw-fg)]">{title}</span>
-        {caption ? <span className="block truncate text-[13px] text-[var(--sw-muted)]">{caption}</span> : null}
-      </span>
-      {amount !== undefined ? (
-        <span className={cx("cv-num text-right text-[15px] font-semibold", TONE[tone])}>
-          {amount}
-          {word ? <span className="block text-[12px] font-normal">{word}</span> : null}
-        </span>
-      ) : null}
-    </>
-  );
-  const cls = "flex min-h-[56px] w-full items-center gap-3 rounded-[4px] border border-[var(--sw-line)] bg-[var(--sw-bg)] px-3 py-2 transition-colors hover:bg-[var(--sw-bg-2)]";
-  if (href) return <Link href={href} data-cv="row" className={cls}>{body}</Link>;
-  if (onClick) return <button type="button" data-cv="row" onClick={onClick} className={cls}>{body}</button>;
-  return <div data-cv="row" className={cls}>{body}</div>;
-}
 
 /** A food icon on its tint tile (default 40). */
 export function CanvasFoodTile({ name, size = 40 }: { name: FoodIconName; size?: number }) {
@@ -178,56 +120,6 @@ export function CanvasSegmented<T extends string>({ label, options, value, onCha
   );
 }
 
-/** The unit switch (g | kg | katori …): small chips in one row. */
-export function CanvasUnitSwitch({ units, value, onChange }: { units: readonly string[]; value: string; onChange: (u: string) => void }) {
-  return (
-    <div role="radiogroup" aria-label="Unit" data-cv="unit-switch" className="flex flex-wrap justify-center gap-2">
-      {units.map((u) => (
-        <button key={u} type="button" role="radio" aria-checked={u === value} onClick={() => onChange(u)} className={cx("cv-press h-10 min-w-11 rounded-[20px] px-4 text-[14px] font-semibold", u === value ? "bg-primary text-primary-foreground" : "bg-[hsl(var(--cp-line))] text-foreground")}>{u}</button>
-      ))}
-    </div>
-  );
-}
-
-/** The stepper: − number +. `big` is the amount sheet's (56px keys, 44px number). */
-export function CanvasStepper({ value, onChange, step = 1, min = 0, max, label, big = false, format = (n: number) => String(n) }: {
-  value: number; onChange: (n: number) => void; step?: number; min?: number; max?: number; label: string; big?: boolean; format?: (n: number) => string;
-}) {
-  const clamp = (n: number) => Math.max(min, max === undefined ? n : Math.min(max, n));
-  const key = big ? "h-14 w-14 rounded-full text-[26px]" : "h-11 w-11 rounded-full text-[20px]";
-  return (
-    <div role="group" aria-label={label} data-cv={big ? "stepper-big" : "stepper"} className="flex items-center justify-between gap-3">
-      <button type="button" aria-label={`Less ${label}`} disabled={value <= min} onClick={() => onChange(clamp(value - step))} className={cx("cv-press bg-[hsl(var(--cp-line))] font-semibold disabled:opacity-40", key)}>−</button>
-      <span aria-live="polite" className={cx("cv-num text-center font-bold", big ? "text-[44px] tracking-[-0.03em]" : "text-[18px]")}>{format(value)}</span>
-      <button type="button" aria-label={`More ${label}`} disabled={max !== undefined && value >= max} onClick={() => onChange(clamp(value + step))} className={cx("cv-press bg-primary font-semibold text-primary-foreground disabled:opacity-40", key)}>+</button>
-    </div>
-  );
-}
-
-/** The toggle (Simplify debts …). */
-export function CanvasToggle({ checked, onChange, label, busy = false }: { checked: boolean; onChange: (v: boolean) => void; label: string; busy?: boolean }) {
-  return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} aria-busy={busy || undefined} data-cv="toggle" onClick={() => { if (!busy) onChange(!checked); }} className={cx("relative h-8 w-[52px] shrink-0 rounded-full transition-colors duration-300", checked ? "bg-primary" : "bg-[hsl(var(--input))]")}>
-      <span aria-hidden="true" className={cx("absolute top-1 h-6 w-6 rounded-full bg-card shadow transition-[left] duration-500 ease-[cubic-bezier(.3,1.25,.5,1)]", checked ? "left-[24px]" : "left-1")} />
-    </button>
-  );
-}
-
-/** Radio rows (How to split, Paid by): one row per choice, a dot on the chosen one. */
-export function CanvasRadioRows<T extends string>({ label, options, value, onChange }: { label: string; options: ReadonlyArray<{ value: T; label: string; caption?: string; leading?: React.ReactNode }>; value: T; onChange: (v: T) => void }) {
-  return (
-    <div role="radiogroup" aria-label={label} data-cv="radio-rows" className="flex flex-col gap-1">
-      {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)} className="cv-press flex min-h-14 items-center gap-3 rounded-[18px] px-2 text-left">
-          {o.leading}
-          <span className="min-w-0 flex-1"><span className="block font-semibold">{o.label}</span>{o.caption ? <span className="block text-[13px] text-muted-foreground">{o.caption}</span> : null}</span>
-          <span aria-hidden="true" className={cx("h-6 w-6 rounded-full", o.value === value ? "border-[7px] border-primary" : "border-2 border-[hsl(var(--input))]")} />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /**
  * The kitchen sheet's choice rows (CV-11, the Main board's How to split, Which
  * group?, Who paid?, Goes to): white rows, radius 18, a 42px tile (a glyph, a
@@ -252,11 +144,6 @@ export function CanvasChoiceRows<T extends string>({ label, options, value, onCh
       })}
     </div>
   );
-}
-
-/** A choice row's tile: a glyph ("=", "₹") or an initial on the tint, 42px, radius 14. */
-export function CanvasGlyph({ children }: { children: React.ReactNode }) {
-  return <span aria-hidden="true" className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[14px] bg-[hsl(var(--cp-accent-tint))] text-[17px] font-extrabold text-primary">{children}</span>;
 }
 
 /**
@@ -328,10 +215,6 @@ export function CanvasMenuRow({ icon, label, value, href, onClick, accent = fals
   const cls = "flex min-h-[50px] w-full items-center gap-3 px-3.5 text-left transition-colors hover:bg-[var(--sw-bg-2)]";
   return href ? <Link href={href} data-cv="menu-row" className={cls}>{body}</Link> : <button type="button" data-cv="menu-row" onClick={onClick} className={cls}>{body}</button>;
 }
-/** A 18px line icon for a menu row, from one path. */
-export function CanvasLineIcon({ d }: { d: string }) {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
-}
 /**
  * A switch row (min 58px): the whole row is the switch, its label (15, 800)
  * and line (12, 600), and the board's 48x30 track, green when on, the knob
@@ -383,17 +266,6 @@ export function useDialogFocus(active: boolean, ref: React.RefObject<HTMLElement
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("keydown", onKey); opener?.focus({ preventScroll: true }); };
   }, [active, ref]);
-}
-
-/** Where a desktop popover sits: under what was clicked (above it when there is no room below), kept 16px inside the window. */
-export type CvAnchor = { left: number; top: number; width: number; height: number };
-export const anchorOf = (el: Element): CvAnchor => { const b = el.getBoundingClientRect(); return { left: b.left, top: b.top, width: b.width, height: b.height }; };
-export function popoverStyle(a: CvAnchor, width: number, view: { w: number; h: number }): React.CSSProperties {
-  const left = Math.max(16, Math.min(a.left + a.width / 2 - width / 2, view.w - width - 16));
-  const below = a.top + a.height + 8;
-  return below < view.h * 0.55
-    ? { left, top: below, width, maxHeight: view.h - below - 16 }
-    : { left, bottom: view.h - a.top + 8, width, maxHeight: a.top - 24 };
 }
 
 
@@ -463,13 +335,6 @@ export function CanvasPanel({ open, onClose, title, height = "62%", children }: 
 
 /** Where a morph grows from: the tapped element's rect, or a point. */
 export type MorphFrom = { x: number; y: number; w?: number; h?: number; r?: number };
-export const morphFromElement = (el: Element): MorphFrom => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, r: 24 }; };
-/** The clip-path a closed morph sits at: the source rect (or a dot at the point). */
-export function morphClip(from: MorphFrom | null): string {
-  if (!from) return "inset(0 0 0 0 round 0px)";
-  const w = from.w ?? 0, h = from.h ?? 0;
-  return `inset(${from.y}px calc(100% - ${from.x + w}px) calc(100% - ${from.y + h}px) ${from.x}px round ${from.r ?? (w ? 24 : 28)}px)`;
-}
 
 /** Where a morph grows from, as a transform origin: the tapped row's middle, or the screen's. */
 export function morphOrigin(from: MorphFrom | null): string {
@@ -541,96 +406,6 @@ export function CanvasMorph({ open, from, label, onClose, children }: { open: bo
       {/* A column at least the layer's height: a footer pins with `sticky bottom-0 mt-auto` (never `fixed`, which the grow transform would carry). */}
       <div className="cv-in flex min-h-full flex-col">{children}</div>
     </div>
-    </CanvasPortal>
-  );
-}
-
-/** The dark tray above the tab bar: "n picked" and its actions. */
-export function CanvasTray({ count, noun = "picked", children }: { count: number; noun?: string; children?: React.ReactNode }) {
-  return (
-    <CanvasPortal>
-    <div data-cv="tray" data-open={count > 0} aria-hidden={count === 0} className="cv-tray fixed inset-x-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[448px] items-center gap-3 rounded-[22px] bg-[hsl(var(--cp-tray))] px-4 py-3 text-[hsl(var(--cp-on-tray))]">
-      <span className="flex-1"><span key={count} className="cv-bump cv-num inline-block font-bold">{count}</span> <span>{noun}</span></span>
-      {children}
-    </div>
-    </CanvasPortal>
-  );
-}
-
-/** Native-style floating popup notification banner at the top (TSK-7). */
-export function CanvasToast({ message }: { message: string | null }) {
-  return (
-    <CanvasPortal>
-    <div
-      role="status"
-      aria-live="polite"
-      data-cv="toast"
-      data-open={message !== null}
-      className="cv-toast fixed inset-x-3.5 top-[calc(12px+env(safe-area-inset-top))] z-[80] mx-auto flex max-w-[440px] items-center gap-2.5 rounded-[16px] border border-[var(--sw-line)] bg-[var(--sw-bg)] px-3.5 py-2.5 text-[14px] font-semibold text-[var(--sw-fg)] shadow-[0_12px_32px_rgba(43,29,20,0.16),0_2px_6px_rgba(43,29,20,0.08)]"
-    >
-      <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--sw-ok-bg)] text-[var(--sw-ok-fg)]">
-        <CheckCircle2 className="h-4 w-4" strokeWidth={2.2} />
-      </span>
-      <span className="min-w-0 flex-1 truncate">{message ?? ""}</span>
-    </div>
-    </CanvasPortal>
-  );
-}
-
-export interface CanvasTabItem { href: string; label: string; icon: React.ReactNode }
-
-/** The floating tab bar (the Main board: 66px, radius 24, the + a rounded square beside it): four tabs whose active one stretches into a labelled pill. */
-export function CanvasTabBar({ tabs, active, plusOpen, onPlus }: { tabs: readonly CanvasTabItem[]; active: string; plusOpen: boolean; onPlus: () => void }) {
-  return (
-    <nav aria-label="Main" data-cv="tab-bar" className="fixed inset-x-4 bottom-[calc(18px+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-[448px] items-center gap-2">
-      <div className="flex h-[66px] flex-1 items-center gap-0.5 rounded-[24px] bg-[hsl(var(--cp-nav-bg))] px-2 shadow-[var(--cp-shadow-nav)]">
-        {tabs.map((t) => (
-          <Link key={t.href} href={t.href} aria-current={t.href === active ? "page" : undefined} aria-label={t.label} className="cv-tab">
-            {t.icon}<span className="cv-lbl">{t.label}</span>
-          </Link>
-        ))}
-      </div>
-      <button type="button" aria-label={plusOpen ? "Close" : "Add"} aria-expanded={plusOpen} onClick={onPlus} data-cv="plus" className="cv-plus cv-press flex h-[66px] w-[66px] shrink-0 items-center justify-center rounded-[24px] bg-primary text-primary-foreground shadow-[var(--cp-shadow-nav)]">
-        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
-      </button>
-    </nav>
-  );
-}
-
-export interface CanvasPlusItem { label: string; icon: FoodIconName; href?: string; onPick?: () => void }
-
-/**
- * The + menu: food-icon choices that rise above the +. From 1024px, given `anchor` (the + that
- * opened it, e.g. the rail's button), a popover beside it that holds the focus; without one, as on the phone.
- */
-export function CanvasPlusMenu({ open, items, onClose, anchor = null }: { open: boolean; items: readonly CanvasPlusItem[]; onClose: () => void; anchor?: CvAnchor | null }) {
-  const desk = useDesk();
-  const pop = desk && anchor !== null;
-  const ref = React.useRef<HTMLDivElement>(null);
-  useDialogFocus(open && desk, ref);
-  React.useEffect(() => {
-    if (!open || !desk) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, desk, onClose]);
-  const style = pop && typeof window !== "undefined" ? popoverStyle(anchor, Math.max(anchor.width, 340), { w: window.innerWidth, h: window.innerHeight }) : undefined;
-  return (
-    <CanvasPortal>
-    <>
-      <div aria-hidden="true" data-open={open} className="cv-sheet-veil" onClick={onClose} />
-      <div ref={ref} tabIndex={desk ? -1 : undefined} role="menu" aria-label="Add" aria-hidden={!open} data-cv="plus-menu" data-open={open} className={pop ? "cv-sheet cv-pop" : "cv-sheet !bottom-[calc(88px+env(safe-area-inset-bottom))] !mx-4 !rounded-[28px] !pb-4"} style={style}>
-        <div className="grid grid-cols-2 gap-2">
-          {items.map((it) => {
-            const body = <><CanvasFoodTile name={it.icon} /><span className="font-semibold">{it.label}</span></>;
-            const cls = "cv-press flex min-h-16 items-center gap-3 rounded-[22px] bg-background px-3";
-            return it.href
-              ? <Link key={it.label} role="menuitem" href={it.href} onClick={onClose} className={cls}>{body}</Link>
-              : <button key={it.label} type="button" role="menuitem" onClick={() => { it.onPick?.(); onClose(); }} className={cls}>{body}</button>;
-          })}
-        </div>
-      </div>
-    </>
     </CanvasPortal>
   );
 }
@@ -753,11 +528,6 @@ export function cvHeldButton(ready: boolean): string {
   return cx("cv-press cv-num flex h-[58px] w-full items-center justify-center gap-2 rounded-[20px] px-4 text-[17px] font-extrabold transition-colors duration-300", ready ? "bg-primary text-primary-foreground" : "bg-muted-foreground/40 text-primary-foreground");
 }
 
-/** A rows card as a list (CV-17): the white card (radius 22), its `<li>` rows with a hairline between them. */
-export function CanvasRowsList({ label, children }: { label?: string; children: React.ReactNode }) {
-  return <ul aria-label={label} data-cv="rows-list" className="rounded-[22px] bg-card px-3.5 py-1 [&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">{children}</ul>;
-}
-
 /** A grey line in a white card (CV-17): an empty list, or what could not load, with its one quiet button. */
 export function CanvasNote({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
@@ -765,15 +535,5 @@ export function CanvasNote({ children, action }: { children: React.ReactNode; ac
       <p className="text-[13px] font-semibold text-muted-foreground">{children}</p>
       {action ?? null}
     </div>
-  );
-}
-
-/** The desktop rail's place (cookpool-desktop DK-2): the tab bar's tinted pill with its word when active, icon and word always. */
-export function CanvasRailItem({ href, label, icon, active }: { href: string; label: string; icon: React.ReactNode; active: boolean }) {
-  return (
-    <Link href={href} data-cv="rail-item" aria-current={active ? "page" : undefined} className={cx("cv-press flex h-[50px] items-center gap-3 rounded-[25px] px-4 text-[15px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", active ? "bg-[hsl(var(--cp-accent-tint))] text-primary" : "text-[hsl(var(--cp-nav-ink))] hover:bg-[hsl(var(--cp-accent-tint)/0.6)]")}>
-      {icon}
-      <span>{label}</span>
-    </Link>
   );
 }

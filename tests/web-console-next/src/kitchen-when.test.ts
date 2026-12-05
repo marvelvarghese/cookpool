@@ -8,10 +8,6 @@ import {
   localDayOffset,
   timeText,
 } from "@web-console-next/components/kitchen/when";
-import { relativeWhen } from "@web-console-next/components/kitchen/activity";
-import { dishDay, dishWhen } from "@web-console-next/components/kitchen/dish";
-import { dayMonth } from "@web-console-next/components/kitchen/pantry";
-import { shortDate } from "@web-console-next/components/kitchen/kit";
 
 const NOW = new Date(2026, 10, 2, 18, 0, 0); // 2 Nov 2026, 18:00 local
 const at = (d: Date) => d.toISOString();
@@ -59,16 +55,5 @@ describe("when: one way to say a day (CP-23)", () => {
     expect(calendarDayText("2026-11-12", 10)).toBe("12 Nov");
     expect(capitalFirst("yesterday")).toBe("Yesterday");
     expect(capitalFirst("")).toBe("");
-  });
-
-  it("every older helper says it the same way, through this one", () => {
-    const iso = at(new Date(2026, 9, 28, 19, 30));
-    expect(relativeWhen(iso, NOW)).toBe(agoText(iso, NOW));
-    expect(dishDay(iso, NOW)).toBe(dayText(iso, NOW));
-    expect(dishWhen(iso, NOW)).toBe(dayAndTimeText(iso, NOW));
-    expect(dayMonth("2026-11-04")).toBe(dayMonthText("2026-11-04"));
-    // "Joined 28 Oct", not the browser's own date format.
-    expect(shortDate(iso, NOW)).toBe("28 Oct");
-    expect(shortDate(at(new Date(2026, 10, 2, 9, 0)), NOW)).toBe("today");
   });
 });

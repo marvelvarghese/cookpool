@@ -37,19 +37,6 @@ describe("the kit's pushed-screen pieces (CV-17)", () => {
 });
 
 describe("the pantry routes on the canvas (CV-17)", () => {
-  it("the item page is one column on the kit, Move a sheet, History a rows card", () => {
-    const page = read("app/(kitchen)/pantry/[itemRef]/page.tsx");
-    const view = page.slice(page.indexOf("function NewItemView"), page.indexOf('/** "1 glass = 250 ml"'));
-    expect(view).toContain('data-cv="item"');
-    expect(view).toContain("<CanvasBackButton");
-    expect(view).toContain("<CanvasFoodTile name={foodIconFor(item.name)} size={60} />");
-    expect(view).not.toContain("min-[900px]:grid-cols");
-    expect(view).toContain("<MoveCard {...ctx} canvas />");
-    expect(page).toContain('<CanvasPanel open={picking} onClose={stop}');
-    expect(page).toContain("className={CV_CARD_FOOT}");
-    // Today's frame keeps its page.
-    expect(page).toContain("function TodayItemView");
-  });
 
   it("Add item has the canvas's own look in the new frame, today's form otherwise", () => {
     const page = read("app/(kitchen)/pantry/new/page.tsx");

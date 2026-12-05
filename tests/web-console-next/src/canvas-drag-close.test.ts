@@ -138,13 +138,11 @@ describe("drag a canvas sheet down to close it", () => {
 
 describe("which layers drag", () => {
   const kit = readFileSync(`${APP}/src/components/canvas/kit.tsx`, "utf8");
-  const amount = readFileSync(`${APP}/src/components/kitchen/amount-sheet-ui.tsx`, "utf8");
   const body = (src: string, name: string) => src.slice(src.indexOf(`export function ${name}(`), src.indexOf("\n}\n", src.indexOf(`export function ${name}(`)));
 
   it.each([
     ["CanvasSheet", body(kit, "CanvasSheet")],
     ["CanvasPanel", body(kit, "CanvasPanel")],
-    ["AmountSheet", body(amount, "AmountSheet")],
   ])("%s drags to close on the phone only, its veil fading", (_name, src) => {
     expect(src).toContain("useDragToClose(ref, veil, !desk, onClose)");
     expect(src).toContain('<div ref={veil} aria-hidden="true"');

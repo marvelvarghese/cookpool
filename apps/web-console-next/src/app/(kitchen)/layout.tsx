@@ -7,13 +7,10 @@ import * as React from "react";
 import "@/components/canvas/canvas.css";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { newFrame } from "@/lib/features";
 import { useRequireAuth } from "@/lib/use-async";
 import { markNameAsked, nameAskedFor } from "@/lib/first-run";
 import { signingOut } from "@/lib/sign-out";
 import { KitchenTabBar } from "@/components/kitchen/tab-bar";
-import dynamic from "next/dynamic";
-import type { AddAction } from "@/components/kitchen/nav";
 import { SessionBar } from "@/components/kitchen/session-bar";
 import { DesktopRail, DesktopRightAside, DesktopTopBar } from "@/components/kitchen/desktop-rail";
 import { AppNotify } from "@/components/kitchen/notify-device";
@@ -31,8 +28,7 @@ import { KsToastRoot } from "@/components/ks/toast";
 /**
  * Cookpool, the consumer app (epic cookpool-kitchen, CP-5), beside the admin
  * console's `(app)` shell. Mobile first: below 900px one column with a fixed
- * bottom tab bar (Home · Pantry · + Add · Groups · People); from 900px a left
- * sidebar with the same destinations. Home and Groups lay out in three
+ * bottom tab bar (Cook · Pantry · Shop · SplitEco); from 768px the desktop rail. Home and Groups lay out in three
  * columns from 1280px, so they take the room beside the sidebar (CP-23).
  *
  * Every page needs a session: without one the person goes to sign-in and comes
@@ -65,12 +61,9 @@ import { KsToastRoot } from "@/components/ks/toast";
  * classes also go on <body> while this layout is mounted, so portalled UI —
  * the Add sheet, dialogs, toasts — matches. The admin console is untouched.
  *
- * THE NEW FRAME (cookpool-recipes RC-2, `newFrame()`: everywhere but prod):
- * the tab bar and the sidebar list Home · Pantry · Cook · Money · You, with
- * no + Add (and no Add sheet), and while a cooking session is open the
- * session's bar sits above the tab bar (`SessionBar`, RC-6; the sidebar's
- * footer from 900px). It is decided in the browser once the session is
- * ready, so the prerendered frame is the same for both.
+ * THE FRAME (cookpool-shared-kitchen KS-2/KS-11): the tab bar lists Cook · Pantry · Shop ·
+ * SplitEco, with no + Add, and while a cooking session is open the session's bar sits above it
+ * (`SessionBar`, RC-6). The old frame (Home · Kitchen · + Add · Groups · People) went with KS-11.
  *
  * THE NEW LOOK (cookpool-revamp RV-2): in the new frame the wrapper and <body>
  * also get `KITCHEN_NEW_LOOK_CLASS`, so the palette follows the device into
@@ -94,30 +87,14 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   const restored = useSavedDataRestored();
   const hadSaved = useHadSavedData();
   const ready = signedIn && restored;
-  // Read only where `ready` (the browser, after hydration): the host names the environment.
-  const frameNew = ready && newFrame();
+  const frameNew = ready;
   const pathname = usePathname();
   // The query (Cooked! is `?cooked=1`) is read in a Suspense'd probe, so the page stays static.
   const [search, setSearch] = React.useState("");
-  const barHidden = tabBarHidden(frameNew, pathname, search);
+  const barHidden = frameNew && tabBarHidden(pathname, search);
   useAskForNameOnce(ready);
   // cookpool-native NV-4: the other tabs' data, fetched once the phone is idle.
   useWarmTabs(ready);
-  const [addOpen, setAddOpen] = React.useState(false);
-  // The sheet mounts (and its chunk loads) the first time it is asked for, then stays for its closing slide.
-  const [addAsked, setAddAsked] = React.useState(false);
-  if (addOpen && !addAsked) setAddAsked(true);
-  const openAdd = React.useCallback(() => setAddOpen(true), []);
-  // TM-4: the + menu's Paid a bill opens the sheet straight at its group picker.
-  const [addPick, setAddPick] = React.useState<AddAction | null>(null);
-  const pickBill = React.useCallback((action: AddAction) => {
-    setAddPick(action);
-    setAddOpen(true);
-  }, []);
-  const onAddOpenChange = React.useCallback((next: boolean) => {
-    setAddOpen(next);
-    if (!next) setAddPick(null);
-  }, []);
   const frame = React.useRef<HTMLDivElement>(null);
   const main = React.useRef<HTMLElement>(null);
 
@@ -156,7 +133,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
           {!ready ? (
             <aside aria-hidden className="sticky top-0 hidden h-[calc(100dvh-50px)] w-[200px] shrink-0 md:block" />
           ) : (
-            <DesktopRail onPickBill={pickBill} />
+            <DesktopRail />
           )}
 
           {/* SplitEco center column: crisp bordered surface on desktop, full-bleed on mobile */}
@@ -182,8 +159,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
 
       <KitchenSplash ready={ready} frameNew={frameNew} hadSaved={hadSaved} />
       {frameNew ? <SessionBar /> : null}
-      {ready && !barHidden ? <KitchenTabBar onAdd={openAdd} addOpen={addOpen} newFrame={frameNew} onPickBill={pickBill} /> : null}
-      {ready && addAsked ? <AddSheet open={addOpen} onOpenChange={onAddOpenChange} initialPick={addPick} /> : null}
+      {ready && !barHidden ? <KitchenTabBar /> : null}
       {/* The Shared Kitchen toast (KS-2): `ksToast()` from any screen, above the tab bar. */}
       {ready ? <KsToastRoot /> : null}
       {ready ? <AppNotify /> : null}
@@ -208,12 +184,12 @@ function SearchProbe({ onSearch }: { onSearch: (search: string) => void }) {
 }
 
 /**
- * Whether this page shows the new look (`newFrame()`, RV-2): false while
- * prerendered and on the first render, so hydration matches, then read once.
+ * Whether this page shows the new look (RV-2): false while prerendered and on the first render,
+ * so hydration matches, then on.
  */
 function useNewLook(): boolean {
   const [on, setOn] = React.useState(false);
-  React.useEffect(() => setOn(newFrame()), []);
+  React.useEffect(() => setOn(true), []);
   return on;
 }
 
@@ -224,12 +200,6 @@ function useNewLook(): boolean {
  * leaving, so the step's own checks — a failed read sends the person straight
  * back — can never loop; a failed read here asks nothing.
  */
-// cookpool-native NV-5: today's frame's pieces (the + Add sheet, the 900px
-// sidebar) are their own chunks. The new frame never draws the sidebar and
-// never opens this sheet (its + is the tab bar's menu), so it never loads
-// them; today's frame loads the sheet the first time + is tapped.
-const AddSheet = dynamic(() => import("@/components/kitchen/add-sheet").then((m) => m.AddSheet), { ssr: false });
-
 function useAskForNameOnce(ready: boolean): void {
   const router = useRouter();
   const profile = useProfile({ enabled: ready });

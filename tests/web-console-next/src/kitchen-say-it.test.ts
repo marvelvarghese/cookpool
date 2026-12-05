@@ -13,12 +13,10 @@ import {
   sentenceToSend,
   SAY_IT_EXAMPLES,
 } from "@web-console-next/components/kitchen/say-it";
-import { sendInOrder, undoLastFirst } from "@web-console-next/components/kitchen/log-several";
 import { pickStep } from "@web-console-next/components/kitchen/amount-picker";
 import { logRequest } from "@web-console-next/components/kitchen/item-use";
 import { receiptError } from "@web-console-next/components/kitchen/receipt-run";
 import { aiSwitchOn } from "@web-console-next/lib/ai-switches";
-import { frameRedirect } from "@web-console-next/lib/features";
 import { STATIC_PAGES } from "@web-console-next/lib/static-pages.mjs";
 import { backParent } from "@web-console-next/components/kitchen/back";
 import { ANU, FLAT, ME, NAMES, PERSONAL_REF, makeItem } from "./kitchen-pantry-fixtures";
@@ -63,14 +61,6 @@ describe("where Say what you used shows", () => {
     expect(sayItShows({ isNewFrame: true, status: undefined, switchOn: true })).toBe(false);
   });
 
-  it("never in today's frame, and today's pages are unchanged", () => {
-    expect(sayItShows({ isNewFrame: false, status: status(), switchOn: true })).toBe(false);
-    expect(frameRedirect("/you/ai", false)).toBe("/you");
-    expect(frameRedirect("/you/ai", true)).toBeNull();
-    expect(frameRedirect("/pantry", false)).toBeNull();
-    expect(addFormName("jam", false)).toBeNull();
-  });
-
   it("reads the device's switch from AI-8's store: on until turned off", () => {
     expect(aiSwitchOn(null, "sayIt")).toBe(true);
     expect(aiSwitchOn('{"sayIt":false}', "sayIt")).toBe(false);
@@ -79,7 +69,7 @@ describe("where Say what you used shows", () => {
 
   it("is a static page under You, back to Settings", () => {
     expect(STATIC_PAGES).toContain("/you/ai");
-    expect(backParent("/you/ai", {}, { newFrame: true })).toBe("/you");
+    expect(backParent("/you/ai")).toBe("/you");
   });
 });
 
@@ -197,42 +187,6 @@ describe("Log: the uses one after another, with one Undo", () => {
     ]);
     expect(entries[0]!.ref).toEqual({ kind: "group", orgId: FLAT.orgId, itemId: m.id });
     expect(entries[1]!.ref).toEqual({ kind: "personal", itemId: e.id });
-  });
-
-  it("sends the next only once the one before it has answered", async () => {
-    const log: string[] = [];
-    const release: (() => void)[] = [];
-    const send = (name: string) => () =>
-      new Promise<string>((resolve) => {
-        log.push(`start ${name}`);
-        release.push(() => {
-          log.push(`done ${name}`);
-          resolve(name);
-        });
-      });
-    const answers = sendInOrder([send("milk"), send("eggs"), send("bread")]);
-    await Promise.resolve();
-    expect(log).toEqual(["start milk"]);
-    release[0]!();
-    await answers[0];
-    await Promise.resolve();
-    expect(log).toEqual(["start milk", "done milk", "start eggs"]);
-    release[1]!();
-    await answers[1];
-    await Promise.resolve();
-    release[2]!();
-    expect(await Promise.all(answers)).toEqual(["milk", "eggs", "bread"]);
-    expect(log.filter((l) => l.startsWith("start"))).toEqual(["start milk", "start eggs", "start bread"]);
-  });
-
-  it("one Undo puts back every one written, the last first, skipping the refused", async () => {
-    const order: number[] = [];
-    const out = await undoLastFirst([{ ok: true }, { ok: false }, { ok: true }], (r) => r.ok, async (i) => {
-      order.push(i);
-      return i !== 0;
-    });
-    expect(order).toEqual([2, 0]);
-    expect(out).toEqual({ undone: [2], refused: [0] });
   });
 
   it("toasts once: 'Logged 2 · ₹48.00', or which were refused", () => {

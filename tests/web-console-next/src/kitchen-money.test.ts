@@ -2,13 +2,11 @@ import {
   MAX_MINOR,
   currencyPrefix,
   formatMinor,
-  formatPercentHundredths,
   formatSignedMinor,
   minorToInput,
   moneyInputMessage,
   parseMinor,
   parseMoney,
-  parsePercentHundredths,
 } from "@web-console-next/components/kitchen/money";
 import {
   memberInitials,
@@ -71,27 +69,6 @@ describe("parseMoney: a typed rupee amount → minor units, by its digits (CP-8)
       expect(parseMinor(minorToInput(minor))).toBe(minor);
     }
     expect(minorToInput(24_950)).toBe("249.50");
-  });
-});
-
-describe("percentages in hundredths", () => {
-  it("parses 0–100 with at most two decimals", () => {
-    expect(parsePercentHundredths("33.33")).toBe(3333);
-    expect(parsePercentHundredths("100")).toBe(10_000);
-    expect(parsePercentHundredths("12.5%")).toBe(1250);
-    expect(parsePercentHundredths("0")).toBe(0);
-    expect(parsePercentHundredths("100.01")).toBeNull();
-    expect(parsePercentHundredths("33.333")).toBeNull();
-    expect(parsePercentHundredths("-1")).toBeNull();
-    expect(parsePercentHundredths("")).toBeNull();
-    expect(parsePercentHundredths("1000")).toBeNull();
-  });
-
-  it("formats them back", () => {
-    expect(formatPercentHundredths(10_000)).toBe("100%");
-    expect(formatPercentHundredths(9_000)).toBe("90%");
-    expect(formatPercentHundredths(3_333)).toBe("33.33%");
-    expect(formatPercentHundredths(1_250)).toBe("12.5%");
   });
 });
 

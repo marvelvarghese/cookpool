@@ -43,7 +43,6 @@ import {
 } from "./cache-patches";
 import { beginWrite, queryCacheOf } from "./optimistic-data";
 import { countedWords } from "./measures";
-import { newFrame } from "@/lib/features";
 import type { UsualBucket } from "@saas/contracts/kitchen-usuals";
 import { msToNextBucket, tzOffsetOf, usualsRead } from "./now-strip";
 import { checkUndoRefusal } from "./stock-check";
@@ -244,18 +243,16 @@ function undoRefusalText(error: ApiErrorBody): { kind: "warning" | "error"; titl
 export { USUALS_LIMIT } from "./now-strip";
 
 /**
- * The part of the day on this device (the new frame's usuals, cookpool-pantry
- * PN-5), looked at again when it should change and whenever the page comes
- * back; null in today's frame.
+ * The part of the day on this device (the usuals, cookpool-pantry PN-5), looked at again when it
+ * should change and whenever the page comes back.
  */
-export function useUsualBucket(isNewFrame: boolean = newFrame()): UsualBucket | null {
-  const [bucket, setBucket] = React.useState<UsualBucket | null>(() => usualsRead(isNewFrame, new Date()).bucket);
+function useUsualBucket(): UsualBucket | null {
+  const [bucket, setBucket] = React.useState<UsualBucket | null>(() => usualsRead(new Date()).bucket);
   React.useEffect(() => {
-    if (!isNewFrame) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const look = () => {
       const at = new Date();
-      setBucket(usualsRead(true, at).bucket);
+      setBucket(usualsRead(at).bucket);
       if (timer) clearTimeout(timer);
       timer = setTimeout(look, msToNextBucket(at, tzOffsetOf(at)) + 1_000);
     };
@@ -268,26 +265,24 @@ export function useUsualBucket(isNewFrame: boolean = newFrame()): UsualBucket | 
       if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [isNewFrame]);
+  }, []);
   return bucket;
 }
 
 /**
  * What the caller often uses (CP-11's usuals), most used first: usable items
- * with something left. In the new frame (PN-5) every row's usual, with this
- * device's offset, read again when the part of the day changes (the last
- * answer stays on screen meanwhile); today's frame reads exactly as before.
+ * with something left (PN-5): every row's usual, with this device's offset, read again when the
+ * part of the day changes (the last answer stays on screen meanwhile).
  */
 export function useUsuals(enabled = true) {
   const { client } = useSession();
-  const isNew = newFrame();
-  const bucket = useUsualBucket(isNew);
-  const read = usualsRead(isNew, new Date());
-  const key = isNew && bucket ? qk.kitchenUsualsAt(bucket) : read.key;
+  const bucket = useUsualBucket();
+  const read = usualsRead(new Date());
+  const key = bucket ? qk.kitchenUsualsAt(bucket) : read.key;
   return useApiQuery<KitchenUsual[]>(
     key,
-    () => wrap(async () => (await client.kitchen.usuals(isNew ? { ...read.query, tzOffset: tzOffsetOf(new Date()) } : read.query)).usuals),
-    isNew ? { enabled, keepPrevious: true } : { enabled },
+    () => wrap(async () => (await client.kitchen.usuals({ ...read.query, tzOffset: tzOffsetOf(new Date()) })).usuals),
+    { enabled, keepPrevious: true },
   );
 }
 
@@ -464,7 +459,6 @@ export function useLogUse() {
   const { client } = useSession();
   const qc = useQueryClient();
   const stockWrite = useStockWrite();
-  const isNew = newFrame();
   return React.useCallback(
     (input: LogUseInput): Promise<LogUseResult> => {
       const { ref, item, qtyMilli, meId, names } = input;
@@ -504,18 +498,18 @@ export function useLogUse() {
         answered: (a) => (a.move.costMinor !== change.costMinor ? { title: textFor(a.move.costMinor) } : undefined),
         refusal: (error) => ({
           title: `Couldn't log ${item.name}`,
-          message: (isNew ? askFirstText(error, names) : null) ?? logRefusal(error, { item, meId, names: names ?? null }).message,
+          message: askFirstText(error, names) ?? logRefusal(error, { item, meId, names: names ?? null }).message,
         }),
       }).then((r): LogUseResult => {
         if (r.ok) return { ok: true, response: r.data };
         // You must ask first (cookpool-pantry PN-9): its row turns into the ask row at once.
-        const asking = isNew ? askFirstRefusalFields(r.error) : null;
+        const asking = askFirstRefusalFields(r.error);
         if (asking) applyPatches(queryCacheOf(qc), askItemPatches(item.id, asking));
         const refusal = logRefusal(r.error, { item, meId, names: names ?? null });
         return { ok: false, ...refusal, answered: wasAnswered(r) };
       });
     },
-    [client, qc, stockWrite, isNew],
+    [client, qc, stockWrite],
   );
 }
 

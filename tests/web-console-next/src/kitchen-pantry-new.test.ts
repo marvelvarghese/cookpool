@@ -21,9 +21,6 @@ import {
   type PantryShow,
 } from "@web-console-next/components/kitchen/pantry-list";
 import { pantryKey } from "@web-console-next/components/kitchen/pantry";
-import { sectionRows } from "@web-console-next/components/kitchen/pantry-look";
-import { readFileSync } from "node:fs";
-import { cwd } from "node:process";
 import { ANU, DEV, FLAT, LUNCH, ME, NAMES, PERSONAL_REF, groupPantry, groupRef, makeItem, makeUsual as usual, morningUsual as morning, personalPantry } from "./kitchen-pantry-fixtures";
 
 // cookpool-pantry PN-5 (design §1, §2.3, §4): the new Pantry's list — sections
@@ -77,38 +74,6 @@ describe("sections by pantry (RV-13, the board's one flat list)", () => {
     expect(sections).toHaveLength(1);
     expect(sections[0]!.rows.map((r) => r.name)).toEqual(["Spinach", "Peas", "Tomatoes", "Carrots", "beans", "Zucchini"]);
   });
-
-  it("show only what the chip and the search let through; a search shows every match", () => {
-    const items = [
-      makeItem({ name: "Toor dal", category: "grains" }),
-      makeItem({ name: "Milk", category: "dairy", daysToUseBy: 1 }),
-      makeItem({ name: "Paneer", category: "dairy", pantry: PERSONAL_REF }),
-      ...["Moong dal", "Chana dal", "Urad dal"].map((name) => makeItem({ name, category: "grains" })),
-    ].map((i) => row(i));
-    const names = (show: PantryShow, query = "") => pantrySections(items, { show, query }).flatMap((s) => s.rows.map((r) => r.name));
-    expect(names({ kind: "soon" })).toEqual(["Milk"]);
-    expect(names({ kind: "pantry", key: "personal" })).toEqual(["Paneer"]);
-    expect(names({ kind: "all" }, "dal toor")).toEqual(["Toor dal"]);
-    expect(pantrySections(items, { show: { kind: "all" }, query: "rice" })).toEqual([]);
-    // Four dals match: the section shows them all, with no See all.
-    const dals = pantrySections(items, { show: { kind: "all" }, query: "dal" })[0]!;
-    expect(sectionRows(dals.rows, { all: false, searching: true, openId: null })).toMatchObject({ more: false });
-    expect(sectionRows(dals.rows, { all: false, searching: true, openId: null }).rows).toHaveLength(4);
-  });
-
-  it("show three rows then See all, and leave out what Usual now lists", () => {
-    const items = ["Atta", "Bread", "Curd", "Dal", "Eggs"].map((name) => row(makeItem({ name })));
-    const [flatSection] = pantrySections(items, { show: { kind: "all" }, exclude: new Set([items[0]!.id]) });
-    expect(flatSection!.rows.map((r) => r.name)).toEqual(["Bread", "Curd", "Dal", "Eggs"]);
-    expect(sectionRows(flatSection!.rows, { all: false, searching: false, openId: null })).toMatchObject({ more: true, label: "See all 4" });
-    expect(sectionRows(flatSection!.rows, { all: false, searching: false, openId: null }).rows).toHaveLength(3);
-  });
-
-  it("have no fold: the Kitchen draws no fold chevron and no kind sections", () => {
-    const ui = readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/pantry-new-ui.tsx`, "utf8");
-    expect(ui).not.toMatch(/ChevronDown|kindSections|toggleFold|sectionOpen/);
-    expect(ui).toContain("kitchenSplit(");
-  });
 });
 
 describe("the Kitchen list (KC-10, the canvas's Kitchen board)", () => {
@@ -154,18 +119,6 @@ describe("the Kitchen list (KC-10, the canvas's Kitchen board)", () => {
     expect(parseKitchenChip("low")).toBe("low");
     expect(parseKitchenChip(null)).toBe("all");
     expect(KITCHEN_CHIPS.map((c) => c.label)).toEqual(["All", "Use soon", "Running low"]);
-  });
-
-  it("draws the canvas (cookpool-canvas CV-5): the header with its basket, one search, the cook strip and the grid; no chips, no + Add item", () => {
-    const ui = readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/pantry-new-ui.tsx`, "utf8");
-    expect(ui).toContain("<KitchenHeader");
-    expect(ui).toContain("<KitchenSearch");
-    expect(ui).toContain("<CookStrip");
-    expect(ui).toContain("<KitchenGrid");
-    expect(ui).not.toContain('aria-label="Add item"');
-    expect(ui).not.toContain("KITCHEN_CHIPS.map");
-    expect(ui).not.toContain("usualNowRows(");
-    expect(ui).not.toContain("href={boughtHref()}");
   });
 });
 

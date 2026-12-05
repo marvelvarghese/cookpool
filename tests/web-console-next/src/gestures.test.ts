@@ -164,7 +164,7 @@ describe("the edge swipe's gate: installed on an iPhone, never on a tab", () => 
   it("is on for every screen with a back control and off on the tabs", () => {
     const iphone = env(IPHONE, true);
     for (const tab of TAB_PAGES) expect(edgeSwipeBackOn(iphone, tab)).toBe(false);
-    expect(edgeSwipeBackOn(iphone, "/groups/")).toBe(false);
+    expect(edgeSwipeBackOn(iphone, "/groups/")).toBe(true);
     const examples: Record<string, string> = {
       "/pantry/:itemRef": "/pantry/me:itm_abc123",
       "/pantry/:itemRef/check": "/pantry/me:itm_abc123/check",

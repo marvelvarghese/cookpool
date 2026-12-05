@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "./link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Ban, Bell, Bot, Download, FileText, HelpCircle, Pencil, Sparkles, SunMoon, X } from "lucide-react";
 import { COOKING_AI_ON } from "@/lib/features";
 import { cannotInstallLine, ROW_TITLE } from "@/lib/install";
@@ -26,9 +26,19 @@ import { useMyRecipes } from "./recipes-data";
 import { profileRecipeRows } from "./cook-hub";
 import { foodIconFor } from "./food-icons";
 import { HELP_CENTRE, HELP_CENTRE_HREF, PRIVACY_AND_TERMS, PRIVACY_HREF, PUSH_TITLE, SIGN_OUT, shownName } from "./you";
-import { SIGN_OUT_BODY, YOU_SHEET_HEIGHT, YOU_SHEET_TITLE, blockedValue, cookLine, weekBars, youSheetFrom, type YouSheet } from "./you-canvas";
+import { SIGN_OUT_BODY, YOU_SHEET_HEIGHT, YOU_SHEET_TITLE, blockedValue, cookLine, weekBars, youSheetFrom, youSheetHref, type YouSheet } from "./you-canvas";
 
 const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
+
+/**
+ * An old You page (`/you/settings`, `/you/profile`, …; the Settings sheet's rows link here, KS-10):
+ * You with that sheet open, replacing itself.
+ */
+export function YouSheetPage({ sheet }: { sheet: YouSheet }) {
+  const router = useRouter();
+  React.useEffect(() => router.replace(youSheetHref(sheet)), [router, sheet]);
+  return <div aria-hidden className="h-8 w-32 animate-pulse rounded-md bg-muted" />;
+}
 
 /**
  * cookpool-canvas CV-13: You, the Main board's YOU. Centred: the 96px avatar

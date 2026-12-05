@@ -1,7 +1,5 @@
 "use client";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import { useNewFrameOnly } from "@/components/kitchen/frame-ui";
 import { RecipeLinkScreen } from "@/components/kitchen/recipe-link-ui";
 
 /**
@@ -12,7 +10,5 @@ import { RecipeLinkScreen } from "@/components/kitchen/recipe-link-ui";
  * frame: a prod visitor is sent Home.
  */
 export default function RecipeLinkPage() {
-  const shows = useNewFrameOnly("/r/:code");
-  if (!shows) return <Skeleton className="h-8 w-32" aria-hidden />;
   return <RecipeLinkScreen />;
 }

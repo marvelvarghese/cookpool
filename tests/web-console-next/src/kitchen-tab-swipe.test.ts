@@ -12,7 +12,6 @@ import {
   tabSwipeClaims,
   tabSwipeDirection,
   tabSwipeOffset,
-  tabSwipeOn,
   tabSwipeRelease,
   tabSwipeRule,
   tabSwipeTarget,
@@ -22,25 +21,11 @@ import { NEW_FRAME_TABS } from "@web-console-next/components/kitchen/nav";
 // cookpool-revamp RV-9: a sideways swipe on a tab's root goes to the tab beside it;
 // RV-12 makes it native (one to one, flicks, rubber band): see kitchen-tab-swipe-native.test.ts.
 
-const PHONE = { newFrame: true, width: 390 };
 
 describe("where the tabs swipe", () => {
   it("follows the tab bar's order: Cook, Pantry, Shop, SplitEco (KS-2)", () => {
     expect(TAB_SWIPE_ORDER).toEqual(["/cook", "/pantry", "/shop", "/spliteco"]);
     expect(NEW_FRAME_TABS.map((t) => t.label)).toEqual(["Cook", "Pantry", "Shop", "SplitEco"]);
-  });
-
-  it("on the five tabs' roots only, in the new frame, below 900 px", () => {
-    for (const root of TAB_SWIPE_ORDER) expect([root, tabSwipeOn(root, PHONE)]).toEqual([root, true]);
-    expect(tabSwipeOn("/pantry/", PHONE)).toBe(true);
-    expect(tabSwipeOn("/pantry?pantry=personal", PHONE)).toBe(true);
-    for (const sub of ["/pantry/new", "/pantry/me:itm_1", "/cook/session", "/recipes/rcp_1", "/you/settings", "/groups/x", "/people", "/login", "/"]) {
-      expect([sub, tabSwipeOn(sub, PHONE)]).toEqual([sub, false]);
-    }
-    expect(tabSwipeOn("/cook", { newFrame: false, width: 390 })).toBe(false);
-    expect(tabSwipeOn("/cook", { newFrame: true, width: 900 })).toBe(false);
-    expect(tabSwipeOn("/cook", { newFrame: true, width: 899 })).toBe(true);
-    expect(tabSwipeOn(null, PHONE)).toBe(false);
   });
 
   it("left goes to the next tab, right to the previous, and nothing past either end", () => {

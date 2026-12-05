@@ -12,8 +12,6 @@ import {
   type SetFoodAnswerResponse,
 } from "@saas/contracts/kitchen";
 import type { ApiResult } from "@web-console-next/lib/api";
-import { resetAppConfigForTests } from "@web-console-next/lib/app-config";
-import { frameRedirect, newFrame } from "@web-console-next/lib/features";
 import { applyPatches, type CacheKey, type CacheLike } from "@web-console-next/lib/optimistic";
 import { qk } from "@web-console-next/lib/query-keys";
 import { loginPathFor, postLoginDestination } from "@web-console-next/lib/safe-next";
@@ -22,7 +20,6 @@ import { API_READS, apiRead } from "@web-console-next/service-worker/routes.mjs"
 import { backParent } from "@web-console-next/components/kitchen/back";
 import { activeNewFrameTab } from "@web-console-next/components/kitchen/nav";
 import { BAR_HIDDEN_PAGES } from "@web-console-next/components/kitchen/cook-session";
-import { recipeStats } from "@web-console-next/components/kitchen/cook-hub";
 import { CookHubView, FeedRecipeRowView, PersonRecipesView, SaveCopyChip } from "@web-console-next/components/kitchen/cook-hub-views";
 import {
   EXPLORE_EMPTY_TEXT,
@@ -95,19 +92,6 @@ function mapCache(entries: [CacheKey, unknown][]): CacheLike {
   };
 }
 
-const g = globalThis as unknown as { window?: { location: { host: string } } };
-function onHost<T>(host: string, run: () => T): T {
-  const had = g.window;
-  g.window = { location: { host } };
-  resetAppConfigForTests();
-  try {
-    return run();
-  } finally {
-    if (had === undefined) delete g.window;
-    else g.window = had;
-    resetAppConfigForTests();
-  }
-}
 
 // ── Explore ────────────────────────────────────────────────────────
 
@@ -294,10 +278,6 @@ describe("a person's page: Recipes | Cooks", () => {
       { id: "rcp_pb", name: "Paneer bhurji", href: "/recipes/rcp_pb", meta: "Serves 2 · 20 min" },
       { id: "rcp_upma", name: "Rava upma", href: "/recipes/rcp_upma", meta: "Serves 3" },
     ]);
-  });
-
-  it("counts Recipes and Saved by from what the read gives", () => {
-    expect(recipeStats(THEIRS)).toEqual({ recipes: 3, savedBy: 4 });
   });
 
   it("gives each row Save — Saved, opening your copy, once you have one", () => {
@@ -537,17 +517,6 @@ describe("a feed card's recipe", () => {
 // ── Where the new pages are ────────────────────────────────────────
 
 describe("Explore and /r/<code> exist only in the new frame", () => {
-  it("stay put on prod and stage in the unified frame (TSK-5)", () => {
-    expect(frameRedirect("/explore", false)).toBe("/home");
-    expect(frameRedirect("/r/:code", false)).toBe("/home");
-    expect(onHost("cookpool.store", () => frameRedirect("/explore", newFrame()))).toBeNull();
-    expect(onHost("cookpool.store", () => frameRedirect("/r/:code", newFrame()))).toBeNull();
-  });
-
-  it("stay put on stage", () => {
-    expect(onHost("stage.cookpool.store", () => frameRedirect("/explore", newFrame()))).toBeNull();
-    expect(onHost("stage.cookpool.store", () => frameRedirect("/r/:code", newFrame()))).toBeNull();
-  });
 
   it("are pages served as files; every link code is one file", () => {
     expect(STATIC_PAGES).toContain("/explore");
@@ -560,8 +529,8 @@ describe("Explore and /r/<code> exist only in the new frame", () => {
   it("are Cook's, and go back to Cook", () => {
     expect(activeNewFrameTab("/explore")).toBe("cook");
     expect(activeNewFrameTab("/r/7kq2mxAb3Z")).toBe("cook");
-    expect(backParent("/explore", {}, { newFrame: true })).toBe("/cook");
-    expect(backParent("/r/7kq2mxAb3Z", {}, { newFrame: true })).toBe("/cook");
+    expect(backParent("/explore")).toBe("/cook");
+    expect(backParent("/r/7kq2mxAb3Z")).toBe("/cook");
   });
 
   it("keeps the session bar off the link page (its Save sits there), not off Explore", () => {

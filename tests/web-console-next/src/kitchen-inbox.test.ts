@@ -14,7 +14,6 @@ import {
 } from "@web-console-next/components/kitchen/inbox";
 import { RECENT_ROWS, recentAcrossGroups, recentGroupsToRead } from "@web-console-next/components/kitchen/home";
 import { leaveBalance } from "@web-console-next/components/kitchen/groups";
-import { isWideKitchenPage } from "@web-console-next/components/kitchen/nav";
 import { UNDO_MS, undoFailed, undoneToast } from "@web-console-next/components/kitchen/undo";
 import { soonStrip } from "@web-console-next/components/kitchen/pantry";
 import { makeItem } from "./kitchen-pantry-fixtures";
@@ -444,15 +443,5 @@ describe("Undo, the same everywhere (CP-23)", () => {
     expect(undoneToast({ ok: false, title: "Couldn't undo it" })).toEqual({ kind: "error", title: "Couldn't undo it" });
     expect(undoneToast(undoFailed({ reason: "already_reversed", message: "x" }))).toEqual({ kind: "warning", title: "Already undone" });
     expect(undoneToast(undoFailed({ message: "Boom" }))).toEqual({ kind: "error", title: "Couldn't undo it", description: "Boom" });
-  });
-});
-
-describe("Desktop width (CP-23)", () => {
-  it("Home and the Groups list take the room from 1280px; other pages keep their width", () => {
-    expect(isWideKitchenPage("/home")).toBe(true);
-    expect(isWideKitchenPage("/groups/")).toBe(true);
-    expect(isWideKitchenPage("/groups/flat-4b")).toBe(false);
-    expect(isWideKitchenPage("/pantry")).toBe(false);
-    expect(isWideKitchenPage(null)).toBe(false);
   });
 });

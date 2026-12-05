@@ -15,17 +15,17 @@ import { PERSONAL_PANTRY, parseItemRef } from "./item-ref";
 
 // ── The parent map ────────────────────────────────────────────────
 
-/** The tabs (+ Add is a sheet): they have no back control and no parent. */
-export const TAB_PAGES: readonly string[] = ["/home", "/pantry", "/groups", "/people"];
-
 /**
- * The new frame's roots, with no back control: the four tabs (cookpool-shared-kitchen KS-2: Cook ·
- * Pantry · Shop · SplitEco), and Home, Groups and You, the old tabs' roots, until KS-11 retires them.
+ * The tabs, with no back control and no parent: Cook · Pantry · Shop · SplitEco
+ * (cookpool-shared-kitchen KS-2). `/home` and `/you` only redirect (KS-11), so they have none either.
  */
-export const NEW_FRAME_TAB_PAGES: readonly string[] = ["/cook", "/pantry", "/shop", "/spliteco", "/home", "/groups", "/you"];
+export const TAB_PAGES: readonly string[] = ["/cook", "/pantry", "/shop", "/spliteco", "/home", "/you"];
 
 /** Where a screen's parent is when nothing on its address says (an unknown screen). */
-export const DEFAULT_PARENT = "/home";
+export const DEFAULT_PARENT = "/pantry";
+
+/** The Settings sheet on Cook (KS-10): where You's pages and Groups, its rows, go back to. */
+const SETTINGS = "/cook?sheet=settings";
 
 /** What a screen knows once it has loaded, that its address does not say. */
 export interface BackKnown {
@@ -40,22 +40,15 @@ type ParentRule = (params: Record<string, string>, known: BackKnown) => string;
  * params are as the address spells them, still percent-encoded).
  */
 const PARENTS: Readonly<Record<string, ParentRule>> = {
-  // From the + Add sheet and the home-screen shortcuts: Home.
-  "/use": () => "/home",
-  "/cook": () => "/home",
-  "/pantry/new": () => "/home",
+  // Use and Add an item: the Pantry.
+  "/use": () => "/pantry",
+  "/pantry/new": () => "/pantry",
   // The shopping run (cookpool-pantry PN-6): the Pantry's + Bought opens it.
   "/pantry/run": () => "/pantry",
   // The shopping list (cookpool-revamp RV-21): the Kitchen's List opens it.
   "/pantry/list": () => "/pantry",
-  // The Shared Kitchen's Shop and SplitEco (KS-2): tabs in the new frame; in today's, Pantry's.
-  "/shop": () => "/pantry",
-  "/spliteco": () => "/pantry",
-  // Home's avatar opens You.
-  "/you": () => "/home",
-  // You → Notifications (PW-6): You.
-  "/you/notifications": () => "/you",
-  // The new frame's pages (RC-2), for a visitor of today's frame: settings is You's.
+  // You → Notifications (PW-6), a Settings row (KS-10).
+  "/you/notifications": () => SETTINGS,
   "/you/settings": () => "/you",
   // The cooking session (RC-6): minimize goes to the Cook tab when nothing of the app's is behind it.
   "/cook/session": () => "/cook",
@@ -91,23 +84,15 @@ const PARENTS: Readonly<Record<string, ParentRule>> = {
   "/pantry/:itemRef": ({ itemRef }) => itemParent(itemRef),
   // Its stock check (cookpool-pantry PN-7): the item.
   "/pantry/:itemRef/check": ({ itemRef }) => `/pantry/${itemRef}`,
-  // A dish: its group when it is shared (and the group is known), else Home.
-  "/dishes/:dishRef": (_, known) => (known.groupSlug ? `/groups/${encodeURIComponent(known.groupSlug)}` : "/home"),
-  // A group: Groups; its Settings: the group.
+  // A dish: its group when it is shared (and the group is known), else Cook.
+  "/dishes/:dishRef": (_, known) => (known.groupSlug ? `/groups/${encodeURIComponent(known.groupSlug)}` : "/cook"),
+  // Groups, a Settings row (KS-11: no longer a tab); a group: Groups; its Settings: the group.
+  "/groups": () => SETTINGS,
   "/groups/:orgSlug": () => "/groups",
   "/groups/:orgSlug/settings": ({ orgSlug }) => `/groups/${orgSlug}`,
-  // A person: People.
-  "/people/:subjectId": () => "/people",
-};
-
-/**
- * The new frame's parents where they differ (RC-2). Groups is a tab there
- * (Money went, SX-2), so People goes back to it.
- */
-const NEW_FRAME_PARENTS: Readonly<Record<string, ParentRule>> = {
+  // People: Groups (Money went, SX-2); a person: People.
   "/people": () => "/groups",
-  // Notifications and Sign-in and security: You, as in today's frame, since
-  // cookpool-revamp RV-6 put their rows on You's lists (RC-2 had them in settings).
+  "/people/:subjectId": () => "/people",
 };
 
 /** The Cookpool screens that have a parent (every page of the app that is not a tab). */
@@ -127,25 +112,16 @@ function itemParent(raw: string | undefined): string {
 
 /**
  * The screen a back control replaces this one with when the app has no
- * history of its own behind it: a dish → its group if shared, else Home; an
+ * history of its own behind it: a dish → its group if shared, else Cook; an
  * item → Pantry; a group's Settings → the group; a group → Groups;
- * a person → People; Use, Bought, Cook and You → Home.
- * Null for a tab (it has no back control); Home for an address it does not
- * know.
- *
- * In the new frame (`frame.newFrame`, RC-2) the tabs are the new ones, and
- * People goes back to Groups.
+ * Groups → Settings; People → Groups; a person → People; Use and Bought → Pantry.
+ * Null for a tab (it has no back control); the Pantry for an address it does not know.
  */
-export function backParent(
-  pathname: string | null | undefined,
-  known: BackKnown = {},
-  frame: { newFrame?: boolean } = {},
-): string | null {
+export function backParent(pathname: string | null | undefined, known: BackKnown = {}): string | null {
   if (!pathname) return DEFAULT_PARENT;
   const page = staticPageFor(pathname);
-  const tabs = frame.newFrame ? NEW_FRAME_TAB_PAGES : TAB_PAGES;
-  if (page && tabs.includes(page)) return null;
-  const rule = page ? ((frame.newFrame ? NEW_FRAME_PARENTS[page] : undefined) ?? PARENTS[page]) : undefined;
+  if (page && TAB_PAGES.includes(page)) return null;
+  const rule = page ? PARENTS[page] : undefined;
   if (!page || !rule) return DEFAULT_PARENT;
   return rule(matchPage(page, pathname) ?? {}, known);
 }

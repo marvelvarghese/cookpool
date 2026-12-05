@@ -10,20 +10,7 @@ import { cwd } from "node:process";
 const APP = `${cwd()}/../../apps/web-console-next`;
 const read = (p: string) => readFileSync(`${APP}/${p}`, "utf8");
 
-describe("each frame downloads only its own tab", () => {
-  it.each([
-    ["src/app/(kitchen)/home/page.tsx", "today-home-page", "NewHome", "TodayHome"],
-    ["src/app/(kitchen)/pantry/page.tsx", "today-pantry-page", "KsPantry", "TodaysPantry"],
-    ["src/app/(kitchen)/you/page.tsx", "you-settings-ui", "CanvasYou", "YouSettings"],
-  ])("%s", (file, old, fresh, today) => {
-    const src = read(file);
-    expect(src).toContain(`newFrame() ? <${fresh} /> : <${today} />`);
-    expect(src).toContain(`import("@/components/kitchen/${old}")`);
-    expect(src).not.toMatch(new RegExp(`^import .* from "@/components/kitchen/${old}";`, "m"));
-    // Prod starts fetching its chunk the moment the page runs.
-    expect(src).toContain("if (typeof window !== \"undefined\" && !newFrame()) void loadToday();");
-  });
-
+describe("You is the canvas's", () => {
   it("the canvas You no longer imports today's You", () => {
     expect(read("src/components/kitchen/canvas-you-ui.tsx")).not.toContain('from "./you-settings-ui"');
     expect(read("src/components/kitchen/canvas-you-ui.tsx")).toContain('from "./you-me-ui"');
@@ -33,10 +20,8 @@ describe("each frame downloads only its own tab", () => {
 describe("the kitchen layout carries only what every tab needs", () => {
   const layout = read("src/app/(kitchen)/layout.tsx");
 
-  it("the + Add sheet is dynamically imported and mounted the first time it is asked for", () => {
-    expect(layout).not.toMatch(/^import \{ (AddSheet|KitchenSidebar) \} from/m);
-    expect(layout).toContain('dynamic(() => import("@/components/kitchen/add-sheet")');
-    expect(layout).toContain("{ready && addAsked ? <AddSheet");
+  it("has no + Add sheet any more (the old frame went, KS-11)", () => {
+    expect(layout).not.toMatch(/AddSheet|KitchenSidebar/);
   });
 
   it("the cooking bar is a storage check; its body (the cooking engine) loads when a session is kept", () => {

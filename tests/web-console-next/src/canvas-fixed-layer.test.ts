@@ -7,7 +7,6 @@ const read = (f: string) => readFileSync(`${src}/${f}`, "utf8");
 
 describe("what floats over the page stays over the page", () => {
   const css = read("components/canvas/canvas.css");
-  const kit = read("components/canvas/kit.tsx");
 
   it("has no rise animation at all: no transform can trap a fixed child, nothing blinks when a section mounts late", () => {
     expect(css).not.toMatch(/\.cv-rise > \*[^{]*\{[^}]*animation/);
@@ -18,32 +17,11 @@ describe("what floats over the page stays over the page", () => {
     expect(css).toContain(".cv-sheet, .cv-panel { visibility: hidden;");
     expect(css).toContain('.cv-sheet[data-open="true"], .cv-panel[data-open="true"] { visibility: visible;');
   });
-
-  it("portals sheets, panels, morphs, the tray, the toast, the + menu and the amount sheet to <body>", () => {
-    expect(kit).toContain("createPortal(children, document.body)");
-    for (const fn of ["CanvasSheet", "CanvasPanel", "CanvasMorph", "CanvasTray", "CanvasToast", "CanvasPlusMenu"]) {
-      const body = kit.slice(kit.indexOf(`export function ${fn}(`));
-      expect(body.slice(0, body.indexOf("\n}\n"))).toContain("<CanvasPortal>");
-    }
-    expect(read("components/kitchen/amount-sheet-ui.tsx")).toContain("<CanvasPortal>");
-  });
 });
 
 describe("the font", () => {
   it("declares Plus Jakarta Sans' whole axis, so the canvas's 700 and 800 render", () => {
     expect(read("lib/font.ts")).toContain('weight: "200 800"');
-  });
-});
-
-describe("the dark tray in dark mode", () => {
-  it("is ink in light and a raised grey in dark, never white", () => {
-    const css = read("styles/globals.css");
-    expect(css).toContain("--cp-tray: 23.5 36.5% 12.4%;");
-    expect((css.match(/--cp-tray: 0 0% 16.5%;/g) ?? []).length).toBe(2);
-    const tray = read("components/kitchen/kitchen-tick-ui.tsx");
-    expect(tray).toContain("border-[var(--sw-line-strong)] bg-[var(--sw-bg)]");
-    expect(tray).not.toMatch(/data-pick-tray[^>]*bg-foreground/);
-    expect(read("components/canvas/canvas.css")).not.toContain("background: hsl(var(--foreground)); color: hsl(var(--background));");
   });
 });
 

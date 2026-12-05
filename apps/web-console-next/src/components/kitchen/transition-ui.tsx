@@ -3,7 +3,6 @@
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { POPSTATE_HOOK } from "@/lib/app-shell";
-import { newFrame } from "@/lib/features";
 import { normalizePath, transitions, type ShareSource, type TransitionKind } from "@/lib/transitions";
 import { trailStamp } from "./back";
 import { kitchenMainScrollTop, scrollKitchenMain } from "./scroll-main";
@@ -45,7 +44,7 @@ export interface NavigateOptions {
 
 function go(router: AppRouter, href: string, opts: NavigateOptions): void {
   const from = window.location.pathname;
-  const kind = opts.kind !== undefined ? opts.kind : transitionKind(from, href, { newFrame: newFrame(), direction: opts.direction });
+  const kind = opts.kind !== undefined ? opts.kind : transitionKind(from, href, { direction: opts.direction });
   const scroll = opts.scroll === undefined ? undefined : { scroll: opts.scroll };
   transitions.navigate({
     kind,
@@ -90,7 +89,7 @@ export function useKitchenRouter(): KitchenRouter {
       replace: (href, opts = {}) => go(router, href, { ...opts, replace: true }),
       back() {
         const from = window.location.pathname;
-        transitions.navigate({ kind: transitionKind(from, null, { newFrame: newFrame() }), from, pops: true, run: () => router.back() });
+        transitions.navigate({ kind: transitionKind(from, null), from, pops: true, run: () => router.back() });
       },
       forward: () => router.forward(),
       refresh: () => router.refresh(),
@@ -166,7 +165,7 @@ export function PageTransitions() {
       popped = normalizePath(from) !== normalizePath(window.location.pathname);
       const direction = popDirection(shownState.current, event.state);
       transitions.pop({
-        kind: transitionKind(from, window.location.pathname, { newFrame: newFrame(), direction }),
+        kind: transitionKind(from, window.location.pathname, { direction }),
         from,
         uaTransition: event.hasUAVisualTransition === true,
       });

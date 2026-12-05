@@ -61,12 +61,11 @@ export function edgeSwipeDevice(env: EdgeSwipeEnv): boolean {
 /**
  * Whether a swipe from the left edge goes back on the screen at `pathname`:
  * on such a device, on every screen with a back control (PW-3's
- * `backParent`), never on the tabs — the new frame's five in the new frame
- * (cookpool-recipes RC-2).
+ * `backParent`), never on the tabs.
  */
-export function edgeSwipeBackOn(env: EdgeSwipeEnv, pathname: string | null | undefined, newFrame = false): boolean {
+export function edgeSwipeBackOn(env: EdgeSwipeEnv, pathname: string | null | undefined): boolean {
   if (!pathname || !edgeSwipeDevice(env)) return false;
-  return backParent(pathname, {}, { newFrame }) !== null;
+  return backParent(pathname) !== null;
 }
 
 /** The device, as the edge swipe sees it (call it in an effect: the pages are prerendered). */

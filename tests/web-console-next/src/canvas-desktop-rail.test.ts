@@ -36,7 +36,7 @@ describe("the SplitEco desktop shell and rail (TSK-5)", () => {
 
   it("mounts the 3-column SplitEco layout inside max-w-[1110px] with a bordered center column", () => {
     expect(layout).toContain("<DesktopTopBar />");
-    expect(layout).toContain("<DesktopRail onPickBill={pickBill} />");
+    expect(layout).toContain("<DesktopRail />");
     expect(layout).toContain("<DesktopRightAside />");
     expect(layout).toContain("max-w-[1110px]");
     expect(layout).toContain("md:border-x md:border-[var(--sw-line)]");

@@ -4,7 +4,6 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { KitchenStaple, ShoppingItem, StaplePantry, StapleStatus, StaplesResponse } from "@saas/contracts/kitchen";
 import { wrap, type ApiResult } from "@/lib/api";
-import { newFrame } from "@/lib/features";
 import { qk, useApiQuery } from "@/lib/query";
 import { useSession } from "@/lib/session";
 import { beginWrite } from "./optimistic-data";
@@ -30,7 +29,7 @@ export function loadStaples(client: Client) {
 
 export function useStaples() {
   const { client } = useSession();
-  return useApiQuery<StaplesResponse>(qk.kitchenStaples(), () => loadStaples(client), { enabled: newFrame() });
+  return useApiQuery<StaplesResponse>(qk.kitchenStaples(), () => loadStaples(client));
 }
 
 type Patch = (pantry: StaplePantry) => StaplePantry;

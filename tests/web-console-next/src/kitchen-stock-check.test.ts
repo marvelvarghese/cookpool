@@ -25,10 +25,6 @@ import {
   thinksAndSays,
   whereTitle,
 } from "@web-console-next/components/kitchen/stock-check";
-import { frameRedirect } from "@web-console-next/lib/features";
-import { SCREENS_WITH_PARENT, backParent } from "@web-console-next/components/kitchen/back";
-import { routeDepth, transitionKind } from "@web-console-next/components/kitchen/transitions";
-import { STATIC_PAGES } from "@web-console-next/lib/static-pages.mjs";
 import { isPendingId } from "@web-console-next/lib/optimistic";
 import { ANU, DEV, ME, MEERA, NAMES, PERSONAL_REF, makeItem } from "./kitchen-pantry-fixtures";
 
@@ -261,19 +257,5 @@ describe("Fix", () => {
     expect(checkRefusal({ reason: "unchanged", message: "x" })).toMatch(/someone fixed it meanwhile/);
     expect(checkRefusal({ reason: "more_than_bought", message: "x" })).toBe("That's more than was added.");
     expect(checkRefusal({ message: "Boom" })).toBe("Boom");
-  });
-});
-
-describe("the screen's place in the app", () => {
-  it("is a static page, a step under its item, that only the new frame has", () => {
-    expect(STATIC_PAGES).toContain("/pantry/:itemRef/check");
-    expect(SCREENS_WITH_PARENT).toContain("/pantry/:itemRef/check");
-    expect(backParent("/pantry/me:itm_abc123/check")).toBe("/pantry/me:itm_abc123");
-    expect(routeDepth("/pantry/me:itm_1/check")).toBe(2);
-    expect(transitionKind("/pantry/me:itm_1", "/pantry/me:itm_1/check", { newFrame: true })).toBe("forward");
-    // With newFrame false, a visitor is sent to the Pantry.
-    expect(frameRedirect("/pantry/:itemRef/check", false)).toBe("/pantry");
-    expect(frameRedirect("/pantry/:itemRef/check", true)).toBeNull();
-    expect(frameRedirect("/pantry/:itemRef", false)).toBeNull();
   });
 });

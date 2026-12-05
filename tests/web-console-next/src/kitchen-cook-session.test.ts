@@ -9,7 +9,6 @@ import type {
   RecipeLastCook,
   RecipeMatchResponse,
 } from "@saas/contracts/kitchen";
-import { frameRedirect } from "@web-console-next/lib/features";
 import { STATIC_PAGES } from "@web-console-next/lib/static-pages.mjs";
 import { backParent } from "@web-console-next/components/kitchen/back";
 import { clearDeviceRecords } from "@web-console-next/lib/sign-out";
@@ -934,11 +933,6 @@ describe("the session's address, and prod", () => {
 
   it("is a page of its own, in the Cook tab, minimizing to Cook", () => {
     expect(STATIC_PAGES).toContain("/cook/session");
-    expect(backParent("/cook/session", {}, { newFrame: true })).toBe("/cook");
-  });
-
-  it("sends a prod visitor Home; shows in the new frame", () => {
-    expect(frameRedirect("/cook/session", false)).toBe("/home");
-    expect(frameRedirect("/cook/session", true)).toBeNull();
+    expect(backParent("/cook/session")).toBe("/cook");
   });
 });

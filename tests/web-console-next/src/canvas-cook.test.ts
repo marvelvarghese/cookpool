@@ -2,8 +2,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { cwd } from "node:process";
 import type { MyGroupBalance } from "@saas/contracts/kitchen";
 import { addItemLine, blankSession, finishPlan, setName } from "@web-console-next/components/kitchen/cook-session";
-import { sessionWithPicks } from "@web-console-next/components/kitchen/kitchen-sheets";
-import { cookPageShows } from "@web-console-next/components/kitchen/cook-hub";
 import {
   SERVED_BY,
   SPLIT_CHOICES,
@@ -18,14 +16,13 @@ import {
   withDish,
 } from "@web-console-next/components/kitchen/canvas-cook";
 import { JUST_ME } from "@web-console-next/components/kitchen/dish-maker";
-import { FLAT, ME, MEERA, PERSONAL_REF, groupRef, makeItem } from "./kitchen-pantry-fixtures";
+import { FLAT, ME, MEERA, groupRef, makeItem } from "./kitchen-pantry-fixtures";
 
 // cookpool-canvas CV-7: the dish page, exactly the Main board's cook morph.
 const src = `${cwd()}/../../apps/web-console-next/src`;
 const read = (f: string) => readFileSync(`${src}/${f}`, "utf8");
 const NOW = new Date("2026-11-25T12:00:00.000Z");
 const RICE = makeItem({ name: "Rice", pantry: groupRef(FLAT), unit: "kg", bought: "1", priceMinor: 12_000, paidBy: MEERA });
-const EGGS = makeItem({ name: "Eggs", pantry: PERSONAL_REF, unit: "pcs", bought: "12", priceMinor: 8_400, paidBy: ME });
 const GROUPS: MyGroupBalance[] = [{ ...FLAT, currency: "INR", balanceMinor: 0, role: "builder", memberCount: 4 }];
 
 describe("the dish page's choices (CV-7)", () => {
@@ -82,18 +79,6 @@ describe("posting keeps the serving and the split (CV-7)", () => {
     expect(r.plan.shares).toBeNull();
     expect(r.plan.request.portionsHalf).toBe(8);
     expect(r.plan.request).not.toHaveProperty("servingWord");
-  });
-});
-
-describe("the picks arrive on the dish page (CV-6 → CV-7)", () => {
-  it("the tray's picks are the session's lines, and Cook with it goes to the session", () => {
-    const s = sessionWithPicks(null, [{ item: RICE, qtyMilli: 250_000, measure: null }, { item: EGGS, qtyMilli: 2_000, measure: null }], NOW);
-    expect(s.lines.map((l) => l.name)).toEqual(["Rice", "Eggs"]);
-    expect(cookPageShows(true, "me:itm_1")).toBe("session");
-    expect(cookPageShows(false, "me:itm_1")).toBe("dish-maker");
-    const screen = read("components/kitchen/cook-session-screen.tsx");
-    expect(screen).toContain("<CanvasCook");
-    expect(read("app/(kitchen)/cook/page.tsx")).toContain("<CookWithItem");
   });
 });
 

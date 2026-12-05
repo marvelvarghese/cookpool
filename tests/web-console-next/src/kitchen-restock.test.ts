@@ -20,8 +20,6 @@ import { historyFill } from "@web-console-next/components/kitchen/from-before";
 import { boughtAgainLine, boughtAgainTitle, buyLikeHref } from "@web-console-next/components/kitchen/item-page";
 import { itemRefOf } from "@web-console-next/components/kitchen/pantry";
 import { initialItemForm } from "@web-console-next/components/kitchen/item-form";
-import { frameRedirect } from "@web-console-next/lib/features";
-import { quickUseFieldHref } from "@web-console-next/components/kitchen/pantry-list";
 import { FLAT, LUNCH, ME, PERSONAL_REF, groupPantry, groupRef, makeItem, personalPantry } from "./kitchen-pantry-fixtures";
 import { NOW, TODAY, at, finished, last, runningLow, usual as usualLine } from "./kitchen-restock-fixtures";
 
@@ -214,14 +212,5 @@ describe("/pantry/new?from=: the add form filled from an item", () => {
     const away = historyFill(historyEntryOfItem(milk, ME), form, { today: TODAY, pantries: [personalPantry()], fallbackPantry: "personal", meId: ME });
     expect(away.form).toMatchObject({ pantry: "personal", name: "Milk", price: "136" });
     expect(away.pantryFellBack).toBe(true);
-  });
-});
-
-describe("today's frame is unchanged", () => {
-  it("has no shopping run (its visitor goes to the Pantry) and Home's field still opens Use", () => {
-    expect(frameRedirect("/pantry/run", false)).toBe("/pantry");
-    expect(frameRedirect("/pantry/run", true)).toBeNull();
-    expect(frameRedirect("/pantry/new", false)).toBeNull();
-    expect(quickUseFieldHref(false)).toBe("/use");
   });
 });

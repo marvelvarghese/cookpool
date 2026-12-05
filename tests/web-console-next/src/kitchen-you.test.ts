@@ -3,14 +3,12 @@ import {
   CHANGE_NAME,
   HOW_YOU_SIGN_IN,
   NAME_READS,
-  SIGN_OUT,
   SIGN_OUT_PHONE,
   nameToSave,
   personInitials,
   shownName,
   signInRows,
 } from "@web-console-next/components/kitchen/you";
-import { frameRedirect } from "@web-console-next/lib/features";
 import {
   clearNameAsked,
   markNameAsked,
@@ -220,13 +218,5 @@ describe("what this device remembers, and signing out", () => {
       expect(calls).toBe(1);
       expect(steps).toEqual(["logout", "token", "cache", "go:/login"]);
     }
-  });
-});
-
-describe("You's old pages in the new frame (CV-13)", () => {
-  it("signs out in two words, and keeps the old pages new-frame only", () => {
-    expect(SIGN_OUT).toBe("Sign out");
-    expect(frameRedirect("/you/cooks", false)).toBe("/you");
-    expect(frameRedirect("/you/cooks", true)).toBeNull();
   });
 });

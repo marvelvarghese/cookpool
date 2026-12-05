@@ -65,7 +65,7 @@ describe("the tabs and the warm-up share their loaders", () => {
 
   it("starts after the first screen, when idle, in the new frame only", () => {
     const src = read("warm-tabs-hook.ts");
-    expect(src).toContain("if (!ready || !token || !newFrame()) return;");
+    expect(src).toContain("if (!ready || !token) return;");
     // NV-5: the warm-up's own code (every tab's data module) loads only then.
     expect(src).toContain('import("./warm-tabs")');
     expect(src).toContain("requestIdleCallback");

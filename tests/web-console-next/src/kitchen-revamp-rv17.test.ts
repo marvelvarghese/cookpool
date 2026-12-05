@@ -57,7 +57,7 @@ describe("the screens' source", () => {
     expect(src).not.toMatch(/font-(bold|extrabold|black)\b/);
   });
 
-  it.each(["app/(kitchen)/groups/[orgSlug]/page.tsx", "app/(kitchen)/people/page.tsx", "components/kitchen/inbox-ui.tsx"])(
+  it.each(["app/(kitchen)/groups/[orgSlug]/page.tsx", "app/(kitchen)/people/page.tsx"])(
     "%s records no payment and reverses nothing (SX-2)",
     (file) => {
       const src = read(file);

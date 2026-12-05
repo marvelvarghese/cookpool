@@ -92,12 +92,6 @@ describe("the page is the board's (CV-8)", () => {
     expect(ui).not.toMatch(/#[0-9A-Fa-f]{6}\b/);
   });
 
-  it("the new frame renders it; Finalize only for the cook", () => {
-    expect(page).toContain("if (newFrame()) {");
-    expect(page).toContain("<CanvasDish");
-    expect(page).toMatch(/isCook && isSplitOpen\(dish\)\) \{\s*return \{ onClick: \(\) => void actions\.finalize\(\)/);
-  });
-
   it("the pre-canvas new-frame pieces are gone from the prod page", () => {
     const prod = page.slice(page.indexOf("if (newFrame()) {"));
     const prodOnly = prod.slice(prod.indexOf("\n  return (\n"));

@@ -15,13 +15,12 @@
  *  - **up**: into the cooking session (`/cook/session`): it rises like a sheet.
  *  - **down**: out of it (minimize, Finish, Discard): it slides down.
  *
- * Only in the new frame, and only between the app's own screens: with
- * `newFrame()` false, or to sign-in, the admin console or the same screen
- * (a query that changes), there is none, and the navigation is today's.
+ * Only between the app's own screens: to sign-in, the admin console or the same screen
+ * (a query that changes), there is none, and the navigation is plain.
  */
 
 import { activeNewFrameTab } from "./nav";
-import { NEW_FRAME_TAB_PAGES, SCREENS_WITH_PARENT, TAB_PAGES, backParent, trailStamp } from "./back";
+import { SCREENS_WITH_PARENT, TAB_PAGES, backParent, trailStamp } from "./back";
 import { SESSION_PATH } from "./cook-session-path";
 import { normalizePath, type TransitionKind } from "@/lib/transitions";
 import { staticPageFor } from "@/lib/static-pages.mjs";
@@ -30,35 +29,31 @@ import { staticPageFor } from "@/lib/static-pages.mjs";
 export type Direction = "back" | "forward";
 
 /**
- * The roots that cross-fade (back.ts's `NEW_FRAME_TAB_PAGES`): the four tabs (`nav.ts`, KS-2:
- * `/cook`, `/pantry`, `/shop`, `/spliteco`), and `/home`, `/groups` and `/you`, the old tabs'
- * roots, which stay roots (no back control) until KS-11 retires them.
+ * The roots that cross-fade (back.ts's `TAB_PAGES`): the four tabs (`nav.ts`, KS-2:
+ * `/cook`, `/pantry`, `/shop`, `/spliteco`), and `/home` and `/you`, which only redirect (KS-11).
  */
-export const TAB_ROOTS: readonly string[] = NEW_FRAME_TAB_PAGES;
+export const TAB_ROOTS: readonly string[] = TAB_PAGES;
 
 /** Whether a pathname is one of the five tabs' roots. */
 export function isTabRoot(pathname: string): boolean {
   return TAB_ROOTS.includes(normalizePath(pathname));
 }
 
-/**
- * One of the app's own screens: a tab, or a screen with a parent — today's
- * Groups and People included, which the new frame reaches from Money.
- */
+/** One of the app's own screens: a tab, or a screen with a parent. */
 export function isAppScreen(pathname: string): boolean {
   const page = staticPageFor(normalizePath(pathname));
-  return page !== null && (NEW_FRAME_TAB_PAGES.includes(page) || TAB_PAGES.includes(page) || SCREENS_WITH_PARENT.includes(page));
+  return page !== null && (TAB_PAGES.includes(page) || SCREENS_WITH_PARENT.includes(page));
 }
 
 /**
  * How deep a screen sits under its tab: how many Backs to reach a tab's root,
- * by the parent map (`backParent`, the new frame's). A tab is 0, a recipe 1
+ * by the parent map (`backParent`). A tab is 0, a recipe 1
  * (Cook), its plan or edit 2, a group's Add a bill 2 (the group, Money).
  */
 export function routeDepth(pathname: string): number {
   let path = normalizePath(pathname);
   for (let depth = 0; depth < 8; depth++) {
-    const parent = backParent(path, {}, { newFrame: true });
+    const parent = backParent(path);
     if (parent === null) return depth;
     path = normalizePath(parent);
   }
@@ -79,9 +74,9 @@ export function routeDepth(pathname: string): number {
 export function transitionKind(
   from: string,
   to: string | null,
-  opts: { newFrame: boolean; direction?: Direction | undefined },
+  opts: { direction?: Direction | undefined } = {},
 ): TransitionKind | null {
-  if (!opts.newFrame || !isAppScreen(from)) return null;
+  if (!isAppScreen(from)) return null;
   const a = normalizePath(from);
   if (to === null) {
     if (a === SESSION_PATH) return "down";
@@ -155,8 +150,6 @@ export interface LinkClick {
 }
 
 export interface LinkClickContext {
-  /** `newFrame()`. */
-  newFrame: boolean;
   /** The frame's transitions are up (`PageTransitions` has the router). */
   ready: boolean;
   /** The browser has `startViewTransition`. */
@@ -167,14 +160,13 @@ export interface LinkClickContext {
 
 /**
  * Whether a click on a kitchen Link becomes a transition: only a plain
- * primary click on a link to one of the app's other screens, in the new
- * frame, where the browser can animate. Otherwise (null) next/link does as it
+ * primary click on a link to one of the app's other screens, where the browser can animate. Otherwise (null) next/link does as it
  * always does: a modifier or middle click, `target`, `download`, another
  * origin or a link Next would not handle stays the browser's; the same
- * screen, another frame or no API navigates at once.
+ * screen or no API navigates at once.
  */
 export function linkTransition(click: LinkClick, href: unknown, ctx: LinkClickContext): { href: string; kind: TransitionKind } | null {
-  if (click.defaultPrevented || !ctx.newFrame || !ctx.ready || !ctx.supported) return null;
+  if (click.defaultPrevented || !ctx.ready || !ctx.supported) return null;
   if (typeof href !== "string") return null;
   if (click.button !== 0 || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return null;
   if (click.nativeEvent?.which === 2) return null;
@@ -188,6 +180,6 @@ export function linkTransition(click: LinkClick, href: unknown, ctx: LinkClickCo
     return null;
   }
   if (url.origin !== ctx.location.origin) return null;
-  const kind = transitionKind(ctx.location.pathname, url.pathname, { newFrame: ctx.newFrame });
+  const kind = transitionKind(ctx.location.pathname, url.pathname);
   return kind ? { href, kind } : null;
 }

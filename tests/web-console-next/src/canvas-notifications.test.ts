@@ -57,13 +57,4 @@ describe("Notifications (Inbox.dc.html)", () => {
     expect(parseRead("{bad").size).toBe(0);
     expect(UI).toContain("disabled={unread.length === 0}");
   });
-
-  it("keeps the push switches, badge and test in the gear's sheet; prod's page is as it was", () => {
-    expect(UI).toContain("<CanvasSheet open={settings} onClose={() => setSettings(false)} title={PUSH_TITLE}>");
-    expect(UI).toContain("<NotificationsSettings />");
-    expect(UI).toContain("<BadgeSwitchRow env={env}");
-    const page = read("app/(kitchen)/you/notifications/page.tsx");
-    expect(page).toContain("if (newFrame()) return <NotificationsScreen />;");
-    expect(page).toContain("<h1 className={K_TITLE}>{NOTIFY_TITLE}</h1>");
-  });
 });

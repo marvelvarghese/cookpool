@@ -9,7 +9,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { formatMinor } from "@saas/kitchen-engine/money";
 import { FACE_COLORS, ME_FACE, eachText, faceColor, faceOrder, forWhom, toggleFace, whoLine } from "@web-console-next/components/kitchen/faces";
 import { Face, FaceRow, MainButtonLabel } from "@web-console-next/components/kitchen/faces-ui";
-import { expenseButton, expenseToast, initialExpenseForm, previewExpense } from "@web-console-next/components/kitchen/expense-form";
 import { amountCost, shareBreakdown } from "@web-console-next/components/kitchen/item-use";
 import { ANU, DEV, FLAT, KIRAN, ME, MEERA, NAMES, groupRef, makeItem } from "./kitchen-pantry-fixtures";
 
@@ -113,37 +112,10 @@ describe("the main button says who it is for", () => {
     );
   });
 
-  it("on Bill: what it adds, and who it is for", () => {
-    const people = faceOrder(GROUP, ME, ALL_NAMES);
-    const start = initialExpenseForm(people, ME);
-    // No amount yet: it says what it is; everyone is in.
-    expect(expenseButton({ preview: previewExpense(start, people), mode: "equal", meId: ME, names: ALL_NAMES, currency: "INR" })).toEqual({
-      title: "Add a bill",
-      who: "You + Anu + 3 more",
-    });
-    const two = { ...start, title: "Vegetables", amount: "17", included: Object.fromEntries(people.map((id) => [id, id === ME || id === ANU])) };
-    expect(expenseButton({ preview: previewExpense(two, people), mode: "equal", meId: ME, names: ALL_NAMES, currency: "INR" })).toEqual({
-      title: "Add · ₹17.00",
-      who: "You + Anu · ₹8.50 each",
-    });
-    const justAnu = { ...two, included: Object.fromEntries(people.map((id) => [id, id === ANU])) };
-    expect(expenseButton({ preview: previewExpense(justAnu, people), mode: "equal", meId: ME, names: ALL_NAMES, currency: "INR" }).who).toBe("Anu");
-    // Shares: who is in, no "each".
-    const shares = { ...two, mode: "shares" as const, shares: { [ME]: 2, [DEV]: 1 } };
-    expect(expenseButton({ preview: previewExpense(shares, people), mode: "shares", meId: ME, names: ALL_NAMES, currency: "INR" }).who).toBe("You + Dev");
-    // Nobody in: no second line.
-    const nobody = { ...two, included: {} };
-    expect(expenseButton({ preview: previewExpense(nobody, people), mode: "equal", meId: ME, names: ALL_NAMES, currency: "INR" }).who).toBeNull();
-  });
-
   it("draws its two lines, the second only when there is someone", () => {
     expect(renderToStaticMarkup(React.createElement(MainButtonLabel, { title: "Add · ₹17.00", who: "You + Anu · ₹8.50 each" }))).toContain(
       "You + Anu · ₹8.50 each",
     );
     expect(renderToStaticMarkup(React.createElement(MainButtonLabel, { title: "Pick who had it", who: null }))).not.toContain("opacity-90");
-  });
-
-  it("says the bill in one line once it is added (SM-11)", () => {
-    expect(expenseToast({ title: "Vegetables", totalMinor: 120000 }, "INR")).toBe("Added Vegetables · ₹1,200.00");
   });
 });

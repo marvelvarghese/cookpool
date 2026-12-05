@@ -2,7 +2,6 @@ import * as React from "react";
 import { readFileSync } from "node:fs";
 import { cwd } from "node:process";
 import { renderToStaticMarkup } from "react-dom/server";
-import { newFrame } from "@web-console-next/lib/features";
 import {
   CAPTURE_CAP_MS,
   COMMIT_CAP_MS,
@@ -41,19 +40,17 @@ import { KitchenTabBar } from "@web-console-next/components/kitchen/tab-bar";
 // View Transitions API. The kind of each step comes from the route model; the
 // helper animates it where it can, and otherwise navigates exactly as before.
 
-const kind = (from: string, to: string | null, direction?: "back" | "forward") => transitionKind(from, to, { newFrame: true, direction });
+const kind = (from: string, to: string | null, direction?: "back" | "forward") => transitionKind(from, to, { direction });
 
 describe("the kind of a step (transitionKind)", () => {
-  it("cross-fades between the tabs' roots (the four, and Home, Groups and You until KS-11), both ways", () => {
-    expect(TAB_ROOTS).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/home", "/groups", "/you"]);
+  it("cross-fades between the tabs' roots (the four, and Home and You, which only redirect), both ways", () => {
+    expect(TAB_ROOTS).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/home", "/you"]);
     expect(kind("/pantry", "/shop")).toBe("tab");
     expect(kind("/spliteco", "/cook")).toBe("tab");
-    expect(kind("/home", "/groups")).toBe("tab");
-    expect(kind("/groups", "/home")).toBe("tab");
     expect(kind("/pantry", "/cook")).toBe("tab");
     expect(kind("/cook", "/you")).toBe("tab");
     // A tab is a tab even when the history goes back to it.
-    expect(kind("/groups", "/home", "back")).toBe("tab");
+    expect(kind("/shop", "/pantry", "back")).toBe("tab");
   });
 
   it("slides forward from a list to a detail, and from a detail to its plan or edit", () => {
@@ -114,21 +111,6 @@ describe("the kind of a step (transitionKind)", () => {
     expect(kind("/", "/home")).toBeNull();
   });
 
-  it("is none when newFrame is false, for every step", () => {
-    const off = { newFrame: false };
-    expect(off.newFrame).toBe(false);
-    for (const [from, to] of [
-      ["/home", "/groups"],
-      ["/cook", "/recipes/rcp_1"],
-      ["/recipes/rcp_1", "/home"],
-      ["/cook", "/cook/session"],
-      ["/cook/session", "/cook"],
-    ] as const) {
-      expect(transitionKind(from, to, off)).toBeNull();
-      expect(transitionKind(from, null, off)).toBeNull();
-    }
-  });
-
   it("gives every screen of the app a kind from Home, so a new page cannot be left still", () => {
     const pages = STATIC_PAGES.map((p) => p.replace(/:[A-Za-z]+/g, "x1"));
     for (const path of pages) {
@@ -139,10 +121,10 @@ describe("the kind of a step (transitionKind)", () => {
   });
 
   it("measures depth by the parent map: tabs 0, a recipe 1, its plan 2", () => {
-    expect(TAB_ROOTS.map(routeDepth)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect(TAB_ROOTS.map(routeDepth)).toEqual([0, 0, 0, 0, 0, 0]);
     expect(routeDepth("/recipes/rcp_1")).toBe(1);
     expect(routeDepth("/recipes/rcp_1/plan")).toBe(2);
-    expect(routeDepth("/groups/flat-4b/settings")).toBe(2);
+    expect(routeDepth("/groups/flat-4b/settings")).toBe(3);
     // You → Notifications is You's own row since RV-6 (it was under settings).
     expect(routeDepth("/you/notifications")).toBe(1);
     expect(routeDepth("/pantry/me:itm_1")).toBe(1);
@@ -742,9 +724,7 @@ describe("the kitchen Link (linkTransition): next/link's own behaviour unless it
     nativeEvent: { which: 1 },
     ...patch,
   });
-  const ctx = (patch: Partial<LinkClickContext> = {}): LinkClickContext => ({
-    newFrame: true,
-    ready: true,
+  const ctx = (patch: Partial<LinkClickContext> = {}): LinkClickContext => ({ ready: true,
     supported: true,
     location: { href: "https://stage.cookpool.store/cook", origin: "https://stage.cookpool.store", pathname: "/cook" },
     ...patch,
@@ -752,7 +732,7 @@ describe("the kitchen Link (linkTransition): next/link's own behaviour unless it
 
   it("takes a plain click to another screen, with its kind", () => {
     expect(linkTransition(click(), "/recipes/rcp_1", ctx())).toEqual({ href: "/recipes/rcp_1", kind: "forward" });
-    expect(linkTransition(click(), "/groups", ctx())).toEqual({ href: "/groups", kind: "tab" });
+    expect(linkTransition(click(), "/spliteco", ctx())).toEqual({ href: "/spliteco", kind: "tab" });
     expect(linkTransition(click(), "/cook/session?recipe=rcp_1&f=450", ctx())).toEqual({ href: "/cook/session?recipe=rcp_1&f=450", kind: "up" });
     expect(linkTransition(click(), "https://stage.cookpool.store/recipes/rcp_1", ctx())?.kind).toBe("forward");
   });
@@ -778,10 +758,6 @@ describe("the kitchen Link (linkTransition): next/link's own behaviour unless it
     expect(linkTransition(click(), "/login", ctx())).toBeNull();
     expect(linkTransition(click(), "/recipes/rcp_1", ctx({ supported: false }))).toBeNull();
     expect(linkTransition(click(), "/recipes/rcp_1", ctx({ ready: false }))).toBeNull();
-  });
-
-  it("is next/link itself when newFrame is false: no transition", () => {
-    expect(linkTransition(click(), "/recipes/rcp_1", ctx({ newFrame: false }))).toBeNull();
   });
 
   it("renders next/link's markup: the href and attributes pass through, `share` does not", () => {

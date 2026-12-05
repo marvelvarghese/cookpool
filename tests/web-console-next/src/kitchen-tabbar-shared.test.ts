@@ -18,7 +18,7 @@ const read = (path: string) => readFileSync(`${APP}/${path}`, "utf8");
 const css = read("src/styles/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
 describe("which screens hide the tab bar (RV-19)", () => {
-  const hides = (path: string, search?: string) => tabBarHidden(true, path, search);
+  const hides = (path: string, search?: string) => tabBarHidden(path, search);
 
   it("hides it on an item, a recipe, the cooking session, Cooked! and a group (Groups is a tab since SX-2)", () => {
     expect(hides("/pantry/me:itm_1")).toBe(true);
@@ -56,15 +56,9 @@ describe("which screens hide the tab bar (RV-19)", () => {
     expect(hides("/dishes/dsh_1", "cooked=0")).toBe(false);
   });
 
-  it("never hides today's frame's bar", () => {
-    expect(tabBarHidden(false, "/pantry/me:itm_1")).toBe(false);
-    expect(tabBarHidden(false, "/groups")).toBe(false);
-    expect(tabBarHidden(true, null)).toBe(false);
-  });
-
   it("is what the kitchen layout renders by, with data-tabbar for the CSS", () => {
     const layout = read("src/app/(kitchen)/layout.tsx");
-    expect(layout).toContain("tabBarHidden(frameNew, pathname, search)");
+    expect(layout).toContain("frameNew && tabBarHidden(pathname, search)");
     expect(layout).toContain("ready && !barHidden ? <KitchenTabBar");
     expect(layout).toContain('data-tabbar={frameNew ? (barHidden ? "hidden" : "shown") : undefined}');
     // The query is read inside Suspense, so every page stays static.

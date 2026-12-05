@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Mail, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import type { AuthUser } from "@saas/contracts/auth";
 import { cn } from "@/lib/cn";
 import { wrap } from "@/lib/api";
@@ -14,21 +14,16 @@ import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { applyNewName } from "@/components/kitchen/data";
 import { K_CARD, K_QUIET } from "@/components/kitchen/kit";
-import { newFrame } from "@/lib/features";
 import { NoticeBox, PersonAvatar, SIGN_IN_INPUT } from "@/components/kitchen/sign-in-ui";
 import { NAME_LABEL, NAME_MAX, cleanDisplayName, namePrefill, saveNameOutcome, type SignInNotice } from "@/components/kitchen/sign-in";
 import {
   CHANGE_NAME,
-  HOW_YOU_SIGN_IN,
-  LAST_USED,
   nameToSave,
   personInitials,
   shownName,
-  signInRows } from "@/components/kitchen/you";
+} from "@/components/kitchen/you";
 
 /** You's card and sign out, shared by today's You and the canvas You (cookpool-native NV-5: split out so the canvas You does not ship today's page). */
-
-export const OUTLINED = "border-border bg-card text-foreground hover:bg-accent";
 
 export function MeCard({ user }: { user: AuthUser }) {
   const { client } = useSession();
@@ -42,8 +37,6 @@ export function MeCard({ user }: { user: AuthUser }) {
   const editButtonRef = React.useRef<HTMLButtonElement>(null);
   const returnFocus = React.useRef(false);
   const name = shownName(user);
-  // The new frame's Name and handle (RV-18): quiet tint buttons, no outline. Today's You keeps its outlined ones.
-  const quiet = newFrame();
 
   React.useEffect(() => {
     if (editing) {
@@ -145,10 +138,10 @@ export function MeCard({ user }: { user: AuthUser }) {
           <div className="grid grid-cols-2 gap-2.5 pt-1">
             <Button
               type="button"
-              variant={quiet ? "ghost" : "outline"}
+              variant="ghost"
               disabled={saving}
               onClick={close}
-              className={cn("h-[46px] rounded-[14px] text-[15px] font-medium", quiet ? K_QUIET : OUTLINED)}
+              className={cn("h-[46px] rounded-[14px] text-[15px] font-medium", K_QUIET)}
             >
               Cancel
             </Button>
@@ -161,39 +154,14 @@ export function MeCard({ user }: { user: AuthUser }) {
         <Button
           ref={editButtonRef}
           type="button"
-          variant={quiet ? "ghost" : "outline"}
+          variant="ghost"
           onClick={startEdit}
-          className={cn("h-[46px] gap-2 rounded-[14px] text-[15px] font-medium", quiet ? K_QUIET : OUTLINED)}
+          className={cn("h-[46px] gap-2 rounded-[14px] text-[15px] font-medium", K_QUIET)}
         >
           <Pencil className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />
           {CHANGE_NAME}
         </Button>
       )}
-    </section>
-  );
-}
-
-export function SignInWays({ email }: { email: string }) {
-  const rows = signInRows(email);
-  return (
-    <section aria-labelledby="you-how" className="rounded-cp-card bg-card shadow-cp-card px-5 py-1.5">
-      <h2 id="you-how" className="mb-1.5 mt-3.5 text-[13px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
-        {HOW_YOU_SIGN_IN}
-      </h2>
-      <ul>
-        {rows.map((row, i) => (
-          <li
-            key={row.way}
-            className={cn("flex min-h-14 items-center gap-3 py-2", i < rows.length - 1 && "border-b border-cp-line")}
-          >
-            <Mail className="h-[30px] w-[30px] shrink-0 text-foreground" strokeWidth={1.6} aria-hidden />
-            <span className="min-w-0 flex-1 text-[15px] font-medium [overflow-wrap:anywhere]">{row.label}</span>
-            {row.lastUsed ? (
-              <span className="shrink-0 rounded-full bg-cp-herb-tint px-2.5 py-1 text-[13px] font-medium text-cp-accent-text">{LAST_USED}</span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

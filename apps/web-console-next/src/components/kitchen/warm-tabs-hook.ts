@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/lib/session";
-import { newFrame } from "@/lib/features";
 
 /** How long after the first screen the warm-up waits for the phone to be idle. */
 export const WARM_AFTER_MS = 1200;
@@ -18,7 +17,7 @@ export function useWarmTabs(ready: boolean): void {
   const { client, token } = useSession();
   const qc = useQueryClient();
   React.useEffect(() => {
-    if (!ready || !token || !newFrame()) return;
+    if (!ready || !token) return;
     let stop: (() => void) | null = null;
     let live = true;
     const start = () =>

@@ -1,11 +1,9 @@
 "use client";
 
 import * as React from "react";
-import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { groupInitials } from "./groups";
 import { groupTint, type GroupTint } from "./group-tint";
-import { dayText } from "./when";
 
 /**
  * Cookpool's small visual kit (CP-5), on top of the shared UI kit: rounded
@@ -31,11 +29,6 @@ export function KCard({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
   return <div className={cn(K_CARD, className)} {...props} />;
 }
 
-/** A card of rows, each split from the next by a 1px hairline. */
-export function KRows({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn(K_ROWS, className)} {...props} />;
-}
-
 /** A page's title: SplitEco 20px Semibold. */
 export const K_TITLE = "text-[20px] font-semibold leading-tight tracking-[-0.01em]";
 
@@ -59,26 +52,6 @@ export function SectionHeading({
       {children}
       {count !== undefined && count !== null ? <span className="font-normal text-muted-foreground"> {count}</span> : null}
     </h2>
-  );
-}
-
-export function PageHeader({
-  title,
-  subtitle,
-  actions,
-}: {
-  title: string;
-  subtitle?: React.ReactNode;
-  actions?: React.ReactNode;
-}) {
-  return (
-    <header className="flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className={K_TITLE}>{title}</h1>
-        {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
-      </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
-    </header>
   );
 }
 
@@ -128,29 +101,6 @@ const NEW_LOOK_TINTS: Record<GroupTint, string> = {
   slate: "[.cookpool-new_&]:bg-cp-slate-tint [.cookpool-new_&]:text-cp-slate",
 };
 
-/** An icon in a tinted circle. */
-export function IconBubble({
-  icon: Icon,
-  tone = "green",
-  className,
-}: {
-  icon: LucideIcon;
-  tone?: "green" | "tomato" | "blue" | "neutral";
-  className?: string;
-}) {
-  const tones = {
-    green: "bg-cp-herb-tint text-cp-accent-text",
-    tomato: "bg-cp-tomato-tint text-cp-tomato",
-    blue: "bg-cp-owed-tint text-cp-owed",
-    neutral: "bg-muted text-muted-foreground",
-  } as const;
-  return (
-    <span aria-hidden className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full", tones[tone], className)}>
-      <Icon className="h-5 w-5" strokeWidth={2} />
-    </span>
-  );
-}
-
 /**
  * Size the built-in close (×) of the kit's Dialog/Sheet to a 44px target. The
  * close button is the content's last child in both components.
@@ -169,11 +119,3 @@ export const K_QUIET =
 /** A quiet 40px button. */
 export const K_BUTTON_QUIET = `${K_BUTTON} ${K_QUIET}`;
 export const K_INPUT = "h-10 rounded-[8px] border-[var(--sw-line-strong)] bg-[var(--sw-bg)] text-[15px]";
-
-/**
- * A short date in the app's one style (`dayText`, CP-23): "today",
- * "yesterday", "12 Oct", "12 Oct 2025" — not the browser's locale.
- */
-export function shortDate(iso: string, now: Date = new Date()): string {
-  return dayText(iso, now);
-}

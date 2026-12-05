@@ -33,8 +33,6 @@ import {
   withLineAsk,
   type CookSession,
 } from "@web-console-next/components/kitchen/cook-session";
-import { pantryRow } from "@web-console-next/components/kitchen/pantry-list";
-import { homeSections } from "@web-console-next/components/kitchen/new-home";
 import { ANU, DEV, FLAT, MEERA, NAMES, makeItem, groupRef } from "./kitchen-pantry-fixtures";
 import { ASK_NOW, makeAsk, plainSaffron, saffron } from "./kitchen-ask-fixtures";
 
@@ -205,17 +203,5 @@ describe("A cook session's line that asks (§8.4)", () => {
       groups: [{ orgId: FLAT.orgId, slug: FLAT.slug, name: FLAT.name, currency: "INR", role: "member", netMinor: 0, memberCount: 3 } as never],
     });
     expect(r.ok && r.plan.request.ingredients?.map((i) => i.itemId)).toEqual([onions.id]);
-  });
-});
-
-describe("With newFrame false nothing changes", () => {
-  it("rows, Home, the session and the stock check read as before for items that don't ask", () => {
-    // Today's Pantry never passes askName: an ask-first item's row is an ordinary row.
-    expect(pantryRow(saffron(), { usual: null, showPantry: false, meId: DEV, names: NAMES }).variant).toBe("use");
-    expect(homeSections(false)).toEqual(["greeting", "install", "money", "quick-use", "todo", "recent"]);
-    const { lines } = addItemLine(blankSession(ASK_NOW), plainSaffron());
-    const view = sessionLineView(lines[0]!, { meId: DEV, names: NAMES });
-    expect(view.ask).toBeNull();
-    expect(view.tickable).toBe(true);
   });
 });

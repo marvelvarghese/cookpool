@@ -6,7 +6,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, RotateCw } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { OFFLINE_BANNER_TEXT, isOffline } from "@/lib/connection";
-import { newFrame } from "@/lib/features";
 import { transitions } from "@/lib/transitions";
 import {
   EDGE_FRACTION,
@@ -197,7 +196,7 @@ export function EdgeSwipeBack({
   const pathname = usePathname();
   const [env, setEnv] = React.useState<EdgeSwipeEnv | null>(null);
   React.useEffect(() => setEnv(readEdgeSwipeEnv()), []);
-  const on = env !== null && edgeSwipeBackOn(env, pathname, newFrame());
+  const on = env !== null && edgeSwipeBackOn(env, pathname);
 
   // The screen's back control's action; the address's rule while none is shown (loading).
   const addressBack = useBack();
@@ -332,7 +331,7 @@ export function TabSwipe({ page }: { /** Where a swipe may start, and what moves
     window.addEventListener("resize", read);
     return () => window.removeEventListener("resize", read);
   }, []);
-  const on = width !== null && tabSwipeOn(pathname, { newFrame: newFrame(), width });
+  const on = width !== null && tabSwipeOn(pathname, { width });
 
   const layer = React.useRef<HTMLDivElement>(null);
   const host = React.useRef<HTMLDivElement>(null);

@@ -23,15 +23,6 @@ describe("the Cook tab on the canvas (CV-17)", () => {
     expect(views).toContain('<CanvasMenuRow href={NEW_RECIPE_HREF} label="New recipe"');
     expect(views).not.toMatch(/#[0-9A-Fa-f]{6}\b/);
   });
-
-  it("Explore, From a photo and Community stay, as menu rows", () => {
-    const ui = read("components/kitchen/cook-hub-ui.tsx");
-    expect(ui).toContain('<CanvasMenuRow href={EXPLORE_HREF} label="Explore"');
-    expect(ui).toContain("<RecipePhotoEntry />");
-    expect(ui).toContain("<HubCommunityLink href={COMMUNITY_HREF} />");
-    expect(read("components/kitchen/recipe-photo-ui.tsx")).toContain('<CanvasMenuRow href={RECIPE_PHOTO_HREF} label="From a photo"');
-    expect(read("components/kitchen/cook-hub-views.tsx")).not.toContain("HUB_QUIET");
-  });
 });
 
 describe("a recipe's link on the canvas (CV-17)", () => {

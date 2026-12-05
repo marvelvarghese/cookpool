@@ -13,7 +13,6 @@ import {
   type TrailHistory,
 } from "@web-console-next/components/kitchen/back";
 import { STATIC_PAGES } from "@web-console-next/lib/static-pages.mjs";
-import { KITCHEN_NAV_LINKS } from "@web-console-next/components/kitchen/nav";
 
 // cookpool-app PW-3: one back control on every non-tab screen; back goes to
 // the screen's parent when the app has no history of its own behind it.
@@ -25,19 +24,15 @@ describe("the parent map (backParent)", () => {
     for (const page of SCREENS_WITH_PARENT) expect(STATIC_PAGES).toContain(page);
   });
 
-  it("gives the tabs none: they have no back control", () => {
-    expect(TAB_PAGES).toEqual(KITCHEN_NAV_LINKS.map((l) => l.href));
-    for (const tab of ["/home", "/pantry", "/groups", "/people", "/home/", "/groups/"]) expect(backParent(tab)).toBeNull();
-  });
-
   it.each([
-    // Use, Bought, Cook (the + Add sheet and the home-screen shortcuts) and You → Home.
-    ["/use", "/home"],
-    ["/cook", "/home"],
-    ["/pantry/new", "/home"],
+    // Use and Bought → the Pantry (KS-11).
+    ["/use", "/pantry"],
+    ["/pantry/new", "/pantry"],
     // The shopping run (PN-6) → Pantry, whose + Bought opens it.
     ["/pantry/run", "/pantry"],
-    ["/you", "/home"],
+    // Groups, no longer a tab, and Notifications → the Settings sheet (KS-11).
+    ["/groups", "/cook?sheet=settings"],
+    ["/you/notifications", "/cook?sheet=settings"],
     // An item → Pantry, on the item's own pantry.
     ["/pantry/me:itm_abc123", "/pantry?pantry=personal"],
     ["/pantry/me%3Aitm_abc123", "/pantry?pantry=personal"],
@@ -46,8 +41,8 @@ describe("the parent map (backParent)", () => {
     // Its stock check (PN-7) → the item.
     ["/pantry/me:itm_abc123/check", "/pantry/me:itm_abc123"],
     ["/pantry/org:org_f1a:itm_abc123/check", "/pantry/org:org_f1a:itm_abc123"],
-    // A dish → Home until its group is known (and for a dish of your own).
-    ["/dishes/dsh_1", "/home"],
+    // A dish → Cook until its group is known (and for a dish of your own).
+    ["/dishes/dsh_1", "/cook"],
     // A group → Groups; its Settings → the group.
     ["/groups/flat-4b-k3x9", "/groups"],
     ["/groups/flat-4b-k3x9/settings", "/groups/flat-4b-k3x9"],
@@ -61,18 +56,18 @@ describe("the parent map (backParent)", () => {
   it("sends a shared dish to its group once the group is known, and your own dish Home", () => {
     expect(backParent("/dishes/dsh_1", { groupSlug: "flat-4b-k3x9" })).toBe("/groups/flat-4b-k3x9");
     expect(backParent("/dishes/dsh_1", { groupSlug: "a b" })).toBe("/groups/a%20b");
-    expect(backParent("/dishes/dsh_1", { groupSlug: null })).toBe("/home");
+    expect(backParent("/dishes/dsh_1", { groupSlug: null })).toBe("/cook");
     // Only a dish reads the group: anywhere else the address decides.
     expect(backParent("/groups/flat-4b-k3x9", { groupSlug: "other" })).toBe("/groups");
   });
 
-  it("sends an address it does not know Home", () => {
-    expect(DEFAULT_PARENT).toBe("/home");
-    expect(backParent("/nowhere")).toBe("/home");
-    expect(backParent("/groups/a/b/c")).toBe("/home");
-    expect(backParent("")).toBe("/home");
-    expect(backParent(null)).toBe("/home");
-    expect(backParent(undefined)).toBe("/home");
+  it("sends an address it does not know to the Pantry", () => {
+    expect(DEFAULT_PARENT).toBe("/pantry");
+    expect(backParent("/nowhere")).toBe("/pantry");
+    expect(backParent("/groups/a/b/c")).toBe("/pantry");
+    expect(backParent("")).toBe("/pantry");
+    expect(backParent(null)).toBe("/pantry");
+    expect(backParent(undefined)).toBe("/pantry");
   });
 
   it("always reaches a tab by following parents, in at most three steps", () => {

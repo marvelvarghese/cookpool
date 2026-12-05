@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { cwd } from "node:process";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CanvasNote, CanvasPushedHeader, CanvasRowsList } from "@web-console-next/components/canvas/kit";
+import { CanvasPushedHeader } from "@web-console-next/components/canvas/kit";
 
 const root = `${cwd()}/../../apps/web-console-next/src`;
 const read = (file: string) => readFileSync(`${root}/${file}`, "utf8");
@@ -18,10 +18,6 @@ describe("the kit's new pieces", () => {
     expect(html).toContain('aria-label="Back"');
     expect(html).toContain("@kabir");
     expect(html).toContain("⋯");
-  });
-  it("the rows list and the note", () => {
-    expect(renderToStaticMarkup(createElement(CanvasRowsList, { label: "People", children: createElement("li", null, "A") }))).toContain('aria-label="People"');
-    expect(renderToStaticMarkup(createElement(CanvasNote, { children: "Nothing yet" }))).toContain("rounded-[22px]");
   });
 });
 

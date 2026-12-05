@@ -4,8 +4,6 @@ import {
   APPLE_SPLASH_SCREENS,
   APPLE_TOUCH_ICON,
   MANIFEST_ICONS,
-  MANIFEST_SCREENSHOTS,
-  MANIFEST_SHORTCUTS,
   buildManifest,
 } from "@web-console-next/lib/manifest";
 import { IPHONE_SCREENS, splashFile } from "@web-console-next/lib/splash-screens.mjs";
@@ -31,7 +29,7 @@ describe("The installable app: manifest and icons (CP-23)", () => {
     expect(manifest).toMatchObject({
       name: "Cookpool",
       short_name: "Cookpool",
-      start_url: "/home",
+      start_url: "/pantry",
       scope: "/",
       display: "standalone",
       theme_color: "#8A4B2A",
@@ -68,7 +66,7 @@ describe("The installable app: manifest and icons (CP-23)", () => {
     const res = GET();
     expect(res.headers.get("content-type")).toContain("application/manifest+json");
     const served = (await res.json()) as ReturnType<typeof buildManifest>;
-    expect(served.start_url).toBe("/home");
+    expect(served.start_url).toBe("/pantry");
     expect(served.display).toBe("standalone");
     expect(served.icons).toEqual(MANIFEST_ICONS.map((i) => ({ ...i })));
   });
@@ -79,14 +77,13 @@ describe("Worth installing: shortcuts, screenshots and iPhone splash screens (PW
 
   it("keeps the id, so installs from before keep working", () => {
     expect(manifest.id).toBe("/home");
-    expect(manifest.start_url).toBe("/home");
+    expect(manifest.start_url).toBe("/pantry");
   });
 
-  it("has three shortcuts: Log a use, Bought food, Cook", () => {
+  it("has two shortcuts: What did you use?, Start cooking", () => {
     expect(manifest.shortcuts.map((s) => [s.name, s.url])).toEqual([
-      ["Log a use", "/use"],
-      ["Bought food", "/pantry/new"],
-      ["Cook", "/cook"],
+      ["What did you use?", "/use"],
+      ["Start cooking", "/cook"],
     ]);
     for (const shortcut of manifest.shortcuts) {
       expect(shortcut.icons).toEqual([
@@ -106,24 +103,6 @@ describe("Worth installing: shortcuts, screenshots and iPhone splash screens (PW
       expect(h / w).toBeLessThanOrEqual(2.3);
       expect(h).toBeGreaterThan(w);
     }
-  });
-
-  it("every shortcut icon and screenshot it names is in public/, a PNG of the stated size, and small", () => {
-    const files = [...MANIFEST_SHORTCUTS.flatMap((s) => s.icons), ...MANIFEST_SCREENSHOTS];
-    for (const file of files) {
-      const path = `${PUBLIC}${file.src}`;
-      expect(existsSync(path)).toBe(true);
-      const bytes = readFileSync(path);
-      const [w, h] = file.sizes.split("x").map(Number);
-      expect(pngSize(bytes)).toEqual({ width: w, height: h });
-      expect(bytes.length).toBeLessThan(file.src.startsWith("/icons/") ? 4_000 : 200_000);
-    }
-  });
-
-  it("serves the shortcuts and screenshots at /manifest.webmanifest", async () => {
-    const served = (await GET().json()) as ReturnType<typeof buildManifest>;
-    expect(served.shortcuts).toEqual(MANIFEST_SHORTCUTS.map((s) => ({ ...s })));
-    expect(served.screenshots).toEqual(MANIFEST_SCREENSHOTS.map((s) => ({ ...s })));
   });
 
   it("links a light and a dark splash screen for each iPhone screen on a current iOS, portrait", () => {

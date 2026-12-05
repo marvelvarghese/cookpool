@@ -64,18 +64,7 @@ const shortcutIcon = (name: string): ShortcutIcon => ({
 });
 
 /**
- * Long-press the home-screen icon (Android; desktop Chrome's app menu): the
- * three things people do most, straight to their screens. Each icon is its
- * + Add tile's (Used · Bought · Cooked), in the tile's colours.
- */
-export const MANIFEST_SHORTCUTS: readonly ManifestShortcut[] = [
-  { name: "Log a use", url: "/use", icons: [shortcutIcon("use")] },
-  { name: "Bought food", url: "/pantry/new", icons: [shortcutIcon("bought")] },
-  { name: "Cook", url: "/cook", icons: [shortcutIcon("cook")] },
-];
-
-/**
- * The new frame's shortcuts (cookpool-recipes RC-2, design §1.2): the two
+ * Long-press the home-screen icon (Android; desktop Chrome's app menu; cookpool-recipes RC-2, design §1.2): the two
  * things people do most from the home screen — "What did you use?" and
  * "Start cooking" (today's cook screen until RC-6's session). Bought is on
  * Pantry's top, so it is not a shortcut any more.
@@ -113,17 +102,17 @@ export function appName(productName: string): string {
   return productName.charAt(0).toUpperCase() + productName.slice(1);
 }
 
-/** The manifest; with `newFrame` (everywhere but prod, RC-2), the new frame's shortcuts. */
-export function buildManifest(productName: string, opts: { newFrame?: boolean } = {}) {
+/** The manifest. Its `id` stays `/home` (installed apps keep their identity); it opens on the Pantry. */
+export function buildManifest(productName: string) {
   const name = appName(productName);
-  const shortcuts = opts.newFrame ? NEW_FRAME_SHORTCUTS : MANIFEST_SHORTCUTS;
+  const shortcuts = NEW_FRAME_SHORTCUTS;
   return {
     id: "/home",
     name,
     short_name: name,
     description: "Cook together, share a pantry, and split what it costs.",
     lang: "en",
-    start_url: "/home",
+    start_url: "/pantry",
     scope: "/",
     display: "standalone",
     background_color: BACKGROUND_COLOR,
