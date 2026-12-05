@@ -1,0 +1,16 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-17
+  title: "App icon and iPhone launch images in the KS look"
+spec:
+  goal: "The app icon and every iPhone launch image show the emerald chef-hat tile on the Shared Kitchen canvas colours, not the old Tamarind pot."
+  affects:
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-17.TaskContract.yaml
+  doneWhen:
+    - "public/icons show the white chef's hat on the emerald tile"
+    - "public/splash light and dark images show that tile on #D5E3DC and #0D131A"
+  gates: []

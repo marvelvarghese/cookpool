@@ -1,35 +1,25 @@
-// Cookpool's app icon (after cookpool-canvas): the canvas's food-icon style — filled, two-tone,
-// no outlines — at app-icon size. A cream pot with a turmeric rim and a paprika band, steam
-// rising, on the Tamarind brown tile. One drawing, three uses: the rounded "any" icon, the
-// full-bleed square for iOS and Android's maskable icon (the pot kept inside the 80% safe zone),
-// and the splash screens (light: the brown tile on cream; dark: the same tile on black).
+// Cookpool's app icon (cookpool-shared-kitchen KS-17): the Shared Kitchen brand — the white
+// lucide chef's hat on the emerald rounded tile, as in the prototype's header and the KS splash.
+// One drawing, three uses: the rounded "any" icon, the full-bleed square for iOS and Android's
+// maskable icon (the hat kept inside the 80% safe zone), and the splash screens (the tile on the
+// KS canvas colours: light #D5E3DC, dark #0D131A).
 // Plain JavaScript so scripts/gen-brand.mjs can render it; dependency-free.
 
 export const BRAND = Object.freeze({
-  tile: "#8A4B2A",
-  tileTop: "#9C5A36",
-  cream: "#FBF6F0",
-  turmeric: "#F2B544",
-  paprika: "#E0582C",
-  shade: "#E9DCCD",
+  tile: "#059669", // emerald-600
+  tileTop: "#10B981", // emerald-500
+  hat: "#FFFFFF",
+  groundLight: "#D5E3DC", // the KS canvas top (.cookpool-canvas)
+  groundDark: "#0D131A",
 });
 
-/** The pot and its steam, in a 1024 box, scaled by `k` about the centre (the maskable icon uses less). */
-function pot(k) {
-  const c = BRAND;
-  const t = `translate(512 512) scale(${k}) translate(-512 -496)`;
-  return `<g transform="${t}">
-    <g fill="none" stroke="${c.cream}" stroke-width="30" stroke-linecap="round" opacity=".8">
-      <path d="M404 250c-24 26 24 46 0 72s24 46 0 72"/>
-      <path d="M512 214c-28 30 28 54 0 84s28 54 0 84"/>
-      <path d="M620 250c-24 26 24 46 0 72s24 46 0 72"/>
-    </g>
-    <rect x="196" y="452" width="70" height="56" rx="28" fill="${c.turmeric}"/>
-    <rect x="758" y="452" width="70" height="56" rx="28" fill="${c.turmeric}"/>
-    <path d="M262 470h500v196c0 62-50 112-112 112H374c-62 0-112-50-112-112z" fill="${c.cream}"/>
-    <path d="M262 470h500v40H262z" fill="${c.shade}"/>
-    <rect x="262" y="590" width="500" height="54" fill="${c.paprika}"/>
-    <rect x="228" y="418" width="568" height="66" rx="33" fill="${c.turmeric}"/>
+/** lucide's chef-hat (24 box), white strokes, scaled about the centre (the maskable icon uses less). */
+function hat(k) {
+  const s = 22 * k;
+  const t = `translate(512 512) scale(${s}) translate(-12 -12.5)`;
+  return `<g transform="${t}" fill="none" stroke="${BRAND.hat}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/>
+    <path d="M6 17h12"/>
   </g>`;
 }
 
@@ -40,6 +30,6 @@ export function brandSvg({ rounded = false, safe = false } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.tileTop}"/><stop offset="1" stop-color="${c.tile}"/></linearGradient></defs>
   <rect width="1024" height="1024" rx="${r}" fill="url(#g)"/>
-  ${pot(safe ? 0.78 : 1)}
+  ${hat(safe ? 0.8 : 1)}
 </svg>`;
 }
