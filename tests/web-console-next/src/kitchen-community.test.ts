@@ -294,7 +294,7 @@ describe("Community's pages: Cook's, files, new frame only", () => {
     expect(backParent("/u/meeracooks")).toBe(COMMUNITY_HREF);
     expect(backParent("/p/pst_1")).toBe(COMMUNITY_HREF);
     expect(backParent("/you/profile")).toBe("/you");
-    expect(backParent(BLOCKED_HREF)).toBe(HANDLE_SETUP_HREF);
+    expect(backParent(BLOCKED_HREF)).toBe("/you"); // KS-15: a Profile page row
     expect(PEOPLE_SEARCH_HREF).toBe("/community/search");
   });
 });

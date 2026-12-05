@@ -26,7 +26,8 @@ export interface KsSettingsLink {
   href: string | null;
 }
 
-export const KS_PROFILE_HREF = "/you/profile";
+/** The sheet's profile card opens the Profile page (KS-15). */
+export const KS_PROFILE_HREF = "/you";
 
 export const KS_SETTINGS_ROWS: readonly KsSettingsLink[] = [
   { id: "notifications", label: "Notifications", hint: "Inbox and alerts on this phone", href: "/you/notifications" },
@@ -37,7 +38,7 @@ export const KS_SETTINGS_ROWS: readonly KsSettingsLink[] = [
   { id: "install", label: "Install app", hint: "Add Cookpool to your home screen", href: null },
   { id: "assistants", label: "Assistants", hint: "Connected AI assistants", href: "/you/assistants" },
   { id: "blocked", label: "Blocked", hint: "People you blocked", href: "/you/blocked" },
-  { id: "account", label: "Account settings", hint: "Everything else about you", href: "/you/settings" },
+  { id: "account", label: "Profile & all settings", hint: "Edit profile, AI, privacy and more", href: "/you" },
   { id: "spliteco", label: "Open SplitEco", hint: "Balances and settle up", href: null },
   { id: "signout", label: "Sign out", hint: "You can sign back in with SplitEco.", href: null },
 ];

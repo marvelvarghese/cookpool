@@ -1,11 +1,8 @@
 "use client";
 
-import { YouSheetPage } from "@/components/kitchen/canvas-you-ui";
+import { KsAiScreen } from "@/components/ks/profile-ui";
 
-/**
- * Cookpool AI (AI-7) is You's ai sheet (cookpool-canvas CV-13): the
- * address lands on You with it open.
- */
+/** /you/ai (cookpool-shared-kitchen KS-15): a Profile sub-page in the Shared Kitchen look. */
 export default function Page() {
-  return <YouSheetPage sheet="ai" />;
+  return <KsAiScreen />;
 }

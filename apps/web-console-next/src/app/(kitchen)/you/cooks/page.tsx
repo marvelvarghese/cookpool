@@ -1,11 +1,8 @@
 "use client";
 
-import { YouSheetPage } from "@/components/kitchen/canvas-you-ui";
+import { KsCooksScreen } from "@/components/ks/profile-ui";
 
-/**
- * Your recipes and cooks (RV-6) is You's cooking sheet (cookpool-canvas CV-13): the
- * address lands on You with it open.
- */
+/** /you/cooks (cookpool-shared-kitchen KS-15): a Profile sub-page in the Shared Kitchen look. */
 export default function Page() {
-  return <YouSheetPage sheet="cooking" />;
+  return <KsCooksScreen />;
 }
