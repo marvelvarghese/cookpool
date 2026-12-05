@@ -115,11 +115,11 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [ ] 111. [Finalize] Per-member computed share
 - [ ] 112. [Finalize] Save Draft
 - [ ] 113. [Finalize] Finalize & Split / Update Split → expenses + pantry servings sync
-- [ ] 114. [Shop] Header "Shopping List" + subtitle + "+ Item"
-- [ ] 115. [Shop] Restock & Share glass card with count and total
-- [ ] 116. [Shop] "Bought & Stock" button → pantry + navigate
-- [ ] 117. [Shop] Checkbox rows with reason + last price, tap toggles
-- [ ] 118. [Shop] Auto-added low items from use/swipe
+- [~] 114. [Shop] Header "Shopping List" + subtitle + "+ Item" — KS-8 (+ Item adds to the list)
+- [x] 115. [Shop] Restock & Share glass card with count and total — KS-8
+- [x] 116. [Shop] "Bought & Stock" button → pantry + navigate — KS-8
+- [~] 117. [Shop] Checkbox rows with reason + last price, tap toggles — KS-8 (reason wording, empty state)
+- [x] 118. [Shop] Auto-added low items from use/swipe — KS-8 (Low/Out staples listed; KS-4 adds them)
 - [ ] 119. [Spliteco] Header + "Auto-Synced" badge + subtitle
 - [ ] 120. [Spliteco] Owed to you / You owe stat cards
 - [ ] 121. [Spliteco] Balances (n) | Activity (n) segmented
