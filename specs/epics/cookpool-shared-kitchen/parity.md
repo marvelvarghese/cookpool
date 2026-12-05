@@ -129,6 +129,20 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [ ] 125. [Spliteco] Date-grouped activity headers
 - [ ] 126. [Spliteco] Activity row: avatar, title, "{user} used · Paid by {payer}", signed colored amount
 - [ ] 127. [Spliteco] Empty "No matching activity"
+- [ ] 114. [Shop] Header "Shopping List" + subtitle + "+ Item"
+- [ ] 115. [Shop] Restock & Share glass card with count and total
+- [ ] 116. [Shop] "Bought & Stock" button → pantry + navigate
+- [ ] 117. [Shop] Checkbox rows with reason + last price, tap toggles
+- [ ] 118. [Shop] Auto-added low items from use/swipe — backend done KS-4 (shopping line `reason`, `lastPriceMinor`); UI pending
+- [x] 119. [Spliteco] Header + "Auto-Synced" badge + subtitle — KS-9
+- [x] 120. [Spliteco] Owed to you / You owe stat cards — KS-9
+- [x] 121. [Spliteco] Balances (n) | Activity (n) segmented — KS-9
+- [x] 122. [Spliteco] Balance rows: avatar, name, Settled/Owes you/You owe — KS-9
+- [~] 123. [Spliteco] Got it / Pay UPI settle buttons, ✓ when settled — KS-9 (departure)
+- [x] 124. [Spliteco] Activity filter chips All activity / You used / Others used — KS-9
+- [x] 125. [Spliteco] Date-grouped activity headers — KS-9
+- [x] 126. [Spliteco] Activity row: avatar, title, "{user} used · Paid by {payer}", signed colored amount — KS-9
+- [x] 127. [Spliteco] Empty "No matching activity" — KS-9
 - [ ] 128. [Settings] "Settings & Profile" header
 - [ ] 129. [Settings] Appearance Light/Dark segmented + toast
 - [ ] 130. [Settings] Reset Demo Data
@@ -138,6 +152,8 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [ ] 134. [Data] localStorage persistence key cookpool_shared_v3 + validation
 - [ ] 135. [Data] Seed data (pantries, members, 11 items, 3 recipes, 1 dish, 2 shopping, 1 timer, 7 expenses)
 - [ ] 136. [Data] 28-item kitchen catalogue
+- [~] 137. [Logic] Balance computation incl. settlements — KS-9 (departure)
+- [ ] 138. [Logic] Recipe match % and ready filter
 - [ ] 137. [Logic] Balance computation incl. settlements
 - [x] 138. [Logic] Recipe match % and ready filter — KS-6 (against the active kitchen)
 - [ ] 139. [Logic] INR formatting en-IN
