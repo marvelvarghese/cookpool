@@ -4,10 +4,10 @@
 |---|---|---|---|---|
 | KS0 | Spec | KS-1 | Done | #309 |
 | KS1 | Look and four tabs | KS-2 | Done | #310 |
-| KS2 | Pantry | KS-3, KS-4 | KS-4 backend done | #311 |
+| KS2 | Pantry | KS-3, KS-4 | KS-4 merged; KS-3 in review | #311, #314 |
 | KS3 | Add and scan | KS-5 | Not started | |
 | KS4 | Cooking | KS-6, KS-7 | KS-6 in review | |
-| KS5 | Shopping | KS-8 | Not started | |
+| KS5 | Shopping | KS-8 | Built | /shop on the list (device ticks, `useNeedActions.add`) and the list run (`useListRunSave`) |
 | KS6 | SplitEco tab | KS-9 | Not started | |
 | KS7 | Settings and parity | KS-10 | Not started | |
 | KS8 | Clean-up | KS-11 | Not started | |
@@ -15,7 +15,11 @@
 ## Departures
 
 1. **No phone frame (parity 3, 4) — KS-2.** The prototype draws the app in a 412×844 rounded phone frame on a radial-gradient page. The real app is full-screen on phones (the canvas gradient fills the screen), and on desktop keeps the existing layout (top bar, rail, centre column), so neither the frame nor the page gradient behind it ships.
-2. **No recipe photos, kcal or protein (parity 84, 88, 90) — KS-6.** Recipes carry no photo or nutrition. Cards and the cook page's hero show the gradient with a dish icon; the card footer reads `{n} ingredients · serves {n}` and the hero `{min} min · serves {n}` (scaled) where the prototype showed kcal and protein.
-3. **Scaling floors (parity 91, 94) — KS-6.** Scaled amounts round to one decimal with a 0.1 floor, not the prototype's 1 (which turned ½ tsp into 1 at 1x); − and + move at least one whole unit, so a main of 1 can still grow.
-4. **Est cost from pantry prices only (parity 90) — KS-6.** Each ticked line costs the average price ÷ total bought of the kitchen's items it would take (any pantry's when the kitchen has none) × its amount. Recipes have no `estPrice`, so a line no item prices adds ₹0.
-5. **Timers live on the cook page (parity 132) — KS-6.** The unreachable Kitchen Timers modal and its +3/5/10/15m quick-adds don't ship; a step's "Start {n}m timer" sets a worker timer (push to a locked phone) and the page lists running timers with mm:ss, Pause/Start and delete. The worker has no pause: Pause cancels the server timer and keeps what is left on the page.
+2. **Shop "+ Item" adds to the list (parity 114) — KS-8.** The prototype opens the catalogue add and stocks the pantry; Shop's + Item adds a line to the active kitchen's shopping list (a name sheet), as design.md's "Prototype bugs not copied" says.
+3. **Shop reasons and empty state (parity 117) — KS-8.** A line's reason is its own `reason` (KS-4, e.g. "Running low in pantry") with its `lastPriceMinor`; Always-have staples say "Running low" / "Out of stock" with their last price; hand lines without a reason say "Added by {who}", and lines with no known price show "—". No fill percent or recipe source exists on the list. An empty list says "Nothing to buy". Ticks are this device's (the list's existing `cookpool.shopping.got`), shared with /pantry/list and the run.
+4. **Bought & Stock is the list run (parity 116) — KS-8.** It saves the ticked rows through the existing run (one purchase that goes to SplitEco as SX-6 built, each staple's Bought, the lines cleared) at their last price and amount, with the run's Undo toast "Stocked {n} items into {kitchen}". A group staple with no last price can't be split equally, so the run's problem ("… needs a price") shows as a toast instead; price it on /pantry/run.
+5. **The pantry list scrolls with the page (parity 30) — KS-3.** The prototype's white list sheet scrolls inside a fixed phone frame; with no frame (departure 1) the rounded list panel grows with its rows and the page scrolls, so pull-to-refresh and the desktop layout keep working.
+6. **No recipe photos, kcal or protein (parity 84, 88, 90) — KS-6.** Recipes carry no photo or nutrition. Cards and the cook page's hero show the gradient with a dish icon; the card footer reads `{n} ingredients · serves {n}` and the hero `{min} min · serves {n}` (scaled) where the prototype showed kcal and protein.
+7. **Scaling floors (parity 91, 94) — KS-6.** Scaled amounts round to one decimal with a 0.1 floor, not the prototype's 1 (which turned ½ tsp into 1 at 1x); − and + move at least one whole unit, so a main of 1 can still grow.
+8. **Est cost from pantry prices only (parity 90) — KS-6.** Each ticked line costs the average price ÷ total bought of the kitchen's items it would take (any pantry's when the kitchen has none) × its amount. Recipes have no `estPrice`, so a line no item prices adds ₹0.
+9. **Timers live on the cook page (parity 132) — KS-6.** The unreachable Kitchen Timers modal and its +3/5/10/15m quick-adds don't ship; a step's "Start {n}m timer" sets a worker timer (push to a locked phone) and the page lists running timers with mm:ss, Pause/Start and delete. The worker has no pause: Pause cancels the server timer and keeps what is left on the page.
