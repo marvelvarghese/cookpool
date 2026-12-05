@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { ChefHat } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { isOffline } from "@/lib/connection";
 import { prefersReducedMotion } from "@/lib/gestures";
@@ -27,11 +28,13 @@ export function resetSplashPreload(): void {
 }
 
 /**
- * Full-screen Tamarind splash surface: centered canvas pot icon (precached
- * `/icons/icon.svg`, matching `#274`'s light/dark iOS launch PNGs), wordmark,
- * and an optional calm progress bar + status line while a cold boot preloads
- * the four tabs. Shared by `/` (entry redirect) and `(kitchen)/layout.tsx`
- * (hydration + IndexedDB restore + cold-boot preload).
+ * Full-screen Shared Kitchen splash (KS-14): the prototype's brand treatment —
+ * the emerald rounded tile with the chef's hat, "Cookpool" in Plus Jakarta
+ * Sans bold, a Manrope subline — on the KS canvas gradient (`.cookpool-canvas`,
+ * dark in `ks-dark`). Static: no breathing, no scale; it only fades out
+ * (opacity) when the app is ready. While a cold boot preloads the four tabs,
+ * a thin emerald bar and a status line. Shared by `/` (entry redirect) and
+ * `(kitchen)/layout.tsx` (hydration + IndexedDB restore + cold-boot preload).
  */
 export function SplashSurface({
   progress,
@@ -46,38 +49,39 @@ export function SplashSurface({
       aria-live="polite"
       aria-busy={!exiting}
       data-cookpool-splash={exiting ? "exiting" : "loading"}
+      data-ks="splash"
       className={cn(
-        "fixed inset-0 z-[70] flex flex-col items-center justify-center bg-background px-6 text-foreground select-none",
+        "ks-root cookpool-canvas font-ks fixed inset-0 z-[70] flex flex-col items-center justify-center px-6 select-none",
         "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
-        "transition-[opacity,transform] duration-[280ms] ease-out motion-reduce:transition-none",
-        exiting ? "pointer-events-none scale-[1.015] opacity-0" : "opacity-100",
+        "transition-opacity duration-[280ms] ease-out motion-reduce:transition-none",
+        exiting ? "pointer-events-none opacity-0" : "opacity-100",
       )}
     >
-      <div className="flex flex-col items-center gap-4">
-        <img
-          src="/icons/icon.svg"
-          alt=""
+      <div className="flex flex-col items-center gap-3.5">
+        <span
           aria-hidden="true"
-          width={88}
-          height={88}
-          className={cn(
-            "h-[88px] w-[88px] rounded-[22px] shadow-[0_12px_32px_hsl(var(--primary)/0.22)]",
-            !exiting && "motion-safe:animate-[cp-splash-breathe_2.2s_ease-in-out_infinite]",
-          )}
-        />
-        <span className="text-[26px] font-medium tracking-[-0.025em] text-foreground">cookpool</span>
+          className="flex h-[72px] w-[72px] items-center justify-center rounded-[22px] bg-emerald-600 text-white shadow-[0_14px_32px_-10px_rgba(5,150,105,0.55)]"
+        >
+          <ChefHat className="h-9 w-9" strokeWidth={2} />
+        </span>
+        <div className="flex flex-col items-center gap-1">
+          <span className="font-ks-display text-[28px] font-extrabold leading-none tracking-tight text-slate-900 ks-dark:text-white">
+            Cookpool
+          </span>
+          <span className="text-xs font-medium text-slate-500 ks-dark:text-slate-400">Your shared kitchen</span>
+        </div>
       </div>
 
       <div className="mt-10 flex h-10 w-44 flex-col items-center justify-start gap-2.5">
         {progress ? (
           <>
-            <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-cp-line">
+            <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-slate-200 ks-dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-primary transition-[width] duration-200 ease-out motion-reduce:transition-none"
+                className="h-full rounded-full bg-emerald-600 transition-[width] duration-200 ease-out motion-reduce:transition-none"
                 style={{ width: `${progress.barPercent}%` }}
               />
             </div>
-            <p className="text-[13px] font-normal text-muted-foreground">{progress.label}</p>
+            <p className="text-xs font-medium text-slate-500 ks-dark:text-slate-400">{progress.label}</p>
           </>
         ) : (
           <span className="sr-only">Loading Cookpool…</span>

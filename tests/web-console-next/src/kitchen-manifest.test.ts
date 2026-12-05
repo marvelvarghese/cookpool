@@ -32,8 +32,8 @@ describe("The installable app: manifest and icons (CP-23)", () => {
       start_url: "/pantry",
       scope: "/",
       display: "standalone",
-      theme_color: "#8A4B2A",
-      background_color: "#FBF6F0",
+      theme_color: "#D5E3DC",
+      background_color: "#D5E3DC",
     });
     expect(manifest.id).toBe("/home");
   });

@@ -327,48 +327,34 @@ export function DiscardPromptBody({
  * bar, at every width (the new frame has no sidebar, CV-17).
  */
 export function SessionBarCard({ view, rail = false }: { view: SessionBarView; rail?: boolean }) {
-  const pot = (
-    <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-cp-cook text-cp-on-cook">
-      <CookingPot className="h-6 w-6" strokeWidth={2.1} />
-    </span>
-  );
-  const words = (
-    <span className="flex min-w-0 flex-1 flex-col">
-      <span className="truncate text-[15px] font-medium">{view.name}</span>
-      <span className="truncate text-xs font-normal text-cp-cook-ink/75">{view.meta}</span>
-    </span>
-  );
-  const resume = (className: string) => (
-    <Link
-      href={view.href}
-      className={cn(
-        "inline-flex min-h-11 items-center justify-center rounded-xl bg-cp-cook-ink px-4 text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cp-cook-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cp-cook-bg",
-        className,
-      )}
-      style={{ color: INK }}
-      aria-label={`Resume ${view.name}`}
-    >
-      Resume
-    </Link>
-  );
+  // KS-14: the Shared Kitchen look — a slate-900 card, an emerald pot tile, Manrope, a white Resume.
   return (
     <section
       aria-label="Cooking now"
       data-toast-above=""
-      // It stays put while the page moves (RC-11's page transitions). It sits 8px
-      // above the floating tab bar (RV-2).
+      data-ks="session-bar"
+      // It stays put while the page moves. It sits 8px above the floating tab bar.
       data-vt-keep="session-bar"
-      className={
-        rail
-          ? "rounded-[18px] p-2 text-cp-cook-ink shadow-[0_8px_24px_rgba(23,32,27,0.28)]"
-          : "fixed inset-x-3 bottom-[calc(max(14px,env(safe-area-inset-bottom))+76px)] z-40 mx-auto max-w-lg rounded-[18px] py-2 pl-2 pr-2 text-cp-cook-ink shadow-[0_8px_24px_rgba(23,32,27,0.28)] min-[1024px]:hidden"
-      }
-      style={{ backgroundColor: INK }}
+      className={cn(
+        "ks-root font-ks rounded-2xl bg-slate-900 p-2 text-white shadow-[0_10px_28px_-8px_rgba(15,23,42,0.45)] ks-dark:bg-slate-800",
+        !rail && "fixed inset-x-3 bottom-[calc(max(14px,env(safe-area-inset-bottom))+76px)] z-40 mx-auto max-w-lg min-[1024px]:hidden",
+      )}
     >
       <div className="flex items-center gap-3">
-        {pot}
-        {words}
-        {resume("shrink-0")}
+        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white">
+          <CookingPot className="h-6 w-6" strokeWidth={2.1} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-ks-display text-[15px] font-bold">{view.name}</span>
+          <span className="truncate text-xs font-medium text-slate-300">{view.meta}</span>
+        </span>
+        <Link
+          href={view.href}
+          className="pressable inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-white px-4 text-sm font-bold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          aria-label={`Resume ${view.name}`}
+        >
+          Resume
+        </Link>
       </div>
     </section>
   );
