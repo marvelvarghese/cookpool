@@ -10,7 +10,7 @@
  */
 
 /** Where a signed-in person lands when there is no (valid) `next`. */
-export const HOME_PATH = "/home";
+export const HOME_PATH = "/pantry";
 
 // Resolution base for the same-origin check. `.invalid` can never resolve.
 const BASE_ORIGIN = "https://next.invalid";

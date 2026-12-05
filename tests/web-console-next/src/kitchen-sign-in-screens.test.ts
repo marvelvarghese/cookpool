@@ -56,7 +56,7 @@ describe("Can't sign in?", () => {
     expect(helpPathFor(null)).toBe(HELP_PATH);
     expect(helpPathFor("/groups/flat-4b")).toBe("/login/help?next=%2Fgroups%2Fflat-4b");
     expect(helpPathFor("//evil.example")).toBe(HELP_PATH);
-    expect(helpPathFor("/home")).toBe(HELP_PATH);
+    expect(helpPathFor("/pantry")).toBe(HELP_PATH);
   });
 
   it("writes to the console's contact address with no one's details in it", () => {

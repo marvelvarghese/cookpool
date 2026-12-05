@@ -10,10 +10,10 @@ import { KITCHEN_NEW_LOOK_CLASS, KITCHEN_THEME_CLASSES } from "@/components/kitc
 
 /**
  * App entry. The console opens as Cookpool (CP-5): a signed-in person lands on
- * Home, anyone else on /login. The admin console stays at /orgs and /account.
+ * Pantry (`HOME_PATH`, cookpool-shared-kitchen KS-2), anyone else on /login. The admin console stays at /orgs and /account.
  * localStorage is client-only, so this resolves on the client and replaces
  * history (no extra entry), painting the Tamarind splash surface meanwhile so
- * there is no bare text flash before Home takes over.
+ * there is no bare text flash before Pantry takes over.
  */
 export default function HomePage() {
   const router = useRouter();

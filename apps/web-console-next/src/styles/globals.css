@@ -949,3 +949,181 @@ html[data-vt]::view-transition-old(kp-share-tile):only-child {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.035); }
 }
+
+/*
+ * The Shared Kitchen look (cookpool-shared-kitchen KS-2, parity-inventory.md §1): the prototype's
+ * canvas, glass card, motion and helpers, used by components/ks. Dark follows the Appearance setting
+ * (lib/look.ts): the phone's scheme unless html[data-look] pins it, under the `.cookpool` tree; the
+ * `ks-dark:` Tailwind variant (tailwind.config.mjs) is the same rule for utility classes.
+ */
+@layer components {
+  .ks-root {
+    --ks-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.01em;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    color: #0f172a;
+  }
+  .ks-root :is(h1, h2, h3),
+  .ks-display {
+    font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.025em;
+  }
+  .ks-root ::selection {
+    background: #059669;
+    color: #fff;
+  }
+  .cookpool-canvas {
+    background: linear-gradient(180deg, #d5e3dc 0%, #e7efea 28%, #f3f6f5 65%, #f8fafc 100%);
+  }
+  .glass-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(242, 248, 245, 0.92) 55%, rgba(240, 247, 255, 0.95) 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-look="light"]) .cookpool .ks-root,
+    html:not([data-look="light"]) .cookpool.ks-root {
+      color: #f8fafc;
+    }
+    html:not([data-look="light"]) .cookpool .cookpool-canvas,
+    html:not([data-look="light"]) .cookpool.cookpool-canvas {
+      background: linear-gradient(180deg, #0d131a 0%, #111822 45%, #090d12 100%);
+    }
+    html:not([data-look="light"]) .cookpool .glass-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92) 0%, rgba(18, 24, 33, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.5);
+    }
+  }
+  html[data-look="dark"] .cookpool .ks-root,
+  html[data-look="dark"] .cookpool.ks-root {
+    color: #f8fafc;
+  }
+  html[data-look="dark"] .cookpool .cookpool-canvas,
+  html[data-look="dark"] .cookpool.cookpool-canvas {
+    background: linear-gradient(180deg, #0d131a 0%, #111822 45%, #090d12 100%);
+  }
+  html[data-look="dark"] .cookpool .glass-card {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.92) 0%, rgba(18, 24, 33, 0.95) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.5);
+  }
+
+  .screen-enter {
+    animation: ksScreenEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .stagger-item {
+    opacity: 0;
+    animation: ksRowStagger 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--i, 0) * 28ms);
+  }
+  .sheet-enter {
+    animation: ksSheetUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .sheet-exit {
+    animation: ksSheetDown 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+  .backdrop-enter {
+    animation: ksBackdropIn 0.22s ease-out both;
+  }
+  .backdrop-exit {
+    animation: ksBackdropOut 0.2s ease-in forwards;
+  }
+  .scan-line {
+    animation: ksScanLine 2.1s ease-in-out infinite;
+  }
+  .pressable {
+    transition:
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.16s ease;
+  }
+  .pressable:active {
+    transform: scale(0.96);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .screen-enter,
+    .stagger-item,
+    .sheet-enter,
+    .backdrop-enter,
+    .scan-line {
+      animation: none;
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes ksScreenEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes ksRowStagger {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes ksSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes ksSheetDown {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes ksBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ksBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ksScanLine {
+  0% {
+    transform: translateY(4px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(130px);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(4px);
+    opacity: 0.25;
+  }
+}

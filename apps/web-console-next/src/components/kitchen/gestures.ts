@@ -28,6 +28,9 @@ export const PULL_PAGES: readonly string[] = [
   // Community's feed and Activity (cookpool-community CM-6): lists you read.
   "/community",
   "/community/activity",
+  // The Shared Kitchen's Shop and SplitEco tabs (KS-2): lists you read.
+  "/shop",
+  "/spliteco",
 ];
 
 /** Whether the screen at `pathname` pulls to refresh. */

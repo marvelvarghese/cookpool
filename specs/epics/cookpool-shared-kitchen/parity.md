@@ -2,26 +2,26 @@
 
 Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it ships it, or marks it `[~]` with a departure number. Source: parity-inventory.md §5.
 
-- [ ] 1. [Global] Manrope + Plus Jakarta Sans fonts, heading letter-spacing
-- [ ] 2. [Global] Light/dark theme via html.dark, persisted
-- [ ] 3. [Global] Body radial gradient bg (light/dark)
-- [ ] 4. [Global] Phone frame max 412px, 844px tall at sm, 36px radius, ring + shadow
-- [ ] 5. [Global] .cookpool-canvas gradient (light/dark)
-- [ ] 6. [Global] .glass-card style (light/dark)
-- [ ] 7. [Global] screen-enter animation on every screen
-- [ ] 8. [Global] stagger-item row animation with --i delay 28ms
-- [ ] 9. [Global] pressable scale(0.96) press state
-- [ ] 10. [Global] no-scrollbar scroll areas
-- [ ] 11. [Global] Toast pill with emerald dot, 1.7s, single instance
-- [ ] 12. [Global] Bottom sheet modal with backdrop blur, sheetUp/sheetDown
-- [ ] 13. [Global] Drag handle bar
-- [ ] 14. [Global] Swipe-down-to-close (>85px), spring back, ignores inputs
-- [ ] 15. [Global] Backdrop tap closes
-- [ ] 16. [Global] Lucide icons
-- [ ] 17. [Nav] 4-tab bottom bar: Cook/utensils, Pantry/package, Shop/shopping-bag, Spliteco/split
-- [ ] 18. [Nav] Active tab emerald-600/400, inactive slate-400
-- [ ] 19. [Nav] Translucent blurred nav background + top border
-- [ ] 20. [Nav] navigate() scrolls content to top; default tab Pantry
+- [x] 1. [Global] Manrope + Plus Jakarta Sans fonts, heading letter-spacing — KS-2
+- [x] 2. [Global] Light/dark theme via html.dark, persisted — KS-2 (as html[data-look] from You → Appearance, the `ks-dark:` variant)
+- [~] 3. [Global] Body radial gradient bg (light/dark) — KS-2, departure 1
+- [~] 4. [Global] Phone frame max 412px, 844px tall at sm, 36px radius, ring + shadow — KS-2, departure 1
+- [x] 5. [Global] .cookpool-canvas gradient (light/dark) — KS-2
+- [x] 6. [Global] .glass-card style (light/dark) — KS-2
+- [x] 7. [Global] screen-enter animation on every screen — KS-2
+- [x] 8. [Global] stagger-item row animation with --i delay 28ms — KS-2
+- [x] 9. [Global] pressable scale(0.96) press state — KS-2
+- [x] 10. [Global] no-scrollbar scroll areas — KS-2
+- [x] 11. [Global] Toast pill with emerald dot, 1.7s, single instance — KS-2
+- [x] 12. [Global] Bottom sheet modal with backdrop blur, sheetUp/sheetDown — KS-2
+- [x] 13. [Global] Drag handle bar — KS-2
+- [x] 14. [Global] Swipe-down-to-close (>85px), spring back, ignores inputs — KS-2
+- [x] 15. [Global] Backdrop tap closes — KS-2
+- [x] 16. [Global] Lucide icons — KS-2
+- [x] 17. [Nav] 4-tab bottom bar: Cook/utensils, Pantry/package, Shop/shopping-bag, Spliteco/split — KS-2
+- [x] 18. [Nav] Active tab emerald-600/400, inactive slate-400 — KS-2
+- [x] 19. [Nav] Translucent blurred nav background + top border — KS-2
+- [x] 20. [Nav] navigate() scrolls content to top; default tab Pantry — KS-2
 - [ ] 21. [Pantry] Group selector button (map-pin tile, name, chevron-down)
 - [ ] 22. [Pantry] Subline "Personal · Private" / "{n} members" · "{n} items"
 - [ ] 23. [Pantry] Scan button (scan-line)
