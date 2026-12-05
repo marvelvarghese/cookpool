@@ -37,6 +37,8 @@ describe("kitchen migrations", () => {
   const TRIPECO = "610_tripeco_drive";
   // And the clean-up (630, cookpool-on-spliteco SX-2), which only drops those tables.
   const DROP_SPLITECO_TRIPECO = "630_drop_spliteco_tripeco";
+  // And the shared kitchen (670, KS-4), which rebuilds kitchen_runs to widen a CHECK.
+  const SHARED_KITCHEN = "670_kitchen_shared_kitchen";
 
   it("only creates, alters or writes kitchen_* tables, each create guarded with IF NOT EXISTS", () => {
     for (const m of kitchen) {
@@ -47,8 +49,12 @@ describe("kitchen migrations", () => {
       const writes = [...sql.matchAll(/(?:INSERT\s+(?:OR\s+[A-Z]+\s+)?INTO|UPDATE|DELETE\s+FROM)\s+([a-z_]+)/gi)];
       const drops = [...sql.matchAll(/DROP\s+TABLE\s+(IF EXISTS\s+)?([a-z_]+)/gi)];
       for (const [, guard, table] of drops) {
-        expect([m.id, guard]).toEqual([DROP_SPLITECO_TRIPECO, expect.stringMatching(/IF EXISTS/i)]);
-        expect(table).toMatch(/^(ledger_|spliteco_|tripeco_)/);
+        expect(guard).toMatch(/IF EXISTS/i);
+        if (m.id === SHARED_KITCHEN) expect(table).toBe("kitchen_runs");
+        else {
+          expect(m.id).toBe(DROP_SPLITECO_TRIPECO);
+          expect(table).toMatch(/^(ledger_|spliteco_|tripeco_)/);
+        }
       }
       // A migration that only adds a column (290) has no CREATE, and one that only rewrites seed rows (390, GC-4)
       // neither; every one does something.

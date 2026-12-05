@@ -4,7 +4,7 @@
 // a refused stock write becomes a response. The stock check (PN-4,
 // ./handlers/stock-check.ts) writes through the same takeStock and undoMove.
 
-import { KITCHEN_ERROR_REASONS, type KitchenStockMove } from "@saas/contracts/kitchen";
+import { KITCHEN_ERROR_REASONS, USE_UNIT_CONVERSIONS, type KitchenStockMove } from "@saas/contracts/kitchen";
 import type { AppendEventWithAuditInput } from "@saas/db/events";
 import { asUuid, type Uuid } from "@saas/db/ids";
 import type {
@@ -195,6 +195,15 @@ export function quantityOf(
   unit: UnitKey | null,
 ): Parsed<{ qtyMilli: number; unit: string }> {
   const chosen = unit ?? item.displayUnit;
+  // A spoon or cup of something weighed (KS-4): the Use sheet's grams.
+  if (item.dimension === "mass" && (chosen === "tbsp" || chosen === "tsp" || chosen === "cup")) {
+    const n = typeof quantity === "number" ? quantity : Number(quantity);
+    const qtyMilli = Math.round(n * USE_UNIT_CONVERSIONS.g[chosen] * 1000);
+    if (!Number.isFinite(n) || n <= 0 || !Number.isSafeInteger(qtyMilli) || qtyMilli <= 0) {
+      return { ok: false, fields: { quantity: ['Must be a quantity above zero, such as "0.25"'] } };
+    }
+    return { ok: true, value: { qtyMilli, unit: "g" } };
+  }
   if (!isUnit(chosen) || UNITS[chosen].dimension !== item.dimension) {
     return { ok: false, fields: { unit: [`Must measure what the item does (${item.dimension}): one of ${unitsOf(item).join(", ")}`] } };
   }

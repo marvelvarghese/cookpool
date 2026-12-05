@@ -108,6 +108,11 @@ export interface ShoppingItem {
   /** Who added it (`usr_…`). */
   addedBy: string;
   createdAt: string;
+  /** Why it was added for you ("Running low in pantry", KS-4); null for a line added by hand. */
+  reason?: string | null;
+  /** What it cost last time, in `currency`; null when unknown. */
+  lastPriceMinor?: number | null;
+  currency?: string | null;
 }
 
 /** One pantry's Always have and its hand-added list lines. */

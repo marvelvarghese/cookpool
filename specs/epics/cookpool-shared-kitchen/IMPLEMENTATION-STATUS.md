@@ -2,9 +2,9 @@
 
 | # | Milestone | Task | State | PR |
 |---|---|---|---|---|
-| KS0 | Spec | KS-1 | In review | |
-| KS1 | Look and four tabs | KS-2 | In review | |
-| KS2 | Pantry | KS-3, KS-4 | Not started | |
+| KS0 | Spec | KS-1 | Done | #309 |
+| KS1 | Look and four tabs | KS-2 | Done | #310 |
+| KS2 | Pantry | KS-3, KS-4 | KS-4 backend done | #311 |
 | KS3 | Add and scan | KS-5 | Not started | |
 | KS4 | Cooking | KS-6, KS-7 | KS-6 in review | |
 | KS5 | Shopping | KS-8 | Not started | |
