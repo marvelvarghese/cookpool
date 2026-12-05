@@ -11,7 +11,7 @@
 | KS6 | SplitEco tab | KS-9 | Not started | |
 | KS5 | Shopping | KS-8 | Not started | |
 | KS6 | SplitEco tab | KS-9 | In review | |
-| KS7 | Settings and parity | KS-10 | Not started | |
+| KS7 | Settings and parity | KS-10 | In progress | Part 1: Settings & Profile sheet on /cook?sheet=settings |
 | KS8 | Clean-up | KS-11 | Not started | |
 
 ## Departures
@@ -28,3 +28,10 @@
 10. **Est cost from pantry prices only (parity 90) — KS-6.** Each ticked line costs the average price ÷ total bought of the kitchen's items it would take (any pantry's when the kitchen has none) × its amount. Recipes have no `estPrice`, so a line no item prices adds ₹0.
 11. **Timers live on the cook page (parity 132) — KS-6.** The unreachable Kitchen Timers modal and its +3/5/10/15m quick-adds don't ship; a step's "Start {n}m timer" sets a worker timer (push to a locked phone) and the page lists running timers with mm:ss, Pause/Start and delete. The worker has no pause: Pause cancels the server timer and keeps what is left on the page.
 12. **Real scans, not the mock (parity 74, 75) — KS-5.** Receipt OCR reads a real photo through SplitEco /scan, so "Receipt Detected · {n} Items" and "Total ₹{x}" show the read's own counts; Multi-Photo's canned "+ Tomatoes/+ Eggs/+ Coffee" become Snap item / Choose photo (each photo read the same way and appended) plus a typed-item fallback.
+2. **Settling opens SplitEco or UPI (parity 123) — KS-9.** The prototype's Got it / Pay UPI write a settlement locally and toast "Settled balance on Spliteco". Partner tokens cannot record payments, so Pay UPI opens `upi://pay` to the payee's SplitEco payment handle (or "Settle in SplitEco" when they have none), Got it opens the kitchen's group in SplitEco, and balances refresh from SplitEco. No toast.
+3. **Balances are SplitEco's (parity 137) — KS-9.** The prototype computes pairwise nets from its local expenses and settlements. The tab shows SplitEco's group balances from where you stand (its suggested transfers, INR), with a row for every other group member; activity is Cookpool-made expenses read back from SplitEco, dated by the expense's date (Today / Yesterday / "3 Dec").
+6. **No recipe photos, kcal or protein (parity 84, 88, 90) — KS-6.** Recipes carry no photo or nutrition. Cards and the cook page's hero show the gradient with a dish icon; the card footer reads `{n} ingredients · serves {n}` and the hero `{min} min · serves {n}` (scaled) where the prototype showed kcal and protein.
+7. **Scaling floors (parity 91, 94) — KS-6.** Scaled amounts round to one decimal with a 0.1 floor, not the prototype's 1 (which turned ½ tsp into 1 at 1x); − and + move at least one whole unit, so a main of 1 can still grow.
+8. **Est cost from pantry prices only (parity 90) — KS-6.** Each ticked line costs the average price ÷ total bought of the kitchen's items it would take (any pantry's when the kitchen has none) × its amount. Recipes have no `estPrice`, so a line no item prices adds ₹0.
+9. **Timers live on the cook page (parity 132) — KS-6.** The unreachable Kitchen Timers modal and its +3/5/10/15m quick-adds don't ship; a step's "Start {n}m timer" sets a worker timer (push to a locked phone) and the page lists running timers with mm:ss, Pause/Start and delete. The worker has no pause: Pause cancels the server timer and keeps what is left on the page.
+10. **No Reset Demo Data; Settings reaches the old tabs (parity 130) — KS-10.** Reset Demo Data only reset the prototype's local demo state, so it does not ship. In its place the sheet lists a profile row and rows to what the removed Home, Groups and You tabs reached (Notifications, Kitchen groups & members, My recipes & cooks, Community, Explore, Install app, Assistants, Blocked, Account settings, Open SplitEco, Sign out with a confirm). Appearance's Light/Dark pins the existing Appearance setting (lib/look.ts); a System look shows as the phone's scheme until one is picked.
