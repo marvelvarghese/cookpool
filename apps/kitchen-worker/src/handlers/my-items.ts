@@ -83,6 +83,7 @@ export async function handleCreateMyItem(ctx: RequestContext, request: Request):
           idemKey: idem.key,
           now,
           note: input.note,
+          tag: input.tag,
         },
       }),
     );
