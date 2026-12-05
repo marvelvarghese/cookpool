@@ -9,7 +9,7 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { cwd } from "node:process";
-import { CanvasMiniStepper, CanvasPriceBox, CanvasPushedHeader, CanvasScanCard, cvChip, cvHeldButton } from "@web-console-next/components/canvas/kit";
+import { CanvasMiniStepper, CanvasPriceBox, CanvasPushedHeader, CanvasScanCard, cvChip } from "@web-console-next/components/canvas/kit";
 
 const src = `${cwd()}/../../apps/web-console-next/src`;
 const read = (p: string) => readFileSync(`${src}/${p}`, "utf8");
@@ -32,7 +32,6 @@ describe("the kit's pushed-screen pieces (CV-17)", () => {
     const price = renderToStaticMarkup(React.createElement(CanvasPriceBox, { prefix: "₹", value: "68", label: "Price of Milk", onChange: noop, invalid: true }));
     expect(price).toContain('aria-invalid="true"');
     expect(cvChip(true)).toContain("bg-primary");
-    expect(cvHeldButton(true)).toContain("h-[58px]");
   });
 });
 
@@ -42,10 +41,9 @@ describe("the pantry routes on the canvas (CV-17)", () => {
     const page = read("app/(kitchen)/pantry/new/page.tsx");
     expect(page).toContain('data-cv="add-item"');
     expect(page).toContain('<CanvasPickRow label="Put it in"');
-    expect(page).toContain("cvHeldButton(true)");
+    expect(page).toContain("<KsPushedScreen"); // KS-16: the held button sits in the pushed screen's footer
     expect(page).toContain("<MeasureAccordionBox");
     expect(page).toContain("<PayerPicker");
-    expect(page).toContain('<h1 className={K_TITLE}>Add item</h1>');
   });
 
   it("the shopping list keeps its amounts and Take off the list, on rows cards", () => {

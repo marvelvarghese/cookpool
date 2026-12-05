@@ -7,11 +7,10 @@ import { COMMENT_BODY_MAX, type CommunityPost, type PostComment } from "@saas/co
 import { cn } from "@/lib/cn";
 import { usePathParam } from "@/lib/page-param";
 import { isPendingId } from "@/lib/optimistic";
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CLOSE_44, KCard, K_BUTTON_QUIET } from "./kit";
-import { BackButton } from "./back-ui";
+import { CLOSE_44 } from "./kit";
+import { KS_SURFACE, KsButton, KsGlassCard, KsPushedScreen, ksButtonClass } from "@/components/ks";
 import { useProfile } from "./data";
 import { useKitchenRouter } from "./transition-ui";
 import { useMyRecipes } from "./recipes-data";
@@ -49,34 +48,30 @@ export function PostScreen() {
   const raw = usePathParam("/p/:postId", "postId");
   const postId = raw && /^pst_[A-Za-z0-9]{1,64}$/.test(raw) ? raw : null;
   const read = usePost(postId);
+  if (read.data && postId && !read.error) return <PostBody post={read.data.post} />;
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
-      {read.loading ? (
-        <PostSkeleton />
-      ) : !postId || read.error?.code === "not_found" ? (
-        <>
-          <div className="-ml-2.5 flex min-h-11 items-center">
-            <BackButton />
-          </div>
-          <KCard className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-            <h1 className="text-lg font-medium tracking-tight">This post isn&apos;t here</h1>
-            <p className="text-sm text-muted-foreground">It was deleted, or it isn&apos;t shared with you.</p>
-            <Link href={COMMUNITY_HREF} className={cn("flex min-h-11 items-center rounded-xl px-5 text-[15px] font-medium", GREEN_BUTTON)}>
+    <KsPushedScreen title="Post">
+      <div className="flex w-full max-w-xl flex-col gap-3">
+        {read.loading ? (
+          <PostSkeleton />
+        ) : !postId || read.error?.code === "not_found" ? (
+          <KsGlassCard className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+            <h2 className="font-ks-display text-lg font-bold text-slate-900 ks-dark:text-white">This post isn&apos;t here</h2>
+            <p className="text-sm text-slate-500 ks-dark:text-slate-400">It was deleted, or it isn&apos;t shared with you.</p>
+            <Link href={COMMUNITY_HREF} className={ksButtonClass("emerald", "min-h-11 px-5 text-sm")}>
               Community
             </Link>
-          </KCard>
-        </>
-      ) : read.error || !read.data ? (
-        <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <p className="text-sm text-muted-foreground">Couldn&apos;t load this post.</p>
-          <Button variant="outline" className={K_BUTTON_QUIET} onClick={read.reload}>
-            Try again
-          </Button>
-        </KCard>
-      ) : (
-        <PostBody post={read.data.post} />
-      )}
-    </div>
+          </KsGlassCard>
+        ) : (
+          <KsGlassCard className="flex flex-wrap items-center justify-between gap-3 p-5">
+            <p className="text-sm text-slate-500 ks-dark:text-slate-400">Couldn&apos;t load this post.</p>
+            <KsButton variant="secondary" onClick={read.reload}>
+              Try again
+            </KsButton>
+          </KsGlassCard>
+        )}
+      </div>
+    </KsPushedScreen>
   );
 }
 
@@ -107,39 +102,36 @@ function PostBody({ post }: { post: CommunityPost }) {
   const face = card.author.userId ? <ProfileFace userId={card.author.userId} meId={meId} initials={card.author.initials} /> : null;
 
   return (
-    <>
-      <div className="-ml-2.5 flex min-h-11 items-center gap-2">
-        <BackButton />
-        {card.author.href ? (
-          <Link href={card.author.href} className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-xl", FOCUS)}>
+    <KsPushedScreen
+      title={
+        card.author.href ? (
+          <Link href={card.author.href} className={cn("flex min-w-0 items-center gap-2.5 rounded-xl", FOCUS)}>
             {face}
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-[15px] font-medium">{card.author.name}</span>
-              <span className="truncate text-[13px] font-normal text-muted-foreground">{card.author.meta}</span>
-            </span>
+            <span className="truncate text-[17px]">{card.author.name}</span>
           </Link>
         ) : (
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-[15px] font-medium">{card.author.name}</span>
-            <span className="truncate text-[13px] font-normal text-muted-foreground">{card.author.meta}</span>
-          </span>
-        )}
-        <button type="button" aria-label="More" aria-haspopup="dialog" onClick={() => setMenu(post)} className={cn("-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-accent", FOCUS)}>
+          <span className="truncate text-[17px]">{card.author.name}</span>
+        )
+      }
+      subtitle={card.author.meta}
+      action={
+        <button type="button" aria-label="More" aria-haspopup="dialog" onClick={() => setMenu(post)} className={cn("pressable grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-500 ks-dark:text-slate-400", FOCUS)}>
           <MoreHorizontal className="h-6 w-6" strokeWidth={2.2} aria-hidden />
         </button>
-      </div>
-
-      <h1 className="sr-only">{post.title}</h1>
+      }
+    >
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      <h2 className="sr-only">{post.title}</h2>
       <PostFoodHero title={post.title} tall />
       <div>
-        <p className="break-words text-[17px] font-extrabold">{post.title}</p>
+        <p className="break-words font-ks-display text-[19px] font-bold text-slate-900 ks-dark:text-white">{post.title}</p>
         {card.recipeLine ? <p className="text-[13px] font-semibold text-muted-foreground">{card.recipeLine}</p> : null}
       </div>
       <StatTiles tiles={card.tiles} onGround />
       {card.caption ? <p className="whitespace-pre-line break-words text-[15px] font-normal leading-relaxed">{card.caption}</p> : null}
 
       {compare || post.recipe ? (
-        <div className="flex items-center gap-2.5 rounded-2xl bg-card px-3 py-2.5 shadow-cp-card">
+        <div className={cn("flex items-center gap-2.5 rounded-2xl px-3 py-2.5", KS_SURFACE)}>
           <span className="min-w-0 flex-1 text-sm font-normal text-muted-foreground">{compare ?? post.recipe?.name}</span>
           {post.recipe ? <CookThisButton recipe={post.recipe} mine={{ data: mineRecipes.data, ownIds }} /> : null}
         </div>
@@ -163,7 +155,8 @@ function PostBody({ post }: { post: CommunityPost }) {
           </Link>
         </div>
       )}
-    </>
+    </div>
+    </KsPushedScreen>
   );
 }
 

@@ -11,21 +11,20 @@ import { PayerPicker } from "@/components/kitchen/payer-picker-ui";
 import { measureInputs, measuresOf } from "@/components/kitchen/measures";
 import { useSetMeasures } from "@/components/kitchen/measures-data";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "@/components/kitchen/data";
-import { KCard, K_BUTTON_QUIET, K_INPUT, K_TITLE } from "@/components/kitchen/kit";
-import { BackButton, useBack } from "@/components/kitchen/back-ui";
-import { CV_HELD_BAR, CV_PUSHED, CV_ROW_SUB, CanvasChoiceRows, CanvasFoodTile, CanvasPanel, CanvasPickRow, CanvasPushedHeader, cvChip, cvHeldButton } from "@/components/canvas/kit";
+import { K_INPUT } from "@/components/kitchen/kit";
+import { KS_SURFACE, KsButton, KsPushedScreen, ksButtonClass } from "@/components/ks";
+import { useBack } from "@/components/kitchen/back-ui";
+import { CV_ROW_SUB, CanvasChoiceRows, CanvasFoodTile, CanvasPanel, CanvasPickRow, cvChip } from "@/components/canvas/kit";
 import { groupIconFor } from "@/components/kitchen/food-icons";
 import { Chip } from "@/components/kitchen/ledger-ui";
 import { currencyPrefix } from "@/components/kitchen/money";
 import { canManageGroup, roleFromKitchen } from "@/components/kitchen/groups";
 import { useMemberNames, useMyRoles } from "@/components/kitchen/people-data";
 import { useAddItem, useKitchenItem, useMembersOf, usePantries } from "@/components/kitchen/pantry-data";
-import { MAIN_BUTTON, MainButtonLabel } from "@/components/kitchen/faces-ui";
 import { NoteField } from "@/components/kitchen/item-note-ui";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { fromBeforeTerm, historyFill, historySuggestion, shownSuggestions } from "@/components/kitchen/from-before";
@@ -106,12 +105,14 @@ export default function AddItemPage() {
   if (pantries.loading || profile.loading || rolesLoading || fromWaiting) return <AddItemSkeleton />;
   if (pantries.error || !pantries.data) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-muted-foreground">Couldn&apos;t load your kitchen. {pantries.error?.message ?? ""}</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={pantries.reload}>
-          Try again
-        </Button>
-      </KCard>
+      <KsPushedScreen title="Add item">
+        <div className={cn("flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5", KS_SURFACE)}>
+          <p className="text-sm text-slate-500 ks-dark:text-slate-400">Couldn&apos;t load your kitchen. {pantries.error?.message ?? ""}</p>
+          <KsButton variant="secondary" onClick={pantries.reload}>
+            Try again
+          </KsButton>
+        </div>
+      </KsPushedScreen>
     );
   }
   const start = asked !== ALL_PANTRIES && writable.some((p) => pantryKey(p) === asked) ? asked : PERSONAL_PANTRY;
@@ -588,71 +589,26 @@ function AddItemForm({
 
   // The canvas (cookpool-canvas CV-17): the Main board's pushed look — the round Back and "Add item", Put it in as
   // a pick row opening its sheet, white fields and chips, and the one button held at the foot, named.
-  if (notes) {
-    return (
-      <div data-cv="add-item" className={CV_PUSHED}>
-        <CanvasPushedHeader onBack={back} title="Add item" />
-        <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+  return (
+    <KsPushedScreen
+      onBack={back}
+      title="Add item"
+      footer={
+        <div data-toast-above="" className="flex flex-col gap-2">
+          {main.who ? <p className={cn("truncate text-center text-slate-500 ks-dark:text-slate-400", CV_ROW_SUB)}>{main.who}</p> : null}
+          <button ref={addRef} type="submit" form="add-item-form" disabled={busy} aria-busy={busy || undefined} className={ksButtonClass("emerald", "w-full py-3.5 text-sm")}>
+            <span className="truncate">{main.title}</span>
+          </button>
+        </div>
+      }
+    >
+      <div data-cv="add-item" className="mx-auto flex w-full max-w-[480px] flex-col gap-3.5 pb-4 text-foreground">
+        <form id="add-item-form" onSubmit={submit} noValidate className="flex flex-col gap-5">
           {fields}
           {problems}
-          <div data-toast-above="" className={CV_HELD_BAR}>
-            {main.who ? <p className={cn("truncate text-center text-muted-foreground", CV_ROW_SUB)}>{main.who}</p> : null}
-            <button ref={addRef} type="submit" disabled={busy} aria-busy={busy || undefined} className={cvHeldButton(true)}>
-              <span className="truncate">{main.title}</span>
-            </button>
-          </div>
         </form>
       </div>
-    );
-  }
-
-  return (
-    <div className="space-y-4">
-      <header className="flex items-center gap-1">
-        <BackButton />
-        <h1 className={K_TITLE}>Add item</h1>
-      </header>
-
-      <form onSubmit={submit} noValidate className="max-w-xl space-y-6">
-        {boughtSections(group !== null, notes).map((id) =>
-          id === "waste" && showAsk && group ? (
-            <React.Fragment key="waste">
-              {sections[id]}
-              <AskSettingFields
-                idPrefix="add-item-ask"
-                groupName={group.name}
-                draft={askDraft}
-                onChange={setAskDraft}
-                roster={members.data ? members.data.filter((m) => m.role !== "viewer").map((m) => m.subjectId) : null}
-                answerer={meId}
-                meId={meId}
-                names={names}
-              />
-            </React.Fragment>
-          ) : (
-            sections[id]
-          ),
-        )}
-
-        {serverError ? (
-          <p role="alert" className="rounded-xl bg-cp-expired-tint p-3 text-sm font-medium text-cp-expired">
-            {serverError}
-          </p>
-        ) : null}
-        {showErrors && !preview.request && !serverError ? (
-          <p role="alert" className="sr-only">
-            {Object.values(preview.errors).join(". ")}
-          </p>
-        ) : null}
-
-        {/* The one main button, named, in thumb reach (SM-15): "Add Milk · ₹68.00 / to Flat 4B". */}
-        <div data-toast-above="" className="sticky bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem))] z-30 min-[900px]:static min-[900px]:max-w-sm">
-          <Button ref={addRef} type="submit" className={cn(MAIN_BUTTON, "shadow-cp-nav min-[900px]:shadow-none")} loading={busy}>
-            <MainButtonLabel title={main.title} who={main.who} />
-          </Button>
-        </div>
-      </form>
-    </div>
+    </KsPushedScreen>
   );
 }
 
@@ -678,14 +634,11 @@ function FieldError({ id, message }: { id: string; message: string | undefined }
 
 function AddItemSkeleton() {
   return (
-    <div className="space-y-5" aria-hidden>
-      <Skeleton className="h-5 w-24" />
-      <Skeleton className="h-8 w-48" />
-      <div className="grid gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-        <Skeleton className="h-[480px] w-full rounded-[20px]" />
-        <Skeleton className="h-48 w-full rounded-[20px]" />
+    <KsPushedScreen title="Add item">
+      <div className="mx-auto w-full max-w-[480px] space-y-4" aria-hidden>
+        <Skeleton className="h-[52px] w-full rounded-2xl" />
+        <Skeleton className="h-[320px] w-full rounded-2xl" />
       </div>
-    </div>
+    </KsPushedScreen>
   );
 }
-

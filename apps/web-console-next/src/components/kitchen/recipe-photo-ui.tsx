@@ -5,7 +5,8 @@ import type { AiRecipeCheck, AiRecipeDraft } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CV_PAGE_BODY, CanvasBackButton, CanvasHead, CanvasMenuRow, CanvasPage, CanvasRowsCard, CanvasStepNumber, cvBarButton, cvRowButton } from "../canvas/kit";
+import { CanvasMenuRow, CanvasRowsCard, CanvasStepNumber, cvBarButton, cvRowButton } from "../canvas/kit";
+import { KsPushedScreen } from "@/components/ks";
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
 import { useBack } from "./back-ui";
@@ -70,7 +71,7 @@ export function NewRecipe() {
   }, [photo, shows]);
   const back = useBack();
 
-  if (photo && loading && !held) return <Skeleton className="-mx-4 -mt-3 h-40 rounded-none rounded-b-[32px] sm:-mx-6" aria-hidden />;
+  if (photo && loading && !held) return <KsPushedScreen title="Recipe from a photo"><Skeleton className="h-40 rounded-2xl" aria-hidden /></KsPushedScreen>;
   if (photo && (shows || held)) {
     return (
       <RecipePhotoFlow
@@ -104,10 +105,6 @@ export function NewRecipe() {
 
 type Phase = "pick" | "reading" | "result" | "problem" | "editor";
 type Read = { draft: AiRecipeDraft; checks: AiRecipeCheck[]; start: DraftForm };
-
-function Header({ onBack, meta }: { onBack: () => void; meta: string }) {
-  return <CanvasHead back={<CanvasBackButton onBack={onBack} />} trailing={<AiChip />} tile={<span aria-hidden className="text-[40px]">📖</span>} eyebrow="New recipe" title="Recipe from a photo" meta={meta} />;
-}
 
 const SHIMMER = `
 @keyframes cookpool-photo-shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
@@ -258,10 +255,14 @@ export function RecipePhotoFlow({ onBack, onTypeIt }: { onBack: () => void; onTy
 
   const meta = phase === "reading" ? "Reading the page…" : phase === "result" ? "Check it, then save" : "One recipe per photo";
   return (
-    <CanvasPage label="Recipe from a photo">
+    <KsPushedScreen
+      title="Recipe from a photo"
+      subtitle={`New recipe · ${meta}`}
+      onBack={headerBack}
+      action={<AiChip />}
+    >
       <style>{SHIMMER}</style>
-      <Header onBack={headerBack} meta={meta} />
-      <div data-cv="recipe-photo" className={CV_PAGE_BODY}>
+      <div data-cv="recipe-photo" className="flex flex-1 flex-col gap-3.5 pt-1">
       {phase === "pick" ? <Pick problem={problem} onPhoto={take} /> : null}
       {phase === "reading" ? (
         <div className="flex flex-col gap-2.5" aria-busy="true">
@@ -313,7 +314,7 @@ export function RecipePhotoFlow({ onBack, onTypeIt }: { onBack: () => void; onTy
         />
       ) : null}
       </div>
-    </CanvasPage>
+    </KsPushedScreen>
   );
 }
 
@@ -464,7 +465,7 @@ function Result({
           ))}
         </ul>
       )}
-      <div data-toast-above="" data-cv="foot-bar" className="sticky bottom-[var(--cp-bottom-bar,0px)] z-30 -mx-5 mt-auto flex flex-col gap-2 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
+      <div data-toast-above="" data-cv="foot-bar" className="sticky bottom-0 z-30 -mx-5 mt-auto flex flex-col gap-2 px-5 pb-2 pt-3">
         <p className={cn("text-center text-[12px] font-semibold", read.checks.length > 0 ? "text-cp-soon" : "text-muted-foreground")}>{card.footer}</p>
         {saveError ? (
           <p role="alert" className="text-center text-[13px] font-bold text-cp-expired">

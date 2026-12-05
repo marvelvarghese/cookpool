@@ -12,7 +12,6 @@ import type {
   WastePolicy,
 } from "@saas/contracts/kitchen";
 import { usePathParam } from "@/lib/page-param";
-import { cn } from "@/lib/cn";
 import { wrap } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useApiQuery, qk } from "@/lib/query";
@@ -31,8 +30,7 @@ import {
 import { useGroups, useProfile } from "@/components/kitchen/data";
 import { GROUP_CURRENCIES, WASTE_RULES, roleFromKitchen, wasteRuleLabel, type GroupRole } from "@/components/kitchen/groups";
 import { roleWords } from "@/components/kitchen/group-page";
-import { KCard, K_BUTTON, K_BUTTON_QUIET, K_SECTION } from "@/components/kitchen/kit";
-import { BackButton } from "@/components/kitchen/back-ui";
+import { KsButton, KsGlassCard, KsPushedScreen, ksButtonClass } from "@/components/ks";
 import { useGroupRole } from "@/components/kitchen/ledger-data";
 import { Face } from "@/components/kitchen/faces-ui";
 import { Segmented } from "@/components/kitchen/ledger-ui";
@@ -65,12 +63,14 @@ export default function GroupSettingsPage() {
   if (left || groups.loading || (!group && groups.fetching)) return <SettingsSkeleton />;
   if (groups.error) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-muted-foreground">Couldn&apos;t load this group.</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={groups.reload}>
-          Try again
-        </Button>
-      </KCard>
+      <KsPushedScreen title="Settings">
+        <KsGlassCard className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-sm text-slate-500 ks-dark:text-slate-400">Couldn&apos;t load this group.</p>
+          <KsButton variant="ghost" onClick={groups.reload}>
+            Try again
+          </KsButton>
+        </KsGlassCard>
+      </KsPushedScreen>
     );
   }
   if (!group) return <NotInGroup />;
@@ -84,11 +84,7 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
   const names = useMemberNames(members.data);
 
   return (
-    <div className="space-y-4">
-      <header className="flex min-h-11 items-center gap-1">
-        <BackButton />
-        <h1 className="min-w-0 flex-1 truncate text-[26px] font-medium leading-tight tracking-[-0.02em]">Settings</h1>
-      </header>
+    <KsPushedScreen title="Settings" subtitle={group.name}>
 
       <div className="grid gap-4 min-[900px]:grid-cols-2 min-[900px]:items-start">
         <div className="min-w-0 space-y-4">
@@ -110,11 +106,11 @@ function SettingsView({ group, onLeft }: { group: PublicOrganization; onLeft: ()
           <LeaveCard group={group} onLeft={onLeft} myId={myId} />
         </div>
       </div>
-    </div>
+    </KsPushedScreen>
   );
 }
 
-const CARD_TITLE = K_SECTION;
+const CARD_TITLE = "font-ks-display text-[17px] font-semibold";
 
 // ── Name and people (SX-4: written through to SplitEco) ──────────
 
@@ -141,7 +137,7 @@ function NameCard({ group }: { group: PublicOrganization }) {
     toast({ kind: "success", title: `Renamed to ${r.data.kitchen.name}` });
   };
   return (
-    <KCard className="p-4">
+    <KsGlassCard className="p-4">
       <Label htmlFor="group-name" className={CARD_TITLE}>
         Group name
       </Label>
@@ -157,12 +153,12 @@ function NameCard({ group }: { group: PublicOrganization }) {
           className="h-12 min-w-0 flex-1 rounded-xl bg-muted px-3.5 text-base font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         {dirty ? (
-          <Button type="button" className={K_BUTTON} disabled={busy} onClick={() => void save()}>
+          <Button type="button" className={ksButtonClass("emerald")} disabled={busy} onClick={() => void save()}>
             Rename
           </Button>
         ) : null}
       </div>
-    </KCard>
+    </KsGlassCard>
   );
 }
 
@@ -224,7 +220,7 @@ function AddPeopleCard({ group }: { group: PublicOrganization }) {
     setEmail("");
   };
   return (
-    <KCard className="p-4">
+    <KsGlassCard className="p-4">
       <h2 className={CARD_TITLE}>Add people</h2>
       <form onSubmit={(e) => void add(e)} className="mt-2 space-y-2">
         <Label htmlFor="add-name" className="sr-only">
@@ -252,12 +248,12 @@ function AddPeopleCard({ group }: { group: PublicOrganization }) {
           onChange={(e) => setEmail(e.target.value)}
           className={ADD_INPUT}
         />
-        <Button type="submit" className={cn(K_BUTTON, "w-full")} disabled={!ready || busy}>
+        <Button type="submit" className={ksButtonClass("emerald", "w-full py-3 text-sm")} disabled={!ready || busy}>
           <UserPlus aria-hidden />
           Add
         </Button>
       </form>
-    </KCard>
+    </KsGlassCard>
   );
 }
 
@@ -272,7 +268,7 @@ function RulesCard({ group, manager, roleKnown }: { group: PublicOrganization; m
   const settings = useApiQuery(qk.kitchenSettings(group.id), () => wrap(() => client.kitchen.getSettings(group.id)));
 
   return (
-    <KCard className="p-4">
+    <KsGlassCard className="p-4">
       {settings.loading || !roleKnown ? (
         <div className="space-y-2" aria-hidden>
           <Skeleton className="h-5 w-40" />
@@ -281,9 +277,9 @@ function RulesCard({ group, manager, roleKnown }: { group: PublicOrganization; m
       ) : settings.error || !settings.data ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">Couldn&apos;t load the rules.</p>
-          <Button variant="ghost" className={K_BUTTON_QUIET} onClick={settings.reload}>
+          <KsButton variant="ghost" onClick={settings.reload}>
             Try again
-          </Button>
+          </KsButton>
         </div>
       ) : manager ? (
         <RulesForm group={group} settings={settings.data} reload={settings.reload} />
@@ -299,7 +295,7 @@ function RulesCard({ group, manager, roleKnown }: { group: PublicOrganization; m
           </div>
         </dl>
       )}
-    </KCard>
+    </KsGlassCard>
   );
 }
 
@@ -395,7 +391,7 @@ function RulesForm({
       )}
 
       {dirty ? (
-        <Button type="submit" className={cn(K_BUTTON, "w-full")} loading={busy}>
+        <Button type="submit" className={ksButtonClass("emerald", "w-full py-3 text-sm")} loading={busy}>
           Save
         </Button>
       ) : null}
@@ -432,7 +428,7 @@ function MembersCard({
   }, [members, myId]);
 
   return (
-    <KCard className="scroll-mt-6 p-4" id="group-members">
+    <KsGlassCard className="scroll-mt-6 p-4" id="group-members">
       <h2 className={CARD_TITLE}>
         People
         {members ? <span className="font-medium text-muted-foreground"> · {members.length}</span> : null}
@@ -445,9 +441,9 @@ function MembersCard({
       ) : error || !members ? (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">Couldn&apos;t load who&apos;s in it.</p>
-          <Button variant="ghost" className={K_BUTTON_QUIET} onClick={reload}>
+          <KsButton variant="ghost" onClick={reload}>
             Try again
-          </Button>
+          </KsButton>
         </div>
       ) : (
         <ul className="mt-1 divide-y divide-cp-line">
@@ -504,7 +500,7 @@ function MembersCard({
         </ul>
       )}
       <RemoveDialog group={group} target={removing} name={removing ? memberLabel(removing.subjectId, myId, names) : ""} onClose={() => setRemoving(null)} />
-    </KCard>
+    </KsGlassCard>
   );
 }
 
@@ -556,7 +552,7 @@ function LeaveCard({ group, onLeft, myId }: { group: PublicOrganization; onLeft:
       ) : null}
       <Button
         variant="ghost"
-        className={cn(K_BUTTON, "w-full border-0 bg-cp-expired-tint text-cp-expired hover:bg-cp-expired-tint/80 hover:text-cp-expired")}
+        className={ksButtonClass("danger", "w-full py-3 text-sm")}
         onClick={() => setConfirm(true)}
         disabled={!myId}
       >
@@ -579,21 +575,24 @@ function LeaveCard({ group, onLeft, myId }: { group: PublicOrganization; onLeft:
 
 function NotInGroup() {
   return (
-    <KCard className="flex flex-col items-center px-6 py-10 text-center">
-      <h1 className="text-lg font-medium tracking-tight">You&apos;re not in this group</h1>
-      <Button asChild className={cn(K_BUTTON, "mt-4")}>
-        <Link href="/groups">Your groups</Link>
-      </Button>
-    </KCard>
+    <KsPushedScreen title="Settings">
+      <KsGlassCard className="flex flex-col items-center px-6 py-10 text-center">
+        <h2 className="font-ks-display text-lg font-semibold">You&apos;re not in this group</h2>
+        <Link href="/groups" className={ksButtonClass("emerald", "mt-4")}>
+          Your groups
+        </Link>
+      </KsGlassCard>
+    </KsPushedScreen>
   );
 }
 
 function SettingsSkeleton() {
   return (
-    <div className="space-y-4" aria-hidden>
-      <Skeleton className="h-11 w-40" />
-      <Skeleton className="h-32 w-full rounded-[20px]" />
-      <Skeleton className="h-40 w-full rounded-[20px]" />
-    </div>
+    <KsPushedScreen title="Settings">
+      <div className="space-y-4" aria-hidden>
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
+      </div>
+    </KsPushedScreen>
   );
 }

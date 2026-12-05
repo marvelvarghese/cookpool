@@ -44,7 +44,7 @@ describe("the Measure drawer is where units are picked", () => {
     const page = src("app/(kitchen)/pantry/new/page.tsx");
     expect(page).toContain("<MeasureAccordionBox");
     expect(page).not.toContain("Chip key={u}");
-    expect(page).toContain("Add item</h1>");
+    expect(page).toContain('title="Add item"'); // KS-16: the KsPushedScreen header
   });
 });
 

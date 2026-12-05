@@ -5,9 +5,10 @@ import Link from "./link";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "./data";
-import { CV_ADD_FIELD, CV_ADD_FIELD_INPUT, CV_HEADING, CV_HELD_BAR, CV_PUSHED, CV_ROW_SUB, CV_ROW_TITLE, CanvasFoodTile, CanvasPushedHeader, cvHeldButton, cvRowButton } from "../canvas/kit";
+import { CV_ADD_FIELD, CV_ADD_FIELD_INPUT, CV_HEADING, CV_ROW_SUB, CV_ROW_TITLE, CanvasFoodTile, cvRowButton } from "../canvas/kit";
 import { foodIconFor } from "./food-icons";
 import { useBack } from "./back-ui";
+import { KsPushedScreen, ksButtonClass } from "@/components/ks";
 import { useMemberNames, useMyRoles } from "./people-data";
 import { useStaples } from "./kitchen-staples-data";
 import { pantryName, stapleKey } from "./kitchen-staples";
@@ -94,12 +95,21 @@ export function ShoppingListPage() {
   };
 
   return (
-    <div data-cv="shopping-list" className={CV_PUSHED}>
-      <CanvasPushedHeader
-        onBack={close}
-        backLabel="Back to Kitchen"
-        title={<>Shopping list <span className="text-muted-foreground">{needCountText(groups)}</span></>}
-      />
+    <KsPushedScreen
+      onBack={close}
+      title={<>Shopping list <span className="text-slate-400 ks-dark:text-slate-500">{needCountText(groups)}</span></>}
+      footer={
+        bar && !q.trim() ? (
+          <div data-toast-above="" className="flex flex-col gap-2">
+            <p className={cn("truncate text-center text-slate-500 ks-dark:text-slate-400", CV_ROW_SUB)}>{bar.sub}</p>
+            <Link href={LIST_RUN_HREF} className={ksButtonClass("emerald", "w-full py-3.5 text-sm")}>
+              {bar.title}
+            </Link>
+          </div>
+        ) : undefined
+      }
+    >
+    <div data-cv="shopping-list" className="mx-auto flex w-full max-w-[480px] flex-col gap-3.5">
 
       {writable.length > 0 ? (
         <div className="flex flex-col gap-2">
@@ -157,11 +167,11 @@ export function ShoppingListPage() {
           <Skeleton className="h-[136px] w-full rounded-[22px]" />
         </div>
       ) : staples.error && !staples.data ? (
-        <div className="rounded-[22px] bg-card p-4">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 ks-dark:border-white/10 ks-dark:bg-[#121821]">
           <p className={cn(CV_ROW_SUB, "text-muted-foreground")}>Couldn&apos;t load the list. {staples.error.message}</p>
         </div>
       ) : groups.length === 0 ? (
-        <div className="rounded-[22px] bg-card p-4">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 ks-dark:border-white/10 ks-dark:bg-[#121821]">
           <p className={cn(CV_ROW_TITLE, "text-muted-foreground")}>Nothing on the list</p>
         </div>
       ) : (
@@ -184,16 +194,8 @@ export function ShoppingListPage() {
         ))
       )}
 
-      {/* The one button at the bottom, as the board's (no tab bar here): Done shopping opens the run. */}
-      {bar && !q.trim() ? (
-        <div data-toast-above="" className={CV_HELD_BAR}>
-          <p className={cn("truncate text-center text-muted-foreground", CV_ROW_SUB)}>{bar.sub}</p>
-          <Link href={LIST_RUN_HREF} className={cvHeldButton(true)}>
-            {bar.title}
-          </Link>
-        </div>
-      ) : null}
     </div>
+    </KsPushedScreen>
   );
 }
 

@@ -1146,3 +1146,131 @@ html[data-vt]::view-transition-old(kp-share-tile):only-child {
     letter-spacing: -0.025em;
   }
 }
+
+/*
+ * KS-16: the screens that still build from the Tamarind primitives (KCard, K_BUTTON, the canvas kit,
+ * ui/Button) take the Shared Kitchen palette inside `.ks-legacy` (KsPushedScreen): emerald for the
+ * accent, white/slate surfaces and ink, and the KS dark ground. Only the tokens move; the markup and
+ * data stay where they were.
+ */
+.cookpool .ks-legacy {
+  --sw-teal: #059669;
+  --sw-accent: #059669;
+  --sw-orange: #d97706;
+  --sw-pos: #059669;
+  --sw-neg: #e11d48;
+  --sw-muted: #64748b;
+  --sw-link: #047857;
+  --sw-fg: #0f172a;
+  --sw-fg-2: #334155;
+  --sw-bg: #ffffff;
+  --sw-bg-page: transparent;
+  --sw-bg-2: #f8fafc;
+  --sw-bg-3: #f1f5f9;
+  --sw-line: rgba(226, 232, 240, 0.8);
+  --sw-line-strong: #cbd5e1;
+  --sw-tint: #ecfdf5;
+  --sw-btn-primary: #059669;
+  --sw-btn-orange: #d97706;
+  --sw-btn-grey: #ffffff;
+  --sw-btn-shadow-primary: 0 8px 18px -8px rgba(5, 150, 105, 0.45);
+  --sw-btn-shadow-primary-active: none;
+  --sw-btn-shadow-orange: none;
+  --sw-btn-shadow-grey: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --sw-btn-shadow-grey-active: none;
+  --sw-tile-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --primary: 161 94% 30%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 152 81% 96%;
+  --accent-foreground: 163 94% 24%;
+  --destructive: 347 77% 50%;
+  --border: 214 32% 91%;
+  --input: 215 20% 65%;
+  --ring: 161 94% 30%;
+  --cp-card: 0 0% 100%;
+  --cp-line: 214 32% 91%;
+  --cp-accent-text: 163 94% 24%;
+  --cp-accent-tint: 152 81% 96%;
+  --cp-cook: 161 94% 30%;
+  --cp-face-me: 161 94% 30%;
+  --cp-tomato: 32 95% 44%;
+  --cp-shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.08);
+  font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-look="light"]) .cookpool .ks-legacy {
+    --sw-fg: #f8fafc;
+    --sw-fg-2: #cbd5e1;
+    --sw-muted: #94a3b8;
+    --sw-link: #34d399;
+    --sw-bg: #121821;
+    --sw-bg-2: #0d131a;
+    --sw-bg-3: rgba(255, 255, 255, 0.08);
+    --sw-line: rgba(255, 255, 255, 0.1);
+    --sw-line-strong: rgba(255, 255, 255, 0.2);
+    --sw-tint: rgba(16, 185, 129, 0.15);
+    --sw-btn-grey: #1e293b;
+    --background: 213 33% 8%;
+    --foreground: 210 40% 98%;
+    --card: 215 29% 10%;
+    --card-foreground: 210 40% 98%;
+    --primary: 158 64% 52%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 160 84% 12%;
+    --accent-foreground: 158 64% 52%;
+    --border: 0 0% 100% / 0.1;
+    --cp-card: 215 29% 10%;
+    --cp-line: 217 33% 17%;
+    --cp-accent-text: 158 64% 52%;
+    --cp-accent-tint: 160 84% 12%;
+    --cp-cook: 158 64% 52%;
+    --cp-face-me: 158 64% 52%;
+  }
+}
+html[data-look="dark"] .cookpool .ks-legacy {
+  --sw-fg: #f8fafc;
+  --sw-fg-2: #cbd5e1;
+  --sw-muted: #94a3b8;
+  --sw-link: #34d399;
+  --sw-bg: #121821;
+  --sw-bg-2: #0d131a;
+  --sw-bg-3: rgba(255, 255, 255, 0.08);
+  --sw-line: rgba(255, 255, 255, 0.1);
+  --sw-line-strong: rgba(255, 255, 255, 0.2);
+  --sw-tint: rgba(16, 185, 129, 0.15);
+  --sw-btn-grey: #1e293b;
+  --background: 213 33% 8%;
+  --foreground: 210 40% 98%;
+  --card: 215 29% 10%;
+  --card-foreground: 210 40% 98%;
+  --primary: 158 64% 52%;
+  --primary-foreground: 222 47% 11%;
+  --secondary: 217 33% 17%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217 33% 17%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 160 84% 12%;
+  --accent-foreground: 158 64% 52%;
+  --border: 0 0% 100% / 0.1;
+  --cp-card: 215 29% 10%;
+  --cp-line: 217 33% 17%;
+  --cp-accent-text: 158 64% 52%;
+  --cp-accent-tint: 160 84% 12%;
+  --cp-cook: 158 64% 52%;
+  --cp-face-me: 158 64% 52%;
+}
+.cookpool .ks-legacy :is(h1, h2, h3) {
+  font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+}

@@ -2,10 +2,9 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KCard, K_BUTTON_QUIET } from "./kit";
-import { CommunityCanvasHeader, CommunityPanes } from "./community-canvas-ui";
+import { KsButton, KsGlassCard } from "@/components/ks";
+import { CommunityShell } from "./community-canvas-ui";
 import { useProfile } from "./data";
 import { peopleRows } from "./community-people";
 import { EmptyLine, GREEN_BUTTON, PLAIN_BUTTON, PeopleList, PeopleListSkeleton, PersonRowView, SectionLabel } from "./community-views";
@@ -44,9 +43,8 @@ export function ActivityScreen() {
   const more = requests ? moreRequestsText(requests.count - answered.size, rows.length) : null;
 
   return (
+    <CommunityShell pane="activity">
     <div data-cv="community-activity" className="flex w-full max-w-xl flex-col gap-3.5">
-      <CommunityCanvasHeader />
-      <CommunityPanes pane="activity" />
       <h2 className="sr-only">Activity</h2>
 
       {rows.length > 0 ? (
@@ -94,19 +92,19 @@ export function ActivityScreen() {
           <PeopleListSkeleton />
         </>
       ) : read.failed ? (
-        <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <p className="text-sm text-muted-foreground">Couldn&apos;t load Activity.</p>
-          <Button variant="outline" className={K_BUTTON_QUIET} onClick={read.reload}>
+        <KsGlassCard className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-sm text-slate-500 ks-dark:text-slate-400">Couldn&apos;t load Activity.</p>
+          <KsButton variant="secondary" onClick={read.reload}>
             Try again
-          </Button>
-        </KCard>
+          </KsButton>
+        </KsGlassCard>
       ) : groups.length === 0 ? (
         <EmptyLine>{ACTIVITY_EMPTY}</EmptyLine>
       ) : (
         groups.map((g) => (
           <section key={g.id} aria-labelledby={`act-${g.id}`} className="flex flex-col gap-1.5">
             <SectionLabel id={`act-${g.id}`}>{g.title}</SectionLabel>
-            <ul className="divide-y divide-cp-line overflow-hidden rounded-[24px] bg-card">
+            <ul className="divide-y divide-cp-line overflow-hidden rounded-2xl bg-white border border-slate-200/80 ks-dark:bg-[#121821] ks-dark:border-white/10">
               {g.lines.map((line) => (
                 <ActivityLineView key={line.id} line={line} meId={me.data?.id ?? null} />
               ))}
@@ -120,5 +118,6 @@ export function ActivityScreen() {
         </button>
       ) : null}
     </div>
+    </CommunityShell>
   );
 }

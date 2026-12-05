@@ -24,34 +24,14 @@ export function CanvasBackButton({ onBack, label = "Back" }: { onBack: () => voi
 }
 
 /** The header's pill (Share, Edit, Save): 44 tall, the cream ground, 14/800. */
-export const RECIPE_PILL = "cv-press inline-flex h-11 items-center rounded-full bg-background px-4 text-[14px] font-extrabold";
+export const RECIPE_PILL = "pressable inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-slate-800 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white";
 
-/** The white head, rounded below (32): back and its action, then the dish's tile (72), its name (24/800) and the meta line. */
-export function RecipeHead({ name, meta, icon, back, actions }: { name: string; meta: string; icon: string; back: React.ReactNode; actions?: React.ReactNode }) {
-  return (
-    <div data-cv="recipe-head" className="rounded-b-[32px] bg-card px-5 pb-5 pt-4">
-      <div className="flex justify-between gap-2">
-        {back}
-        {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
-      </div>
-      <div className="mt-3 flex items-center gap-3.5">
-        <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[24px] bg-cp-soon-tint">
-          <FoodIcon name={foodIconFor(icon)} size={46} />
-        </span>
-        <div className="min-w-0">
-          <h1 className="break-words text-[24px] font-extrabold leading-tight">{name}</h1>
-          <p className="text-[13px] font-semibold text-muted-foreground">{meta}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /** How much: HOW MUCH over "1 katori dal · serves", and − 4 + on the cream (44 tall, radius 14). */
 export function HowMuchCard({ line, serves, canFewer, canMore, onFewer, onMore }: { line: string; serves: string; canFewer: boolean; canMore: boolean; onFewer: () => void; onMore: () => void }) {
   const key = "h-11 w-10 text-[20px] font-extrabold disabled:opacity-40";
   return (
-    <div data-cv="how-much" className="flex items-center justify-between gap-3 rounded-[24px] bg-card px-4 py-3.5">
+    <div data-cv="how-much" className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821] px-4 py-3.5">
       <span className="min-w-0">
         <span className="block text-[12px] font-extrabold text-muted-foreground">HOW MUCH</span>
         <span className="cv-num block truncate text-[15px] font-bold">{line}</span>
@@ -70,7 +50,7 @@ const WHERE_TONE: Record<WhereTone, string> = { have: "text-cp-owed", get: "text
 /** The ingredients: one card, each line on its food tile (42) with where it is, and its amount (14/800). A missing line's tap puts it on To buy. */
 export function RecipeLines({ lines, onNeed }: { lines: readonly RecipeLineView[]; onNeed?: (name: string) => void }) {
   return (
-    <ul data-cv="recipe-lines" aria-label="Ingredients" className="rounded-[24px] bg-card px-3.5 py-1">
+    <ul data-cv="recipe-lines" aria-label="Ingredients" className="rounded-2xl border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821] px-3.5 py-1">
       {lines.map((l, i) => {
         const where = l.where ? (
           l.where.addable && onNeed ? (
@@ -104,7 +84,7 @@ export interface RecipeStepView {
 /** STEPS · 5, each numbered on the tint (24, 12/800) beside its words (14/600). */
 export function RecipeSteps({ steps }: { steps: readonly RecipeStepView[] }) {
   return (
-    <section data-cv="recipe-steps" aria-label="Steps" className="flex flex-col gap-2.5 rounded-[24px] bg-card px-4 py-3.5">
+    <section data-cv="recipe-steps" aria-label="Steps" className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821] px-4 py-3.5">
       <h2 className="text-[12px] font-extrabold text-muted-foreground">STEPS · {steps.length}</h2>
       <ol className="flex flex-col gap-2.5">
         {steps.map((s) => (
@@ -121,14 +101,14 @@ export function RecipeSteps({ steps }: { steps: readonly RecipeStepView[] }) {
   );
 }
 
-const BAR_BUTTON = "cv-press flex h-14 items-center justify-center rounded-[18px] text-[16px] font-extrabold";
+const BAR_BUTTON = "pressable flex h-14 items-center justify-center rounded-2xl text-[15px] font-bold";
 
 /** The foot: Plan (white) and Start step by step (filled), 1 : 2; Start cooking alone for a recipe without steps. */
 export function RecipeBar({ planHref, startHref, stepByStep }: { planHref: string | null; startHref: string; stepByStep: boolean }) {
   return (
-    <div data-toast-above="" data-cv="recipe-bar" className={cx("sticky bottom-0 z-30 mt-auto grid gap-2.5 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3", planHref ? "grid-cols-[1fr_2fr]" : "grid-cols-1")}>
-      {planHref ? <Link href={planHref} className={cx(BAR_BUTTON, "bg-card text-foreground")}>Plan</Link> : null}
-      <Link href={startHref} className={cx(BAR_BUTTON, "bg-primary text-primary-foreground")}>{stepByStep ? "Start step by step" : "Start cooking"}</Link>
+    <div data-toast-above="" data-cv="recipe-bar" className={cx("grid gap-2.5", planHref ? "grid-cols-[1fr_2fr]" : "grid-cols-1")}>
+      {planHref ? <Link href={planHref} className={cx(BAR_BUTTON, "border border-slate-200 bg-white text-slate-800 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white")}>Plan</Link> : null}
+      <Link href={startHref} className={cx(BAR_BUTTON, "bg-emerald-600 text-white shadow-md ks-dark:bg-emerald-500 ks-dark:text-slate-950")}>{stepByStep ? "Start step by step" : "Start cooking"}</Link>
     </div>
   );
 }

@@ -2,12 +2,13 @@
 
 import * as React from "react";
 import Link from "./link";
-import { Bookmark, Search } from "lucide-react";
+import { Bookmark } from "lucide-react";
+import { KS_SURFACE, KsChip, KsPushedScreen, KsSearch, KsSegmented } from "@/components/ks";
 import type { ExploreSource } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { shareKey, sharePart } from "@/lib/transitions";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CV_LINE, CV_ROW_SUB, CV_ROW_TITLE, CV_SCREEN_TITLE, CanvasLineTile, CanvasSegmented, CanvasSwitchRow, cvRowButton } from "../canvas/kit";
+import { CV_LINE, CV_ROW_SUB, CV_ROW_TITLE, CanvasLineTile, CanvasSwitchRow, cvRowButton } from "../canvas/kit";
 import { foodIconFor } from "./food-icons";
 import { recipeHref } from "./recipes";
 import { EXPLORE_EMPTY_TEXT, EXPLORE_KINDS, EXPLORE_SOURCES, type ExploreKind, type ExploreRow } from "./explore";
@@ -58,7 +59,7 @@ export function ExploreView({
   onKind,
   onOnlyCanMake,
   renderSave,
-  back,
+  onBack,
 }: {
   source: ExploreSource;
   subtitle: string;
@@ -76,64 +77,43 @@ export function ExploreView({
   onOnlyCanMake: (on: boolean) => void;
   /** Each row's bookmark (the screen's, over the copy write). */
   renderSave?: ((row: ExploreRow) => React.ReactNode) | undefined;
-  /** The back control (the screen's). */
-  back?: React.ReactNode;
+  /** Back (the screen's); without it the header has no back button. */
+  onBack?: (() => void) | undefined;
 }) {
   // The canvas's look (cookpool-canvas CV-17; the boards draw no Explore, so the nearest: the
   // Inbox board's pushed screen, Money's segmented switch, You's switch row, Kitchen's rows card).
   return (
-    <div data-explore="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-3">
-      <header className="mb-1 flex items-center gap-3">
-        {back ?? null}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className={CV_SCREEN_TITLE}>Explore</h1>
-          <p className={cn("cv-num truncate text-muted-foreground", CV_ROW_SUB)}>{subtitle}</p>
+    <KsPushedScreen
+      title="Explore"
+      subtitle={subtitle}
+      onBack={onBack}
+      noBack={!onBack}
+      header={
+        <div className="flex flex-col gap-2.5">
+          <KsSegmented label="From" value={source} onChange={onSource} options={EXPLORE_SOURCES.map((o) => ({ id: o.id, label: o.label }))} />
+          <KsSearch value={query} onChange={onQuery} placeholder="Dal, rice, eggs…" label="Search recipes" />
+          <div role="group" aria-label="Kind" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-0.5">
+            {EXPLORE_KINDS.map((k) => (
+              <KsChip key={k.id} active={kind === k.id} onClick={() => onKind(k.id)}>
+                {k.label}
+              </KsChip>
+            ))}
+          </div>
         </div>
-      </header>
-
-      <CanvasSegmented label="From" value={source} onChange={onSource} options={EXPLORE_SOURCES.map((o) => ({ value: o.id, label: o.label }))} />
-
-      <label className="flex h-[54px] items-center gap-2.5 rounded-[18px] bg-card px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
-        <Search className="h-5 w-5 shrink-0" strokeWidth={2.2} aria-hidden />
-        <span className="sr-only">Search recipes</span>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => onQuery(e.target.value)}
-          placeholder="Dal, rice, eggs…"
-          enterKeyHint="search"
-          className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-foreground outline-none placeholder:text-muted-foreground"
-        />
-      </label>
-
-      <div className="rounded-[22px] bg-card px-3.5">
+      }
+    >
+    <div data-explore="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-3">
+      <div className={cn("rounded-2xl px-3.5", KS_SURFACE)}>
         <CanvasSwitchRow label="Only what I can make" sub="From every pantry you're in" checked={onlyCanMake} onChange={onOnlyCanMake} />
-      </div>
-
-      <div role="group" aria-label="Kind" className="-mx-[var(--cp-gutter,18px)] flex gap-2 overflow-x-auto px-[var(--cp-gutter,18px)] pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {EXPLORE_KINDS.map((k) => (
-          <button
-            key={k.id}
-            type="button"
-            aria-pressed={kind === k.id}
-            onClick={() => onKind(k.id)}
-            className={cn(
-              "cv-press h-10 shrink-0 whitespace-nowrap rounded-[20px] px-4 text-[14px] font-extrabold",
-              kind === k.id ? "bg-primary text-primary-foreground" : "bg-card text-foreground",
-            )}
-          >
-            {k.label}
-          </button>
-        ))}
       </div>
 
       {loading && !rows ? (
         <div className="flex flex-col gap-2" aria-hidden>
-          <Skeleton className="h-[62px] w-full rounded-[22px]" />
-          <Skeleton className="h-[62px] w-full rounded-[22px]" />
+          <Skeleton className="h-[62px] w-full rounded-2xl" />
+          <Skeleton className="h-[62px] w-full rounded-2xl" />
         </div>
       ) : failed ? (
-        <div role="alert" className="flex items-center justify-between gap-3 rounded-[22px] bg-card p-4">
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/80 p-4 ks-dark:bg-[#121821] ks-dark:border-white/10">
           <p className={cn("text-muted-foreground", CV_ROW_SUB)}>Couldn&apos;t load these recipes.</p>
           {onReload ? (
             <button type="button" onClick={onReload} className={cvRowButton(false)}>
@@ -142,9 +122,9 @@ export function ExploreView({
           ) : null}
         </div>
       ) : !rows || rows.length === 0 ? (
-        <p className="rounded-[22px] bg-card px-4 py-6 text-center text-[14px] font-semibold text-muted-foreground">{EXPLORE_EMPTY_TEXT}</p>
+        <p className={cn("rounded-2xl px-4 py-6 text-center text-sm text-slate-500 ks-dark:text-slate-400", KS_SURFACE)}>{EXPLORE_EMPTY_TEXT}</p>
       ) : (
-        <ul aria-label="Recipes" className="rounded-[22px] bg-card px-3.5 py-1">
+        <ul aria-label="Recipes" className={cn("rounded-2xl px-3.5 py-1", KS_SURFACE)}>
           {rows.map((r, i) => (
             <li key={r.id} data-vt-card="" className={cn("flex items-center gap-1", i > 0 && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
               <Link href={r.href} share={shareKey("recipe", r.id)} className={cn("cv-press min-w-0 flex-1", CV_LINE)}>
@@ -163,5 +143,6 @@ export function ExploreView({
         </ul>
       )}
     </div>
+    </KsPushedScreen>
   );
 }

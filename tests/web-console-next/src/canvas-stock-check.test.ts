@@ -8,8 +8,8 @@ const UI = read("components/kitchen/stock-check-canvas-ui.tsx");
 describe("the stock check (StockCheck.dc.html)", () => {
   it("is the board's title, card and tall level", () => {
     expect(UI).toContain('"How much is really left?"');
-    expect(UI).toContain("text-[20px] font-extrabold");
-    expect(UI).toContain("rounded-[24px] bg-card p-5");
+    expect(UI).toContain("<KsPushedScreen");
+    expect(UI).toContain("ks-dark:");
     expect(UI).toContain("h-[220px] w-24");
     expect(UI).toContain("rounded-[28px]");
     expect(UI).toContain('role="slider"');
@@ -25,7 +25,7 @@ describe("the stock check (StockCheck.dc.html)", () => {
     expect(UI).toContain("The books say ${levelText(item, item.qtyLeftMilli)} · Where did the rest go?");
     expect(UI).toContain('role="radiogroup"');
     expect(UI).toContain("Save · ${diff.text} used");
-    expect(UI).toContain("h-14 w-full items-center justify-center rounded-[18px] text-[16px] font-extrabold");
+    expect(UI).toContain("<KsButton");
   });
 
   it("keeps the PN-7 write, its options and the view-only line", () => {
@@ -39,6 +39,7 @@ describe("the stock check (StockCheck.dc.html)", () => {
   it("replaces the pre-canvas screen, with tokens only", () => {
     expect(existsSync(`${SRC}/components/kitchen/stock-check-ui.tsx`)).toBe(false);
     expect(read("app/(kitchen)/pantry/[itemRef]/check/page.tsx")).toContain("<StockCheckCanvas ");
-    expect(UI.match(/#[0-9A-Fa-f]{3,8}\b/g)).toBeNull();
+    // KS-16: only the KS kit's own dark surface, no colours of its own.
+    expect(UI.replace(/ks-dark:bg-\[#121821\]/g, "").match(/#[0-9A-Fa-f]{3,8}\b/g)).toBeNull();
   });
 });

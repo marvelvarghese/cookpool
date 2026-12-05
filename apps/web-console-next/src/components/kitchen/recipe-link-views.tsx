@@ -10,7 +10,9 @@ import { CV_LINE, CV_ROW_SUB, CV_ROW_TITLE, CanvasLineTile, cvRowButton } from "
 import { Face } from "./faces-ui";
 import { foodIconFor } from "./food-icons";
 import { recipeHref } from "./recipes";
-import { RecipeHead, RecipeSteps } from "./canvas-recipe-views";
+import { RecipeSteps } from "./canvas-recipe-views";
+import { FoodIcon } from "./food-icon-ui";
+import { KsPushedScreen } from "@/components/ks";
 import { LINK_GONE_TEXT, linkSaveNote, linkSavedNote, sharedByText, servesLine, type LinkLine, type LinkSave } from "./recipe-share";
 
 /**
@@ -39,7 +41,7 @@ export function RecipeLinkView({
   save,
   onSave,
   onUndo,
-  back,
+  onBack,
 }: {
   recipe: Pick<KitchenRecipe, "id" | "name" | "servesHalf" | "minutes" | "mine" | "isSystem" | "ownerId" | "ownerName" | "steps">;
   meId: string | null;
@@ -48,17 +50,27 @@ export function RecipeLinkView({
   save: LinkSave;
   onSave: () => void;
   onUndo: () => void;
-  /** The back control (the screen's). */
-  back?: React.ReactNode;
+  /** The screen's Back (none when rendered on its own). */
+  onBack?: (() => void) | undefined;
 }) {
   const by = sharedByText(recipe);
   const names = new Map([[recipe.ownerId, recipe.isSystem ? "Cookpool" : recipe.ownerName]]);
   const steps = recipe.steps.map((text, i) => ({ number: i + 1, text, sub: null }));
   return (
-    <div data-cv="recipe-link" className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">
-      <RecipeHead name={recipe.name} meta={servesLine(recipe)} icon={lines[0]?.name ?? recipe.name} back={back ?? <span />} />
-      <div className="flex flex-col gap-3.5 px-5 py-4">
-        <div className={cn("rounded-[24px] bg-card px-3.5", CV_LINE)}>
+    <KsPushedScreen
+      title={recipe.name}
+      subtitle={servesLine(recipe)}
+      onBack={onBack}
+      noBack={!onBack}
+      header={
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 ks-dark:bg-amber-500/15">
+          <FoodIcon name={foodIconFor(lines[0]?.name ?? recipe.name)} size={36} />
+        </span>
+      }
+      footer={<LinkSaveBar recipe={recipe} save={save} onSave={onSave} onUndo={onUndo} />}
+    >
+      <div data-cv="recipe-link" className="flex flex-col gap-3.5 pt-1">
+        <div className={cn("rounded-2xl px-3.5 border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821]", CV_LINE)}>
           <Face subjectId={recipe.ownerId} meId={meId} names={names} className="h-10 w-10 text-sm" />
           <span className="min-w-0 flex-1">
             <span className={cn("block truncate", CV_ROW_TITLE)}>{by.title}</span>
@@ -67,7 +79,7 @@ export function RecipeLinkView({
         </div>
 
         <section aria-label="Ingredients" className="flex flex-col gap-2">
-          <ul data-cv="rows-card" className="rounded-[24px] bg-card px-3.5 py-1">
+          <ul data-cv="rows-card" className="rounded-2xl px-3.5 py-1 border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821]">
             {lines.map((l, i) => (
               <li key={l.position} className={cn(CV_LINE, i > 0 && "shadow-[inset_0_1px_0_hsl(var(--cp-line))]")}>
                 <CanvasLineTile icon={foodIconFor(l.name)} />
@@ -84,13 +96,11 @@ export function RecipeLinkView({
 
         {steps.length > 0 ? <RecipeSteps steps={steps} /> : null}
       </div>
-
-      <LinkSaveBar recipe={recipe} save={save} onSave={onSave} onUndo={onUndo} />
-    </div>
+    </KsPushedScreen>
   );
 }
 
-const MAIN = "cv-press flex h-14 w-full items-center justify-center rounded-[18px] px-4 text-[16px] font-extrabold";
+const MAIN = "pressable flex h-14 w-full items-center justify-center rounded-2xl px-4 text-[15px] font-bold";
 
 /** The one main button, held at the foot (the Recipe board's bar), and the line under it. */
 function LinkSaveBar({
@@ -105,17 +115,17 @@ function LinkSaveBar({
   onUndo: () => void;
 }) {
   return (
-    <div data-toast-above="" data-cv="recipe-bar" className="sticky bottom-0 z-30 mt-auto flex flex-col gap-1 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
+    <div data-toast-above="" data-cv="recipe-bar" className="flex flex-col gap-1">
       {save.kind === "save" ? (
-        <button type="button" onClick={onSave} className={cn(MAIN, "bg-primary text-primary-foreground")}>
+        <button type="button" onClick={onSave} className={cn(MAIN, "bg-emerald-600 text-white shadow-md ks-dark:bg-emerald-500 ks-dark:text-slate-950")}>
           Save to my recipes
         </button>
       ) : save.kind === "saved" ? (
-        <button type="button" onClick={onUndo} className={cn(MAIN, "bg-card text-muted-foreground")}>
+        <button type="button" onClick={onUndo} className={cn(MAIN, "border border-slate-200 bg-white text-slate-500 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-slate-300")}>
           Saved · Undo
         </button>
       ) : (
-        <Link href={recipeHref(save.kind === "had" ? save.copyId : save.recipeId)} className={cn(MAIN, "bg-cp-herb-tint text-cp-accent-text")}>
+        <Link href={recipeHref(save.kind === "had" ? save.copyId : save.recipeId)} className={cn(MAIN, "bg-emerald-50 text-emerald-700 ks-dark:bg-emerald-500/15 ks-dark:text-emerald-400")}>
           {save.kind === "had" ? "Open your copy" : "Open your recipe"}
         </Link>
       )}
@@ -143,10 +153,10 @@ function LinkSaveBar({
 /** A dead, rotated or mistyped link: what happened, and the way back to Cook (a canvas card). */
 export function LinkGone() {
   return (
-    <div data-cv="card" className="flex gap-3.5 rounded-[24px] bg-card p-4">
+    <div data-cv="card" className="flex gap-3.5 rounded-2xl p-4 border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821]">
       <Link2Off className="mt-0.5 h-6 w-6 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0 flex-1">
-        <h1 className="text-[18px] font-extrabold">{LINK_GONE_TEXT}</h1>
+        <h2 className="font-ks-display text-[18px] font-bold">{LINK_GONE_TEXT}</h2>
         <p className={cn("mt-0.5 text-muted-foreground", CV_ROW_SUB)}>Ask for a new one.</p>
         <Link href="/cook" className={cn(cvRowButton(false), "mt-3")}>
           Cook
@@ -158,12 +168,12 @@ export function LinkGone() {
 
 export function LinkSkeleton() {
   return (
-    <div className="-mx-4 -mt-3 flex flex-col gap-3.5 sm:-mx-6" aria-hidden>
-      <Skeleton className="h-44 w-full rounded-none rounded-b-[32px]" />
-      <div className="flex flex-col gap-3.5 px-5">
-        <Skeleton className="h-[62px] w-full rounded-[24px]" />
-        <Skeleton className="h-72 w-full rounded-[24px]" />
+    <KsPushedScreen noBack>
+      <div className="flex flex-col gap-3.5" aria-hidden>
+        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-[62px] w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
       </div>
-    </div>
+    </KsPushedScreen>
   );
 }

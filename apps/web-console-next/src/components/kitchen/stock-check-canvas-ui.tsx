@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { MemberNames } from "./members";
 import { pantryLabel, type ItemRef } from "./pantry";
 import { useBack } from "./back-ui";
+import { KsButton, KsPushedScreen } from "@/components/ks";
 import { FoodIcon } from "./food-icon-ui";
 import { FOOD_ICONS, FOOD_TINT_VAR, foodIconFor } from "./food-icons";
 import { useCheckItem } from "./stock-check-data";
@@ -98,18 +99,22 @@ export function StockCheckCanvas({
   };
 
   return (
+    <KsPushedScreen
+      onBack={back}
+      title={STOCK_CHECK_TITLE}
+      subtitle={`${item.name} · ${group ? item.pantry.name : "Personal"}`}
+      footer={
+        canWrite ? (
+          <div data-toast-above="" className="min-[900px]:max-w-sm">
+            <KsButton variant={save.same ? "secondary" : "emerald"} disabled={waiting} onClick={submit} className="w-full py-3.5 text-sm">
+              {save.label}
+            </KsButton>
+          </div>
+        ) : undefined
+      }
+    >
     <div data-cv="stock-check" className="flex w-full max-w-xl flex-col gap-4 pb-2">
-      <header className="flex items-center gap-3">
-        <button type="button" aria-label="Back" onClick={back} data-cv="back" className="cv-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-        </button>
-        <div className="min-w-0 flex-1">
-          <h1 className="break-words text-[20px] font-extrabold">{STOCK_CHECK_TITLE}</h1>
-          <p className="truncate text-[13px] font-semibold text-muted-foreground">{item.name} · {group ? item.pantry.name : "Personal"}</p>
-        </div>
-      </header>
-
-      <div className="flex items-center gap-[22px] rounded-[24px] bg-card p-5">
+      <div className="flex items-center gap-[22px] rounded-2xl border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821] p-5">
         <Level item={item} says={says} onChange={setSays} />
         <div className="flex h-[220px] flex-1 flex-col justify-between">
           {checkMarks(item).map((m) => {
@@ -132,7 +137,7 @@ export function StockCheckCanvas({
       {diff.kind === "less" ? (
         <section aria-labelledby="where-heading" className="flex flex-col gap-3">
           <h2 id="where-heading" className="cv-num text-[12px] font-extrabold uppercase text-muted-foreground">{booksSay(item)}</h2>
-          <div role="radiogroup" aria-labelledby="where-heading" className="rounded-[24px] bg-card px-3.5 py-1">
+          <div role="radiogroup" aria-labelledby="where-heading" className="rounded-2xl border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821] px-3.5 py-1">
             {options.map((o, i) => {
               const on = option?.gone === o.gone;
               return (
@@ -159,26 +164,13 @@ export function StockCheckCanvas({
         </section>
       ) : null}
 
-      {diff.kind === "more" ? <p className="rounded-[24px] bg-card px-3.5 py-3 text-[15px] font-semibold text-muted-foreground">{MORE_TEXT}</p> : null}
+      {diff.kind === "more" ? <p className="rounded-2xl border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821] px-3.5 py-3 text-[15px] font-semibold text-muted-foreground">{MORE_TEXT}</p> : null}
 
-      {canWrite ? (
-        <div data-toast-above="" className="sticky bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem))] z-30 pt-3 min-[900px]:static min-[900px]:max-w-sm">
-          <button
-            type="button"
-            disabled={waiting}
-            onClick={submit}
-            className={cn(
-              "cv-press flex h-14 w-full items-center justify-center rounded-[18px] text-[16px] font-extrabold disabled:opacity-60",
-              save.same ? "bg-muted text-foreground" : "bg-primary text-primary-foreground",
-            )}
-          >
-            {save.label}
-          </button>
-        </div>
-      ) : (
+      {canWrite ? null : (
         <p className="px-1 text-sm text-muted-foreground">You only view {pantryLabel(item.pantry)}.</p>
       )}
     </div>
+    </KsPushedScreen>
   );
 }
 

@@ -12,7 +12,7 @@ describe("What did you buy? (TM-11)", () => {
   });
 
   it("is always titled What did you buy? (CV-11, the Main board)", () => {
-    expect(ui).toContain(">What did you buy?</h1>");
+    expect(ui).toContain('title="What did you buy?"'); // KS-16: KsPushedScreen
     expect(ui).not.toContain("Shopping run");
   });
 

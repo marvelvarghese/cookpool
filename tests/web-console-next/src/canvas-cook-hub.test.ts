@@ -28,14 +28,15 @@ describe("the Cook tab on the canvas (CV-17)", () => {
 describe("a recipe's link on the canvas (CV-17)", () => {
   it("is the Recipe board's head, rows card, steps and held bar", () => {
     const views = read("components/kitchen/recipe-link-views.tsx");
-    expect(views).toContain("<RecipeHead ");
+    expect(views).toContain("<KsPushedScreen");
     expect(views).toContain("<RecipeSteps steps={steps} />");
     expect(views).toContain("<CanvasLineTile icon={foodIconFor(l.name)} />");
     expect(views).toContain('data-cv="recipe-bar"');
     expect(views).not.toContain("KCard");
     expect(views).not.toContain("StepsSection");
     const ui = read("components/kitchen/recipe-link-ui.tsx");
-    expect(ui).toContain("<CanvasBackButton onBack={back} />");
+    expect(ui).toContain("onBack={back}");
+    expect(ui).not.toContain("CanvasBackButton");
     expect(ui).not.toContain("KCard");
   });
 });

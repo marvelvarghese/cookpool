@@ -38,7 +38,7 @@ describe("/u/<handle> and /community/search", () => {
     const ui = read("components/kitchen/community-ui.tsx");
     const search = ui.slice(ui.indexOf("export function PeopleSearchScreen"), ui.indexOf("// ── Blocked people"));
     expect(search).toContain('data-people-search="canvas"');
-    expect(search).toContain("h-[54px]");
+    expect(search).toContain("<KsSearch");
     expect(search).not.toContain("<SectionLabel");
   });
   it("people rows are the canvas's: 15/800 over 12/600, the 38px row button", () => {
@@ -51,7 +51,7 @@ describe("/u/<handle> and /community/search", () => {
 describe("/connect", () => {
   it("keeps the four switches, the note, Cancel and Allow, as You's switch rows and the board's buttons", () => {
     const src = read("components/kitchen/connect-ui.tsx");
-    for (const t of ["SCOPE_ROWS.map", "<CanvasSwitchRow", "NEVER_MOVES_MONEY", "DISCONNECT_HINT", "allowFlow", "cancelFlow", '<CanvasButton kind="quiet"']) expect(src).toContain(t);
+    for (const t of ["SCOPE_ROWS.map", "<CanvasSwitchRow", "NEVER_MOVES_MONEY", "DISCONNECT_HINT", "allowFlow", "cancelFlow", '<KsButton variant="secondary"', "<KsPushedScreen noBack>"]) expect(src).toContain(t);
     expect(src).not.toContain("K_CARD");
   });
 });

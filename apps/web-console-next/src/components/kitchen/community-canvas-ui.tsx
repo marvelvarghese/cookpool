@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "./link";
 import type { FeedTab } from "@saas/contracts/kitchen";
-import { CanvasBack, CanvasFace, CanvasSegmented } from "../canvas/kit";
+import { CanvasFace } from "../canvas/kit";
+import { KsPushedScreen, KsSegmented } from "@/components/ks";
 import { FoodIcon } from "./food-icon-ui";
 import { FOOD_ICONS, FOOD_TINT_VAR, foodIconFor } from "./food-icons";
 import { useKitchenRouter } from "./transition-ui";
@@ -21,19 +22,31 @@ import { unreadBadge } from "./community-activity";
 
 export type CommunityPane = "feed" | "activity";
 
-/** Back, "Community", and the round Find people button (people search). */
-export function CommunityCanvasHeader({ back = "/" }: { back?: string }) {
+/** KS-16: the round Find people button in the Community header (people search). */
+export function FindPeopleLink() {
   return (
-    <header data-cv="community-header" className="flex items-center gap-3">
-      <CanvasBack href={back} />
-      <h1 className="min-w-0 flex-1 truncate text-[24px] font-extrabold">Community</h1>
-      <Link href={PEOPLE_SEARCH_HREF} aria-label="Find people" className="cv-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" />
-        </svg>
-      </Link>
-    </header>
+    <Link
+      href={PEOPLE_SEARCH_HREF}
+      aria-label="Find people"
+      className="pressable inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-700 shadow-sm ks-dark:border-white/10 ks-dark:bg-[#121821] ks-dark:text-slate-200"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+    </Link>
+  );
+}
+
+/**
+ * KS-16: Community, Back and Find people in the fixed header, Feed | Activity under it; only the
+ * list below scrolls.
+ */
+export function CommunityShell({ pane, unread = null, children }: { pane: CommunityPane; unread?: number | null; children: React.ReactNode }) {
+  return (
+    <KsPushedScreen title="Community" action={<FindPeopleLink />} header={<CommunityPanes pane={pane} unread={unread} />}>
+      {children}
+    </KsPushedScreen>
   );
 }
 
@@ -47,12 +60,12 @@ export function activityLabel(unread: number | null | undefined): string {
 export function CommunityPanes({ pane, unread = null }: { pane: CommunityPane; unread?: number | null }) {
   const router = useKitchenRouter();
   return (
-    <CanvasSegmented<CommunityPane>
+    <KsSegmented<CommunityPane>
       label="Community"
       value={pane}
       options={[
-        { value: "feed", label: "Feed" },
-        { value: "activity", label: activityLabel(unread) },
+        { id: "feed", label: "Feed" },
+        { id: "activity", label: activityLabel(unread) },
       ]}
       onChange={(v) => v !== pane && router.push(v === "feed" ? COMMUNITY_HREF : ACTIVITY_HREF)}
     />

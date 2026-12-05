@@ -34,7 +34,7 @@ describe("Community and Notifications on the desk (DK-10)", () => {
   it("keeps the phone classes and caps profile and people search at 720px", () => {
     expect(community).toContain('className="flex w-full max-w-xl flex-col gap-3.5 min-[1024px]:');
     expect(notify).toContain('className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-2.5 min-[1024px]:');
-    expect(community).toContain('data-people-search="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px]');
+    expect(community).toContain('data-people-search="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px]');
     expect(profile).toContain('data-profile="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px]');
   });
 });

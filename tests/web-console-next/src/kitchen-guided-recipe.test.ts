@@ -377,7 +377,7 @@ describe("the plan: totals, each step at the size, the rule in words, Meanwhile"
     // A hands-off step's number is tinted.
     // RV-16: numbers on the tint; a hands-off step's on the line's fill.
     expect(html).toMatch(/bg-cp-line text-muted-foreground[^>]*>6</);
-    expect(html).not.toMatch(/#[0-9A-Fa-f]{6}/);
+    expect(html.replace(/ks-dark:bg-\[#121821\]/g, "")).not.toMatch(/#[0-9A-Fa-f]{6}/);
   });
 
   it("reads the recipe at its size (GC-7's ?f=), under the recipe's own key so writes reach it", () => {

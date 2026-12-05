@@ -86,8 +86,10 @@ describe("the tab bar's room as CSS variables (RV-19)", () => {
   it("is what this task's sticky bars use, falling back to today's offset without it", () => {
     const fallback = "bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem))]";
     // cookpool-canvas CV-17: the shopping run's button is held at the foot (the canvas's), with no tab bar under it.
+    // KS-16: add item and the stock check hold their button in KsPushedScreen's footer instead.
     for (const f of ["src/app/(kitchen)/pantry/new/page.tsx", "src/components/kitchen/stock-check-canvas-ui.tsx"]) {
-      expect([f, read(f).includes(fallback)]).toEqual([f, true]);
+      expect([f, read(f).includes(fallback)]).toEqual([f, false]);
+      expect([f, read(f).includes("<KsPushedScreen")]).toEqual([f, true]);
     }
     expect(read("src/app/(kitchen)/layout.tsx")).toContain("pb-[calc(env(safe-area-inset-bottom)+7.5rem)]");
   });
@@ -142,7 +144,8 @@ describe("the shared parts follow the tokens (RV-19)", () => {
     expect(ME_FACE).toBe("hsl(var(--cp-face-me))");
     expect(FACE_COLORS).toEqual([1, 2, 3, 4, 5, 6].map((n) => `hsl(var(--cp-face-${n}))`));
     for (let n = 1; n <= 6; n++) expect(css).toContain(`--cp-face-${n}:`);
-    expect(css.match(/--cp-face-me:/g)).toHaveLength(3);
+    // KS-16: .ks-legacy remaps it in light and both dark rules too.
+    expect(css.match(/--cp-face-me:/g)).toHaveLength(6);
   });
 
   it("sets the main button's words 17px Medium over 12px Regular in the new frame", () => {

@@ -10,21 +10,17 @@ import { useProfile } from "./data";
 import {
   CV_ADD_FIELD,
   CV_HEADING,
-  CV_HELD_BAR,
   CV_LINE,
-  CV_PUSHED,
   CV_ROW_SUB,
   CV_ROW_TITLE,
-  CanvasBackButton,
   CanvasLineBody,
   CanvasLineTile,
-  CanvasPushedHeader,
   CanvasScanCard,
-  cvHeldButton,
   cvRowButton,
 } from "../canvas/kit";
 import { foodIconFor } from "./food-icons";
 import { useBack } from "./back-ui";
+import { KS_SURFACE, KsButton, KsPushedScreen } from "@/components/ks";
 import { useMyRoles } from "./people-data";
 import { usePantries } from "./pantry-data";
 import { orderPantries, pantryKey } from "./pantry";
@@ -45,8 +41,8 @@ import {
 } from "./shopping-run";
 import { RunLineEditor } from "./run-line-editor-ui";
 import { readingText, receiptCard, receiptRun, receiptStartPicks, type ReceiptState } from "./receipt-run";
-import { ReceiptCapture, ReceiptProblem, ReceiptReading } from "./receipt-scan-ui";
-import { ReceiptHeading, ReceiptResult } from "./receipt-run-ui";
+import { AiChip, ReceiptCapture, ReceiptProblem, ReceiptReading, SCAN_CHIP } from "./receipt-scan-ui";
+import { ReceiptResult } from "./receipt-run-ui";
 import { useReceiptScan } from "./receipt-scan-flow";
 import { RECEIPT_ADJUST_DEFAULT, adjustCard, adjustedSummary, includedAdjustMinor, receiptAdjustments, type ReceiptAdjustChoice } from "./receipt-adjust";
 
@@ -155,34 +151,40 @@ export function ShoppingRun() {
   }
   if (scan.phase === "reading" || (scan.phase === "result" && !showsReceipt)) {
     return (
-      <div className="pb-4 min-[900px]:max-w-[640px]">
-        <ReceiptReading photoUrl={scan.photoUrl} text={readingText(scan.found)} onCancel={scan.cancel} />
-      </div>
+      <KsPushedScreen onBack={close} title="Shopping run">
+        <div className="pb-4 min-[900px]:max-w-[640px]">
+          <ReceiptReading photoUrl={scan.photoUrl} text={readingText(scan.found)} onCancel={scan.cancel} />
+        </div>
+      </KsPushedScreen>
     );
   }
   if (scan.phase === "problem" && scan.error) {
     return (
-      <div className="pb-4 min-[900px]:max-w-[640px]">
-        <ReceiptProblem photoUrl={scan.photoUrl} error={scan.error} onRetake={scan.retake} onByHand={scan.reset} />
-      </div>
+      <KsPushedScreen onBack={close} title="Shopping run">
+        <div className="pb-4 min-[900px]:max-w-[640px]">
+          <ReceiptProblem photoUrl={scan.photoUrl} error={scan.error} onRetake={scan.retake} onByHand={scan.reset} />
+        </div>
+      </KsPushedScreen>
     );
   }
 
   const loading = restock.loading || (!restock.data && !restock.error);
   return (
-    <div data-cv="shopping-run" className={CV_PUSHED}>
-      {showsReceipt ? (
-        <header className="flex items-center gap-3">
-          <CanvasBackButton onBack={close} />
-          <ReceiptHeading />
-        </header>
-      ) : (
-        // One helper line on the screen (RV-19): the footer's. The count is what is ticked, as on the list run.
-        <CanvasPushedHeader
-          onBack={close}
-          title={<>Shopping run {summary.count > 0 ? <span className="text-muted-foreground">· {summary.count}</span> : null}</>}
-        />
-      )}
+    <KsPushedScreen
+      onBack={close}
+      // One helper line on the screen (RV-19): the footer's. The count is what is ticked, as on the list run.
+      action={showsReceipt ? <AiChip label={SCAN_CHIP} /> : undefined}
+      title={showsReceipt ? "Shopping run" : <>Shopping run {summary.count > 0 ? <span className="text-slate-400 ks-dark:text-slate-500">· {summary.count}</span> : null}</>}
+      footer={
+        <div data-toast-above="" className="flex flex-col gap-2">
+          <p className={cn("text-center text-slate-500 ks-dark:text-slate-400", CV_ROW_SUB)}>{footer.problem ?? "Paid by you · each goes to its own pantry"}</p>
+          <KsButton variant="emerald" onClick={add} disabled={!footer.ready} className="w-full py-3.5 text-sm">
+            {footer.label}
+          </KsButton>
+        </div>
+      }
+    >
+    <div data-cv="shopping-run" className="mx-auto flex w-full max-w-[480px] flex-col gap-3.5">
 
       {showsReceipt && receipt && scan.read ? (
         <ReceiptResult
@@ -208,23 +210,23 @@ export function ShoppingRun() {
               <Skeleton className="h-[136px] w-full rounded-[22px]" />
             </div>
           ) : restock.error ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] bg-card p-4">
+            <div className={cn("flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4", KS_SURFACE)}>
               <p className={cn(CV_ROW_SUB, "text-muted-foreground")}>Couldn&apos;t load what to restock. {restock.error.message}</p>
               <button type="button" className={cvRowButton(false)} onClick={restock.reload}>
                 Try again
               </button>
             </div>
           ) : groups.length === 0 ? (
-            <div className="rounded-[22px] bg-card p-4">
+            <div className={cn("rounded-2xl p-4", KS_SURFACE)}>
               <p className={cn(CV_ROW_TITLE, "text-muted-foreground")}>Nothing finished or running low</p>
             </div>
           ) : (
             groups.map((g) => (
               <section key={g.id} aria-labelledby={`run-${g.id}`} className="flex flex-col gap-2">
-                <h2 id={`run-${g.id}`} className={cn(CV_HEADING, "mx-1")}>
+                <h2 id={`run-${g.id}`} className={cn(CV_HEADING, "mx-1 font-ks-display")}>
                   {g.title}
                 </h2>
-                <ul data-cv="rows-card" className="rounded-[22px] bg-card px-3.5 py-1">
+                <ul data-cv="rows-card" className={cn("rounded-2xl px-3.5 py-1", KS_SURFACE)}>
                   {g.lines.map((l) => (
                     <RunLineView
                       key={l.key}
@@ -257,14 +259,8 @@ export function ShoppingRun() {
         Add something else
       </Link>
 
-      {/* The one button at the bottom, as the board's (no tab bar here). */}
-      <div data-toast-above="" className={CV_HELD_BAR}>
-        <p className={cn("text-center text-muted-foreground", CV_ROW_SUB)}>{footer.problem ?? "Paid by you · each goes to its own pantry"}</p>
-        <button type="button" onClick={add} disabled={!footer.ready} className={cvHeldButton(footer.ready)}>
-          {footer.label}
-        </button>
-      </div>
     </div>
+    </KsPushedScreen>
   );
 }
 

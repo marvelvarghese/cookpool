@@ -8,12 +8,9 @@ import { usePathParam } from "@/lib/page-param";
 import { cn } from "@/lib/cn";
 import { recordRecentGroup, rememberGroupId, rememberedGroupId } from "@/lib/recent-groups";
 import { usePrefetchKitchen } from "@/components/kitchen/prefetch";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGroups, useProfile } from "@/components/kitchen/data";
-import { KCard, K_BUTTON, K_BUTTON_QUIET } from "@/components/kitchen/kit";
-import { PatternCover, ROUND_BTN } from "@/components/kitchen/sw-ui";
-import { BackButton } from "@/components/kitchen/back-ui";
+import { KS_SURFACE, KsButton, KsGlassCard, KsPushedScreen, ksButtonClass } from "@/components/ks";
 import { useGroupRole } from "@/components/kitchen/ledger-data";
 import { ActivityFeed } from "@/components/kitchen/activity-feed";
 import { useMemberNames } from "@/components/kitchen/people-data";
@@ -56,12 +53,14 @@ export default function GroupPage() {
   if (groups.loading || (!group && groups.fetching)) return <GroupSkeleton />;
   if (groups.error) {
     return (
-      <KCard className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-muted-foreground">Couldn&apos;t load this group.</p>
-        <Button variant="ghost" className={K_BUTTON_QUIET} onClick={groups.reload}>
-          Try again
-        </Button>
-      </KCard>
+      <KsPushedScreen title="Group">
+        <KsGlassCard className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-sm text-slate-500 ks-dark:text-slate-400">Couldn&apos;t load this group.</p>
+          <KsButton variant="ghost" onClick={groups.reload}>
+            Try again
+          </KsButton>
+        </KsGlassCard>
+      </KsPushedScreen>
     );
   }
   if (!group) return <NotInGroup />;
@@ -83,24 +82,18 @@ function GroupView({ group }: { group: PublicOrganization }) {
   const names = useMemberNames(members.data);
 
   return (
-    <div className="space-y-4">
-      <div className="-mx-[var(--cp-gutter,16px)] md:-mt-4">
-        <div className="relative h-24 w-full overflow-hidden border-b border-[var(--sw-line)]">
-          <PatternCover seed={group.id} />
-          <div className="absolute inset-x-0 top-0 flex items-center justify-between px-3 py-2.5">
-            <BackButton />
-            <Link href={`/groups/${group.slug}/settings`} aria-label="Settings" className={ROUND_BTN}>
-              <Settings className="h-5 w-5" aria-hidden />
-            </Link>
-          </div>
-          <div className="absolute inset-x-0 bottom-0 px-4 pb-2.5">
-            <h1 className="truncate text-[22px] font-semibold leading-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
-              {group.name}
-            </h1>
-          </div>
-        </div>
-      </div>
-
+    <KsPushedScreen
+      title={group.name}
+      action={
+        <Link
+          href={`/groups/${group.slug}/settings`}
+          aria-label="Settings"
+          className="pressable grid h-10 w-10 place-items-center rounded-full border border-slate-200/80 bg-white text-slate-700 shadow-sm ks-dark:border-white/10 ks-dark:bg-[#121821] ks-dark:text-slate-200"
+        >
+          <Settings className="h-5 w-5" aria-hidden />
+        </Link>
+      }
+    >
       <div className="space-y-4">
         <div className="min-w-0 space-y-4">
           <section aria-labelledby="group-activity" className="space-y-2">
@@ -132,11 +125,11 @@ function GroupView({ group }: { group: PublicOrganization }) {
           <PantryRow orgId={group.id} />
         </div>
       </div>
-    </div>
+    </KsPushedScreen>
   );
 }
 
-const SECTION_TITLE = "text-[15px] font-semibold uppercase tracking-wide text-[var(--sw-muted)]";
+const SECTION_TITLE = "font-ks-display text-[11px] font-bold uppercase tracking-wider text-slate-500 ks-dark:text-slate-400";
 /** The group's pantry as one row: how many items, opening Pantry on it. */
 function PantryRow({ orgId }: { orgId: string }) {
   const pantries = usePantries();
@@ -145,9 +138,9 @@ function PantryRow({ orgId }: { orgId: string }) {
     <Link
       id="group-pantry"
       href={`/pantry?pantry=${encodeURIComponent(orgId)}`}
-      className="flex min-h-[54px] items-center gap-3 rounded-[6px] border border-[var(--sw-line)] bg-[var(--sw-bg)] px-3.5 transition-colors hover:bg-[var(--sw-bg-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn("pressable flex min-h-[54px] items-center gap-3 rounded-2xl px-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", KS_SURFACE)}
     >
-      <span className="min-w-0 flex-1 text-lg font-medium tracking-tight">Pantry</span>
+      <span className="min-w-0 flex-1 text-[15px] font-bold">Pantry</span>
       {pantry ? <span className="shrink-0 text-sm text-muted-foreground">{countWords(pantry.itemCount, "item")}</span> : null}
       <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
@@ -158,22 +151,25 @@ function PantryRow({ orgId }: { orgId: string }) {
 
 function NotInGroup() {
   return (
-    <KCard className="flex flex-col items-center px-6 py-10 text-center">
-      <h1 className="text-lg font-medium tracking-tight">You&apos;re not in this group</h1>
-      <Button asChild className={cn(K_BUTTON, "mt-4")}>
-        <Link href="/groups">Your groups</Link>
-      </Button>
-    </KCard>
+    <KsPushedScreen title="Group">
+      <KsGlassCard className="flex flex-col items-center px-6 py-10 text-center">
+        <h2 className="font-ks-display text-lg font-bold">You&apos;re not in this group</h2>
+        <Link href="/groups" className={ksButtonClass("emerald", "mt-4")}>
+          Your groups
+        </Link>
+      </KsGlassCard>
+    </KsPushedScreen>
   );
 }
 
 function GroupSkeleton() {
   return (
-    <div className="space-y-4" aria-hidden>
-      <Skeleton className="h-11 w-48" />
-      <Skeleton className="h-[84px] w-full rounded-[22px]" />
-      <Skeleton className="h-[60px] w-full rounded-[18px]" />
-      <Skeleton className="h-40 w-full rounded-[22px]" />
-    </div>
+    <KsPushedScreen>
+      <div className="space-y-4" aria-hidden>
+        <Skeleton className="h-[84px] w-full rounded-2xl" />
+        <Skeleton className="h-[60px] w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
+      </div>
+    </KsPushedScreen>
   );
 }

@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import Link from "./link";
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { KCard } from "./kit";
-import { CV_LABEL, CV_TEXT_ACTION, CanvasSplit } from "../canvas/kit";
+import { CV_LABEL, CanvasSplit } from "../canvas/kit";
 import { splitOpenValue } from "../canvas/split";
 import { DeskTarget, useDeskClick, useDeskOpen } from "./desk-pane-ui";
 import type { DeskKind } from "./desk-pane";
@@ -21,7 +21,8 @@ import {
   profileHref,
 } from "./community";
 import { PEOPLE_SEARCH_MS, PEOPLE_SEARCH_PLACEHOLDER, blockedRow, peopleRows, peopleSearchQuery, peopleSearchView, suggestionGroups } from "./community-people";
-import { CommunityCanvasHeader, CommunityPanes } from "./community-canvas-ui";
+import { CommunityShell } from "./community-canvas-ui";
+import { KS_SURFACE, KsPushedScreen, KsSearch } from "@/components/ks";
 import {
   EmptyLine,
   GREEN_BUTTON,
@@ -83,30 +84,34 @@ export function CommunityScreen() {
   // The first time, HandleSetup may take the whole screen: nothing until your profile is read.
   if (top === "loading" && !offered) {
     return (
-      <div aria-hidden className="flex w-full max-w-xl flex-col gap-3">
-        <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-12 w-full rounded-[14px]" />
-      </div>
+      <KsPushedScreen title="Community">
+        <div aria-hidden className="flex w-full max-w-xl flex-col gap-3">
+          <Skeleton className="h-12 w-full rounded-2xl" />
+          <Skeleton className="h-40 w-full rounded-2xl" />
+        </div>
+      </KsPushedScreen>
     );
   }
   if (top === "setup") {
     return (
-      <div className="flex w-full max-w-xl flex-col gap-4">
-        <HandleSetup intro onLater={() => setDismissed(true)} />
-      </div>
+      <KsPushedScreen title="Community">
+        <div className="flex w-full max-w-xl flex-col gap-4">
+          <HandleSetup intro onLater={() => setDismissed(true)} />
+        </div>
+      </KsPushedScreen>
     );
   }
   return (
     <CanvasSplit open={splitOpenValue(open)} label="Post" empty="Pick a post">
-    <div data-cv="community" onClickCapture={onClickCapture} className="flex w-full max-w-xl flex-col gap-3.5 min-[1024px]:max-w-none min-[1024px]:px-5 min-[1024px]:py-6">
-      <CommunityCanvasHeader />
-      <CommunityPanes pane="feed" unread={unread} />
+    <CommunityShell pane="feed" unread={unread}>
+    <div data-cv="community" onClickCapture={onClickCapture} className="flex w-full max-w-xl flex-col gap-3.5 min-[1024px]:max-w-none">
       {top === "loading" ? <Skeleton className="h-16 w-full rounded-[24px]" /> : top === "card" ? <SetupCard /> : null}
       {/* CM-6: whose posts (`?tab=`), the board's post cards. */}
       <CommunityFeed />
       {/* RV-18: the board's one main button, sticky above the tab bar. */}
       <ShareCookButton />
     </div>
+    </CommunityShell>
     <DeskTarget open={open} onClose={() => setOpen(null)} />
     </CanvasSplit>
   );
@@ -117,13 +122,13 @@ function SetupCard() {
   return (
     <Link
       href={HANDLE_SETUP_HREF}
-      className="cv-press flex min-h-16 items-center gap-3 rounded-[24px] bg-card px-4 py-2.5"
+      className={cn("pressable flex min-h-16 items-center gap-3 rounded-2xl px-4 py-2.5", KS_SURFACE)}
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[15px] font-extrabold">Pick a handle</span>
-        <span className="text-[13px] font-semibold text-muted-foreground">To follow cooks, and be found</span>
+        <span className="text-[15px] font-bold text-slate-900 ks-dark:text-white">Pick a handle</span>
+        <span className="text-xs text-slate-500 ks-dark:text-slate-400">To follow cooks, and be found</span>
       </span>
-      <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+      <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden />
     </Link>
   );
 }
@@ -142,30 +147,16 @@ export function PeopleSearchScreen() {
   const groups = React.useMemo(() => (suggestions.data ? suggestionGroups(suggestions.data) : null), [suggestions.data]);
 
   return (
-    <div data-people-search="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px] min-[1024px]:pt-6">
-      <div className="flex items-center gap-2">
-        {/* CV-17: Explore's search (54px, radius 18); the ring shows while typing. */}
-        <label className="flex h-[54px] min-w-0 flex-1 items-center gap-2.5 rounded-[18px] bg-card px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
-          <Search className="h-5 w-5 shrink-0" strokeWidth={2.2} aria-hidden />
-          <span className="sr-only">{SEARCH_LABEL}</span>
-          <input
-            type="search"
-            autoFocus
-            value={typed}
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="search"
-            placeholder={PEOPLE_SEARCH_PLACEHOLDER}
-            onChange={(e) => setTyped(e.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-foreground outline-none placeholder:text-muted-foreground"
-          />
-        </label>
-        <Link href={COMMUNITY_HREF} className={cn(CV_TEXT_ACTION, "flex items-center px-1.5")}>
+    <KsPushedScreen
+      title="Find people"
+      action={
+        <Link href={COMMUNITY_HREF} className="flex min-h-10 items-center px-1.5 text-xs font-bold text-emerald-700 ks-dark:text-emerald-400">
           Cancel
         </Link>
-      </div>
-
+      }
+      header={<KsSearch value={typed} onChange={setTyped} placeholder={PEOPLE_SEARCH_PLACEHOLDER} label={SEARCH_LABEL} />}
+    >
+    <div data-people-search="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px]">
       {view.kind === "suggestions" ? (
         suggestions.loading ? (
           <PeopleListSkeleton />
@@ -186,7 +177,7 @@ export function PeopleSearchScreen() {
       ) : view.kind === "loading" ? (
         <PeopleListSkeleton />
       ) : view.kind === "empty" ? (
-        <p className="rounded-[22px] bg-card px-4 py-6 text-center text-[14px] font-semibold text-muted-foreground">{view.text}</p>
+        <p className={cn("rounded-2xl px-4 py-6 text-center text-sm text-slate-500 ks-dark:text-slate-400", KS_SURFACE)}>{view.text}</p>
       ) : (
         <section aria-labelledby="sg-people" className="flex flex-col gap-2">
           <h2 id="sg-people" className={cn(CV_LABEL, "uppercase")}>People</h2>
@@ -198,6 +189,7 @@ export function PeopleSearchScreen() {
         </section>
       )}
     </div>
+    </KsPushedScreen>
   );
 }
 

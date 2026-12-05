@@ -5,7 +5,8 @@ import Link from "./link";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LearnedBadge } from "./guided-views";
-import { CV_CARD_LABEL, CV_PAGE_BODY, CanvasFootBar, CanvasHead, CanvasPage, cvBarButton } from "../canvas/kit";
+import { CV_CARD_LABEL } from "../canvas/kit";
+import { KsPushedScreen } from "@/components/ks";
 import { planNote, planTotals, type Plan, type PlanRow, type PlanSize } from "./guided-steps";
 
 /**
@@ -19,14 +20,14 @@ import { planNote, planTotals, type Plan, type PlanRow, type PlanSize } from "./
  * needs the router), so it is rendered in tests.
  */
 export function PlanView({
-  back,
+  onBack,
   name,
   plan,
   sizes,
   onSize,
   startHref,
 }: {
-  back?: React.ReactNode;
+  onBack?: (() => void) | undefined;
   name: string;
   plan: Plan;
   sizes: readonly PlanSize[];
@@ -35,11 +36,22 @@ export function PlanView({
 }) {
   const timed = plan.rows.some((r) => r.time !== null);
   return (
-    <CanvasPage>
-      <CanvasHead back={back ?? <span />} eyebrow={name} title="The plan" meta={sizes.length === 1 && sizes[0] ? sizes[0].label : undefined} />
-      <div data-cv="plan" className={CV_PAGE_BODY}>
+    <KsPushedScreen
+      title="The plan"
+      subtitle={sizes.length === 1 && sizes[0] ? `${name} · ${sizes[0].label}` : name}
+      onBack={onBack}
+      noBack={!onBack}
+      footer={
+        <div data-cv="foot-bar">
+          <Link href={startHref} className="pressable flex h-14 w-full items-center justify-center rounded-2xl px-4 text-[15px] font-bold bg-emerald-600 text-white shadow-md ks-dark:bg-emerald-500 ks-dark:text-slate-950">
+            Start step by step
+          </Link>
+        </div>
+      }
+    >
+      <div data-cv="plan" className="flex flex-col gap-3.5 pt-1">
         {sizes.length > 1 ? (
-          <div role="group" aria-label="Size" className="grid grid-cols-2 gap-1 rounded-[22px] bg-cp-line p-1">
+          <div role="group" aria-label="Size" className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 ks-dark:bg-white/10">
             {sizes.map((s) => {
               const on = s.factorMilli === plan.factorMilli;
               return (
@@ -48,7 +60,7 @@ export function PlanView({
                   type="button"
                   aria-pressed={on}
                   onClick={() => onSize(s.factorMilli)}
-                  className={cn("cv-press cv-num min-h-10 truncate rounded-[18px] px-2 text-[14px] font-extrabold", on ? "bg-card text-foreground" : "text-muted-foreground")}
+                  className={cn("pressable min-h-10 truncate rounded-lg px-2 text-xs font-bold tabular-nums", on ? "bg-white text-slate-900 shadow-sm ks-dark:bg-white/15 ks-dark:text-white" : "text-slate-500 ks-dark:text-slate-400")}
                 >
                   {s.label}
                 </button>
@@ -59,7 +71,7 @@ export function PlanView({
 
         <dl className="grid grid-cols-3 gap-2.5">
           {planTotals(plan.totals).map((t) => (
-            <div key={t.label} className="flex flex-col rounded-[24px] bg-card px-3.5 py-3">
+            <div key={t.label} className="flex flex-col rounded-2xl px-3.5 py-3 border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821]">
               <dd className="cv-num order-1 text-[18px] font-extrabold leading-tight">{t.value}</dd>
               <dt className="order-2 text-[12px] font-semibold text-muted-foreground">{t.label}</dt>
             </div>
@@ -67,7 +79,7 @@ export function PlanView({
         </dl>
         {planNote(plan) ? <p className="px-1 text-[13px] font-semibold text-muted-foreground">{planNote(plan)}</p> : null}
 
-        <section aria-label="Steps" className="flex flex-col gap-2.5 rounded-[24px] bg-card px-4 py-3.5">
+        <section aria-label="Steps" className="flex flex-col gap-2.5 rounded-2xl px-4 py-3.5 border border-slate-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-[#121821]">
           <h2 className={CV_CARD_LABEL}>STEPS · {plan.rows.length}</h2>
           <ol className="flex flex-col">
             {plan.rows.map((row, i) => (
@@ -82,12 +94,7 @@ export function PlanView({
             : "No step has a time yet. Its owner can add one in Edit."}
         </p>
       </div>
-      <CanvasFootBar>
-        <Link href={startHref} className={cvBarButton(true)}>
-          Start step by step
-        </Link>
-      </CanvasFootBar>
-    </CanvasPage>
+    </KsPushedScreen>
   );
 }
 
@@ -138,9 +145,8 @@ function PlanRowItem({ row, first }: { row: PlanRow; first: boolean }) {
 
 export function PlanSkeleton() {
   return (
-    <div className="-mx-4 -mt-3 flex flex-col gap-3.5 sm:-mx-6" aria-hidden>
-      <Skeleton className="h-40 w-full rounded-none rounded-b-[32px]" />
-      <div className="flex flex-col gap-3.5 px-5">
+    <KsPushedScreen title="The plan" noBack>
+      <div className="flex flex-col gap-3.5" aria-hidden>
         <Skeleton className="h-11 w-full rounded-[22px]" />
         <div className="grid grid-cols-3 gap-2.5">
           <Skeleton className="h-16 rounded-[24px]" />
@@ -149,6 +155,6 @@ export function PlanSkeleton() {
         </div>
         <Skeleton className="h-96 w-full rounded-[24px]" />
       </div>
-    </div>
+    </KsPushedScreen>
   );
 }

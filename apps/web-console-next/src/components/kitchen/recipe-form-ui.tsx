@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { CV_CARD_FOOT, CV_CARD_LABEL, CV_FIELD, CV_PAGE_BODY, CanvasBackButton, CanvasCard, CanvasFootBar, CanvasHead, CanvasPage, cvBarButton, cvRowButton } from "../canvas/kit";
+import { CV_CARD_FOOT, CV_CARD_LABEL, CV_FIELD } from "../canvas/kit";
+import { KS_SURFACE, KsButton, KsPushedScreen, ksButtonClass } from "@/components/ks";
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
 import { useBack } from "./back-ui";
@@ -79,22 +80,26 @@ export function EditRecipeScreen() {
   if (recipe.error?.code === "not_found") return <RecipeNotFound />;
   if (recipe.error || !recipe.data) {
     return (
-      <CanvasCard className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] font-semibold text-muted-foreground">Couldn&apos;t load this recipe. {recipe.error?.message ?? ""}</p>
-        <button type="button" className={cvRowButton(false)} onClick={recipe.reload}>
-          Try again
-        </button>
-      </CanvasCard>
+      <KsPushedScreen title="Edit recipe">
+        <div className={cn("flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4", KS_SURFACE)}>
+          <p className="text-[13px] font-semibold text-slate-500 ks-dark:text-slate-400">Couldn&apos;t load this recipe. {recipe.error?.message ?? ""}</p>
+          <KsButton variant="secondary" onClick={recipe.reload}>
+            Try again
+          </KsButton>
+        </div>
+      </KsPushedScreen>
     );
   }
   if (!canEditRecipe(recipe.data.recipe)) {
     return (
-      <CanvasCard className="flex flex-col gap-3">
-        <h1 className="text-[18px] font-extrabold">Only its owner can change {recipe.data.recipe.name}</h1>
-        <Link href={recipeHref(recipeId)} className={cn(cvRowButton(false), "self-start")}>
-          Open it
-        </Link>
-      </CanvasCard>
+      <KsPushedScreen title="Edit recipe">
+        <div className={cn("flex flex-col gap-3 rounded-2xl p-4", KS_SURFACE)}>
+          <h2 className="font-ks-display text-[18px] font-bold">Only its owner can change {recipe.data.recipe.name}</h2>
+          <Link href={recipeHref(recipeId)} className={ksButtonClass("secondary", "self-start")}>
+            Open it
+          </Link>
+        </div>
+      </KsPushedScreen>
     );
   }
   return <RecipeFormScreen key={recipe.data.recipe.id} recipe={recipe.data.recipe} />;
@@ -192,17 +197,24 @@ export function RecipeFormScreen({ recipe, start, top }: { recipe: KitchenRecipe
   const title = recipe ? "Edit recipe" : "New recipe";
   const named = form.name.trim();
   return (
-    <CanvasPage label={title}>
-      <CanvasHead
-        back={<CanvasBackButton onBack={start ? start.onBack : back} />}
-        trailing={start ? <AiChip /> : undefined}
-        tile={<FoodIcon name={foodIconFor(form.lines.find((l) => l.key === mainKey)?.name || named || "pot")} size={46} />}
-        eyebrow={named ? title : undefined}
+    <form ref={formRef} onSubmit={submit} noValidate aria-label={title} className="contents">
+      <KsPushedScreen
         title={named || title}
-        meta={`Serves ${halvesText(form.servesHalf)}${form.minutes.trim() ? ` · ${form.minutes.trim()} min` : ""}`}
-      />
-      <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col">
-        <div data-cv="recipe-form" className={CV_PAGE_BODY}>
+        subtitle={`${named ? `${title} · ` : ""}Serves ${halvesText(form.servesHalf)}${form.minutes.trim() ? ` · ${form.minutes.trim()} min` : ""}`}
+        onBack={start ? start.onBack : back}
+        action={start ? <AiChip /> : undefined}
+        header={
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 ks-dark:bg-amber-500/15">
+            <FoodIcon name={foodIconFor(form.lines.find((l) => l.key === mainKey)?.name || named || "pot")} size={36} />
+          </span>
+        }
+        footer={
+          <Button type="submit" className="pressable flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-[15px] font-bold bg-emerald-600 text-white shadow-md hover:bg-emerald-600 disabled:opacity-50 ks-dark:bg-emerald-500 ks-dark:text-slate-950" loading={busy}>
+            {recipe ? "Save changes" : "Save recipe"}
+          </Button>
+        }
+      >
+        <div data-cv="recipe-form" className="flex flex-col gap-3.5 pt-1">
           {top ?? null}
           {start && markCount(marks) > 0 ? (
             <div role="note" className="rounded-[22px] bg-cp-soon-tint px-4 py-3 text-[13px] font-bold text-cp-soon">
@@ -371,14 +383,8 @@ export function RecipeFormScreen({ recipe, start, top }: { recipe: KitchenRecipe
             </button>
           ) : null}
         </div>
-
-        <CanvasFootBar>
-          <Button type="submit" className={cvBarButton(true)} loading={busy}>
-            {recipe ? "Save changes" : "Save recipe"}
-          </Button>
-        </CanvasFootBar>
-      </form>
-    </CanvasPage>
+      </KsPushedScreen>
+    </form>
   );
 }
 
@@ -566,12 +572,11 @@ function LineEditor({
 
 function FormSkeleton() {
   return (
-    <div className="-mx-4 -mt-3 flex flex-col gap-3.5 sm:-mx-6" aria-hidden>
-      <Skeleton className="h-40 w-full rounded-none rounded-b-[32px]" />
-      <div className="flex flex-col gap-3.5 px-5">
-        <Skeleton className="h-40 w-full rounded-[24px]" />
-        <Skeleton className="h-40 w-full rounded-[24px]" />
+    <KsPushedScreen title="Edit recipe">
+      <div className="flex flex-col gap-3.5" aria-hidden>
+        <Skeleton className="h-40 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
       </div>
-    </div>
+    </KsPushedScreen>
   );
 }

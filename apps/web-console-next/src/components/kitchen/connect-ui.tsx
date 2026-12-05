@@ -8,7 +8,8 @@ import { mcpOrigin } from "@/lib/app-config";
 import { useSession } from "@/lib/session";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "./data";
-import { CanvasButton, CanvasSwitchRow } from "../canvas/kit";
+import { CanvasSwitchRow } from "../canvas/kit";
+import { KsButton, KsPushedScreen } from "@/components/ks";
 import { shownName } from "./you";
 import {
   ALLOWED_TEXT,
@@ -104,17 +105,18 @@ export function ConnectScreen() {
   };
 
   return (
-    <div data-connect="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 pt-2">
+    <KsPushedScreen noBack>
+    <div data-connect="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-4 pt-2">
       <TwoIcons />
       <header className="flex flex-col gap-1 text-center">
-        <h1 className="text-[24px] font-extrabold leading-tight">{CONSENT_TITLE}</h1>
+        <h1 className="font-ks-display text-[24px] font-bold leading-tight text-slate-900 ks-dark:text-white">{CONSENT_TITLE}</h1>
         <div className="text-[13px] font-semibold text-muted-foreground [overflow-wrap:anywhere]">
           {you === null ? <Skeleton className="mx-auto h-4 w-56" /> : <RequestedBy name={name} you={you} />}
         </div>
         <p className="text-[12px] font-semibold text-muted-foreground [overflow-wrap:anywhere]">{returnsToLine(info)}</p>
       </header>
 
-      <div className="rounded-[22px] bg-card px-3.5 py-0.5 [&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
+      <div className="rounded-2xl border border-slate-200/80 bg-white px-3.5 py-0.5 ks-dark:border-white/10 ks-dark:bg-[#121821] [&>*+*]:shadow-[inset_0_1px_0_hsl(var(--cp-line))]">
         {SCOPE_ROWS.map((row) => (
           <CanvasSwitchRow
             key={row.scope}
@@ -127,7 +129,7 @@ export function ConnectScreen() {
         ))}
       </div>
 
-      <p className="rounded-[18px] bg-cp-soon-tint px-4 py-3 text-[13px] font-bold text-cp-soon">{NEVER_MOVES_MONEY}</p>
+      <p className="rounded-2xl bg-amber-50 px-4 py-3 text-[13px] font-bold text-amber-700 ks-dark:bg-amber-500/15 ks-dark:text-amber-300">{NEVER_MOVES_MONEY}</p>
       <p className="text-center text-[12px] font-semibold text-muted-foreground">{DISCONNECT_HINT}</p>
       {problem ? (
         <p role="alert" className="text-center text-[13px] font-bold text-destructive">
@@ -136,14 +138,15 @@ export function ConnectScreen() {
       ) : null}
 
       <div className="grid grid-cols-[1fr_2fr] gap-2 pt-1">
-        <CanvasButton kind="quiet" disabled={busy !== null} aria-busy={busy === "cancel" || undefined} onClick={() => void cancel()}>
+        <KsButton variant="secondary" className="min-h-12 text-sm" disabled={busy !== null} aria-busy={busy === "cancel" || undefined} onClick={() => void cancel()}>
           Cancel
-        </CanvasButton>
-        <CanvasButton disabled={busy !== null || !canAllow(switches)} aria-busy={busy === "allow" || undefined} onClick={() => void allow()}>
+        </KsButton>
+        <KsButton variant="emerald" className="min-h-12 text-sm" disabled={busy !== null || !canAllow(switches)} aria-busy={busy === "allow" || undefined} onClick={() => void allow()}>
           Allow
-        </CanvasButton>
+        </KsButton>
       </div>
     </div>
+    </KsPushedScreen>
   );
 }
 
@@ -160,11 +163,11 @@ function RequestedBy({ name, you }: { name: string; you: string }) {
 function TwoIcons() {
   return (
     <div aria-hidden className="flex items-center justify-center gap-3.5">
-      <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-card text-foreground">
+      <span className="grid h-14 w-14 place-items-center rounded-2xl border border-slate-200/80 bg-white text-slate-700 ks-dark:border-white/10 ks-dark:bg-[#121821] ks-dark:text-slate-200">
         <Plug className="h-7 w-7" strokeWidth={2} />
       </span>
       <ArrowLeftRight className="h-5 w-5 text-muted-foreground" strokeWidth={2} />
-      <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-primary text-2xl font-extrabold text-primary-foreground">C</span>
+      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-600 font-ks-display text-2xl font-extrabold text-white">C</span>
     </div>
   );
 }
@@ -174,22 +177,26 @@ function ConnectEnd({ outcome }: { outcome: ConnectOutcome }) {
   const text =
     outcome.kind === "cancelled" ? CANCELLED_TEXT : outcome.kind === "expired" ? EXPIRED_TEXT : outcome.kind === "allowed" ? ALLOWED_TEXT : outcome.message;
   return (
-    <div className="cv-rise mx-auto flex w-full max-w-[480px] flex-col items-center gap-4 pt-10 text-center">
-      <TwoIcons />
-      <p role="status" className="text-[18px] font-extrabold [overflow-wrap:anywhere]">
-        {text}
-      </p>
-    </div>
+    <KsPushedScreen noBack>
+      <div className="mx-auto flex w-full max-w-[480px] flex-col items-center gap-4 pt-10 text-center">
+        <TwoIcons />
+        <p role="status" className="font-ks-display text-[18px] font-bold [overflow-wrap:anywhere]">
+          {text}
+        </p>
+      </div>
+    </KsPushedScreen>
   );
 }
 
 function ConnectSkeleton() {
   return (
-    <div aria-hidden className="mx-auto flex w-full max-w-[480px] flex-col gap-4 pt-2">
-      <Skeleton className="mx-auto h-14 w-40 rounded-2xl" />
-      <Skeleton className="mx-auto h-7 w-72" />
-      <Skeleton className="h-64 w-full rounded-[22px]" />
-      <Skeleton className="h-[58px] w-full rounded-[18px]" />
-    </div>
+    <KsPushedScreen noBack>
+      <div aria-hidden className="mx-auto flex w-full max-w-[480px] flex-col gap-4 pt-2">
+        <Skeleton className="mx-auto h-14 w-40 rounded-2xl" />
+        <Skeleton className="mx-auto h-7 w-72" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="h-[58px] w-full rounded-2xl" />
+      </div>
+    </KsPushedScreen>
   );
 }
