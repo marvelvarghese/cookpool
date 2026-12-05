@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { KsPantrySheets } from "@/components/ks-pantry";
+import { KsPantrySheetsMount } from "@/components/ks-pantry/mount";
 import { newFrame } from "@/lib/features";
 import { NewPantry } from "@/components/kitchen/pantry-new-ui";
 
@@ -23,7 +23,7 @@ export default function PantryPage() {
       {newFrame() ? <NewPantry /> : <TodaysPantry />}
       {/* KS-5: ?sheet=add | ?sheet=scan */}
       <React.Suspense fallback={null}>
-        <KsPantrySheets />
+        <KsPantrySheetsMount />
       </React.Suspense>
     </>
   );
