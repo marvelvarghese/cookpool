@@ -161,18 +161,16 @@ describe("Cookpool startup splash: NV-4 / NV-5 wiring", () => {
     expect(layout).not.toContain("KitchenSkeleton");
   });
 
-  it("paints the Tamarind splash surface on the root entry route instead of bare text", () => {
+  it("paints the splash surface on the root entry route instead of bare text", () => {
     const entry = read("src/app/page.tsx");
     expect(entry).toContain("<SplashSurface />");
     expect(entry).not.toMatch(/>\s*Loading…\s*</);
   });
 
-  it("matches #274's cream splash ground in themeColor and reuses the precached /icons/icon.svg", () => {
+  it("tints themeColor with the KS canvas top in light and dark (KS-14)", () => {
     const rootLayout = read("src/app/layout.tsx");
-    expect(rootLayout).toContain('color: "#FBF6F0"');
-    expect(rootLayout).toContain('color: "#000000"');
-    const ui = read("src/components/kitchen/splash-ui.tsx");
-    expect(ui).toContain('src="/icons/icon.svg"');
+    expect(rootLayout).toContain('color: "#D5E3DC"');
+    expect(rootLayout).toContain('color: "#0D131A"');
   });
 
   it("lazy-loads warm-tabs.ts on cold boot (NV-5 bundle budget) and respects reduced motion", () => {

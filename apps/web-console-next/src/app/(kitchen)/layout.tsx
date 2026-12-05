@@ -16,7 +16,6 @@ import { DesktopRail, DesktopRightAside, DesktopTopBar } from "@/components/kitc
 import { AppNotify } from "@/components/kitchen/notify-device";
 import { KitchenLive } from "@/components/kitchen/live-kitchen";
 import { BackTrailRecorder } from "@/components/kitchen/back-ui";
-import { EdgeSwipeBack, PullToRefresh } from "@/components/kitchen/gestures-ui";
 import { TabScrollMemory } from "@/components/kitchen/tab-scroll-ui";
 import { KITCHEN_NEW_LOOK_CLASS, KITCHEN_THEME_CLASSES } from "@/components/kitchen/theme";
 import { useKitchenBodyTheme } from "@/components/kitchen/theme-scope";
@@ -51,11 +50,9 @@ import { KsToastRoot } from "@/components/ks/toast";
  * `KitchenLive` keeps a socket on each kitchen so others' writes show at once
  * (cookpool-on-spliteco SX-5).
  *
- * The frame's gestures (PW-7, gestures-ui.tsx): the lists pull to refresh in
- * `<main>`, and on the installed iPhone a swipe from the left edge goes back
- * by the back control's rule, sliding `<main>` away. Sheets drag away by
- * themselves (the shared sheet). In the new frame, a sideways swipe on a
- * tab's root goes to the tab beside it (RV-9, `TabSwipe`).
+ * The frame's gestures: none (KS-14). The old pull-to-refresh and edge-swipe
+ * back (PW-7) moved the page itself, which the KS shell never does; sheets
+ * still drag away by themselves (the shared sheet).
  *
  * The palette and font are scoped to this tree (`.cookpool`; dark only in the new look); the
  * classes also go on <body> while this layout is mounted, so portalled UI —
@@ -148,9 +145,8 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
               "pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-10",
             )}
           >
-            <PullToRefresh surface={main} enabled={ready}>
-              {ready ? children : null}
-            </PullToRefresh>
+            {/* KS-14: no pull-to-refresh — it slid the whole page; data refreshes live (SX-5) and on focus. */}
+            {ready ? children : null}
           </main>
 
           {/* SplitEco 220px contextual right sidebar (lg+) */}
@@ -166,7 +162,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
       {ready ? <AppNotify /> : null}
       {/* The live kitchen (SX-5): every kitchen's events re-read its screens. */}
       {ready ? <KitchenLive /> : null}
-      {ready ? <EdgeSwipeBack frame={frame} page={main} /> : null}
+      {/* KS-14: no edge-swipe back either — it slid <main> sideways; Back is the screen's back control. */}
       {/* KS-12: no swiping between tabs (it fought the pantry's swipe-to-use) and no page slides; each tab keeps its own scroll. */}
       <TabScrollMemory scroller={scroller} />
       {/* What Back may go back to (PW-3): the screens this frame has shown. */}
