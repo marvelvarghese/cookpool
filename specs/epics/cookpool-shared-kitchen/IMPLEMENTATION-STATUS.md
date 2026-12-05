@@ -6,7 +6,7 @@
 | KS1 | Look and four tabs | KS-2 | Done | #310 |
 | KS2 | Pantry | KS-3, KS-4 | KS-4 merged; KS-3 in review | #311, #314 |
 | KS3 | Add and scan | KS-5 | Not started | |
-| KS4 | Cooking | KS-6, KS-7 | Not started | |
+| KS4 | Cooking | KS-6, KS-7 | KS-6 in review | |
 | KS5 | Shopping | KS-8 | Built | /shop on the list (device ticks, `useNeedActions.add`) and the list run (`useListRunSave`) |
 | KS6 | SplitEco tab | KS-9 | Not started | |
 | KS5 | Shopping | KS-8 | Not started | |
@@ -23,3 +23,7 @@
 5. **The pantry list scrolls with the page (parity 30) — KS-3.** The prototype's white list sheet scrolls inside a fixed phone frame; with no frame (departure 1) the rounded list panel grows with its rows and the page scrolls, so pull-to-refresh and the desktop layout keep working.
 2. **Settling opens SplitEco or UPI (parity 123) — KS-9.** The prototype's Got it / Pay UPI write a settlement locally and toast "Settled balance on Spliteco". Partner tokens cannot record payments, so Pay UPI opens `upi://pay` to the payee's SplitEco payment handle (or "Settle in SplitEco" when they have none), Got it opens the kitchen's group in SplitEco, and balances refresh from SplitEco. No toast.
 3. **Balances are SplitEco's (parity 137) — KS-9.** The prototype computes pairwise nets from its local expenses and settlements. The tab shows SplitEco's group balances from where you stand (its suggested transfers, INR), with a row for every other group member; activity is Cookpool-made expenses read back from SplitEco, dated by the expense's date (Today / Yesterday / "3 Dec").
+6. **No recipe photos, kcal or protein (parity 84, 88, 90) — KS-6.** Recipes carry no photo or nutrition. Cards and the cook page's hero show the gradient with a dish icon; the card footer reads `{n} ingredients · serves {n}` and the hero `{min} min · serves {n}` (scaled) where the prototype showed kcal and protein.
+7. **Scaling floors (parity 91, 94) — KS-6.** Scaled amounts round to one decimal with a 0.1 floor, not the prototype's 1 (which turned ½ tsp into 1 at 1x); − and + move at least one whole unit, so a main of 1 can still grow.
+8. **Est cost from pantry prices only (parity 90) — KS-6.** Each ticked line costs the average price ÷ total bought of the kitchen's items it would take (any pantry's when the kitchen has none) × its amount. Recipes have no `estPrice`, so a line no item prices adds ₹0.
+9. **Timers live on the cook page (parity 132) — KS-6.** The unreachable Kitchen Timers modal and its +3/5/10/15m quick-adds don't ship; a step's "Start {n}m timer" sets a worker timer (push to a locked phone) and the page lists running timers with mm:ss, Pause/Start and delete. The worker has no pause: Pause cancels the server timer and keeps what is left on the page.
