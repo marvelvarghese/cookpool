@@ -6,7 +6,7 @@
 | KS1 | Look and four tabs | KS-2 | Done | #310 |
 | KS2 | Pantry | KS-3, KS-4 | KS-4 merged; KS-3 in review | #311, #314 |
 | KS3 | Add and scan | KS-5 | Not started | |
-| KS4 | Cooking | KS-6, KS-7 | KS-6 in review | |
+| KS4 | Cooking | KS-6, KS-7 | KS-6 merged; KS-7 in review | #316 |
 | KS5 | Shopping | KS-8 | Built | /shop on the list (device ticks, `useNeedActions.add`) and the list run (`useListRunSave`) |
 | KS6 | SplitEco tab | KS-9 | Not started | |
 | KS5 | Shopping | KS-8 | Not started | |
@@ -27,3 +27,5 @@
 7. **Scaling floors (parity 91, 94) — KS-6.** Scaled amounts round to one decimal with a 0.1 floor, not the prototype's 1 (which turned ½ tsp into 1 at 1x); − and + move at least one whole unit, so a main of 1 can still grow.
 8. **Est cost from pantry prices only (parity 90) — KS-6.** Each ticked line costs the average price ÷ total bought of the kitchen's items it would take (any pantry's when the kitchen has none) × its amount. Recipes have no `estPrice`, so a line no item prices adds ₹0.
 9. **Timers live on the cook page (parity 132) — KS-6.** The unreachable Kitchen Timers modal and its +3/5/10/15m quick-adds don't ship; a step's "Start {n}m timer" sets a worker timer (push to a locked phone) and the page lists running timers with mm:ss, Pause/Start and delete. The worker has no pause: Pause cancels the server timer and keeps what is left on the page.
+10. **Post to Pantry opens the dish for claims (parity 101, 113) — KS-7.** A dish in the pantry is the existing claims model: Post to Pantry (`POST /v1/kitchen/me/dishes/{dsh}/post`) turns the cook's draft dish open, so everyone in the kitchen can claim its servings, and whatever is unclaimed at finalize becomes the cook's leftovers item ("In Pantry" once open or once leftovers exist). There is no separate "Cooked" item with a servings count. A dish just for its cook says it already lives in their pantry.
+11. **Every split mode is stored as exact paise (parity 106–113) — KS-7.** The sheet sends `{ mode, members }` to `…/shares` (Save Draft) and `…/correct` (Update Split); the worker resolves Equal, Servings and % by largest remainder and keeps Exact, writing each member as an exact share that adds up to the total. Exact and % must add up before Finalize enables ("₹x left" / "x% left"), the fix design.md asks for. The mode itself is not stored: a saved split reopens as Equal when it is even to the paisa, else as Exact. Finalize & Split saves the shares and closes the dish's run, so SplitEco gets one itemized expense after the 10-minute undo window (SX-6); the badge reads Split ✓ at once on this device and for everyone once the run posts. Members are the kitchen's (SplitEco group's) members who can claim — viewers are left out.

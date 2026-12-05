@@ -13,6 +13,7 @@ import { useKitchenRouter } from "@/components/kitchen/transition-ui";
 import { usePathParam } from "@/lib/page-param";
 import { useMyDishes } from "@/components/kitchen/cooks-data";
 import { formatINR } from "./format";
+import { KsCookedSheets } from "./cooked-ui";
 import { initialsOf } from "./avatar";
 import { ksToast } from "./toast";
 import { KsCheckbox, KsChip, KsGlassCard, KsScreen, KsSearch, ksStagger } from "./ui";
@@ -192,6 +193,7 @@ export function KsCookTab() {
       </div>
       {/* KS-7 mounts the Cooked Dishes drawer here (`?sheet=cooked`); KS-10 the Settings sheet (`?sheet=settings`). */}
       <div data-ks-cook-sheet={sheet ?? ""} hidden />
+      <KsCookedSheets />
     </KsScreen>
   );
 }

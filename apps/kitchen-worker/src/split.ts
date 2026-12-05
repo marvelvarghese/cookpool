@@ -13,8 +13,10 @@
 // pantry.
 
 import {
+  DISH_SPLIT_BY,
   KITCHEN_ERROR_REASONS,
   MAX_DISH_SHARES,
+  type DishSplitBy,
   type DishAmount,
   type DishNet,
   type KitchenDishShare,
@@ -276,4 +278,93 @@ export function splitErrorResponse(requestId: string, err: unknown): Response {
 export function leftoversName(dishName: string): string {
   const name = `Leftovers: ${dishName}`;
   return name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1)}…` : name;
+}
+
+// ── Split modes (cookpool-shared-kitchen KS-7) ─────────────
+//
+// The Finalize sheet's four ways to split a dish — Equal, Servings, Exact ₹
+// and % — each sent as `{ mode, members }` and resolved here, once the dish's
+// total is known, into exact amounts in paise that add up to the total
+// (largest remainder, ties to the earlier member). Exact amounts must add up
+// to the total and percents to 100 (in basis points, 10 000): the sheet keeps
+// Finalize off until they do, and the worker refuses them otherwise.
+
+
+/** A hundred percent, in basis points. */
+export const PERCENT_BP = 10_000;
+
+/** One member as the sheet sends them: servings (≥ 1), an exact amount, or a percent in basis points, by mode. */
+export interface ParsedModeMember {
+  subjectId: string;
+  servings: number | null;
+  exactMinor: number | null;
+  percentBp: number | null;
+}
+
+export interface ParsedModeSplit {
+  mode: DishSplitBy;
+  members: ParsedModeMember[];
+}
+
+/** `{ mode, members }`; undefined (with the field errors) when it does not parse. */
+export function parseModeSplit(fields: Fields, body: Record<string, unknown>): ParsedModeSplit | undefined {
+  const mode = typeof body.mode === "string" && (DISH_SPLIT_BY as readonly string[]).includes(body.mode) ? (body.mode as DishSplitBy) : undefined;
+  if (!mode) fields.add("mode", `Must be one of ${DISH_SPLIT_BY.join(", ")}`);
+  if (!Array.isArray(body.members) || body.members.length === 0) return fields.add("members", "Must list at least one person");
+  if (body.members.length > MAX_DISH_SHARES) return fields.add("members", `At most ${MAX_DISH_SHARES} people`);
+  const members: ParsedModeMember[] = [];
+  body.members.forEach((raw: unknown, i) => {
+    const at = `members[${i}]`;
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return fields.add(at, "Must be an object");
+    const entry = raw as Record<string, unknown>;
+    const subjectId = subjectIdOf(fields, `${at}.subjectId`, entry.subjectId);
+    let servings: number | null = null;
+    let exactMinor: number | null = null;
+    let percentBp: number | null = null;
+    if (mode === "servings") {
+      const s = entry.servings;
+      if (typeof s === "number" && Number.isSafeInteger(s) && s >= 1 && s <= MAX_PORTIONS_HALF) servings = s;
+      else fields.add(`${at}.servings`, `Must be a whole number from 1 to ${MAX_PORTIONS_HALF}`);
+    } else if (mode === "exact") {
+      exactMinor = minor(fields, `${at}.exactMinor`, entry.exactMinor) ?? null;
+    } else if (mode === "percent") {
+      const p = entry.percentBp;
+      if (typeof p === "number" && Number.isSafeInteger(p) && p >= 0 && p <= PERCENT_BP) percentBp = p;
+      else fields.add(`${at}.percentBp`, `Must be basis points, a whole number from 0 to ${PERCENT_BP}`);
+    }
+    if (subjectId !== undefined) members.push({ subjectId, servings, exactMinor, percentBp });
+    return undefined;
+  });
+  if (new Set(members.map((m) => m.subjectId)).size !== members.length) fields.add("members", "Name each person once");
+  return fields.ok && mode ? { mode, members } : undefined;
+}
+
+/**
+ * The members' shares of `totalMinor`, in paise, in the order listed: Equal
+ * and Servings and % by weight, largest remainder; Exact as sent. The amounts
+ * always add up to the total; a string says why they cannot (Exact not adding
+ * up, % not making 100).
+ */
+export function modeAmounts(totalMinor: number, split: ParsedModeSplit): number[] | string {
+  const { mode, members } = split;
+  if (members.length === 0) return "Name at least one person";
+  if (mode === "exact") {
+    const sum = members.reduce((s, m) => s + (m.exactMinor ?? 0), 0);
+    if (sum !== totalMinor) return `The amounts add up to ${sum} paise, not the dish's ${totalMinor}`;
+    return members.map((m) => m.exactMinor ?? 0);
+  }
+  if (mode === "percent") {
+    const sum = members.reduce((s, m) => s + (m.percentBp ?? 0), 0);
+    if (sum !== PERCENT_BP) return `The percents add up to ${sum / 100}%, not 100%`;
+    return splitByWeights(totalMinor, members.map((m) => m.percentBp ?? 0));
+  }
+  if (mode === "servings") return splitByWeights(totalMinor, members.map((m) => m.servings ?? 1));
+  return splitByWeights(totalMinor, members.map(() => 1));
+}
+
+/** The shares to write for a mode split: each member's exact amount (zero included: they were in it). */
+export function sharesForMode(totalMinor: number, split: ParsedModeSplit): ParsedShare[] | string {
+  const amounts = modeAmounts(totalMinor, split);
+  if (typeof amounts === "string") return amounts;
+  return split.members.map((m, i) => ({ subjectId: m.subjectId, portionsHalf: null, exactMinor: amounts[i]! }));
 }

@@ -1850,6 +1850,37 @@ export interface SetDishSharesRequest {
   shares: DishShareRequest[];
 }
 
+/** The Finalize sheet's four ways to split (cookpool-shared-kitchen KS-7). */
+export const DISH_SPLIT_BY = ["equal", "servings", "exact", "percent"] as const;
+export type DishSplitBy = (typeof DISH_SPLIT_BY)[number];
+
+/** One member of a mode split: `servings` (≥ 1) in servings mode, `exactMinor` in exact, `percentBp` (0–10 000) in percent. */
+export interface DishModeMember {
+  subjectId: string;
+  servings?: number;
+  exactMinor?: number;
+  percentBp?: number;
+}
+
+/**
+ * Instead of `shares` (KS-7): the dish's total split by `mode` among
+ * `members`, in paise, largest remainder, ties to the earlier member — Equal
+ * evenly, Servings and % by weight, Exact as sent. Exact must add up to the
+ * total and % to 100 (422 otherwise). Each member is written as an exact share.
+ */
+export interface DishModeSplitRequest {
+  mode: DishSplitBy;
+  members: DishModeMember[];
+}
+
+/**
+ * POST /v1/kitchen/me/dishes/{dsh}/post — the cook posts a draft dish shared
+ * with a kitchen to its pantry (KS-7): it opens for claims, its shares kept.
+ * An open dish answers as it is; a dish just for its cook, finalized or
+ * canceled is 409 `dish_not_open`. Answers 200 `{ dish }`.
+ */
+export type PostDishResponse = DishResponse;
+
 /**
  * POST /v1/organizations/{org}/kitchen/dishes/{dsh}/finalize — the cook
  * (`kitchen.dish.finalize`), or `kitchen.dish.finalize_any` for a stuck dish
@@ -1877,6 +1908,9 @@ export interface CorrectDishRequest {
   /** Why, for the reversal's note. */
   note?: string | null;
 }
+
+/** `…/correct` by a split mode instead of `shares` (KS-7). */
+export type CorrectDishByModeRequest = DishModeSplitRequest & { note?: string | null };
 
 export type ClaimDishResponse = DishResponse;
 export type SetDishSharesResponse = DishResponse;
