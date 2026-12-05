@@ -42,14 +42,41 @@ export function KsScreen({ children, className }: { children: React.ReactNode; c
 }
 
 /**
- * A tab's header that stays put while the page scrolls under it (KS-12), like SplitEco's and
- * Paytrol's: it sticks to the top of the kitchen's scroller, reaching up under the status bar, on a
- * frosted canvas tint.
+ * A tab's header (KS-12/13). Inside a `KsTabScreen` it sits above the scroller and never moves.
  */
 export function KsStickyHeader({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div data-ks="sticky-header" className={cn("sticky top-0 z-20 -mt-[calc(env(safe-area-inset-top)+8px)] pt-[calc(env(safe-area-inset-top)+8px)] md:-mt-4 md:pt-4 bg-[#E1EBE5]/90 backdrop-blur-xl backdrop-saturate-150 ks-dark:bg-[#0D131A]/90", className)}>
+    <div data-ks="sticky-header" className={cn("relative z-10 shrink-0", className)}>
       {children}
+    </div>
+  );
+}
+
+/**
+ * A tab root laid out like Paytrol's native screens (KS-13): pinned to the viewport so the page itself
+ * never scrolls or bounces, a solid strip under the iPhone status bar (no content blurs behind it), the
+ * header (`KsStickyHeader` children) fixed on top, and only the rest scrolling in its own box, under the
+ * translucent tab bar. From md up it is an ordinary column in the desktop frame.
+ */
+export function KsTabScreen({ children, className }: { children: React.ReactNode; className?: string }) {
+  const parts = React.Children.toArray(children);
+  const isHeader = (c: React.ReactNode) => React.isValidElement(c) && c.type === KsStickyHeader;
+  return (
+    <div
+      data-ks="tab-screen"
+      className={cn(
+        "ks-root cookpool-canvas fixed inset-0 z-[5] flex flex-col overflow-hidden pt-[env(safe-area-inset-top)]",
+        "md:static md:inset-auto md:z-auto md:-mx-0 md:min-h-[calc(100dvh-8rem)] md:overflow-visible md:pt-0",
+        className,
+      )}
+    >
+      {parts.filter(isHeader)}
+      <div
+        data-ks="tab-scroller"
+        className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-[calc(max(10px,env(safe-area-inset-bottom))+64px)] [-webkit-overflow-scrolling:touch] md:overflow-visible md:pb-0"
+      >
+        {parts.filter((c) => !isHeader(c))}
+      </div>
     </div>
   );
 }

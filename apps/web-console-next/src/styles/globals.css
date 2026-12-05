@@ -196,7 +196,8 @@
     --sw-ok-line: #C7E3D1;
     --sw-ok-fg: #2F7D57;
 
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+    /* KS-13: the prototype's Manrope, not the system face (TSK-5 had SF here, which won over every screen). */
+    font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, sans-serif;
     letter-spacing: -0.01em;
     text-rendering: optimizeLegibility;
     font-variant-numeric: tabular-nums;
@@ -206,8 +207,10 @@
   }
 
   /* SplitEco typography & touch conventions scoped to Cookpool (TSK-5). */
-  .cookpool :where(.font-bold, .font-extrabold, strong, b, h1, h2, h3) {
-    font-weight: 600;
+  /* KS-13: headings in Plus Jakarta Sans; bold and extrabold keep their weights (TSK-5 capped them at 600). */
+  .cookpool :where(h1, h2, h3, .font-ks-display, .ks-display) {
+    font-family: var(--font-jakarta), var(--font-manrope), -apple-system, sans-serif;
+    letter-spacing: -0.025em;
   }
   .cookpool :where(input, textarea, select, button) {
     font-family: inherit;

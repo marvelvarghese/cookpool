@@ -17,7 +17,7 @@ import { KsCookedSheets } from "./cooked-ui";
 import { initialsOf } from "./avatar";
 import { ksToast } from "./toast";
 import { KsSettingsSheet } from "./settings-sheet";
-import { KsCheckbox, KsChip, KsGlassCard, KsScreen, KsSearch, KsStickyHeader, ksStagger } from "./ui";
+import { KsCheckbox, KsChip, KsGlassCard, KsScreen, KsSearch, KsStickyHeader, KsTabScreen, ksStagger } from "./ui";
 import {
   COOK_FILTERS,
   PRESETS,
@@ -89,7 +89,7 @@ export function KsCookTab() {
   const me = profile.data?.displayName ?? profile.data?.email ?? "";
 
   return (
-    <KsScreen>
+    <KsTabScreen>
       <KsStickyHeader className="space-y-4 px-5 pb-3 pt-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -197,7 +197,7 @@ export function KsCookTab() {
       <div data-ks-cook-sheet={sheet ?? ""} hidden />
       <KsSettingsSheet />
       <KsCookedSheets />
-    </KsScreen>
+    </KsTabScreen>
   );
 }
 
@@ -263,7 +263,7 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
   };
 
   return (
-    <KsScreen className="h-[calc(100dvh-8rem)] overflow-hidden">
+    <KsScreen className="fixed inset-0 z-[5] mx-0 min-h-0 overflow-hidden pt-[env(safe-area-inset-top)] pb-[calc(max(10px,env(safe-area-inset-bottom))+64px)] md:static md:-mx-0 md:h-[calc(100dvh-8rem)] md:pb-0 md:pt-0">
       <div className="flex h-full flex-col overflow-hidden">
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/50 px-5 pb-3 pt-4 ks-dark:border-white/10">
           <button

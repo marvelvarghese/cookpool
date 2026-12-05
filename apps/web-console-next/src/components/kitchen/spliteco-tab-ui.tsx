@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
 import { splitecoAppUrl } from "@/lib/app-config";
-import { KsAvatar, KsBadge, KsGlassCard, KsPressable, KsScreen, KsScreenHeader, KsStickyHeader, KsSegmented, ksStagger, formatINR } from "@/components/ks";
+import { KsAvatar, KsBadge, KsGlassCard, KsPressable, KsScreenHeader, KsStickyHeader, KsTabScreen, KsSegmented, ksStagger, formatINR } from "@/components/ks";
 import { usePantries } from "./pantry-data";
 import { useKitchenView } from "./kitchen-view";
 import { useSplitecoActivity, useSplitecoBalances, useSplitecoPaymentHandles } from "./balances-data";
@@ -51,7 +51,7 @@ export function SplitecoTab() {
   };
 
   return (
-    <KsScreen>
+    <KsTabScreen>
       <KsStickyHeader className="flex items-center justify-between px-5 pb-3 pt-4">
         <KsScreenHeader title="Spliteco" badge={<KsBadge>Auto-Synced</KsBadge>} subtitle="Usage-based splits from shared pantries" />
       </KsStickyHeader>
@@ -188,7 +188,7 @@ export function SplitecoTab() {
           </>
         )}
       </div>
-    </KsScreen>
+    </KsTabScreen>
   );
 }
 

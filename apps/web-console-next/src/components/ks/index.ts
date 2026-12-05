@@ -20,6 +20,7 @@ export {
   KsPressable,
   KsScreen,
   KsStickyHeader,
+  KsTabScreen,
   KsScreenHeader,
   KsSearch,
   KsSegmented,
