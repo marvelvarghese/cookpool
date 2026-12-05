@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-8
+  title: "Shop tab"
+spec:
+  goal: "The Shop tab is the shopping list with Restock & Share and Bought & Stock."
+  affects:
+    - apps/kitchen-worker/**
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-8.TaskContract.yaml
+  doneWhen:
+    - "rows show reason and last price and tick on tap; + Item adds to the list"
+    - "Bought & Stock adds ticked items to the active kitchen and opens Pantry"
+    - "IMPLEMENTATION-STATUS.md and parity.md are updated as built"
+  gates: []

@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-6
+  title: "Cook tab and recipe page"
+spec:
+  goal: "Cook lists recipes by match and opens a recipe page that scales by its main ingredient."
+  affects:
+    - apps/kitchen-worker/**
+    - packages/contracts/**
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-6.TaskContract.yaml
+  doneWhen:
+    - "recipe cards show image, missing badge, time, source, match %, kcal and protein; filters All, Ready now, Under 20m work"
+    - "the recipe page scales by main ingredient with presets, edits and unticks ingredients, ticks steps, saves tweaks and cooks"
+    - "IMPLEMENTATION-STATUS.md and parity.md are updated as built"
+  gates: []

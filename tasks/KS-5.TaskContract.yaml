@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-5
+  title: "Add and scan"
+spec:
+  goal: "Add picks from the kitchen catalogue or configures an item; Scan reads a receipt or batches photos."
+  affects:
+    - apps/kitchen-worker/**
+    - packages/contracts/**
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-5.TaskContract.yaml
+  doneWhen:
+    - "the catalogue list, Configure fallback and configure step add an item with quantity, unit, price, bought by, tag and note"
+    - "Receipt OCR uses SplitEco /scan; Multi-Photo collects items into a queue; Add n Items stocks them"
+    - "IMPLEMENTATION-STATUS.md and parity.md are updated as built"
+  gates: []

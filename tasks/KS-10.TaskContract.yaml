@@ -1,0 +1,17 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-10
+  title: "Settings and parity check"
+spec:
+  goal: "The avatar opens Settings & Profile, and every parity line is ticked or a departure."
+  affects:
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-10.TaskContract.yaml
+  doneWhen:
+    - "Settings & Profile has Appearance Light/Dark and rows for profile, notifications, recipes, community and sign out"
+    - "parity.md has no unticked line"
+    - "IMPLEMENTATION-STATUS.md and parity.md are updated as built"
+  gates: []
