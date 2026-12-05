@@ -8,7 +8,7 @@ import {
   listBody,
   mergeCatalogue,
   normalizeQty,
-  noteWithTag,
+  tagOf,
 } from "@web-console-next/components/ks-pantry/catalogue";
 
 // cookpool-shared-kitchen KS-5: Add and scan's pure rules (parity-inventory.md §3.4–3.6).
@@ -39,9 +39,9 @@ describe("the configure step", () => {
     expect(normalizeQty(2, "kg")).toEqual({ qty: 2000, unit: "g" });
     expect(normalizeQty(6, "pcs")).toEqual({ qty: 6, unit: "pcs" });
   });
-  it("folds the tag into the note", () => {
-    expect(noteWithTag("Breakfast", " for Sunday ")).toBe("Breakfast · for Sunday");
-    expect(noteWithTag("", "")).toBeNull();
+  it("sends a quick tag as the item's tag", () => {
+    expect(tagOf("Breakfast")).toBe("Breakfast");
+    expect(tagOf("")).toBeNull();
   });
   it("builds a group create body with the buyer", () => {
     const d = { ...draftOf(KITCHEN_CATALOGUE[0]!, "usr_b"), unit: "L" as const, qty: 1, tag: "Shared" };
@@ -53,7 +53,8 @@ describe("the configure step", () => {
       priceMinor: 6400,
       currency: "INR",
       expiresOn: "2026-12-09",
-      note: "Shared",
+      note: null,
+      tag: "Shared",
       paidBy: "usr_b",
     });
     expect(createBody(d, { today: "2026-12-05", group: false, currency: "INR" })).not.toHaveProperty("paidBy");

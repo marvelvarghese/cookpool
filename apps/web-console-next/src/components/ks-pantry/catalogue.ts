@@ -6,7 +6,7 @@
  * create bodies. Dependency-free, so it is unit-testable.
  */
 
-import type { AiReceiptLine, CreateGroupItemRequest } from "@saas/contracts/kitchen";
+import type { AiReceiptLine, CreateGroupItemRequest, ItemTag } from "@saas/contracts/kitchen";
 
 export interface KsCatalogueItem {
   id: string;
@@ -161,10 +161,9 @@ export function normalizeQty(qty: number, unit: KsDraftUnit): { qty: number; uni
   return { qty: n, unit };
 }
 
-/** The note sent: the tag (the API has no tag field) before the note, "Breakfast · for Sunday". */
-export function noteWithTag(tag: string, note: string): string | null {
-  const parts = [tag.trim(), note.trim()].filter(Boolean);
-  return parts.length ? parts.join(" · ").slice(0, 80) : null;
+/** The item's tag (KS-4's `tag`), when one of the quick tags is chosen. */
+export function tagOf(tag: string): ItemTag | null {
+  return (KS_QUICK_TAGS as readonly string[]).includes(tag) ? (tag as ItemTag) : null;
 }
 
 export function addDays(today: string, days: number): string {
@@ -184,7 +183,8 @@ export function createBody(draft: KsAddDraft, opts: { today: string; group: bool
     priceMinor: Math.max(0, Math.round((Number(draft.price) || 0) * 100)),
     currency: opts.currency,
     expiresOn: addDays(opts.today, draft.days || 7),
-    note: noteWithTag(draft.tag, draft.note),
+    note: draft.note.trim() || null,
+    tag: tagOf(draft.tag),
   };
   if (opts.group && draft.boughtBy) body.paidBy = draft.boughtBy;
   return body;

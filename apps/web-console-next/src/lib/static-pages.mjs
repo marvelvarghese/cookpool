@@ -61,6 +61,8 @@ export const STATIC_PAGES = Object.freeze([
   "/recipes/:recipeId",
   "/recipes/:recipeId/edit",
   "/recipes/:recipeId/plan",
+  // The Shared Kitchen's cook page (cookpool-shared-kitchen KS-6).
+  "/recipes/:recipeId/cook",
   "/explore",
   "/r/:code",
   // Community (cookpool-community CM-5): the feed's shell, people search,

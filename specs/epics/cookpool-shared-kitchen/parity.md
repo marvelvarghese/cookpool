@@ -31,7 +31,7 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [x] 27. [Pantry] Search across name/buyer/category/tag/note — KS-3
 - [x] 28. [Pantry] Category chips All/Low(n)/Produce/Dairy & Eggs/Grains/Proteins/Pantry — KS-3
 - [x] 29. [Pantry] Swipe hint row (move-horizontal) — KS-3
-- [~] 30. [Pantry] Rounded white list sheet, internal scroll — KS-3, departure 2
+- [~] 30. [Pantry] Rounded white list sheet, internal scroll — KS-3, departure 5
 - [x] 31. [Pantry] Sort by useByDays ascending — KS-3
 - [x] 32. [Pantry] Row icon tile via getItemIcon mapping (11 rules) — KS-3
 - [x] 33. [Pantry] Row name + tag chip — KS-3
@@ -69,37 +69,37 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [x] 65. [CatConfig] Back arrow-left, eyebrow, item title — KS-5
 - [x] 66. [CatConfig] Quantity / Unit(ml,L,g,kg,pcs) / Price fields — KS-5
 - [x] 67. [CatConfig] Bought-by select (shared pantries only) — KS-5
-- [~] 68. [CatConfig] Tag chips Breakfast/Dinner/Urgent/Organic/Shared toggle — KS-5 (departure 6)
+- [x] 68. [CatConfig] Tag chips Breakfast/Dinner/Urgent/Organic/Shared toggle — KS-5
 - [x] 69. [CatConfig] Note input — KS-5
 - [x] 70. [CatConfig] "Add to {pantry}" with L/kg normalization — KS-5
 - [x] 71. [Scan] Fixed 500px sheet, eyebrow + dynamic title — KS-5
 - [x] 72. [Scan] Receipt OCR | Multi-Photo segmented tabs — KS-5
 - [x] 73. [Scan] Dark viewport + animated scan line — KS-5
-- [~] 74. [Scan] Receipt mock: "Receipt Detected · 4 Items", "Total ₹934" — KS-5 (departure 7)
-- [~] 75. [Scan] Multi-photo snap buttons + Tomatoes/+ Eggs/+ Coffee with count — KS-5 (departure 7)
+- [~] 74. [Scan] Receipt mock: "Receipt Detected · 4 Items", "Total ₹934" — KS-5, departure 12
+- [~] 75. [Scan] Multi-photo snap buttons + Tomatoes/+ Eggs/+ Coffee with count — KS-5, departure 12
 - [x] 76. [Scan] Queue list rows + empty text — KS-5
 - [x] 77. [Scan] "Add {n} Items to {pantry}" (disabled when 0) — KS-5
-- [ ] 78. [Cook] Header chef-hat tile, "Cookpool", pantry name
-- [ ] 79. [Cook] "Cooked (n)" button opens drawer
-- [ ] 80. [Cook] "R" avatar opens Settings
-- [ ] 81. [Cook] Recipe search
-- [ ] 82. [Cook] Filter chips All recipes / Ready now (0 missing) / Under 20m
-- [ ] 83. [Cook] Recipes sorted by missing count
-- [ ] 84. [Cook] Recipe card image + gradient
-- [ ] 85. [Cook] Missing badge (emerald "✓ 0 missing · Cook now" / "{n} missing")
-- [ ] 86. [Cook] Time chip
-- [ ] 87. [Cook] Source · match% eyebrow + title
-- [ ] 88. [Cook] Footer kcal · protein + "Open & Scale"
-- [ ] 89. [CookPage] Sticky bar: back, title, Save
-- [ ] 90. [CookPage] Hero with scaled kcal and est cost chip
-- [ ] 91. [CookPage] Main ingredient ratio card: −, input, unit, +
-- [ ] 92. [CookPage] 0.5x/1x/1.5x/2x presets with active state
-- [ ] 93. [CookPage] Ingredients (x/y) list with checkboxes
-- [ ] 94. [CookPage] Per-ingredient qty input (main rescales)
-- [ ] 95. [CookPage] Unchecked ingredient dimmed
-- [ ] 96. [CookPage] Steps with number badges, tap to strike-through
-- [ ] 97. [CookPage] "Cooked! Save (₹x)" CTA → cooked list + drawer
-- [ ] 98. [CookPage] Save tweaks toast
+- [x] 78. [Cook] Header chef-hat tile, "Cookpool", pantry name — KS-6
+- [x] 79. [Cook] "Cooked (n)" button opens drawer — KS-6 (the drawer is KS-7, at `?sheet=cooked`)
+- [x] 80. [Cook] "R" avatar opens Settings — KS-6 (opens `?sheet=settings`; the sheet is KS-10; initial of your name)
+- [x] 81. [Cook] Recipe search — KS-6
+- [x] 82. [Cook] Filter chips All recipes / Ready now (0 missing) / Under 20m — KS-6
+- [x] 83. [Cook] Recipes sorted by missing count — KS-6
+- [~] 84. [Cook] Recipe card image + gradient — KS-6, departure 8
+- [x] 85. [Cook] Missing badge (emerald "✓ 0 missing · Cook now" / "{n} missing") — KS-6
+- [x] 86. [Cook] Time chip — KS-6
+- [x] 87. [Cook] Source · match% eyebrow + title — KS-6
+- [~] 88. [Cook] Footer kcal · protein + "Open & Scale" — KS-6, departure 8
+- [x] 89. [CookPage] Sticky bar: back, title, Save — KS-6
+- [~] 90. [CookPage] Hero with scaled kcal and est cost chip — KS-6, departures 8, 10
+- [~] 91. [CookPage] Main ingredient ratio card: −, input, unit, + — KS-6, departure 9
+- [x] 92. [CookPage] 0.5x/1x/1.5x/2x presets with active state — KS-6
+- [x] 93. [CookPage] Ingredients (x/y) list with checkboxes — KS-6
+- [~] 94. [CookPage] Per-ingredient qty input (main rescales) — KS-6, departure 9
+- [x] 95. [CookPage] Unchecked ingredient dimmed — KS-6
+- [x] 96. [CookPage] Steps with number badges, tap to strike-through — KS-6
+- [x] 97. [CookPage] "Cooked! Save (₹x)" CTA → cooked list + drawer — KS-6 (cooks a draft dish, then `/cook?sheet=cooked`)
+- [x] 98. [CookPage] Save tweaks toast — KS-6
 - [ ] 99. [Drawer] "Cooked Dishes" header + subtitle + close
 - [ ] 100. [Drawer] Dish card: title, Pending/Split ✓ badge, meta line
 - [ ] 101. [Drawer] Post to Pantry / In Pantry button
@@ -138,7 +138,7 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [x] 120. [Spliteco] Owed to you / You owe stat cards — KS-9
 - [x] 121. [Spliteco] Balances (n) | Activity (n) segmented — KS-9
 - [x] 122. [Spliteco] Balance rows: avatar, name, Settled/Owes you/You owe — KS-9
-- [~] 123. [Spliteco] Got it / Pay UPI settle buttons, ✓ when settled — KS-9 (departure)
+- [~] 123. [Spliteco] Got it / Pay UPI settle buttons, ✓ when settled — KS-9 (departure 6)
 - [x] 124. [Spliteco] Activity filter chips All activity / You used / Others used — KS-9
 - [x] 125. [Spliteco] Date-grouped activity headers — KS-9
 - [x] 126. [Spliteco] Activity row: avatar, title, "{user} used · Paid by {payer}", signed colored amount — KS-9
@@ -146,12 +146,14 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [ ] 128. [Settings] "Settings & Profile" header
 - [ ] 129. [Settings] Appearance Light/Dark segmented + toast
 - [ ] 130. [Settings] Reset Demo Data
-- [ ] 131. [RecipeModal] (unreachable) hero, ingredient have/missing icons, step timer buttons, "Cooked! Deduct & Auto-Split"
-- [ ] 132. [Timers] (unreachable) Kitchen Timers modal: +3/5/10/15m, live mm:ss, Pause/Start, delete
-- [ ] 133. [Timers] Global 1s ticker + "Timer done: {label}!" toast
+- [x] 131. [RecipeModal] (unreachable) hero, ingredient have/missing icons, step timer buttons, "Cooked! Deduct & Auto-Split" — KS-6 (its step timer buttons, on the cook page)
+- [~] 132. [Timers] (unreachable) Kitchen Timers modal: +3/5/10/15m, live mm:ss, Pause/Start, delete — KS-6, departure 11
+- [x] 133. [Timers] Global 1s ticker + "Timer done: {label}!" toast — KS-6
 - [ ] 134. [Data] localStorage persistence key cookpool_shared_v3 + validation
 - [ ] 135. [Data] Seed data (pantries, members, 11 items, 3 recipes, 1 dish, 2 shopping, 1 timer, 7 expenses)
 - [ ] 136. [Data] 28-item kitchen catalogue
-- [~] 137. [Logic] Balance computation incl. settlements — KS-9 (departure)
+- [~] 137. [Logic] Balance computation incl. settlements — KS-9 (departure 7)
 - [ ] 138. [Logic] Recipe match % and ready filter
+- [ ] 137. [Logic] Balance computation incl. settlements
+- [x] 138. [Logic] Recipe match % and ready filter — KS-6 (against the active kitchen)
 - [ ] 139. [Logic] INR formatting en-IN

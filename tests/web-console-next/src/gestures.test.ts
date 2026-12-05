@@ -59,6 +59,8 @@ describe("which screens pull to refresh", () => {
     "/recipes/:recipeId/edit",
     // The plan (cookpool-guided GC-6): as its recipe's page, a size switch a pull would throw away.
     "/recipes/:recipeId/plan",
+    // The Shared Kitchen's cook page (KS-6): a scaled draft a pull would throw away.
+    "/recipes/:recipeId/cook",
     // Recipes travel (cookpool-recipes RC-8): Explore's search and sideways chips, and a link's Save.
     "/explore",
     "/r/:code",
