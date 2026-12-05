@@ -5,7 +5,7 @@ import Link from "./link";
 import { Check, ChevronRight, Megaphone, ReceiptText, Share } from "lucide-react";
 import type { KitchenDish } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
-import { CanvasFootBar, CanvasPage, cvBarButton, cvRowButton } from "../canvas/kit";
+import { KS_SURFACE, KsButton, KsPushedScreen } from "@/components/ks";
 import { FoodIcon } from "./food-icon-ui";
 import { foodIconFor } from "./food-icons";
 import { mainAmountMilli, mainLineOf } from "./recipes";
@@ -23,7 +23,7 @@ import { COOKED_TITLE, cookedActions, cookedDoneLabel, cookedView, type CookedAc
  * its own toast can put it back) — and Done.
  */
 
-const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500";
 
 export function CookedScreen({
   dish,
@@ -59,39 +59,41 @@ export function CookedScreen({
   const post = actions.find((a) => a.id === "post")!;
 
   return (
-    <CanvasPage label={COOKED_TITLE}>
-      <div data-cv="cooked" className="flex flex-col items-center gap-3 rounded-b-[32px] bg-card px-5 pb-7 pt-14 text-center">
+    <KsPushedScreen
+      noBack
+      bodyClassName="justify-center"
+      footer={
+        <div data-cv="foot-bar" className="flex flex-col gap-2.5">
+          {/* Split with a group (a money step) went with the ledger (SX-2): a group's dish just says so. */}
+          {split.done ? <DoneRow text={groupName ? `Split with ${groupName}` : "Split"} /> : null}
+          {post.done && postId ? (
+            <DoneRow text="Posted to Community" href={postHref(postId)} onUndo={onUnpost} />
+          ) : (
+            <KsButton variant="secondary" onClick={onPost} data-dish={dish.id} className="h-14 w-full rounded-2xl text-[15px]">
+              <Share className="h-5 w-5" strokeWidth={2.4} aria-hidden />
+              {post.title}
+            </KsButton>
+          )}
+          <KsButton variant="emerald" onClick={onDone} className="h-14 w-full rounded-2xl text-[15px]">
+            {cookedDoneLabel(actions)}
+          </KsButton>
+        </div>
+      }
+    >
+      <section aria-label={COOKED_TITLE} data-cv="cooked" className="glass-card flex flex-col items-center gap-3 rounded-3xl px-5 pb-7 pt-10 text-center">
         <span className="relative">
           <FoodIcon name={foodIconFor(dish.name)} tile={72} size={46} />
-          <span aria-hidden className="cv-bump absolute -bottom-1.5 -right-1.5 grid h-8 w-8 place-items-center rounded-full bg-cp-owed text-card shadow-[0_0_0_3px_hsl(var(--card))]">
+          <span aria-hidden className="absolute -bottom-1.5 -right-1.5 grid h-8 w-8 place-items-center rounded-full bg-emerald-500 text-white ring-[3px] ring-white ks-dark:ring-slate-900">
             <Check className="h-[18px] w-[18px]" strokeWidth={3} />
           </span>
         </span>
-        <h1 className="break-words text-[24px] font-extrabold leading-tight">
+        <h1 className="break-words font-ks-display text-[26px] font-bold leading-tight text-slate-900 ks-dark:text-white">
           <span className="sr-only">{COOKED_TITLE} </span>
           {dish.name}
         </h1>
-        <p className="cv-num text-[13px] font-semibold text-muted-foreground">{view.fact}</p>
-      </div>
-
-      <div className="flex-1" />
-
-      <CanvasFootBar stack>
-        {/* Split with a group (a money step) went with the ledger (SX-2): a group's dish just says so. */}
-        {split.done ? <DoneRow text={groupName ? `Split with ${groupName}` : "Split"} /> : null}
-        {post.done && postId ? (
-          <DoneRow text="Posted to Community" href={postHref(postId)} onUndo={onUnpost} />
-        ) : (
-          <button type="button" onClick={onPost} data-dish={dish.id} className={cvBarButton(false)}>
-            <Share className="h-5 w-5" strokeWidth={2.4} aria-hidden />
-            {post.title}
-          </button>
-        )}
-        <button type="button" onClick={onDone} className="cv-press h-12 text-[15px] font-extrabold text-muted-foreground">
-          {cookedDoneLabel(actions)}
-        </button>
-      </CanvasFootBar>
-    </CanvasPage>
+        <p className="text-xs font-semibold tabular-nums text-slate-500 ks-dark:text-slate-400">{view.fact}</p>
+      </section>
+    </KsPushedScreen>
   );
 }
 
@@ -101,25 +103,25 @@ export function CookedScreen({
  * taken back.
  */
 function DoneRow({ text, href, onUndo }: { text: string; href?: string; onUndo?: (() => void) | undefined }) {
-  const words = <span className="min-w-0 flex-1 truncate text-[15px] font-extrabold">{text}</span>;
+  const words = <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-slate-900 ks-dark:text-white">{text}</span>;
   return (
-    <div className="flex h-14 items-center gap-3 rounded-[18px] bg-card pl-4 pr-2">
-      <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-cp-owed-tint text-cp-owed">
+    <div className={cn("flex h-14 items-center gap-3 rounded-2xl pl-4 pr-2", KS_SURFACE)}>
+      <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600 ks-dark:bg-emerald-500/15 ks-dark:text-emerald-400">
         <Check className="h-3.5 w-3.5" strokeWidth={3} />
       </span>
       {href ? (
-        <Link href={href} className={cn("flex min-h-11 min-w-0 flex-1 items-center rounded-lg text-foreground", FOCUS)}>
+        <Link href={href} className={cn("flex min-h-11 min-w-0 flex-1 items-center rounded-lg", FOCUS)}>
           {words}
         </Link>
       ) : (
         words
       )}
       {onUndo ? (
-        <button type="button" onClick={onUndo} className={cvRowButton(false)}>
+        <KsButton variant="ghost" onClick={onUndo}>
           Undo
-        </button>
+        </KsButton>
       ) : href ? (
-        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+        <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden />
       ) : null}
     </div>
   );
@@ -150,9 +152,9 @@ export function NextActionList({
       {actions.map((a) => {
         const body = <ActionCardBody action={a} />;
         const cls = cn(
-          "flex min-h-[76px] w-full items-center gap-3 rounded-[20px] px-3.5 py-3 text-left transition-colors",
+          "pressable flex min-h-[76px] w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left",
           FOCUS,
-          a.done ? "bg-cp-accent-tint" : "bg-card shadow-cp-card hover:bg-accent",
+          a.done ? "border border-emerald-200/80 bg-emerald-50 ks-dark:border-emerald-500/20 ks-dark:bg-emerald-500/10" : KS_SURFACE,
         );
         let el: React.ReactNode;
         if (a.done && a.id === "post" && postId) {
@@ -186,17 +188,17 @@ function ActionCardBody({ action }: { action: CookedAction }) {
   const Icon = action.id === "post" ? Megaphone : ReceiptText;
   return (
     <>
-      <span aria-hidden className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[14px]", action.id === "post" ? "bg-cp-tomato-tint text-cp-cook" : "bg-cp-owed-tint text-cp-owed")}>
+      <span aria-hidden className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl", action.id === "post" ? "bg-amber-50 text-amber-600 ks-dark:bg-amber-500/15 ks-dark:text-amber-400" : "bg-emerald-50 text-emerald-600 ks-dark:bg-emerald-500/15 ks-dark:text-emerald-400")}>
         <Icon className="h-[22px] w-[22px]" strokeWidth={2.1} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[17px] font-medium">{action.title}</span>
-        <span className="text-[13px] font-normal text-muted-foreground">{action.sub}</span>
+        <span className="font-ks-display text-[15px] font-bold text-slate-900 ks-dark:text-white">{action.title}</span>
+        <span className="text-xs text-slate-500 ks-dark:text-slate-400">{action.sub}</span>
       </span>
       {action.done ? (
-        <span className="shrink-0 text-[15px] font-medium text-cp-accent-text">{action.doneText}</span>
+        <span className="shrink-0 text-xs font-bold text-emerald-700 ks-dark:text-emerald-400">{action.doneText}</span>
       ) : (
-        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+        <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden />
       )}
     </>
   );

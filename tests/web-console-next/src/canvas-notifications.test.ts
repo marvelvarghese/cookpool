@@ -11,15 +11,17 @@ describe("Notifications (Inbox.dc.html)", () => {
   it("has the SplitEco header: round Back, title, Mark all read, and Settings gear (TSK-7)", () => {
     expect(NOTIFY_SCREEN.title).toBe("Notifications");
     expect(NOTIFY_SCREEN.markAll).toBe("Mark all read");
-    expect(UI).toContain("<h1 className={CV_SCREEN_TITLE}>{NOTIFY_SCREEN.title}</h1>");
-    expect(UI).toContain('aria-label="Back" className={ROUND_BTN}');
+    // KS-18: the KS pushed screen's fixed header carries Back, the title, Mark all read and the gear.
+    expect(UI).toContain("<KsPushedScreen");
+    expect(UI).toContain("title={NOTIFY_SCREEN.title}");
+    expect(UI).toContain("onBack={back}");
   });
 
   it("groups rows under TODAY and EARLIER in flush hairline-divided SplitEco lists", () => {
     expect([NOTIFY_SCREEN.today, NOTIFY_SCREEN.earlier]).toEqual(["TODAY", "EARLIER"]);
     expect(UI).toContain('rowsCard(today, "today")');
     expect(UI).toContain('rowsCard(earlier, "earlier", deviceItems)');
-    expect(UI).toContain("divide-y divide-[var(--sw-line)] border-y border-[var(--sw-line)]");
+    expect(UI).toContain('divide-y divide-slate-100 overflow-hidden rounded-2xl ks-dark:divide-white/10", KS_SURFACE');
     const row = read("components/kitchen/inbox-row-ui.tsx");
     expect(row).toContain('today: "[&>*]:bg-primary [&>*]:text-primary-foreground"');
     expect(row).toContain('earlier: "[&>*]:bg-background [&>*]:text-foreground"');

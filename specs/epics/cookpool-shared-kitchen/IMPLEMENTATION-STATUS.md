@@ -16,6 +16,7 @@
 | KS10 | Old screens in the KS kit | KS-16 | In review | this PR |
 | — | Profile page | KS-15 | In review | this PR |
 | KS9 | Brand images | KS-17 | In review | this PR |
+| KS10 | Last old screens | KS-18 | In review | this PR |
 
 ## Departures
 
@@ -48,3 +49,4 @@
 18. **No pull-to-refresh or edge-swipe back — KS-14.** Both moved the whole page (the prototype has neither), so they are gone; lists refresh live and on focus, Back is the screen's back control. The iOS startup PNGs and app icon were regenerated in the KS look by KS-17.
 19. **Old screens wear the kit through tokens (KS-16).** Every remaining kitchen screen (item, stock check, add item, list, run, groups, group, group settings, people, dish, recipe, edit, plan, new recipe, recipe link, cook session, community, activity, find people, post, explore, connect) now sits in `KsPushedScreen`: pinned, round back, fixed header, only the body scrolling, held buttons in a footer. Inner pieces still built from the Tamarind kit (rows, sheets, ui/Button where it needs `loading`) take the KS palette through the `.ks-legacy` token remap rather than being rewritten. `/home`, `/use` and `/people/[subjectId]` only redirect and were not restyled. The guided step and Cooked! keep their own shells (their header scrolls with the step). Onboarding is the admin console's and was left; sign-in takes the canvas and tokens.
 20. **Profile is a page again (KS-15).** On the owner's ask `/you` no longer redirects to the Settings sheet: it is a fixed KS Profile page (the sheet's profile card and "Profile & all settings" row open it) with every old You feature — profile edit, the name groups see, followers/following, cooking stats, recipes & cooks, groups, Community, Explore, notifications, install, appearance, AI, assistants, blocked people, help, privacy, Open SplitEco and sign out. Edit, name, cooks, AI and blocked are rebuilt with the KS kit; Assistants, the Notifications inbox and a cook's `/u/:handle` keep their existing bodies inside the KS frame. There is no profile photo upload: the API has no avatar field, so the avatar stays initials. Sign-in & passkeys stay gone (SX-3: SplitEco is the one way in).
+21. **The guided step and Cooked! in the pinned shell (KS-18).** They now use `KsPushedScreen` like the rest (KS-16 left them on their own shells). Cooked! has no back; Done is its emerald main button. `canvas-you-ui.tsx` and the canvas/Tamarind exports nothing imported are deleted, with the tests that only read them; the cooking card's pure helpers keep their tests.

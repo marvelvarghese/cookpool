@@ -73,7 +73,7 @@ export function signInRows(email: string): SignInRow[] {
  */
 export const NAME_READS = [qk.kitchenMe(), qk.kitchenMembersAll()] as const;
 
-// ── You in the new frame (cookpool-canvas CV-13, `canvas-you-ui.tsx`) ─────
+// ── You in the new frame (cookpool-canvas CV-13, `the KS profile (ks/profile-ui.tsx)`) ─────
 
 /** You's sign-out, in the new frame: quiet red text, the words the board uses. */
 export const SIGN_OUT = "Sign out";

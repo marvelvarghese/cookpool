@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "./link";
-import { Bell, ChevronLeft, ChevronRight, Download, Settings } from "lucide-react";
+import { Bell, ChevronRight, Download, Settings } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { NotificationKind, NotificationPreference } from "@saas/contracts/notifications";
 import { cn } from "@/lib/cn";
@@ -38,14 +38,12 @@ import {
   type PushServerPort,
 } from "@/lib/push";
 import { browserDevice, notificationPermission, readDeviceState, readNotifyEnv, setBadgeOn } from "@/lib/push-device";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { IosInstallSheet } from "./install-ui";
 import { WORKER_ON, useBadgeSwitch } from "./notify-device";
-import { K_BUTTON, K_BUTTON_QUIET, K_CARD } from "./kit";
-import { ROUND_BTN } from "./sw-ui";
-import { CV_LABEL, CV_ROW_SUB, CV_ROW_TITLE, CV_SCREEN_TITLE, CV_TEXT_ACTION, CanvasSheet, CanvasSplit, cvRowButton } from "@/components/canvas/kit";
+import { KS_SURFACE, KsButton, KsPushedScreen } from "@/components/ks";
+import { CanvasSheet, CanvasSplit } from "@/components/canvas/kit";
 import { splitOpenValue } from "@/components/canvas/split";
 import { DeskTarget, useDeskClick, useDeskOpen } from "./desk-pane-ui";
 import type { DeskKind } from "./desk-pane";
@@ -70,7 +68,7 @@ import { NOTIFY_SCREEN, READ_STORE, deviceRows, parseRead, unreadKeys, type Devi
  */
 
 // RV-18: the kit's card (no border, the soft shadow).
-const CARD = K_CARD;
+const CARD = `rounded-2xl ${KS_SURFACE}`;
 
 /** The canvas's switch: 52×32, the knob sliding 20px. */
 function NotifySwitch({ on, label, busy, onChange }: { on: boolean; label: string; busy?: boolean; onChange: (on: boolean) => void }) {
@@ -85,13 +83,13 @@ function NotifySwitch({ on, label, busy, onChange }: { on: boolean; label: strin
       className={cn(
         "relative h-8 w-[52px] shrink-0 cursor-pointer rounded-full transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-        on ? "bg-primary" : "bg-input",
+        on ? "bg-emerald-500" : "bg-slate-200 ks-dark:bg-white/15",
       )}
     >
       <span
         aria-hidden
         className={cn(
-          "absolute left-[3px] top-[3px] h-[26px] w-[26px] rounded-full bg-cp-card shadow-cp-card transition-transform motion-reduce:transition-none",
+          "absolute left-[3px] top-[3px] h-[26px] w-[26px] rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none",
           on && "translate-x-5",
         )}
       />
@@ -101,10 +99,10 @@ function NotifySwitch({ on, label, busy, onChange }: { on: boolean; label: strin
 
 function SwitchRow({ title, example, last, children }: { title: string; example: React.ReactNode; last?: boolean; children: React.ReactNode }) {
   return (
-    <div className={cn("flex min-h-16 items-center gap-3 py-2", !last && "border-b border-cp-line")}>
+    <div className={cn("flex min-h-16 items-center gap-3 py-2", !last && "border-b border-slate-100 ks-dark:border-white/10")}>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-base font-medium">{title}</span>
-        <span className="text-[13px] font-normal text-muted-foreground">{example}</span>
+        <span className="text-sm font-bold text-slate-900 ks-dark:text-white">{title}</span>
+        <span className="text-xs text-slate-500 ks-dark:text-slate-400">{example}</span>
       </div>
       {children}
     </div>
@@ -126,12 +124,12 @@ export function NotificationsRow() {
   return (
     <Link
       href="/you/notifications"
-      className="flex min-h-[60px] items-center gap-3 rounded-cp-card bg-card px-5 py-2.5 shadow-cp-card transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn("pressable flex min-h-[60px] items-center gap-3 rounded-2xl px-5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", KS_SURFACE)}
     >
-      <span aria-hidden className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] bg-cp-herb-tint text-primary">
+      <span aria-hidden className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] bg-emerald-50 text-emerald-600 ks-dark:bg-emerald-500/15 ks-dark:text-emerald-400">
         <Bell className="h-[18px] w-[18px]" strokeWidth={2} />
       </span>
-      <span className="min-w-0 flex-1 text-[15px] font-medium">{NOTIFY_TITLE}</span>
+      <span className="min-w-0 flex-1 text-sm font-bold text-slate-900 ks-dark:text-white">{NOTIFY_TITLE}</span>
       <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
   );
@@ -163,28 +161,28 @@ export function NotificationsSettings() {
     <>
       {view === "install-first" ? (
         <section aria-label="Install first" className={cn(CARD, "flex flex-col gap-3 p-4")}>
-          <span className="text-base font-medium">{INSTALL_FIRST_LINE}</span>
-          <Button type="button" onClick={() => setSheetOpen(true)} className={cn(K_BUTTON, "self-start px-4")}>
+          <span className="text-sm font-bold text-slate-900 ks-dark:text-white">{INSTALL_FIRST_LINE}</span>
+          <KsButton variant="emerald" onClick={() => setSheetOpen(true)} className="self-start px-4">
             How
-          </Button>
+          </KsButton>
           <IosInstallSheet open={sheetOpen} onOpenChange={setSheetOpen} userAgent={ua} />
         </section>
       ) : view === "switches" && key.data?.publicKey ? (
         <PushSwitches publicKey={key.data.publicKey} badgeRow={badgeRow} blocked={blocked} setBlocked={setBlocked} />
       ) : view === "loading" ? (
-        <Skeleton aria-hidden className="h-[264px] w-full rounded-cp-card" />
+        <Skeleton aria-hidden className="h-[264px] w-full rounded-2xl" />
       ) : view === "error" ? (
         <RetryCard onRetry={key.reload} />
       ) : (
         <>
-          <p className={cn(view === "no-push" ? "text-[15px] font-medium" : "text-[13px] font-normal text-muted-foreground")}>
+          <p className={cn(view === "no-push" ? "text-sm font-bold text-slate-900 ks-dark:text-white" : "text-xs text-slate-500 ks-dark:text-slate-400")}>
             {view === "no-push" ? NO_PUSH_LINE : NOT_YET_LINE}
           </p>
           {badgeRow ? <section aria-label="What to tell you" className={cn(CARD, "px-4 py-1")}>{badgeRow}</section> : null}
         </>
       )}
       {blocked && view !== "switches" ? <BlockedLine /> : null}
-      <p className="text-[13px] font-normal text-muted-foreground">{EMAIL_LINE}</p>
+      <p className="text-xs text-slate-500 ks-dark:text-slate-400">{EMAIL_LINE}</p>
     </>
   );
 }
@@ -200,10 +198,10 @@ function BlockedLine() {
 function RetryCard({ onRetry }: { onRetry: () => void }) {
   return (
     <section className={cn(CARD, "flex flex-wrap items-center justify-between gap-3 p-4")}>
-      <span className="text-[15px] font-medium">Couldn&apos;t load your notifications</span>
-      <Button variant="outline" className={K_BUTTON_QUIET} onClick={onRetry}>
+      <span className="text-sm font-bold text-slate-900 ks-dark:text-white">Couldn&apos;t load your notifications</span>
+      <KsButton variant="secondary" onClick={onRetry}>
         Try again
-      </Button>
+      </KsButton>
     </section>
   );
 }
@@ -240,7 +238,7 @@ function PushSwitches({
     };
   }, []);
 
-  if (prefs.loading || !deviceState) return <Skeleton aria-hidden className="h-[264px] w-full rounded-cp-card" />;
+  if (prefs.loading || !deviceState) return <Skeleton aria-hidden className="h-[264px] w-full rounded-2xl" />;
   if (!prefs.data) return <RetryCard onRetry={prefs.reload} />;
 
   const kinds = kindsOn(prefs.data.preferences);
@@ -315,7 +313,7 @@ function PushSwitches({
           type="button"
           onClick={() => void sendTest()}
           disabled={testing}
-          className="-my-1 min-h-11 self-start rounded-lg px-1 text-[15px] font-medium text-cp-accent-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          className="-my-1 min-h-11 self-start rounded-lg px-1 text-sm font-bold text-emerald-600 ks-dark:text-emerald-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
         >
           {SEND_TEST}
         </button>
@@ -414,20 +412,20 @@ export function NotificationsScreen() {
   };
   const rowsCard = (rows: readonly NeedsEntry[], look: "today" | "earlier", extra?: React.ReactNode) => (
     <NeedsLookContext.Provider value={look}>
-      <ul className="-mx-[var(--cp-gutter,16px)] divide-y divide-[var(--sw-line)] border-y border-[var(--sw-line)] bg-[var(--sw-bg)]">
+      <ul className={cn("divide-y divide-slate-100 overflow-hidden rounded-2xl ks-dark:divide-white/10", KS_SURFACE)}>
         {rows.map((e) => {
           const isUnread = unread.includes(e.key);
           return (
             <li
               key={e.key}
               className={cn(
-                "relative flex items-center gap-2 px-4 py-1.5 transition-colors hover:bg-[var(--sw-bg-2)]",
-                isUnread && "bg-[var(--sw-tint)]/45",
+                "relative flex items-center gap-2 px-4 py-1.5",
+                isUnread && "bg-emerald-50/70 ks-dark:bg-emerald-500/10",
               )}
             >
               <div className="min-w-0 flex-1">{list.renderRow(e)}</div>
               {isUnread ? (
-                <span aria-label="New" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--sw-teal)]" />
+                <span aria-label="New" className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />
               ) : null}
             </li>
           );
@@ -442,51 +440,53 @@ export function NotificationsScreen() {
       <li
         key={row.key}
         className={cn(
-          "relative flex min-h-[64px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--sw-bg-2)]",
-          isUnread && "bg-[var(--sw-tint)]/45",
+          "relative flex min-h-[64px] items-center gap-3 px-4 py-2.5",
+          isUnread && "bg-emerald-50/70 ks-dark:bg-emerald-500/10",
         )}
       >
         <span
           aria-hidden
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--sw-teal)] text-primary-foreground"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600 ks-dark:bg-emerald-500/15 ks-dark:text-emerald-400"
         >
           {row.key === "device:push" ? <Bell className="h-5 w-5" strokeWidth={2} /> : <Download className="h-5 w-5" strokeWidth={2} />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cn("block truncate text-[var(--sw-fg)]", CV_ROW_TITLE)}>{row.title}</span>
-          <span className={cn("block truncate text-[var(--sw-muted)]", CV_ROW_SUB)}>{row.sub}</span>
+          <span className="block truncate text-sm font-bold text-slate-900 ks-dark:text-white">{row.title}</span>
+          <span className="block truncate text-xs text-slate-500 ks-dark:text-slate-400">{row.sub}</span>
         </span>
-        <button type="button" onClick={() => deviceAction(row)} className={cvRowButton(false)}>
+        <KsButton variant="secondary" onClick={() => deviceAction(row)}>
           {row.action}
-        </button>
-        {isUnread ? <span aria-label="New" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--sw-teal)]" /> : null}
+        </KsButton>
+        {isUnread ? <span aria-label="New" className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" /> : null}
       </li>
     );
   });
 
   return (
     <CanvasSplit open={splitOpenValue(open)} label="Notification" empty="Pick a notification">
-    <div data-notify="canvas" onClickCapture={onClickCapture} className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-2.5 min-[1024px]:mx-0 min-[1024px]:max-w-none">
-      <header className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center gap-3 border-b border-[var(--sw-line)] bg-[var(--sw-bg)] px-4 py-3 md:-mt-4">
-        <button type="button" onClick={back} aria-label="Back" className={ROUND_BTN}>
-          <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden />
-        </button>
-        <h1 className={CV_SCREEN_TITLE}>{NOTIFY_SCREEN.title}</h1>
-        <button type="button" onClick={markAll} disabled={unread.length === 0} className={CV_TEXT_ACTION}>
-          {NOTIFY_SCREEN.markAll}
-        </button>
-        <button type="button" onClick={() => setSettings(true)} aria-label={NOTIFY_SCREEN.settings} className={ROUND_BTN}>
-          <Settings className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
-        </button>
-      </header>
+    <KsPushedScreen
+      title={NOTIFY_SCREEN.title}
+      onBack={back}
+      action={
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={markAll} disabled={unread.length === 0} className="pressable text-xs font-bold text-emerald-600 disabled:opacity-40 ks-dark:text-emerald-400">
+            {NOTIFY_SCREEN.markAll}
+          </button>
+          <button type="button" onClick={() => setSettings(true)} aria-label={NOTIFY_SCREEN.settings} className={cn("pressable grid h-10 w-10 place-items-center rounded-full text-slate-700 ks-dark:text-slate-200", KS_SURFACE)}>
+            <Settings className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
+          </button>
+        </div>
+      }
+    >
+    <div data-notify="canvas" onClickCapture={onClickCapture} className="flex w-full flex-col gap-2.5">
       {inbox.loading ? (
-        <ul aria-busy="true" className="-mx-[var(--cp-gutter,16px)] divide-y divide-[var(--sw-line)]">
+        <ul aria-busy="true" className={cn("divide-y divide-slate-100 overflow-hidden rounded-2xl ks-dark:divide-white/10", KS_SURFACE)}>
           {[0, 1, 2, 3].map((i) => (
             <li key={i} className="flex animate-pulse items-center gap-3 px-4 py-3.5">
-              <span className="h-10 w-10 shrink-0 rounded-full bg-[var(--sw-bg-3)]" />
+              <span className="h-10 w-10 shrink-0 rounded-full bg-slate-100 ks-dark:bg-white/10" />
               <span className="flex-1 space-y-2">
-                <span className="block h-3.5 w-3/4 rounded bg-[var(--sw-bg-3)]" />
-                <span className="block h-3 w-1/2 rounded bg-[var(--sw-bg-2)]" />
+                <span className="block h-3.5 w-3/4 rounded bg-slate-100 ks-dark:bg-white/10" />
+                <span className="block h-3 w-1/2 rounded bg-slate-100 ks-dark:bg-white/5" />
               </span>
             </li>
           ))}
@@ -497,13 +497,13 @@ export function NotificationsScreen() {
         <>
           {today.length > 0 ? (
             <>
-              <h2 className={cn(CV_LABEL, "pt-2")}>{NOTIFY_SCREEN.today}</h2>
+              <h2 className="pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 ks-dark:text-slate-400">{NOTIFY_SCREEN.today}</h2>
               {rowsCard(today, "today")}
             </>
           ) : null}
           {earlier.length > 0 || device.length > 0 ? (
             <>
-              <h2 className={cn(CV_LABEL, "pt-2")}>{NOTIFY_SCREEN.earlier}</h2>
+              <h2 className="pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 ks-dark:text-slate-400">{NOTIFY_SCREEN.earlier}</h2>
               {rowsCard(earlier, "earlier", deviceItems)}
             </>
           ) : null}
@@ -511,12 +511,12 @@ export function NotificationsScreen() {
             <section className="flex flex-col items-center px-8 py-20 text-center">
               <span
                 aria-hidden
-                className="flex h-16 w-16 items-center justify-center rounded-full border border-[var(--sw-line)] bg-[var(--sw-bg-2)]"
+                className={cn("flex h-16 w-16 items-center justify-center rounded-full", KS_SURFACE)}
               >
-                <Bell className="h-7 w-7 text-[var(--sw-muted)]" strokeWidth={1.8} />
+                <Bell className="h-7 w-7 text-slate-400" strokeWidth={1.8} />
               </span>
-              <p className="mt-4 text-[17px] font-medium text-[var(--sw-fg)]">{NOTIFY_SCREEN.empty}</p>
-              <p className="mt-1 max-w-[280px] text-[14px] text-[var(--sw-muted)]">{NOTIFY_SCREEN.emptyLine}</p>
+              <p className="mt-4 font-ks-display text-[17px] font-bold text-slate-900 ks-dark:text-white">{NOTIFY_SCREEN.empty}</p>
+              <p className="mt-1 max-w-[280px] text-sm text-slate-500 ks-dark:text-slate-400">{NOTIFY_SCREEN.emptyLine}</p>
             </section>
           ) : null}
         </>
@@ -527,6 +527,7 @@ export function NotificationsScreen() {
         <div className="flex max-h-[70dvh] flex-col gap-[18px] overflow-y-auto pb-4">{settings ? <NotificationsSettings /> : null}</div>
       </CanvasSheet>
     </div>
+    </KsPushedScreen>
     <DeskTarget open={open} onClose={() => setOpen(null)} />
     </CanvasSplit>
   );

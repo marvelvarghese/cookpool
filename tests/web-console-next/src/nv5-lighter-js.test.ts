@@ -11,10 +11,6 @@ const APP = `${cwd()}/../../apps/web-console-next`;
 const read = (p: string) => readFileSync(`${APP}/${p}`, "utf8");
 
 describe("You is the canvas's", () => {
-  it("the canvas You no longer imports today's You", () => {
-    expect(read("src/components/kitchen/canvas-you-ui.tsx")).not.toContain('from "./you-settings-ui"');
-    expect(read("src/components/kitchen/canvas-you-ui.tsx")).toContain('from "./you-me-ui"');
-  });
 });
 
 describe("the kitchen layout carries only what every tab needs", () => {

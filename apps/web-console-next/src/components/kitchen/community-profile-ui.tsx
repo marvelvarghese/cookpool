@@ -5,11 +5,10 @@ import Link from "./link";
 import { useSearchParams } from "next/navigation";
 import { MoreHorizontal, X } from "lucide-react";
 import type { PersonProfileResponse, RecipeSummary } from "@saas/contracts/kitchen";
-import { cn } from "@/lib/cn";
 import { usePathParam } from "@/lib/page-param";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
-import { CV_HEADING, CanvasButton, CanvasNote, CanvasPushedHeader, CanvasSegmented, CanvasSheet, cvRowButton } from "../canvas/kit";
+import { KS_SURFACE, KsButton, KsGlassCard, KsPushedScreen, KsSegmented, KsSheet, KsSheetHeader, ksButtonClass } from "@/components/ks";
 import { useBack } from "./back-ui";
 import { useProfile } from "./data";
 import { useKitchenRouter } from "./transition-ui";
@@ -64,31 +63,36 @@ export function PersonProfileScreen() {
   const [blocked, setBlocked] = React.useState<{ userId: string; handle: string; name: string } | null>(null);
 
   if (blocked) return <BlockedHere person={blocked} onUnblocked={() => setBlocked(null)} />;
+  if (!read.loading && handle && !read.error && read.data) return <ProfileBody view={read.data} onBlocked={(p) => setBlocked(p)} />;
   return (
-    <div data-profile="canvas" className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px] min-[1024px]:pt-6">
+    <KsPushedScreen title={handle ? atHandle(handle) : "Profile"}>
+    <div data-profile="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px]">
       {read.loading ? (
         <ProfileSkeleton />
       ) : !handle || read.error?.code === "not_found" ? (
-        <section className="flex flex-col items-center gap-3 rounded-[22px] bg-card px-6 py-10 text-center">
-          <h1 className={CV_HEADING}>Nobody&apos;s here</h1>
-          <p className="text-[13px] font-semibold text-muted-foreground">{handle ? `No profile is called ${atHandle(handle)}.` : "That isn't a handle."}</p>
-          <Link href={COMMUNITY_HREF} className={cvRowButton(true)}>
+        <section className={`flex flex-col items-center gap-3 px-6 py-10 text-center rounded-2xl ${KS_SURFACE}`}>
+          <h2 className="font-ks-display text-[17px] font-bold text-slate-900 ks-dark:text-white">Nobody&apos;s here</h2>
+          <p className="text-xs text-slate-500 ks-dark:text-slate-400">{handle ? `No profile is called ${atHandle(handle)}.` : "That isn't a handle."}</p>
+          <Link href={COMMUNITY_HREF} className={ksButtonClass("emerald")}>
             Community
           </Link>
         </section>
       ) : read.error || !read.data ? (
-        <CanvasNote action={<button type="button" className={cvRowButton(false)} onClick={read.reload}>Try again</button>}>Couldn&apos;t load this profile.</CanvasNote>
-      ) : (
-        <ProfileBody view={read.data} onBlocked={(p) => setBlocked(p)} />
-      )}
+        <KsGlassCard className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-sm text-slate-500 ks-dark:text-slate-400">Couldn&apos;t load this profile.</p>
+          <KsButton variant="secondary" onClick={read.reload}>
+            Try again
+          </KsButton>
+        </KsGlassCard>
+      ) : null}
     </div>
+    </KsPushedScreen>
   );
 }
 
 function ProfileSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-3.5">
-      <Skeleton className="h-11 w-full rounded-xl" />
       <div className="flex items-center gap-4">
         <Skeleton className="h-[76px] w-[76px] rounded-full" />
         <Skeleton className="h-11 flex-1 rounded-xl" />
@@ -131,41 +135,43 @@ function ProfileBody({ view, onBlocked }: { view: PersonProfileResponse; onBlock
   };
 
   return (
-    <>
-      <CanvasPushedHeader
+    <KsPushedScreen
         onBack={back}
-        title={atHandle(profile.handle)}
-        trailing={
+        title={profile.name}
+        subtitle={atHandle(profile.handle)}
+        action={
           rel.isYou ? null : (
             <button
               type="button"
               aria-label="More: mute, block or report"
               aria-haspopup="dialog"
               onClick={() => setMenu(true)}
-              className="cv-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={`pressable grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-700 ks-dark:text-slate-200 ${KS_SURFACE}`}
             >
               <MoreHorizontal className="h-5 w-5" strokeWidth={2.4} aria-hidden />
             </button>
           )
         }
-      />
-
+      >
+      <div data-profile="canvas" className="mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px]">
+      <KsGlassCard className="flex flex-col gap-3 p-4">
       <div className="flex items-center gap-4">
         <ProfileFace userId={profile.userId} meId={me.data?.id ?? null} initials={profileInitials(profile)} size="lg" />
         <CountsRow cells={profileCounts(profile.handle, view.counts, canSee)} />
       </div>
       <div className="flex flex-col gap-0.5">
-        <h2 className="break-words text-[20px] font-extrabold leading-tight">{profile.name}</h2>
-        {profile.about ? <p className="text-[14px] font-semibold text-muted-foreground">{profile.about}</p> : null}
-        {followedBy ? <p className="text-[12px] font-semibold text-muted-foreground">{followedBy}</p> : null}
-        {rel.followsYou && !rel.isYou ? <p className="text-[12px] font-semibold text-muted-foreground">Follows you</p> : null}
+        <h2 className="break-words font-ks-display text-[20px] font-bold leading-tight text-slate-900 ks-dark:text-white">{profile.name}</h2>
+        {profile.about ? <p className="text-sm text-slate-600 ks-dark:text-slate-300">{profile.about}</p> : null}
+        {followedBy ? <p className="text-xs text-slate-500 ks-dark:text-slate-400">{followedBy}</p> : null}
+        {rel.followsYou && !rel.isYou ? <p className="text-xs font-bold text-emerald-600 ks-dark:text-emerald-400">Follows you</p> : null}
       </div>
       <div className="grid grid-cols-[2fr_1fr] gap-2">
         {rel.isYou ? <FollowButtonView button={button} href={HANDLE_SETUP_HREF} /> : <FollowButtonView button={button} onClick={onFollow} />}
-        <CanvasButton kind="quiet" onClick={onShare} className="px-4">
+        <KsButton variant="secondary" onClick={onShare} className="px-4">
           Share
-        </CanvasButton>
+        </KsButton>
       </div>
+      </KsGlassCard>
 
       {!canSee ? (
         <LockCard title={lock.title} sub={lock.sub} />
@@ -176,7 +182,8 @@ function ProfileBody({ view, onBlocked }: { view: PersonProfileResponse; onBlock
       )}
 
       {rel.isYou ? null : <ProfileMenu open={menu} onOpenChange={setMenu} view={view} onBlocked={onBlocked} />}
-    </>
+      </div>
+    </KsPushedScreen>
   );
 }
 
@@ -190,15 +197,15 @@ function ProfileTabs({ view, list }: { view: PersonProfileResponse; list: Profil
   const prefetch = usePrefetchRecipe();
   return (
     <div className="flex flex-col gap-3">
-      <CanvasSegmented
+      <KsSegmented
         label="Show"
         value={list === "cooks" ? "cooks" : "recipes"}
         onChange={(next) => {
           if (next !== list) router.replace(profileHref(handle, next), { scroll: false });
         }}
         options={[
-          { value: "cooks", label: "Cooks" },
-          { value: "recipes", label: "Recipes" },
+          { id: "cooks", label: "Cooks" },
+          { id: "recipes", label: "Recipes" },
         ]}
       />
       {list === "cooks" ? (
@@ -241,10 +248,10 @@ function ProfilePeople({ view, list, myId, hasProfile }: { view: PersonProfileRe
   return (
     <section aria-labelledby="people-h" className="flex flex-col gap-2">
       <div className="flex min-h-11 items-center justify-between">
-        <h2 id="people-h" className={CV_HEADING}>
+        <h2 id="people-h" className="font-ks-display text-[17px] font-bold text-slate-900 ks-dark:text-white">
           {title}
         </h2>
-        <Link href={profileHref(handle)} aria-label={`Close ${title}`} className="cv-press grid h-10 w-10 place-items-center rounded-full bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href={profileHref(handle)} aria-label={`Close ${title}`} className="pressable grid h-10 w-10 place-items-center rounded-full bg-white text-slate-700 ks-dark:bg-white/10 ks-dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <X className="h-5 w-5" aria-hidden />
         </Link>
       </div>
@@ -264,7 +271,7 @@ function ProfilePeople({ view, list, myId, hasProfile }: { view: PersonProfileRe
                 key={row.userId}
                 row={row}
                 action={
-                  <button type="button" onClick={() => remove(row)} className={cvRowButton(false)}>
+                  <button type="button" onClick={() => remove(row)} className={ksButtonClass("secondary")}>
                     Remove<span className="sr-only"> {row.name}</span>
                   </button>
                 }
@@ -316,21 +323,21 @@ function ProfileMenu({
   const [report, setReport] = React.useState<ReportTarget | null>(null);
   return (
     <>
-      <CanvasSheet open={open} onClose={() => onOpenChange(false)} title={profileFirstName(profile)}>
-        <div className="flex flex-col gap-2">
-          <CanvasButton
-            kind="quiet"
+      <KsSheet open={open} onClose={() => onOpenChange(false)} label={profileFirstName(profile)}>
+        <KsSheetHeader title={profileFirstName(profile)} onClose={() => onOpenChange(false)} />
+        <div className="flex flex-col gap-2 px-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
+          <KsButton
+            variant="secondary"
             onClick={() => {
               onOpenChange(false);
               mute(profile, !rel.muted);
             }}
-            className="w-full"
+            className="w-full py-3 text-sm"
           >
             {words.mute}
-          </CanvasButton>
-          <CanvasButton
-            kind="quiet"
-            onClick={() => {
+          </KsButton>
+          <KsButton
+                        onClick={() => {
               onOpenChange(false);
               onBlocked({ userId: profile.userId, handle: profile.handle, name: profile.name });
               // Undone, or refused: the profile comes back.
@@ -338,24 +345,25 @@ function ProfileMenu({
                 if (!stands) onBlocked(null);
               });
             }}
-            className="w-full !bg-cp-expired-tint !text-destructive"
+            variant="danger"
+            className="w-full py-3 text-sm"
           >
             {words.block}
-          </CanvasButton>
-          <p className="text-center text-[12px] font-semibold text-muted-foreground">{words.blockNote}</p>
+          </KsButton>
+          <p className="text-center text-xs text-slate-500 ks-dark:text-slate-400">{words.blockNote}</p>
           {/* CM-6: reports exist now. */}
-          <CanvasButton
-            kind="quiet"
+          <KsButton
+            variant="secondary"
             onClick={() => {
               onOpenChange(false);
               setReport({ kind: "profile", id: profile.userId, handle: profile.handle });
             }}
-            className="w-full"
+            className="w-full py-3 text-sm"
           >
             Report {atHandle(profile.handle)}
-          </CanvasButton>
+          </KsButton>
         </div>
-      </CanvasSheet>
+      </KsSheet>
       <ReportSheet target={report} onClose={() => setReport(null)} />
     </>
   );
@@ -366,15 +374,16 @@ function BlockedHere({ person, onUnblocked }: { person: { userId: string; handle
   const block = useBlock();
   const back = useBack();
   return (
-    <div className="cv-rise mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px] min-[1024px]:pt-6">
-      <CanvasPushedHeader onBack={back} title={atHandle(person.handle)} />
-      <section className="flex flex-col items-center gap-2 rounded-[22px] bg-card px-6 py-10 text-center">
-        <h2 className={CV_HEADING}>You blocked {atHandle(person.handle)}</h2>
-        <p className="text-[13px] font-semibold text-muted-foreground">You won&apos;t see each other anywhere. {profileFirstName(person)} isn&apos;t told.</p>
-        <button type="button" onClick={() => block(person, false, (stands) => stands && onUnblocked())} className={cn(cvRowButton(false), "mt-2")}>
+    <KsPushedScreen onBack={back} title={atHandle(person.handle)}>
+    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-4 min-[1024px]:max-w-[720px]">
+      <section className={`flex flex-col items-center gap-2 px-6 py-10 text-center rounded-2xl ${KS_SURFACE}`}>
+        <h2 className="font-ks-display text-[17px] font-bold text-slate-900 ks-dark:text-white">You blocked {atHandle(person.handle)}</h2>
+        <p className="text-xs text-slate-500 ks-dark:text-slate-400">You won&apos;t see each other anywhere. {profileFirstName(person)} isn&apos;t told.</p>
+        <button type="button" onClick={() => block(person, false, (stands) => stands && onUnblocked())} className={ksButtonClass("secondary", "mt-2")}>
           Unblock
         </button>
       </section>
     </div>
+    </KsPushedScreen>
   );
 }

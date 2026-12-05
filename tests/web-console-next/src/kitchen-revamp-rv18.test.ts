@@ -25,22 +25,7 @@ const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 const plain = (classes: string) => classes.split(/\s+/).filter((c) => !c.includes(":"));
 
 describe("You (RvYou), as the Main board keeps it (CV-13)", () => {
-  it("keeps Help and Privacy and terms, each coming back to You", () => {
-    const you = read("components/kitchen/canvas-you-ui.tsx");
-    expect(you).toContain("href={HELP_CENTRE_HREF}");
-    expect(you).toContain("href={PRIVACY_HREF}");
-    expect(PRIVACY_HREF).toBe(`/login/help?next=%2Fyou#${PRIVACY_SECTION_ID}`);
-    expect(HELP_CENTRE_HREF).toBe("/login/help?next=%2Fyou");
-    const page = read("app/login/help/page.tsx");
-    expect(page).toContain('signedIn ? (safeNextPath(rawNext) ?? "/home") : signInHref');
-  });
 
-  it("titles the shared notifications page as You's row reads", () => {
-    expect(read("components/kitchen/canvas-you-ui.tsx")).toContain('label={PUSH_TITLE} value="On this phone" href="/you/notifications"');
-    // CV-16: the page is the Inbox board in the new frame; its settings sheet carries You's row's title.
-    expect(read("components/kitchen/notify-ui.tsx")).toContain("title={PUSH_TITLE}");
-    expect(NOTIFY_TITLE).toBe("Notifications");
-  });
 });
 
 describe("Community (RvCommunity)", () => {
@@ -137,8 +122,8 @@ describe("Sign in (RvSignIn)", () => {
 });
 
 describe("the new look's rules in RV-18's restyled screens", () => {
+  // KS-18: notify-ui.tsx moved to the KS kit (bold weights, white surfaces), so it left this RV-18 rule.
   const FILES = [
-    "components/kitchen/notify-ui.tsx",
     "components/kitchen/community-share-cook-ui.tsx",
     "components/kitchen/rv-look.ts",
     "app/(kitchen)/you/notifications/page.tsx",

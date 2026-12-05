@@ -63,10 +63,10 @@ import { PROFILE_DISH_DAYS, cookCount, cooksAWeek, recentCooks } from "@/compone
 import { useMyRecipes } from "@/components/kitchen/recipes-data";
 import { profileRecipeRows } from "@/components/kitchen/cook-hub";
 import { cookLine, weekBars } from "@/components/kitchen/you-canvas";
-import { useBack } from "@/components/kitchen/back-ui";
 import { useKitchenRouter } from "@/components/kitchen/transition-ui";
-import { KS_SURFACE, KsAvatar, KsButton, KsGlassCard, KsScreen, KsSegmented, KsStickyHeader, KsTabScreen } from "./ui";
+import { KS_SURFACE, KsAvatar, KsButton, KsGlassCard, KsSegmented, KsStickyHeader, KsTabScreen } from "./ui";
 import { ksToast } from "./toast";
+import { KsPushedScreen } from "./pushed";
 import { appearanceSubtitle, appearanceToast, shownLook } from "./settings";
 import { KS_YOU_PAGES, ksProfileSections, ksProfileStats, ksProfileSubline, type KsProfileRowId } from "./profile";
 
@@ -113,18 +113,10 @@ export function KsBackButton({ onClick }: { onClick: () => void }) {
 
 /** A Profile sub-page (KS-15): the KS screen with Back and a title, the content below. */
 export function KsYouScreen({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
-  const back = useBack();
   return (
-    <KsScreen className="font-ks">
-      <div className="flex items-center gap-3 px-5 pb-3 pt-4">
-        <KsBackButton onClick={back} />
-        <div className="min-w-0">
-          <h1 className="truncate font-ks-display text-[22px] font-bold leading-tight text-slate-900 ks-dark:text-white">{title}</h1>
-          {subtitle ? <p className={MUTED}>{subtitle}</p> : null}
-        </div>
-      </div>
-      <div className="space-y-4 px-5 pb-10">{children}</div>
-    </KsScreen>
+    <KsPushedScreen title={title} subtitle={subtitle}>
+      <div className="space-y-4 pb-6">{children}</div>
+    </KsPushedScreen>
   );
 }
 
@@ -812,9 +804,7 @@ export function KsBlockedScreen() {
 export function KsAssistantsScreen() {
   return (
     <KsYouScreen title="Assistants" subtitle="Connect Claude or ChatGPT to your kitchen">
-      <Panel className="p-4">
-        <AssistantsBody />
-      </Panel>
+      <AssistantsBody />
     </KsYouScreen>
   );
 }
@@ -822,21 +812,11 @@ export function KsAssistantsScreen() {
 /** Notifications (PW-6, CV-16): the inbox (with its own back) and this phone's switches behind its gear, in the KS frame. */
 export function KsNotificationsPage() {
   return (
-    <KsScreen className="font-ks">
-      <div className="px-5 pb-10 pt-2">
-        <NotificationsScreen />
-      </div>
-    </KsScreen>
+    <NotificationsScreen />
   );
 }
 
 /** A cook's profile (CM-5) in the KS frame. */
 export function KsPersonPage() {
-  return (
-    <KsScreen className="font-ks">
-      <div className="px-5 pb-10 pt-2">
-        <PersonProfileScreen />
-      </div>
-    </KsScreen>
-  );
+  return <PersonProfileScreen />;
 }

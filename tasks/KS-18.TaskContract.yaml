@@ -1,0 +1,17 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-18
+  title: "The last old screens in the KS kit"
+spec:
+  goal: "The guided step, Cooked!, You's assistants and notifications, and a cook's profile are KS pushed screens, and the unused canvas/Tamarind pieces are gone."
+  affects:
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-18.TaskContract.yaml
+  doneWhen:
+    - "the guided cook step keeps its header and progress fixed while only the step scrolls"
+    - "Cooked!, /you/assistants, the /you/notifications inbox and /u/[handle] render in KsPushedScreen with the KS kit"
+    - "canvas-you-ui.tsx and the canvas/Tamarind exports nothing imports any more are deleted"
+  gates: []

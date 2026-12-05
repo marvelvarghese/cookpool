@@ -23,9 +23,4 @@ describe("the canvas kit (CV-2)", () => {
     expect(readFileSync(`${src}/styles/globals.css`, "utf8")).toContain("prefers-reduced-motion: reduce");
   });
 
-  it("draws food tiles, faces and the three buttons", () => {
-    expect(r(h(Kit.CanvasFoodTile, { name: "milk" }))).toContain('data-food-tile="milk"');
-    expect(r(h(Kit.CanvasFace, { name: "anu", me: true }))).toContain(">A<");
-    for (const kind of ["primary", "quiet", "chip"] as const) expect(r(h(Kit.CanvasButton, { kind }, "Go"))).toContain(`data-cv="button-${kind}"`);
-  });
 });

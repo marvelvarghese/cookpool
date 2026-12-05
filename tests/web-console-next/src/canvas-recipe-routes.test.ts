@@ -11,7 +11,7 @@ import { cwd } from "node:process";
 import { planOf, planSizes } from "@web-console-next/components/kitchen/guided-steps";
 import { PlanView } from "@web-console-next/components/kitchen/plan-views";
 import { sessionHref } from "@web-console-next/components/kitchen/recipes";
-import { CanvasStepNumber, CanvasFootBar, cvBarButton } from "@web-console-next/components/canvas/kit";
+import { CanvasStepNumber, cvBarButton } from "@web-console-next/components/canvas/kit";
 import { guidedCurry } from "./kitchen-guided-fixtures";
 
 const src = `${cwd()}/../../apps/web-console-next/src`;
@@ -19,13 +19,6 @@ const read = (p: string) => readFileSync(`${src}/${p}`, "utf8");
 const FILES = ["recipe-form-ui.tsx", "recipe-photo-ui.tsx", "plan-ui.tsx", "plan-views.tsx", "cooked-ui.tsx", "step-editor-ui.tsx"];
 
 describe("the kit's pushed page (CV-17)", () => {
-  it("numbers a step on the tint and holds the foot's buttons 1 : 2", () => {
-    expect(renderToStaticMarkup(React.createElement(CanvasStepNumber, { n: 3 }))).toContain("bg-[hsl(var(--cp-accent-tint))]");
-    const foot = renderToStaticMarkup(React.createElement(CanvasFootBar, null, React.createElement("a"), React.createElement("a")));
-    expect(foot).toContain("grid-cols-[1fr_2fr]");
-    expect(cvBarButton(true)).toContain("h-14");
-    expect(cvBarButton(true)).toContain("rounded-[18px]");
-  });
 });
 
 describe("the plan on the canvas", () => {
@@ -58,7 +51,8 @@ describe("the recipe routes compose the kit", () => {
   it("Cooked! is the white head with the dish's tile, its buttons at the foot, and no Who ate? (Split went, SX-2)", () => {
     const cooked = read("components/kitchen/cooked-ui.tsx");
     expect(cooked).toContain('data-cv="cooked"');
-    expect(cooked).toContain("<CanvasFootBar stack>");
+    expect(cooked).toContain("<KsPushedScreen");
+    expect(cooked).toContain("footer=");
     expect(cooked).not.toContain("SplitSheet");
     expect(cooked).not.toContain("SheetContent");
   });

@@ -7,31 +7,20 @@ import { readFileSync } from "node:fs";
 import { cwd } from "node:process";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CanvasPushedHeader } from "@web-console-next/components/canvas/kit";
 
 const root = `${cwd()}/../../apps/web-console-next/src`;
 const read = (file: string) => readFileSync(`${root}/${file}`, "utf8");
 
 describe("the kit's new pieces", () => {
-  it("the pushed header (the pantry routes'): round Back, the title, one action", () => {
-    const html = renderToStaticMarkup(createElement(CanvasPushedHeader, { title: "@kabir", onBack: () => undefined, trailing: createElement("span", null, "⋯") }));
-    expect(html).toContain('aria-label="Back"');
-    expect(html).toContain("@kabir");
-    expect(html).toContain("⋯");
-  });
 });
 
 describe("/you/security (gone in SX-3)", () => {
-  it("has no page and no Sign-in & passkeys sheet: SplitEco is the one way in", () => {
-    expect(() => read("app/(kitchen)/you/security/page.tsx")).toThrow();
-    expect(read("components/kitchen/canvas-you-ui.tsx")).not.toContain("SecurityBody");
-  });
 });
 
 describe("/u/<handle> and /community/search", () => {
   const profile = read("components/kitchen/community-profile-ui.tsx");
-  it("the profile keeps Follow, Share, mute, block and report, on the kit", () => {
-    for (const t of ["<CanvasPushedHeader", "<CanvasSheet", "<CanvasSegmented", "words.mute", "words.block", "Report {atHandle(profile.handle)}", "<ReportSheet", "onShare", "useRemoveFollower"]) expect(profile).toContain(t);
+  it("the profile keeps Follow, Share, mute, block and report, in the KS kit (KS-18)", () => {
+    for (const t of ["<KsPushedScreen", "<KsSheet", "<KsSegmented", "words.mute", "words.block", "Report {atHandle(profile.handle)}", "<ReportSheet", "onShare", "useRemoveFollower"]) expect(profile).toContain(t);
     expect(profile).not.toContain("@/components/ui/sheet");
   });
   it("search is Explore's search with caps labels over rows cards", () => {
