@@ -28,19 +28,19 @@ describe("the tabs in each frame", () => {
     expect(sidebarLinks(false).map((l) => l.label)).toEqual(["Home", "Kitchen", "Groups", "People", "Me"]);
   });
 
-  it("are Home · Kitchen · Groups · You in the new frame, with no + Add among them (cookpool-masala TM-4)", () => {
+  it("are Cook · Pantry · Shop · SplitEco in the new frame, with no + Add among them (cookpool-shared-kitchen KS-2)", () => {
     expect(kitchenTabs(true).map((t) => [t.label, t.kind === "link" ? t.href : null])).toEqual([
-      ["Home", "/home"],
-      ["Kitchen", "/pantry"],
-      ["Groups", "/groups"],
-      ["You", "/you"],
+      ["Cook", "/cook"],
+      ["Pantry", "/pantry"],
+      ["Shop", "/shop"],
+      ["SplitEco", "/spliteco"],
     ]);
     expect(kitchenTabs(true).some((t) => t.kind === "action")).toBe(false);
     for (const t of NEW_FRAME_TABS) expect(KITCHEN_ICONS[t.icon]).toBeDefined();
+    expect(NEW_FRAME_TABS.map((t) => t.icon)).toEqual(["Utensils", "Package", "ShoppingBag", "Split"]);
   });
 
-  it("have no featured tab: cooking lives in Kitchen, and the + sits beside the bar (TM-4)", () => {
-    expect(NEW_FRAME_TABS.some((t) => t.id === "cook")).toBe(false);
+  it("have no featured tab; the + menu's ways in stay defined for the old add routes (KS-2)", () => {
     expect(NEW_FRAME_TABS.filter((t) => t.featured)).toEqual([]);
     expect(PLUS_MENU.map((a) => a.label)).toEqual(["Cooked", "Used", "Bought"]);
   });
@@ -56,28 +56,29 @@ describe("the tabs in each frame", () => {
 
 describe("the new frame's active tab", () => {
   it("matches each tab's own path and what is under it", () => {
-    expect(activeNewFrameTab("/home")).toBe("home");
+    expect(activeNewFrameTab("/cook")).toBe("cook");
+    expect(activeNewFrameTab("/cook/session")).toBe("cook");
     expect(activeNewFrameTab("/pantry/me:itm_1")).toBe("pantry");
     expect(activeNewFrameTab("/pantry/new")).toBe("pantry");
-    expect(activeNewFrameTab("/cook")).toBe("pantry");
-    expect(activeNewFrameTab("/groups")).toBe("groups");
+    expect(activeNewFrameTab("/shop")).toBe("shop");
+    expect(activeNewFrameTab("/spliteco")).toBe("spliteco");
     expect(activeNewFrameTab("/money")).toBeNull();
-    expect(activeNewFrameTab("/you")).toBe("you");
-    expect(activeNewFrameTab("/you/settings")).toBe("you");
-    expect(activeNewFrameTab("/you/notifications")).toBe("you");
+    expect(activeNewFrameTab("/you")).toBeNull();
+    expect(activeNewFrameTab("/you/settings")).toBeNull();
   });
 
-  it("puts people and groups under Groups (Money went, SX-2; join links, SX-7)", () => {
+  it("puts people and groups under SplitEco (KS-2; Money went, SX-2)", () => {
     for (const path of ["/people", "/people/usr_1", "/groups", "/groups/flat-4b", "/groups/flat-4b/settings"]) {
-      expect([path, activeNewFrameTab(path)]).toEqual([path, "groups"]);
+      expect([path, activeNewFrameTab(path)]).toEqual([path, "spliteco"]);
     }
   });
 
-  it("puts Use under Home, and cooking, a dish and the recipe screens under Kitchen (TM-4)", () => {
-    expect(activeNewFrameTab("/use")).toBe("home");
-    expect(activeNewFrameTab("/dishes/dsh_1")).toBe("pantry");
-    expect(activeNewFrameTab("/recipes/rcp_1")).toBe("pantry");
-    expect(activeNewFrameTab("/r/AB12")).toBe("pantry");
+  it("puts Use and Home under Pantry, and cooking, a dish and the recipe screens under Cook (KS-2)", () => {
+    expect(activeNewFrameTab("/use")).toBe("pantry");
+    expect(activeNewFrameTab("/home")).toBe("pantry");
+    expect(activeNewFrameTab("/dishes/dsh_1")).toBe("cook");
+    expect(activeNewFrameTab("/recipes/rcp_1")).toBe("cook");
+    expect(activeNewFrameTab("/r/AB12")).toBe("cook");
   });
 
   it("matches no sibling prefix and nothing outside the app", () => {
@@ -93,15 +94,15 @@ describe("the new frame's active tab", () => {
     expect(isTabActiveIn(false, "money", "/people/usr_1")).toBe(false);
     expect(isTabActiveIn(false, "groups", "/groups/flat-4b")).toBe(true);
     expect(activeKitchenTab("/cook")).toBeNull();
-    expect(isTabActiveIn(true, "groups", "/people/usr_1")).toBe(true);
+    expect(isTabActiveIn(true, "spliteco", "/people/usr_1")).toBe(true);
     expect(isTabActiveIn(true, "add", "/home")).toBe(false);
   });
 });
 
 describe("Back in the new frame", () => {
-  it("has no back control on the four tabs, nor on Cook, which stays a root until TM-7", () => {
+  it("has no back control on the four tabs, nor on Home, Groups and You, the old tabs' roots (KS-2, until KS-11)", () => {
     for (const tab of NEW_FRAME_TAB_PAGES) expect(backParent(tab, {}, { newFrame: true })).toBeNull();
-    expect(NEW_FRAME_TAB_PAGES).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/cook"]);
+    expect(NEW_FRAME_TAB_PAGES).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/home", "/groups", "/you"]);
   });
 
   it("takes People and a group back to Groups, a tab (SX-2)", () => {

@@ -18,8 +18,11 @@ import { PERSONAL_PANTRY, parseItemRef } from "./item-ref";
 /** The tabs (+ Add is a sheet): they have no back control and no parent. */
 export const TAB_PAGES: readonly string[] = ["/home", "/pantry", "/groups", "/people"];
 
-/** The new frame's tab roots (cookpool-masala TM-4): Home · Kitchen · Groups · You, and Cook until TM-7. */
-export const NEW_FRAME_TAB_PAGES: readonly string[] = ["/home", "/pantry", "/groups", "/you", "/cook"];
+/**
+ * The new frame's roots, with no back control: the four tabs (cookpool-shared-kitchen KS-2: Cook ·
+ * Pantry · Shop · SplitEco), and Home, Groups and You, the old tabs' roots, until KS-11 retires them.
+ */
+export const NEW_FRAME_TAB_PAGES: readonly string[] = ["/cook", "/pantry", "/shop", "/spliteco", "/home", "/groups", "/you"];
 
 /** Where a screen's parent is when nothing on its address says (an unknown screen). */
 export const DEFAULT_PARENT = "/home";
@@ -45,6 +48,9 @@ const PARENTS: Readonly<Record<string, ParentRule>> = {
   "/pantry/run": () => "/pantry",
   // The shopping list (cookpool-revamp RV-21): the Kitchen's List opens it.
   "/pantry/list": () => "/pantry",
+  // The Shared Kitchen's Shop and SplitEco (KS-2): tabs in the new frame; in today's, Pantry's.
+  "/shop": () => "/pantry",
+  "/spliteco": () => "/pantry",
   // Home's avatar opens You.
   "/you": () => "/home",
   // You → Notifications (PW-6): You.

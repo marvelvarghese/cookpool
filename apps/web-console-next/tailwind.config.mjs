@@ -105,6 +105,9 @@ export default {
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+        // The Shared Kitchen look (KS-2): Manrope body, Plus Jakarta Sans display.
+        ks: ["var(--font-manrope)", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        "ks-display": ["var(--font-jakarta)", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
       },
       keyframes: {
         "fade-in": {
@@ -195,5 +198,10 @@ export default {
     // KC-9: the new look's dark — the phone's, unless You's Appearance pins Light; or pinned Dark.
     ({ addVariant }) =>
       addVariant("cp-dark", ['@media (prefers-color-scheme: dark) { html:not([data-look="light"]) .cookpool-new & }', 'html[data-look="dark"] .cookpool-new &']),
+    // KS-2: the Shared Kitchen look's dark (the prototype's `dark:`), driven by the same Appearance
+    // setting (lib/look.ts: the phone's, or pinned via html[data-look]) under any `.cookpool` tree,
+    // so it never collides with the admin console's next-themes `.dark`.
+    ({ addVariant }) =>
+      addVariant("ks-dark", ['@media (prefers-color-scheme: dark) { html:not([data-look="light"]) .cookpool & }', 'html[data-look="dark"] .cookpool &']),
   ],
 };

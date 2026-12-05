@@ -36,7 +36,7 @@ describe("cookpool-steady: compact density and SplitEco nav bar (SF-3 / TSK-5)",
     expect(grid).toContain("max-w-[84px]");
     expect(grid).toContain("min-h-[54px]");
     expect(tabBar).toContain("grid-cols-4");
-    expect(tabBar).toContain("border-t border-[var(--sw-line)] bg-[var(--sw-bg)]");
+    expect(tabBar).toContain("border-t border-slate-200/70 bg-white/95");
     expect(globals).toContain("height: 100lvh;");
   });
 });

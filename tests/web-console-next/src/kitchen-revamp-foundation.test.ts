@@ -127,7 +127,7 @@ describe("one font (MY-24)", () => {
     expect(font).toContain('display: "swap"');
     expect(font).toContain('adjustFontFallback: "Arial"');
     expect(font).toContain('weight: "200 800"');
-    expect(readFileSync(`${APP}/src/app/layout.tsx`, "utf8")).toContain("className={plusJakartaSans.variable}");
+    expect(readFileSync(`${APP}/src/app/layout.tsx`, "utf8")).toContain("className={`${plusJakartaSans.variable} ${manrope.variable}`}");
     const css = readFileSync(`${APP}/src/styles/globals.css`, "utf8");
     // The root and the kitchen share the one `--font-sans`; the kitchen no longer sets its own.
     expect(css).toContain("--font-sans: var(--font-jakarta), system-ui");
@@ -161,53 +161,39 @@ describe("the kit (TSK-5 SplitEco conventions)", () => {
   });
 });
 
-describe("the SplitEco mobile tab bar (TSK-5)", () => {
+describe("the Shared Kitchen tab bar (cookpool-shared-kitchen KS-2)", () => {
   const bar = (path: string, frame: boolean) =>
     renderToStaticMarkup(
       React.createElement(PathnameContext.Provider, { value: path }, React.createElement(KitchenTabBar, { onAdd: () => undefined, addOpen: false, newFrame: frame })),
     );
 
-  it("renders a full-width fixed 4-tab bar with hairline top border and floating Add pill", () => {
-    const html = bar("/home", true);
+  it("renders a full-width fixed, translucent, blurred 4-tab bar with a top border and no + button", () => {
+    const html = bar("/pantry", true);
     const nav = html.match(/<nav[^>]*>/)![0];
     expect(nav).toContain("fixed inset-x-0 bottom-0");
-    expect(nav).toContain("border-t border-[var(--sw-line)]");
-    expect(nav).toContain("bg-[var(--sw-bg)]");
-    const plus = html.match(/<button[^>]*data-plus=""[^>]*>/)![0];
-    expect(plus).toContain('aria-label="Add"');
-    expect(plus).toContain('aria-expanded="false"');
-    expect(plus).toContain("rounded-full");
-    expect(plus).toContain("bg-[var(--sw-teal)]");
-    expect(plus).toContain("shadow-[var(--sw-btn-shadow-primary)]");
+    expect(nav).toContain("border-t border-slate-200/70");
+    expect(nav).toContain("bg-white/95");
+    expect(nav).toContain("backdrop-blur-xl");
+    expect(nav).toContain("ks-dark:bg-[#0F1419]/95");
+    expect(html).not.toContain("data-plus");
+    expect(html).not.toContain('id="plus-menu"');
   });
 
-  it("highlights the active tab with a tinted rounded-2xl pill", () => {
+  it("colours the active tab emerald and the rest slate-400, with 11px semibold labels", () => {
     const html = bar("/pantry/me:itm_1", true);
-    const tabs = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]).filter((a) => !a.includes('role="menuitem"'));
+    const tabs = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
     expect(tabs).toHaveLength(4);
     const current = tabs.filter((a) => a.includes('aria-current="page"'));
     expect(current).toHaveLength(1);
     expect(current[0]).toContain('href="/pantry"');
-    expect(current[0]).toContain("text-[var(--sw-link)]");
-    for (const a of tabs.filter((t) => !t.includes("aria-current"))) expect(a).toContain("text-[var(--sw-muted)]");
-    expect(html).toContain("bg-[var(--sw-tint)]");
+    expect(current[0]).toContain("text-emerald-600 ks-dark:text-emerald-400");
+    for (const a of tabs.filter((t) => !t.includes("aria-current"))) expect(a).toContain("text-slate-400");
+    expect(html).toContain("text-[11px] font-semibold");
+    for (const word of ["Cook", "Pantry", "Shop", "SplitEco"]) expect(html).toContain(`>${word}</span>`);
   });
 
-  it("keeps the + menu's three ways in hidden and out of the tab order until the + opens it", () => {
-    const html = bar("/home", true);
-    const menu = html.match(/<div[^>]*id="plus-menu"[^>]*>/)![0];
-    expect(menu).toContain('role="menu"');
-    expect(menu).toContain('aria-hidden="true"');
-    const items = [...html.matchAll(/role="menuitem"[^>]*>/g)];
-    expect(items).toHaveLength(3);
-    expect(html.match(/role="menuitem"[^>]*tabindex="-1"|tabindex="-1"[^>]*role="menuitem"/g)?.length).toBe(3);
-    for (const word of ["Cooked", "Used", "Bought"]) expect(html).toContain(word);
-    expect(html).not.toContain("Paid a bill");
-  });
-
-  it("uses the unified SplitEco bar regardless of frame flag", () => {
-    const html = bar("/home", false);
-    expect(html).toContain("inset-x-0 bottom-0");
-    expect(html).toContain("border-t border-[var(--sw-line)]");
+  it("is the same bar regardless of frame flag", () => {
+    expect(bar("/shop", false)).toContain("inset-x-0 bottom-0");
+    expect(bar("/shop", false)).toContain('aria-current="page" aria-label="Shop"');
   });
 });

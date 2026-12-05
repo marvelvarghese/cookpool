@@ -44,8 +44,10 @@ import { KitchenTabBar } from "@web-console-next/components/kitchen/tab-bar";
 const kind = (from: string, to: string | null, direction?: "back" | "forward") => transitionKind(from, to, { newFrame: true, direction });
 
 describe("the kind of a step (transitionKind)", () => {
-  it("cross-fades between the tabs' roots (the four, and Cook until TM-7), both ways", () => {
-    expect(TAB_ROOTS).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/cook"]);
+  it("cross-fades between the tabs' roots (the four, and Home, Groups and You until KS-11), both ways", () => {
+    expect(TAB_ROOTS).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/home", "/groups", "/you"]);
+    expect(kind("/pantry", "/shop")).toBe("tab");
+    expect(kind("/spliteco", "/cook")).toBe("tab");
     expect(kind("/home", "/groups")).toBe("tab");
     expect(kind("/groups", "/home")).toBe("tab");
     expect(kind("/pantry", "/cook")).toBe("tab");
@@ -137,7 +139,7 @@ describe("the kind of a step (transitionKind)", () => {
   });
 
   it("measures depth by the parent map: tabs 0, a recipe 1, its plan 2", () => {
-    expect(TAB_ROOTS.map(routeDepth)).toEqual([0, 0, 0, 0, 0]);
+    expect(TAB_ROOTS.map(routeDepth)).toEqual([0, 0, 0, 0, 0, 0, 0]);
     expect(routeDepth("/recipes/rcp_1")).toBe(1);
     expect(routeDepth("/recipes/rcp_1/plan")).toBe(2);
     expect(routeDepth("/groups/flat-4b/settings")).toBe(2);

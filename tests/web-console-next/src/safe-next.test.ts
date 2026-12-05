@@ -62,10 +62,10 @@ describe("postLoginDestination", () => {
   });
 
   it("falls back to Home for a missing or unsafe one", () => {
-    expect(HOME_PATH).toBe("/home");
-    expect(postLoginDestination(null)).toBe("/home");
-    expect(postLoginDestination("https://evil.example")).toBe("/home");
-    expect(postLoginDestination("//evil.example")).toBe("/home");
+    expect(HOME_PATH).toBe("/pantry");
+    expect(postLoginDestination(null)).toBe("/pantry");
+    expect(postLoginDestination("https://evil.example")).toBe("/pantry");
+    expect(postLoginDestination("//evil.example")).toBe("/pantry");
   });
 });
 
@@ -77,7 +77,7 @@ describe("loginPathFor", () => {
 
   it("is plain /login for the root, Home, or an unsafe path", () => {
     expect(loginPathFor("/")).toBe("/login");
-    expect(loginPathFor("/home")).toBe("/login");
+    expect(loginPathFor("/pantry")).toBe("/login");
     expect(loginPathFor("//evil.example")).toBe("/login");
     expect(loginPathFor(null)).toBe("/login");
   });
@@ -92,14 +92,14 @@ describe("loginPathFor", () => {
 describe("loginPathFor after a 401 (Cookpool SI-5)", () => {
   it("adds expired=1 after a safe next", () => {
     expect(SIGNED_OUT_PARAM).toBe("expired");
-    expect(loginPathFor("/pantry", { signedOut: true })).toBe("/login?next=%2Fpantry&expired=1");
+    expect(loginPathFor("/groups", { signedOut: true })).toBe("/login?next=%2Fgroups&expired=1");
     expect(loginPathFor("/groups/flat-4b?tab=rules", { signedOut: true })).toBe(
       "/login?next=%2Fgroups%2Fflat-4b%3Ftab%3Drules&expired=1",
     );
   });
 
   it("is just the flag for Home, the root, or an unsafe path", () => {
-    expect(loginPathFor("/home", { signedOut: true })).toBe("/login?expired=1");
+    expect(loginPathFor("/pantry", { signedOut: true })).toBe("/login?expired=1");
     expect(loginPathFor("/", { signedOut: true })).toBe("/login?expired=1");
     expect(loginPathFor("//evil.example", { signedOut: true })).toBe("/login?expired=1");
   });
@@ -119,11 +119,11 @@ describe("the Name step's URL (Cookpool SI-6)", () => {
   it("asks for the Name step and returns to a safe next", () => {
     expect(STEP_PARAM).toBe("step");
     expect(nameStepPath("/join/KTCH2345")).toBe("/login?step=name&next=%2Fjoin%2FKTCH2345");
-    expect(nameStepPath("/pantry?filter=soon")).toBe("/login?step=name&next=%2Fpantry%3Ffilter%3Dsoon");
+    expect(nameStepPath("/groups?filter=soon")).toBe("/login?step=name&next=%2Fgroups%3Ffilter%3Dsoon");
   });
 
   it("carries no next for Home, the root, nothing, or an unsafe path", () => {
-    expect(nameStepPath("/home")).toBe("/login?step=name");
+    expect(nameStepPath("/pantry")).toBe("/login?step=name");
     expect(nameStepPath("/")).toBe("/login?step=name");
     expect(nameStepPath(null)).toBe("/login?step=name");
     expect(nameStepPath("//evil.example")).toBe("/login?step=name");
@@ -131,7 +131,7 @@ describe("the Name step's URL (Cookpool SI-6)", () => {
   });
 
   it("never names the sign-in page itself as next (no loop back to the step)", () => {
-    expect(nameStepPath("/login?step=name&next=%2Fhome")).toBe("/login?step=name");
+    expect(nameStepPath("/login?step=name&next=%2Fpantry")).toBe("/login?step=name");
     expect(nameStepPath("/auth/callback")).toBe("/login?step=name");
   });
 

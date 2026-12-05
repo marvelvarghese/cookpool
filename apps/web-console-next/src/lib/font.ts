@@ -29,3 +29,22 @@ export const plusJakartaSans = localFont({
   adjustFontFallback: "Arial",
   fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
 });
+
+/**
+ * The Shared Kitchen look's body face (cookpool-shared-kitchen KS-2, parity-inventory §1): Manrope,
+ * self-hosted from `@fontsource-variable/manrope` (SIL OFL 1.1) like Plus Jakarta Sans above. The KS
+ * kit's `font-ks` uses it, with Plus Jakarta Sans as `font-ks-display` for headings.
+ */
+export const manrope = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+      weight: "200 800",
+      style: "normal",
+    },
+  ],
+  variable: "--font-manrope",
+  display: "swap",
+  adjustFontFallback: "Arial",
+  fallback: ["-apple-system", "BlinkMacSystemFont", "system-ui", "sans-serif"],
+});

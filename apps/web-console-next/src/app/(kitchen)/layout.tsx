@@ -26,6 +26,7 @@ import { useKitchenBodyTheme } from "@/components/kitchen/theme-scope";
 import { tabBarHidden } from "@/components/kitchen/nav";
 import { useProfile } from "@/components/kitchen/data";
 import { firstRunRedirect } from "@/components/kitchen/first-run-name";
+import { KsToastRoot } from "@/components/ks/toast";
 
 /**
  * Cookpool, the consumer app (epic cookpool-kitchen, CP-5), beside the admin
@@ -183,6 +184,8 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
       {frameNew ? <SessionBar /> : null}
       {ready && !barHidden ? <KitchenTabBar onAdd={openAdd} addOpen={addOpen} newFrame={frameNew} onPickBill={pickBill} /> : null}
       {ready && addAsked ? <AddSheet open={addOpen} onOpenChange={onAddOpenChange} initialPick={addPick} /> : null}
+      {/* The Shared Kitchen toast (KS-2): `ksToast()` from any screen, above the tab bar. */}
+      {ready ? <KsToastRoot /> : null}
       {ready ? <AppNotify /> : null}
       {/* The live kitchen (SX-5): every kitchen's events re-read its screens. */}
       {ready ? <KitchenLive /> : null}

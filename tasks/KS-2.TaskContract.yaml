@@ -10,6 +10,7 @@ spec:
     - tests/web-console-next/**
     - specs/epics/cookpool-shared-kitchen/**
     - tasks/KS-2.TaskContract.yaml
+    - pnpm-lock.yaml
   doneWhen:
     - "fonts, tokens, glass card, sheet with drag-to-close, toast, pressable and stagger match parity.md section 1 in light and dark"
     - "the tab bar has Cook, Pantry, Shop and SplitEco; /shop and /spliteco exist; the app opens on Pantry"
