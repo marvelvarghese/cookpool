@@ -1,6 +1,8 @@
 "use client";
 
+import * as React from "react";
 import dynamic from "next/dynamic";
+import { KsPantrySheets } from "@/components/ks-pantry";
 import { newFrame } from "@/lib/features";
 import { NewPantry } from "@/components/kitchen/pantry-new-ui";
 
@@ -16,5 +18,13 @@ const TodaysPantry = dynamic(loadToday, { ssr: false });
 if (typeof window !== "undefined" && !newFrame()) void loadToday();
 
 export default function PantryPage() {
-  return newFrame() ? <NewPantry /> : <TodaysPantry />;
+  return (
+    <>
+      {newFrame() ? <NewPantry /> : <TodaysPantry />}
+      {/* KS-5: ?sheet=add | ?sheet=scan */}
+      <React.Suspense fallback={null}>
+        <KsPantrySheets />
+      </React.Suspense>
+    </>
+  );
 }

@@ -62,23 +62,23 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [ ] 58. [UseSheet] Auto-Split preview glass card (base used, cost, owed to)
 - [ ] 59. [UseSheet] CTA "Use from Pantry" / "Use & Auto-Split ₹x"
 - [ ] 60. [UseSheet] Confirm logic + toasts
-- [ ] 61. [Catalogue] "Pick Kitchen Item" + "Adding to {pantry}"
-- [ ] 62. [Catalogue] Search "Search 28+ kitchen staples..."
-- [ ] 63. [Catalogue] 28-item list rows with icon, category · ~qty unit, chevron
-- [ ] 64. [Catalogue] Not-in-catalogue "Configure \"{q}\"" fallback
-- [ ] 65. [CatConfig] Back arrow-left, eyebrow, item title
-- [ ] 66. [CatConfig] Quantity / Unit(ml,L,g,kg,pcs) / Price fields
-- [ ] 67. [CatConfig] Bought-by select (shared pantries only)
-- [ ] 68. [CatConfig] Tag chips Breakfast/Dinner/Urgent/Organic/Shared toggle
-- [ ] 69. [CatConfig] Note input
-- [ ] 70. [CatConfig] "Add to {pantry}" with L/kg normalization
-- [ ] 71. [Scan] Fixed 500px sheet, eyebrow + dynamic title
-- [ ] 72. [Scan] Receipt OCR | Multi-Photo segmented tabs
-- [ ] 73. [Scan] Dark viewport + animated scan line
-- [ ] 74. [Scan] Receipt mock: "Receipt Detected · 4 Items", "Total ₹934"
-- [ ] 75. [Scan] Multi-photo snap buttons + Tomatoes/+ Eggs/+ Coffee with count
-- [ ] 76. [Scan] Queue list rows + empty text
-- [ ] 77. [Scan] "Add {n} Items to {pantry}" (disabled when 0)
+- [x] 61. [Catalogue] "Pick Kitchen Item" + "Adding to {pantry}" — KS-5
+- [x] 62. [Catalogue] Search "Search 28+ kitchen staples..." — KS-5
+- [x] 63. [Catalogue] 28-item list rows with icon, category · ~qty unit, chevron — KS-5
+- [x] 64. [Catalogue] Not-in-catalogue "Configure \"{q}\"" fallback — KS-5
+- [x] 65. [CatConfig] Back arrow-left, eyebrow, item title — KS-5
+- [x] 66. [CatConfig] Quantity / Unit(ml,L,g,kg,pcs) / Price fields — KS-5
+- [x] 67. [CatConfig] Bought-by select (shared pantries only) — KS-5
+- [~] 68. [CatConfig] Tag chips Breakfast/Dinner/Urgent/Organic/Shared toggle — KS-5 (departure 2)
+- [x] 69. [CatConfig] Note input — KS-5
+- [x] 70. [CatConfig] "Add to {pantry}" with L/kg normalization — KS-5
+- [x] 71. [Scan] Fixed 500px sheet, eyebrow + dynamic title — KS-5
+- [x] 72. [Scan] Receipt OCR | Multi-Photo segmented tabs — KS-5
+- [x] 73. [Scan] Dark viewport + animated scan line — KS-5
+- [~] 74. [Scan] Receipt mock: "Receipt Detected · 4 Items", "Total ₹934" — KS-5 (departure 3)
+- [~] 75. [Scan] Multi-photo snap buttons + Tomatoes/+ Eggs/+ Coffee with count — KS-5 (departure 3)
+- [x] 76. [Scan] Queue list rows + empty text — KS-5
+- [x] 77. [Scan] "Add {n} Items to {pantry}" (disabled when 0) — KS-5
 - [ ] 78. [Cook] Header chef-hat tile, "Cookpool", pantry name
 - [ ] 79. [Cook] "Cooked (n)" button opens drawer
 - [ ] 80. [Cook] "R" avatar opens Settings
