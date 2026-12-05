@@ -10,9 +10,9 @@
 // (2nd and 3rd generation) and every iPhone from the XR and XS on: eleven
 // screens. Older iPhones share these sizes or no longer get iOS updates.
 // iPads are left out: they need both orientations and many sizes, and
-// Cookpool is laid out for phones. Each screen has two images (after
-// cookpool-canvas): the pot on its Tamarind brown tile on the cream ground
-// (#FBF6F0), and for a phone in dark mode the pot on the peach tile on black,
+// Cookpool is laid out for phones. Each screen has two images (KS-17):
+// the chef's hat on the emerald tile on the KS canvas (#D5E3DC), and for a
+// phone in dark mode the same tile on the dark canvas (#0D131A),
 // each a few kilobytes as a PNG; iOS fetches only the one that matches.
 //
 // Plain JavaScript (with splash-screens.d.mts beside it) so the icon script
