@@ -65,6 +65,8 @@ const PARENTS: Readonly<Record<string, ParentRule>> = {
   "/recipes/:recipeId/edit": ({ recipeId }) => `/recipes/${recipeId}`,
   // The plan (cookpool-guided GC-6): the recipe it is the plan of.
   "/recipes/:recipeId/plan": ({ recipeId }) => `/recipes/${recipeId}`,
+  // The Shared Kitchen's cook page (KS-6): the Cook tab's.
+  "/recipes/:recipeId/cook": () => "/cook",
   // Recipes travel (RC-8): Explore and a recipe's link page are Cook's.
   "/explore": () => "/cook",
   "/r/:code": () => "/cook",

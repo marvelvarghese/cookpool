@@ -81,6 +81,7 @@ describe("_redirects: one file serves every value", () => {
       "/recipes/:recipeId /recipes/_.html 200",
       "/recipes/:recipeId/edit /recipes/_/edit.html 200",
       "/recipes/:recipeId/plan /recipes/_/plan.html 200",
+      "/recipes/:recipeId/cook /recipes/_/cook.html 200",
       "/r/:code /r/_.html 200",
       "/u/:handle /u/_.html 200",
       "/p/:postId /p/_.html 200",

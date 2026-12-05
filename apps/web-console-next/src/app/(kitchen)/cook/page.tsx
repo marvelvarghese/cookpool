@@ -93,6 +93,7 @@ import { cookSessions } from "@/lib/cook-session-store";
 import { SESSION_PATH, addItemLine, blankSession, isEmptySession } from "@/components/kitchen/cook-session";
 import { cookPageShows } from "@/components/kitchen/cook-hub";
 import { CookHub } from "@/components/kitchen/cook-hub-ui";
+import { KsCookTab } from "@/components/ks/cook-ui";
 import { useKitchenRouter } from "@/components/kitchen/transition-ui";
 
 const NO_GROUPS: readonly MyGroupBalance[] = [];
@@ -128,6 +129,8 @@ const NO_GROUPS: readonly MyGroupBalance[] = [];
 export default function CookPage() {
   const searchParams = useSearchParams();
   const item = searchParams?.get("item") ?? null;
+  // cookpool-shared-kitchen KS-6: the Cook tab is the prototype's recipe list; Cook with it (`?item=`) keeps its flow.
+  if (!item) return <KsCookTab />;
   const shows = cookPageShows(newFrame(), item);
   if (shows === "hub") return <CookHub />;
   const linked = parseItemRef(item);
