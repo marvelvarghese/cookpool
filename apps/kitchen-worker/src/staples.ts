@@ -46,6 +46,9 @@ export function toShoppingItem(r: KitchenShoppingItemRecord): ShoppingItem {
     unit: r.unit,
     addedBy: r.addedBy,
     createdAt: r.createdAt.toISOString(),
+    reason: r.reason ?? null,
+    lastPriceMinor: r.lastPriceMinor ?? null,
+    currency: r.currency ?? null,
   };
 }
 

@@ -335,6 +335,8 @@ export interface KitchenItemRecord {
    * Every read sets it; optional only so records typed before PN-8 still check.
    */
   askFirst?: boolean;
+  /** The shared kitchen's tag (KS-4, migration 670); null for none. Optional only so older records still check. */
+  tag?: string | null;
   state: KitchenItemState;
   version: number;
   createdBy: string;
@@ -372,6 +374,8 @@ export interface NewKitchenItem {
   sourceDishId?: string | null;
   /** Its note (RC-3): trimmed, 1–80 characters; absent or null for none. */
   note?: string | null;
+  /** Its tag (KS-4); absent or null for none. */
+  tag?: string | null;
   /** The shopping run that adds it (PN-3, migration 400); absent or null for an item added on its own. */
   purchaseId?: string | null;
   /** Ask before use (PN-8, migration 420): a group item whose buyer asks to be asked first; absent or false otherwise. */
@@ -407,6 +411,8 @@ export interface KitchenItemChanges {
   wastePolicy?: KitchenWastePolicy | null;
   /** Its note (RC-3): trimmed, 1–80 characters, or null to clear it. Words only: it changes no money and no stock. */
   note?: string | null;
+  /** Its tag (KS-4), or null to clear it. Words only. */
+  tag?: string | null;
   /** Ask before use (PN-8): group items only. Words only too: it changes no money and no stock. */
   askFirst?: boolean;
 }

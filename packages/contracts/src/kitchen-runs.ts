@@ -30,9 +30,9 @@ export const RUN_UNDO_MINUTES = 10;
 export type KitchenRunStatus = "open" | "pending" | "waiting" | "sent" | "changed" | "canceled" | "deleted" | "empty";
 
 export interface KitchenRun {
-  /** `dsh_…` or `pur_…`; also the expense's sourceRef in SplitEco. */
+  /** `dsh_…`, `pur_…` or `txn_…` (a use, KS-4); also the expense's sourceRef in SplitEco. */
   id: string;
-  kind: "dish" | "purchase";
+  kind: "dish" | "purchase" | "use";
   status: KitchenRunStatus;
   /** Who started it: only they close it. */
   startedBy: string;

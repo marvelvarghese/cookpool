@@ -60,7 +60,9 @@ import {
   type KitchenRunsRepository,
   type RunChanges,
   type RunPurchaseLine,
+  type RunUse,
 } from "@saas/db/kitchen";
+import { formatQuantity, type Dimension } from "@saas/kitchen-engine/units";
 import { splitByWeights } from "@saas/kitchen-engine/money";
 import { groupAllows, requireGroupAction } from "./authz.js";
 import type { OrgContext, RequestContext } from "./context.js";
@@ -93,10 +95,13 @@ export function backoffMinutes(attempts: number): number {
 // ── Run ids ───────────────────────────────────────────────
 
 export function runIdOf(kind: KitchenRunKind, sourceId: string): string {
-  return toPublicId(kind === "dish" ? "dsh" : "pur", sourceId);
+  return toPublicId(kind === "dish" ? "dsh" : kind === "use" ? "txn" : "pur", sourceId);
 }
 
-/** `dsh_…` or `pur_…` → what it is; null for anything else. */
+/**
+ * `dsh_…` or `pur_…` → what it is; null for anything else. A use's run
+ * (`txn_…`, KS-4) has no routes: it is undone by reversing its transaction.
+ */
 export function parseRunId(id: string): { kind: KitchenRunKind; sourceId: Uuid } | null {
   const dish = parsePublicId("dsh", id);
   if (dish) return { kind: "dish", sourceId: dish };
@@ -192,6 +197,29 @@ export function purchaseExpense(lines: readonly RunPurchaseLine[], members: read
     expenseDate: kept[0]!.createdAt.slice(0, 10),
     notes: null,
     people: [...members],
+  };
+}
+
+/**
+ * A use of someone else's item (KS-4, design "Money rules"): `Used 250 ml
+ * Milk`, paid by the buyer, owed by whoever had it — the use transaction's
+ * splits exactly. Null when it moves no money.
+ */
+export function useExpense(use: RunUse): RunExpense | null {
+  const payers = use.splits.filter((s) => s.paidMinor > 0).map((s) => ({ subjectId: s.subjectId, paidMinor: s.paidMinor }));
+  const owed = use.splits.filter((s) => s.owedMinor > 0);
+  if (use.reversed || use.totalMinor === 0 || payers.length === 0 || owed.length === 0) return null;
+  const label = clip(use.itemName);
+  return {
+    description: clip(`Used ${formatQuantity(use.qtyMilli, use.dimension as Dimension, use.unit)} ${use.itemName}`),
+    category: "groceries",
+    currency: use.currency,
+    amountMinor: use.totalMinor,
+    payers,
+    participants: owed.map((s) => ({ subjectId: s.subjectId, items: [{ label, amountCents: s.owedMinor }] })),
+    expenseDate: use.occurredAt.slice(0, 10),
+    notes: null,
+    people: [...new Set(use.splits.map((s) => s.subjectId))],
   };
 }
 
@@ -333,6 +361,38 @@ export async function touchPurchaseRuns(ctx: Pick<RequestContext, "env" | "now">
       else if (run.state === "open" || run.state === "pending") await runs.cancel(run.orgId, run.id, ctx.now());
       else await runs.wantDeleted(run.orgId, run.id, ctx.now());
     }
+  });
+}
+
+/**
+ * A use of someone else's item was logged (KS-4): its run closes at once,
+ * and posts when the undo window is over. The end of the window; null
+ * without a database. A replayed use finds the run already closed and
+ * answers its window. Best-effort; never throws.
+ */
+export async function closeUseRun(
+  ctx: Pick<RequestContext, "env" | "now">,
+  orgId: string,
+  txnId: string,
+  actor: string,
+): Promise<string | null> {
+  const now = ctx.now();
+  const id = runIdOf("use", txnId);
+  return withRuns(ctx.env, async (runs) => {
+    await runs.close({ orgId, id, kind: "use", sourceId: txnId, startedBy: actor, closedBy: actor, closesAt: new Date(now.getTime() + RUN_UNDO_MS), now });
+    return (await runs.get(orgId, id))?.closesAt ?? null;
+  });
+}
+
+/**
+ * A use's transaction was reversed (KS-4): inside the window its run is
+ * canceled and nothing is sent; once sent, its expense is deleted on the
+ * next sweep. Best-effort; never throws.
+ */
+export async function undoUseRun(ctx: Pick<RequestContext, "env" | "now">, orgId: string, txnId: string): Promise<void> {
+  const id = runIdOf("use", txnId);
+  await withRuns(ctx.env, async (runs) => {
+    if (!(await runs.cancel(orgId, id, ctx.now()))) await runs.wantDeleted(orgId, id, ctx.now());
   });
 }
 
@@ -645,6 +705,9 @@ async function work(
       } catch (err) {
         return { ok: false, message: `The dish's shares do not add up: ${err instanceof Error ? err.message : String(err)}` };
       }
+    } else if (run.kind === "use") {
+      const use = await runs.useOf(run.orgId, run.sourceId);
+      expense = use ? useExpense(use) : null;
     } else {
       const lines = await runs.purchaseLines(run.orgId, run.sourceId);
       const roster = await directory.roster.members(run.orgId as Uuid);
@@ -692,8 +755,8 @@ async function work(
     if (!made.ok) return failed(run, now, describe(made.error));
     outcome.posted += 1;
     const notice = sweepContext(env, clock, directory, requestId, run.closedBy ?? run.startedBy);
-    const name = run.kind === "dish" ? built.body.description : "Groceries";
-    const path = run.kind === "dish" ? `/dishes/${run.id}` : "/home";
+    const name = run.kind === "purchase" ? "Groceries" : built.body.description;
+    const path = run.kind === "dish" ? `/dishes/${run.id}` : run.kind === "use" ? "/pantry" : "/home";
     await notifyRunFinalizing(notice, "sent_to_spliteco", { orgId: run.orgId, runId: run.id, name, people: built.people, path });
     return {
       state: "sent",
