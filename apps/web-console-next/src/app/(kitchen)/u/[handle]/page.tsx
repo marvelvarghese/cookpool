@@ -1,10 +1,8 @@
 "use client";
 
-import { PersonProfileScreen } from "@/components/kitchen/community-profile-ui";
+import { KsPersonPage } from "@/components/ks/profile-ui";
 
-/**
- * A cook's profile (CM-5, the canvas's `PersonProfile`).
- */
+/** A cook's profile (CM-5) in the Shared Kitchen frame (KS-15). */
 export default function Page() {
-  return <PersonProfileScreen />;
+  return <KsPersonPage />;
 }

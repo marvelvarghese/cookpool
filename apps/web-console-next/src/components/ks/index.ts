@@ -35,3 +35,4 @@ export { KsSettingsSheet } from "./settings-sheet";
 export { KS_PROFILE_HREF, KS_SETTINGS_ROWS, appearanceSubtitle, appearanceToast, shownLook, type KsSettingsLink, type KsSettingsRowId } from "./settings";
 export { KsCookedSheets } from "./cooked-ui";
 export { KsBackButton, KsPushedScreen, type KsPushedScreenProps } from "./pushed";
+export { KS_HELP_HREF, KS_PRIVACY_HREF, KS_PROFILE_PATH, KS_YOU_PAGES, ksProfileSections, ksProfileStats, ksProfileSubline, type KsProfileRow, type KsProfileRowId, type KsProfileSection } from "./profile";
