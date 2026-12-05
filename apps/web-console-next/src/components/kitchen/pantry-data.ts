@@ -14,6 +14,7 @@ import type {
   PantryRef,
   ReachableItem,
   StockMoveResponse,
+  UseItemResponse,
 } from "@saas/contracts/kitchen";
 import { measureLabel } from "@saas/contracts/kitchen";
 import { fromMilli } from "@saas/kitchen-engine/units";
@@ -370,7 +371,8 @@ export interface LogUseInput {
 }
 
 export type LogUseResult =
-  | { ok: true; response: StockMoveResponse }
+  /** A group use's answer carries `autoSplit` / `addedToShopping` (KS-4); a personal one leaves them out. */
+  | { ok: true; response: UseItemResponse }
   | {
       ok: false;
       message: string;

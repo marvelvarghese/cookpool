@@ -204,6 +204,7 @@ export async function handleCreateGroupItem(ctx: OrgContext, request: Request): 
           idemKey: idem.key,
           now,
           note: input.note,
+          tag: input.tag,
           askFirst: input.askFirst,
           allowed: input.allowed,
         },

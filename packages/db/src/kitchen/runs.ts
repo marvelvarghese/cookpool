@@ -2,8 +2,9 @@ import type { SqlExecutor } from "../d1/executor.js";
 
 // Runs going to SplitEco (cookpool-on-spliteco SX-6, migration 660).
 //
-// A run is a dish and its claims, or a grocery run's items in one kitchen.
-// It has no row while it is open; closing it (its starter, or the sweep after
+// A run is a dish and its claims, or a grocery run's items in one kitchen —
+// or (KS-4, migration 670) one use of someone else's item: its `use`
+// transaction, closed the moment it is logged. It has no row while it is open; closing it (its starter, or the sweep after
 // 12 idle hours) writes one in `pending` with the end of its undo window.
 // The sweep then posts it once (`sending` → `sent`), and afterwards PATCHes
 // or DELETEs the same expense as Cookpool's copy changes — every write first
@@ -13,7 +14,7 @@ import type { SqlExecutor } from "../d1/executor.js";
 // Every state change is ONE guarded UPDATE: it names the state it moves from,
 // so a racing close, undo or sweep changes nothing and reads as `false`.
 
-export type KitchenRunKind = "dish" | "purchase";
+export type KitchenRunKind = "dish" | "purchase" | "use";
 
 export type KitchenRunState = "open" | "pending" | "sending" | "sent" | "changed" | "canceled" | "deleted" | "empty";
 
@@ -89,7 +90,26 @@ export interface RunPurchaseLine {
   createdAt: string;
 }
 
+/** A use's run (KS-4): its transaction, what was used, and who owes whom. */
+export interface RunUse {
+  txnId: string;
+  itemName: string;
+  dimension: string;
+  /** What was taken, in the item's base thousandths, and the unit it was logged in. */
+  qtyMilli: number;
+  unit: string;
+  totalMinor: number;
+  currency: string;
+  occurredAt: string;
+  createdBy: string;
+  /** Reversed in Cookpool (the use was undone). */
+  reversed: boolean;
+  splits: Array<{ subjectId: string; paidMinor: number; owedMinor: number }>;
+}
+
 export interface KitchenRunsRepository {
+  /** A use's transaction in one kitchen, with its move and item; null when there is none. */
+  useOf(orgId: string, txnId: string): Promise<RunUse | null>;
   /** A grocery run's items in one kitchen's pantry, in the order added (removed ones too). */
   purchaseLines(orgId: string, purchaseId: string): Promise<RunPurchaseLine[]>;
   get(orgId: string, id: string): Promise<KitchenRunRecord | null>;
@@ -167,6 +187,39 @@ const CHANGE_COLUMNS: Record<keyof RunChanges, string> = {
 
 export function createKitchenRunsRepository(executor: SqlExecutor): KitchenRunsRepository {
   return {
+    async useOf(orgId, txnId) {
+      const r = await executor.execute<Row>(
+        `SELECT t.id AS txn_id, i.name AS item_name, i.dimension AS dimension, m.qty_milli AS qty_milli,
+                COALESCE(m.unit, i.display_unit) AS unit, t.total_minor AS total_minor, t.currency AS currency,
+                t.occurred_at AS occurred_at, t.created_by AS created_by,
+                EXISTS (SELECT 1 FROM kitchen_txns r WHERE r.reverses = t.id) AS reversed
+           FROM kitchen_txns t
+           JOIN kitchen_stock_moves m ON m.txn_id = t.id AND m.kind = 'use'
+           JOIN kitchen_items i ON i.id = m.item_id
+          WHERE t.org_id = $1 AND t.id = $2 AND t.kind = 'use'`,
+        [orgId, txnId],
+      );
+      const row = r.rows[0];
+      if (!row) return null;
+      const splits = await executor.execute<Row>(
+        "SELECT subject_id, paid_minor, owed_minor FROM kitchen_txn_splits WHERE txn_id = $1 ORDER BY position",
+        [txnId],
+      );
+      return {
+        txnId: String(row.txn_id),
+        itemName: String(row.item_name),
+        dimension: String(row.dimension),
+        qtyMilli: Number(row.qty_milli),
+        unit: String(row.unit),
+        totalMinor: Number(row.total_minor),
+        currency: String(row.currency),
+        occurredAt: String(row.occurred_at),
+        createdBy: String(row.created_by),
+        reversed: Number(row.reversed) === 1,
+        splits: splits.rows.map((s) => ({ subjectId: String(s.subject_id), paidMinor: Number(s.paid_minor), owedMinor: Number(s.owed_minor) })),
+      };
+    },
+
     async purchaseLines(orgId, purchaseId) {
       const r = await executor.execute<Row>(
         `SELECT id, name, price_minor, currency, paid_by, created_by, state, created_at FROM kitchen_items

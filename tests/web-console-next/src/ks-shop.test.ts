@@ -51,6 +51,12 @@ describe("KS-8 Shop", () => {
     expect(v.checkedTotal).toBe(140);
   });
 
+  it("a KS-4 line shows its reason and last price", () => {
+    const p = { ...flat, staples: [], items: [{ ...item("Eggs"), reason: "Running low in pantry", lastPriceMinor: 9000, currency: "INR" }] } as StaplePantry;
+    const v = shopView({ pantries: [p] }, { view: "org_flat", got: [], meId: "usr_me" });
+    expect(v.rows[0]).toMatchObject({ reason: "Running low in pantry", lastPriceMinor: 9000 });
+  });
+
   it("reasons and toast copy", () => {
     expect(shopReason({ source: "item", addedBy: "usr_me" }, "usr_me")).toBe("Added by You");
     expect(stockedToast(2, "Flat 4B")).toBe("Stocked 2 items into Flat 4B");

@@ -51,7 +51,7 @@ export type PantryRepository = Pick<
 
 export const ITEM_COLUMNS = `id, owner_kind, owner_subject_id, org_id, name, category, dimension, display_unit,
   qty_bought_milli, qty_left_milli, price_minor, cost_taken_minor, currency, paid_by, bought_on,
-  expires_on, waste_policy, source_dish_id, state, version, created_by, idem_key, created_at, updated_at, note, ask_first`;
+  expires_on, waste_policy, source_dish_id, state, version, created_by, idem_key, created_at, updated_at, note, ask_first, tag`;
 
 /** ITEM_COLUMNS of the table aliased `alias`, for a join (the row keys stay the bare column names). */
 export function itemColumns(alias: string): string {
@@ -96,6 +96,8 @@ export function mapItem(row: Row): KitchenItemRecord {
     note: nullableString(row.note),
     // Ask before use (PN-8, migration 420): 1 when its buyer asks to be asked first.
     askFirst: Number(row.ask_first ?? 0) === 1,
+    // The shared kitchen's tag (KS-4, migration 670).
+    tag: nullableString(row.tag),
     state: row.state as KitchenItemState,
     version: Number(row.version),
     createdBy: row.created_by as string,
@@ -163,12 +165,14 @@ export function insertItemStatement(item: NewKitchenItem): SqlStatement {
   const purchase = item.purchaseId ? { column: ", purchase_id", value: `, ${params.add(item.purchaseId)}` } : { column: "", value: "" };
   // An ask-first item (PN-8, migration 420) says so; any other leaves the column to its default.
   const ask = item.askFirst ? { column: ", ask_first", value: ", 1" } : { column: "", value: "" };
+  // A tag (KS-4, migration 670); none leaves the column NULL.
+  const tag = item.tag ? { column: ", tag", value: `, ${params.add(item.tag)}` } : { column: "", value: "" };
   return {
     text: `INSERT INTO kitchen_items (
              id, owner_kind, owner_subject_id, org_id, name, category, dimension, display_unit,
              qty_bought_milli, qty_left_milli, price_minor, cost_taken_minor, currency, paid_by,
              bought_on, expires_on, waste_policy, source_dish_id, state, version, created_by, idem_key,
-             created_at, updated_at, note${purchase.column}${ask.column}
+             created_at, updated_at, note${purchase.column}${ask.column}${tag.column}
            ) VALUES (
              ${params.add(item.id)}, ${params.add(owner.kind)},
              ${params.add(owner.kind === "user" ? owner.subjectId : null)},
@@ -178,7 +182,7 @@ export function insertItemStatement(item: NewKitchenItem): SqlStatement {
              ${params.add(item.priceMinor)}, 0, ${currency}, ${params.add(item.paidBy)},
              ${params.add(item.boughtOn)}, ${params.add(item.expiresOn)}, ${params.add(item.wastePolicy)},
              ${params.add(item.sourceDishId ?? null)}, 'active', 1, ${params.add(item.createdBy)}, ${params.add(item.idemKey)},
-             ${params.add(item.now)}, ${params.add(item.now)}, ${params.add(item.note ?? null)}${purchase.value}${ask.value}
+             ${params.add(item.now)}, ${params.add(item.now)}, ${params.add(item.note ?? null)}${purchase.value}${ask.value}${tag.value}
            )
            RETURNING ${ITEM_COLUMNS}`,
     params: params.values,
@@ -296,6 +300,7 @@ export function createPantryRepository(executor: SqlExecutor): PantryRepository 
       if (changes.wastePolicy !== undefined) sets.push(`waste_policy = ${params.add(changes.wastePolicy)}`);
       if (changes.note !== undefined) sets.push(`note = ${params.add(changes.note)}`);
       if (changes.askFirst !== undefined) sets.push(`ask_first = ${params.add(changes.askFirst ? 1 : 0)}`);
+      if (changes.tag !== undefined) sets.push(`tag = ${params.add(changes.tag)}`);
       if (changes.quantity !== undefined) {
         const qty = params.add(changes.quantity.qtyMilli);
         sets.push(

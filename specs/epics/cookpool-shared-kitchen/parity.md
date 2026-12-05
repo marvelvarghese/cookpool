@@ -46,7 +46,7 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [ ] 42. [Pantry] Swipe pill cost text for others' items
 - [ ] 43. [Pantry] Swipe-back "Cancelled" state
 - [ ] 44. [Pantry] Vertical scroll not hijacked by swipe
-- [ ] 45. [Pantry] Swipe commit: deduct, expense, low→shopping, toast
+- [ ] 45. [Pantry] Swipe commit: deduct, expense, low→shopping, toast — backend done KS-4 (use → SplitEco run, low → shopping list, `autoSplit` for the toast); UI pending
 - [ ] 46. [Pantry] Empty state "No items here yet"
 - [ ] 47. [GroupSheet] Title "Select a Kitchen Group" + close
 - [ ] 48. [GroupSheet] Search "Search for your flat, villa, or office..."
@@ -61,7 +61,7 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [ ] 57. [UseSheet] Measurement select (unit conversions)
 - [ ] 58. [UseSheet] Auto-Split preview glass card (base used, cost, owed to)
 - [ ] 59. [UseSheet] CTA "Use from Pantry" / "Use & Auto-Split ₹x"
-- [ ] 60. [UseSheet] Confirm logic + toasts
+- [ ] 60. [UseSheet] Confirm logic + toasts — backend done KS-4 (share math, mass tbsp/tsp/cup, `autoSplit {splitAmount, owedTo}`); UI pending
 - [ ] 61. [Catalogue] "Pick Kitchen Item" + "Adding to {pantry}"
 - [ ] 62. [Catalogue] Search "Search 28+ kitchen staples..."
 - [ ] 63. [Catalogue] 28-item list rows with icon, category · ~qty unit, chevron
@@ -118,8 +118,8 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [~] 114. [Shop] Header "Shopping List" + subtitle + "+ Item" — KS-8 (+ Item adds to the list)
 - [x] 115. [Shop] Restock & Share glass card with count and total — KS-8
 - [x] 116. [Shop] "Bought & Stock" button → pantry + navigate — KS-8
-- [~] 117. [Shop] Checkbox rows with reason + last price, tap toggles — KS-8 (reason wording, empty state)
-- [x] 118. [Shop] Auto-added low items from use/swipe — KS-8 (Low/Out staples listed; KS-4 adds them)
+- [~] 117. [Shop] Checkbox rows with reason + last price, tap toggles — KS-8 (staple reason wording, empty state)
+- [x] 118. [Shop] Auto-added low items from use/swipe — KS-8 (KS-4 lines show their `reason` and last price; Low/Out staples too)
 - [ ] 119. [Spliteco] Header + "Auto-Synced" badge + subtitle
 - [ ] 120. [Spliteco] Owed to you / You owe stat cards
 - [ ] 121. [Spliteco] Balances (n) | Activity (n) segmented

@@ -40,9 +40,10 @@ export function activeShopPantry(res: StaplesResponse | null | undefined, view: 
   return pantries.find((p) => p.owner.kind === "group") ?? pantries[0] ?? null;
 }
 
-/** "Running low" for a Low staple, "Out of stock" for an Out one, "Added by You" for a hand line. */
-export function shopReason(line: { source: "staple"; status: string } | { source: "item"; addedBy: string }, meId: string | null, names?: MemberNames | null): string {
+/** "Running low" for a Low staple, "Out of stock" for an Out one, a KS-4 line's own reason, else "Added by You". */
+export function shopReason(line: { source: "staple"; status: string } | { source: "item"; addedBy: string; reason?: string | null }, meId: string | null, names?: MemberNames | null): string {
   if (line.source === "staple") return line.status === "out" ? "Out of stock" : "Running low";
+  if (line.reason?.trim()) return line.reason.trim();
   return `Added by ${line.addedBy === meId ? "You" : memberLabel(line.addedBy, meId, names)}`;
 }
 
@@ -58,8 +59,8 @@ export function shopView(res: StaplesResponse | null | undefined, ctx: { view: s
       rows.push({
         key,
         name,
-        reason: l.source === "staple" ? shopReason({ source: "staple", status: l.staple.status }, ctx.meId, ctx.names) : shopReason({ source: "item", addedBy: l.item.addedBy }, ctx.meId, ctx.names),
-        lastPriceMinor: l.source === "staple" ? l.staple.lastPriceMinor : null,
+        reason: l.source === "staple" ? shopReason({ source: "staple", status: l.staple.status }, ctx.meId, ctx.names) : shopReason({ source: "item", addedBy: l.item.addedBy, reason: l.item.reason ?? null }, ctx.meId, ctx.names),
+        lastPriceMinor: l.source === "staple" ? l.staple.lastPriceMinor : (l.item.lastPriceMinor ?? null),
         checked: got.has(key),
       });
     }

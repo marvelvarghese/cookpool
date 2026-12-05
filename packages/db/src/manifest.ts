@@ -588,5 +588,14 @@ export const manifest: MigrationManifest = {
       description:
         "A finished run goes to SplitEco: kitchen_runs (org_id + run id, kind dish|purchase, source_id, started_by, state, undo window closes_at, version/synced_version, delete_wanted, SplitEco expense id with its last updatedAt/updatedBy, retry attempts and next_attempt_at, lease_until) (cookpool-on-spliteco SX-6)",
     },
+    {
+      id: "670_kitchen_shared_kitchen",
+      context: "kitchen",
+      path: "670_kitchen_shared_kitchen/up.sql",
+      checksum:
+        "884a804f8b1596db09d82059b80556e860e09b075c6ba035bbb1afd00454e59a",
+      description:
+        "The shared kitchen (cookpool-shared-kitchen KS-4): kitchen_items.tag (Breakfast|Dinner|Urgent|Organic|Shared|Cooked Dish or NULL); kitchen_shopping_items.reason, last_price_minor, currency; kitchen_runs rebuilt so kind may be 'use' (a use of someone else's item goes to SplitEco)",
+    },
   ],
 };

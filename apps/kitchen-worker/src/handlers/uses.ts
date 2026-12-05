@@ -1,9 +1,15 @@
 import { notifyYouUsed } from "../live.js";
 import {
   KITCHEN_ERROR_REASONS,
+  LOW_STOCK_RATIO,
+  LOW_STOCK_REASON,
   type MovesResponse,
   type StockMoveResponse,
+  type UseAutoSplit,
+  type UseItemResponse,
 } from "@saas/contracts/kitchen";
+import { createSqlExecutor } from "@saas/db/d1";
+import { createStaplesRepository } from "@saas/db/kitchen";
 import { asUuid, type Uuid } from "@saas/db/ids";
 import type {
   KitchenGroupSettings,
@@ -45,6 +51,7 @@ import {
   wastePolicyOf,
 } from "../pantry.js";
 import { notInGroup } from "../roster-client.js";
+import { closeUseRun, runIdOf } from "../runs.js";
 import {
   DEFAULT_MOVES_LIMIT,
   MAX_MOVES_LIMIT,
@@ -401,8 +408,72 @@ export async function handleUseGroupItem(ctx: OrgContext, request: Request, para
     });
     if (result instanceof Response) return result;
     await emailUse(ctx, result, here.group);
-    return moved(ctx, repo, here.group, settings.value, result, measures);
+    const data = await movedData(ctx, repo, here.group, settings.value, result, measures);
+    if (!data) return unavailable(ctx.requestId);
+    // The shared kitchen (KS-4): someone else's item goes to SplitEco after
+    // the undo window; an item running low joins the shopping list.
+    const autoSplit = await autoSplitOf(ctx, result);
+    const addedToShopping = result.replayed ? false : await addIfRunningLow(ctx, result.item);
+    return successResponse<UseItemResponse>({ ...data, autoSplit, addedToShopping }, ctx.requestId, 201);
   });
+}
+
+/**
+ * A use that moved money (someone else's item) closes its run at once: it
+ * posts to SplitEco as ONE finalized expense once the undo window is over
+ * (runs.ts). What the toast says: what is owed to the buyer, and when it goes.
+ */
+export async function autoSplitOf(ctx: OrgContext, result: StockMoved): Promise<UseAutoSplit | null> {
+  const txn = result.txn;
+  if (!txn || result.move.kind !== "use") return null;
+  const owedTo = result.item.paidBy;
+  const owedMinor = txn.splits.filter((s) => s.subjectId !== owedTo).reduce((sum, s) => sum + s.owedMinor, 0);
+  if (owedMinor <= 0) return null;
+  const closesAt = await closeUseRun(ctx, ctx.orgId, txn.id, ctx.actor.subjectId);
+  if (!closesAt) return null;
+  return {
+    splitAmount: owedMinor / 100,
+    splitAmountMinor: owedMinor,
+    currency: txn.currency,
+    owedTo,
+    runId: runIdOf("use", txn.id),
+    closesAt,
+  };
+}
+
+/**
+ * After a use: an item with less than LOW_STOCK_RATIO of what was bought
+ * left joins its kitchen's shopping list, "Running low in pantry" with its
+ * last price — unless a line of that name is there already. True when it
+ * was added. Best-effort; never throws.
+ */
+export async function addIfRunningLow(ctx: OrgContext, item: KitchenItemRecord): Promise<boolean> {
+  if (!runningLow(item) || !ctx.env.PLATFORM_DB) return false;
+  const executor = createSqlExecutor(ctx.env.PLATFORM_DB);
+  try {
+    const added = await createStaplesRepository(executor).addShoppingItem({
+      owner: { kind: "group", id: ctx.orgId },
+      id: crypto.randomUUID(),
+      name: item.name.trim().slice(0, 60),
+      qtyMilli: null,
+      unit: null,
+      actor: ctx.actor.subjectId,
+      now: ctx.now(),
+      reason: LOW_STOCK_REASON,
+      lastPriceMinor: item.priceMinor,
+      currency: item.currency,
+    });
+    return added.ok;
+  } catch {
+    return false;
+  } finally {
+    await executor.dispose();
+  }
+}
+
+/** Less than LOW_STOCK_RATIO of what was bought is left. */
+export function runningLow(item: Pick<KitchenItemRecord, "qtyLeftMilli" | "qtyBoughtMilli">): boolean {
+  return item.qtyBoughtMilli > 0 && item.qtyLeftMilli / item.qtyBoughtMilli < LOW_STOCK_RATIO;
 }
 
 export async function handleWasteGroupItem(ctx: OrgContext, request: Request, params: readonly string[]): Promise<Response> {

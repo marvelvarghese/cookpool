@@ -60,6 +60,10 @@ export interface KitchenShoppingItemRecord {
   unit: string | null;
   addedBy: string;
   createdAt: Date;
+  /** Why it was added for you (KS-4, migration 670): "Running low in pantry"; null for a hand-added line. */
+  reason?: string | null;
+  lastPriceMinor?: number | null;
+  currency?: string | null;
 }
 
 export interface StaplePatch {
@@ -94,7 +98,19 @@ export interface StaplesRepository {
   /** While the person has no saved list: write their default staples and mark it saved (`seedStatements`). Idempotent. */
   seedPersonal(userId: string, now: Date): Promise<KitchenResult<void>>;
   getStaple(owner: StapleOwnerKey, id: string): Promise<StapleResult<KitchenStapleRecord>>;
-  addShoppingItem(input: { owner: StapleOwnerKey; id: string; name: string; qtyMilli: number | null; unit: string | null; actor: string; now: Date }): Promise<StapleResult<KitchenShoppingItemRecord>>;
+  addShoppingItem(input: {
+    owner: StapleOwnerKey;
+    id: string;
+    name: string;
+    qtyMilli: number | null;
+    unit: string | null;
+    actor: string;
+    now: Date;
+    /** KS-4: why it was added for you, and its last price. */
+    reason?: string | null;
+    lastPriceMinor?: number | null;
+    currency?: string | null;
+  }): Promise<StapleResult<KitchenShoppingItemRecord>>;
   updateShoppingItem(input: { owner: StapleOwnerKey; id: string; qtyMilli: number | null; unit: string | null }): Promise<StapleResult<KitchenShoppingItemRecord>>;
   removeShoppingItem(input: { owner: StapleOwnerKey; id: string }): Promise<StapleResult<KitchenShoppingItemRecord>>;
   /**
@@ -109,7 +125,7 @@ export interface StaplesRepository {
 
 const STAPLE_COLUMNS =
   "id, owner_kind, owner_id, name, name_key, food_key, status, last_price_minor, currency, last_qty_milli, last_unit, want_qty_milli, want_unit, last_txn_id, bought_at, created_by, created_at, updated_by, updated_at";
-const ITEM_COLUMNS = "id, owner_kind, owner_id, name, name_key, qty_milli, unit, added_by, created_at";
+const ITEM_COLUMNS = "id, owner_kind, owner_id, name, name_key, qty_milli, unit, added_by, created_at, reason, last_price_minor, currency";
 
 type Row = Record<string, unknown>;
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
@@ -150,6 +166,9 @@ function mapShoppingItem(row: Row): KitchenShoppingItemRecord {
     unit: str(row.unit),
     addedBy: row.added_by as string,
     createdAt: new Date(row.created_at as string),
+    reason: str(row.reason),
+    lastPriceMinor: num(row.last_price_minor),
+    currency: str(row.currency),
   };
 }
 
@@ -334,12 +353,12 @@ export function createStaplesRepository(executor: SqlExecutor): StaplesRepositor
       }
     },
 
-    async addShoppingItem({ owner, id, name, qtyMilli, unit, actor, now }) {
+    async addShoppingItem({ owner, id, name, qtyMilli, unit, actor, now, reason = null, lastPriceMinor = null, currency = null }) {
       try {
         await executor.execute(
-          `INSERT INTO kitchen_shopping_items (id, owner_kind, owner_id, name, name_key, qty_milli, unit, added_by, created_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-          [id, owner.kind, owner.id, name.trim(), stapleNameKey(name), qtyMilli, unit, actor, now],
+          `INSERT INTO kitchen_shopping_items (id, owner_kind, owner_id, name, name_key, qty_milli, unit, added_by, created_at, reason, last_price_minor, currency)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+          [id, owner.kind, owner.id, name.trim(), stapleNameKey(name), qtyMilli, unit, actor, now, reason, lastPriceMinor, currency],
         );
         const item = await findItem(owner, id);
         return item ? { ok: true, value: item } : internal("kitchen: shopping item not read back");
