@@ -9,6 +9,7 @@ import { requestIdempotencyKey } from "../idempotency.js";
 import { parsePublicId, toPublicId } from "../ids.js";
 import { KITCHEN_ONLY, ledgerAudit, postedTxnResponse } from "../ledger.js";
 import { Fields, text } from "../validate.js";
+import { undoUseRun } from "../runs.js";
 import { approvedBy } from "./uses.js";
 
 // One transaction of the group's ledger:
@@ -103,6 +104,9 @@ export async function handleReverseTxn(ctx: OrgContext, request: Request, params
         }),
       }),
     );
+    // A use of someone else's item (KS-4) is not sent to SplitEco after all,
+    // or its expense there is deleted.
+    if (result.ok && original.kind === "use") await undoUseRun(ctx, ctx.orgId, original.id);
     return postedTxnResponse(
       ctx,
       result,
