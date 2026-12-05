@@ -180,6 +180,8 @@ export interface Harness {
   splitecoScan: { scan: unknown } | { status: number };
   /** SplitEco's group balances answer (SX-7): its `data`, or a status to fail with. */
   splitecoBalances: { data: unknown } | { status: number };
+  /** SplitEco's payment handles (KS-9): its `data.handles`, or a status to fail with. */
+  splitecoPaymentHandles: { handles: unknown[] } | { status: number };
   /** Someone edits (or deletes) an expense in SplitEco itself. */
   editInSpliteco(expenseId: string, by: string, change?: "edit" | "delete"): void;
   /** Every `usr_…` identity was told to disconnect from SplitEco. */
@@ -231,6 +233,7 @@ export interface FakeSplitecoExpense {
   notes: string | null;
   source: string | null;
   sourceRef: string | null;
+  expenseDate?: string;
   createdBy: string;
   updatedAt: string;
   updatedBy: string | null;
@@ -269,6 +272,7 @@ export function createHarness(options: HarnessOptions = {}): Harness {
   let rosterCalls = 0;
   let groupsCalls = 0;
   const state = { failGroups: false, unauthorized: false, expensesDown: false, dropNextAnswer: false };
+  let paymentHandles: Harness["splitecoPaymentHandles"] = { handles: [] };
   const sx7: { scan: Harness["splitecoScan"]; balances: Harness["splitecoBalances"] } = {
     scan: { scan: { kind: "other", confidence: 0, receipt: null, odometer: null, summary: "" } },
     balances: { data: { groupId: "", simplifyDebts: true, members: [], transfers: [], totalSpent: [] } },
@@ -325,7 +329,9 @@ export function createHarness(options: HarnessOptions = {}): Harness {
       if (rest === "/expenses" && method === "GET") {
         const groupId = url2.searchParams.get("groupId");
         const source = url2.searchParams.get("source");
-        const expenses = splitecoExpenses.filter((e) => e.deletedAt === null && e.groupId === groupId && (!source || e.source === source));
+        const expenses = splitecoExpenses
+          .filter((e) => e.deletedAt === null && e.groupId === groupId && (!source || e.source === source))
+          .map((e) => ({ ...e, shares: e.participants.map((p) => ({ userId: p.userId, owedCents: p.items.reduce((a, i) => a + i.amountCents, 0) })) }));
         return Response.json({ data: { expenses }, meta: { requestId: "r", cursor: null } });
       }
       if (rest === "/expenses" && method === "POST") {
@@ -338,7 +344,7 @@ export function createHarness(options: HarnessOptions = {}): Harness {
         const e: FakeSplitecoExpense = {
           id: `exp_${randomUUID().replace(/-/g, "")}`, groupId: g.id, description: body.description, currency: body.currency,
           amountCents: body.amountCents, splitMethod: body.splitMethod, status: "finalized", payers: body.payers,
-          participants: body.participants, notes: body.notes ?? null, source: "cookpool", sourceRef: body.sourceRef ?? null,
+          participants: body.participants, notes: body.notes ?? null, source: "cookpool", sourceRef: body.sourceRef ?? null, expenseDate: body.expenseDate,
           createdBy: me, updatedAt: stamp(), updatedBy: null, deletedAt: null,
         };
         splitecoExpenses.push(e);
@@ -368,6 +374,10 @@ export function createHarness(options: HarnessOptions = {}): Harness {
     if (rest === "/scan" && method === "POST") {
       if ("status" in sx7.scan) return splitecoError(sx7.scan.status, sx7.scan.status === 429 ? "rate_limited" : "unavailable");
       return Response.json({ data: { scan: sx7.scan.scan }, meta: { requestId: "r", cursor: null } });
+    }
+    if (rest === "/payment-handles" && method === "GET") {
+      if ("status" in paymentHandles) return splitecoError(paymentHandles.status, "unavailable");
+      return Response.json({ data: { handles: paymentHandles.handles }, meta: { requestId: "r", cursor: null } });
     }
     const bm = rest.match(/^\/groups\/([^/]+)\/balances$/);
     if (bm && method === "GET") {
@@ -565,6 +575,12 @@ export function createHarness(options: HarnessOptions = {}): Harness {
     },
     set splitecoScan(value) {
       sx7.scan = value;
+    },
+    get splitecoPaymentHandles() {
+      return paymentHandles;
+    },
+    set splitecoPaymentHandles(value) {
+      paymentHandles = value;
     },
     get splitecoBalances() {
       return sx7.balances;

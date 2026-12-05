@@ -52,3 +52,51 @@ export interface KitchenBalances {
 export interface KitchenBalancesResponse {
   balances: KitchenBalances;
 }
+
+// The SplitEco tab (cookpool-shared-kitchen KS-9):
+//
+//   GET /v1/organizations/{org}/kitchen/spliteco/activity          anyone in the kitchen → KitchenSplitecoActivityResponse
+//   GET /v1/organizations/{org}/kitchen/spliteco/payment-handles   anyone in the kitchen → KitchenPaymentHandlesResponse
+//
+// Activity is the Cookpool-made expenses of the kitchen's SplitEco group
+// (`?source=cookpool`), named from the group's roster. Payment handles are
+// SplitEco's UPI IDs for the group's members, for Pay UPI. Neither records a
+// payment: partner tokens cannot.
+
+/** One person on an activity row: who paid or who used, and how much. */
+export interface KitchenActivityPerson {
+  splitecoUserId: string;
+  displayName: string;
+  amountMinor: number;
+}
+
+/** One Cookpool-made expense in the kitchen's SplitEco group. */
+export interface KitchenSplitecoActivity {
+  id: string;
+  title: string;
+  /** The expense's date (YYYY-MM-DD), or its last change when SplitEco has none. */
+  date: string;
+  currency: string;
+  amountMinor: number;
+  /** Who paid (largest first). */
+  paidBy: KitchenActivityPerson[];
+  /** Who owes a share (largest first), the payer included when they kept one. */
+  usedBy: KitchenActivityPerson[];
+}
+
+export interface KitchenSplitecoActivityResponse {
+  /** Newest first. */
+  activity: KitchenSplitecoActivity[];
+  /** The caller's SplitEco user id; null when it could not be read. */
+  me: string | null;
+}
+
+/** A group member's UPI ID in SplitEco. */
+export interface KitchenPaymentHandle {
+  splitecoUserId: string;
+  upiId: string;
+}
+
+export interface KitchenPaymentHandlesResponse {
+  handles: KitchenPaymentHandle[];
+}

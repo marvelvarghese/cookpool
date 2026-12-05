@@ -134,6 +134,9 @@ export const qk = {
   kitchenRun: (orgId: string, runId: string) => ["kitchenDishes", "run", orgId, runId] as const,
   /** A kitchen's balances, read from SplitEco (SX-7). */
   kitchenSplitecoBalances: (orgId: string) => ["kitchenDishes", "balances", orgId] as const,
+  /** The SplitEco tab's activity and UPI IDs (KS-9), under `kitchenDishes()` like balances. */
+  kitchenSplitecoActivity: (orgId: string) => ["kitchenDishes", "spliteco-activity", orgId] as const,
+  kitchenSplitecoHandles: (orgId: string) => ["kitchenDishes", "spliteco-handles", orgId] as const,
   kitchenGroupDishes: (orgId: string) => ["kitchenDishes", "group", orgId] as const,
   // The dishes you cooked or that were shared with your groups (cookpool-recipes
   // RC-2: Home's "From your groups", your page and a person's cooks), paged.

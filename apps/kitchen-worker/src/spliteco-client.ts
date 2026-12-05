@@ -73,6 +73,11 @@ export interface SplitecoExpense {
   id: string;
   groupId: string | null;
   amountCents: number;
+  /** What it is called in SplitEco ("" when unread). */
+  description: string;
+  /** Its date (YYYY-MM-DD); null when SplitEco sent none. */
+  expenseDate: string | null;
+  currency: string;
   /** The partner app that posted it (`cookpool`), set by SplitEco from the token. */
   source: string | null;
   sourceRef: string | null;
@@ -168,6 +173,8 @@ export interface SplitecoSession {
    * the photo is not a receipt. SplitEco's own AI reads it; Cookpool has none.
    */
   scanReceipt(image: string, mediaType: string): Promise<SplitecoResult<SplitecoScanReceipt | null>>;
+  /** GET …/splits/payment-handles (KS-9): UPI IDs of people the caller shares a group with. */
+  paymentHandles(): Promise<SplitecoResult<Array<{ userId: string; upiId: string }>>>;
   /** The person's SplitEco organization (the first one), for links into the app. */
   home(): Promise<SplitecoResult<SplitecoHome>>;
 }
@@ -201,6 +208,9 @@ export function parseSplitecoExpense(value: unknown): SplitecoExpense | null {
     id: value.id,
     groupId: s(value.groupId),
     amountCents: typeof value.amountCents === "number" ? value.amountCents : 0,
+    description: s(value.description) ?? "",
+    expenseDate: s(value.expenseDate),
+    currency: s(value.currency) ?? "INR",
     source: s(value.source),
     sourceRef: s(value.sourceRef),
     updatedAt: s(value.updatedAt) ?? "",
@@ -455,6 +465,17 @@ export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps =
         const r = await splits("POST", "/scan", { image, mediaType, hint: "receipt" });
         if (!r.ok) return r;
         return { ok: true, value: parseSplitecoScan(r.value.scan) };
+      },
+      async paymentHandles() {
+        const r = await splits("GET", "/payment-handles");
+        if (!r.ok) return r;
+        const raw = Array.isArray(r.value.handles) ? r.value.handles : [];
+        return {
+          ok: true,
+          value: raw.flatMap((h) =>
+            isRecord(h) && typeof h.userId === "string" && typeof h.upiId === "string" && h.upiId.trim() !== "" ? [{ userId: h.userId, upiId: h.upiId.trim() }] : [],
+          ),
+        };
       },
       createExpense: (body, key) => expenseCall("POST", "/expenses", body, key),
       getExpense: (id) => expenseCall("GET", e(id)),
