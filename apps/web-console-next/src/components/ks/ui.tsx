@@ -154,6 +154,8 @@ export const KsButton = React.forwardRef<
 export interface KsSegmentedOption<T extends string> {
   id: T;
   label: React.ReactNode;
+  /** The option's own active look (e.g. Settings' Light navy / Dark emerald); default the white pill. */
+  activeClassName?: string;
 }
 
 /** The segmented control (slate-100 track, white active pill; dark white/10 and #1E293B). */
@@ -188,7 +190,9 @@ export function KsSegmented<T extends string>({
             onClick={() => onChange(o.id)}
             className={cn(
               "pressable rounded-lg py-2 text-xs font-bold transition",
-              on ? "bg-white text-slate-900 shadow-sm ks-dark:bg-[#1E293B] ks-dark:text-white" : "text-slate-500 ks-dark:text-slate-400",
+              on
+                ? (o.activeClassName ?? "bg-white text-slate-900 shadow-sm ks-dark:bg-[#1E293B] ks-dark:text-white")
+                : "text-slate-500 ks-dark:text-slate-400",
             )}
           >
             {o.label}

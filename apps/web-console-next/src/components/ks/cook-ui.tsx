@@ -16,6 +16,7 @@ import { formatINR } from "./format";
 import { KsCookedSheets } from "./cooked-ui";
 import { initialsOf } from "./avatar";
 import { ksToast } from "./toast";
+import { KsSettingsSheet } from "./settings-sheet";
 import { KsCheckbox, KsChip, KsGlassCard, KsScreen, KsSearch, ksStagger } from "./ui";
 import {
   COOK_FILTERS,
@@ -193,6 +194,7 @@ export function KsCookTab() {
       </div>
       {/* KS-7 mounts the Cooked Dishes drawer here (`?sheet=cooked`); KS-10 the Settings sheet (`?sheet=settings`). */}
       <div data-ks-cook-sheet={sheet ?? ""} hidden />
+      <KsSettingsSheet />
       <KsCookedSheets />
     </KsScreen>
   );

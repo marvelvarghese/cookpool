@@ -143,9 +143,9 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [x] 125. [Spliteco] Date-grouped activity headers — KS-9
 - [x] 126. [Spliteco] Activity row: avatar, title, "{user} used · Paid by {payer}", signed colored amount — KS-9
 - [x] 127. [Spliteco] Empty "No matching activity" — KS-9
-- [ ] 128. [Settings] "Settings & Profile" header
-- [ ] 129. [Settings] Appearance Light/Dark segmented + toast
-- [ ] 130. [Settings] Reset Demo Data
+- [x] 128. [Settings] "Settings & Profile" header — KS-10
+- [x] 129. [Settings] Appearance Light/Dark segmented + toast — KS-10
+- [~] 130. [Settings] Reset Demo Data — KS-10 (departure 10)
 - [x] 131. [RecipeModal] (unreachable) hero, ingredient have/missing icons, step timer buttons, "Cooked! Deduct & Auto-Split" — KS-6 (its step timer buttons, on the cook page)
 - [~] 132. [Timers] (unreachable) Kitchen Timers modal: +3/5/10/15m, live mm:ss, Pause/Start, delete — KS-6, departure 11
 - [x] 133. [Timers] Global 1s ticker + "Timer done: {label}!" toast — KS-6

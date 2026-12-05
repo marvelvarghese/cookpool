@@ -29,4 +29,6 @@ export {
   type KsButtonVariant,
   type KsSegmentedOption,
 } from "./ui";
+export { KsSettingsSheet } from "./settings-sheet";
+export { KS_PROFILE_HREF, KS_SETTINGS_ROWS, appearanceSubtitle, appearanceToast, shownLook, type KsSettingsLink, type KsSettingsRowId } from "./settings";
 export { KsCookedSheets } from "./cooked-ui";
