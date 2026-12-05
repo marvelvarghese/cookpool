@@ -120,15 +120,15 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [ ] 116. [Shop] "Bought & Stock" button → pantry + navigate
 - [ ] 117. [Shop] Checkbox rows with reason + last price, tap toggles
 - [ ] 118. [Shop] Auto-added low items from use/swipe
-- [ ] 119. [Spliteco] Header + "Auto-Synced" badge + subtitle
-- [ ] 120. [Spliteco] Owed to you / You owe stat cards
-- [ ] 121. [Spliteco] Balances (n) | Activity (n) segmented
-- [ ] 122. [Spliteco] Balance rows: avatar, name, Settled/Owes you/You owe
-- [ ] 123. [Spliteco] Got it / Pay UPI settle buttons, ✓ when settled
-- [ ] 124. [Spliteco] Activity filter chips All activity / You used / Others used
-- [ ] 125. [Spliteco] Date-grouped activity headers
-- [ ] 126. [Spliteco] Activity row: avatar, title, "{user} used · Paid by {payer}", signed colored amount
-- [ ] 127. [Spliteco] Empty "No matching activity"
+- [x] 119. [Spliteco] Header + "Auto-Synced" badge + subtitle — KS-9
+- [x] 120. [Spliteco] Owed to you / You owe stat cards — KS-9
+- [x] 121. [Spliteco] Balances (n) | Activity (n) segmented — KS-9
+- [x] 122. [Spliteco] Balance rows: avatar, name, Settled/Owes you/You owe — KS-9
+- [~] 123. [Spliteco] Got it / Pay UPI settle buttons, ✓ when settled — KS-9 (departure)
+- [x] 124. [Spliteco] Activity filter chips All activity / You used / Others used — KS-9
+- [x] 125. [Spliteco] Date-grouped activity headers — KS-9
+- [x] 126. [Spliteco] Activity row: avatar, title, "{user} used · Paid by {payer}", signed colored amount — KS-9
+- [x] 127. [Spliteco] Empty "No matching activity" — KS-9
 - [ ] 128. [Settings] "Settings & Profile" header
 - [ ] 129. [Settings] Appearance Light/Dark segmented + toast
 - [ ] 130. [Settings] Reset Demo Data
@@ -138,6 +138,6 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [ ] 134. [Data] localStorage persistence key cookpool_shared_v3 + validation
 - [ ] 135. [Data] Seed data (pantries, members, 11 items, 3 recipes, 1 dish, 2 shopping, 1 timer, 7 expenses)
 - [ ] 136. [Data] 28-item kitchen catalogue
-- [ ] 137. [Logic] Balance computation incl. settlements
+- [~] 137. [Logic] Balance computation incl. settlements — KS-9 (departure)
 - [ ] 138. [Logic] Recipe match % and ready filter
 - [ ] 139. [Logic] INR formatting en-IN

@@ -8,6 +8,8 @@ spec:
   affects:
     - apps/kitchen-worker/**
     - packages/contracts/**
+    - packages/sdk/**
+    - tests/kitchen-worker/**
     - apps/web-console-next/**
     - tests/web-console-next/**
     - specs/epics/cookpool-shared-kitchen/**
