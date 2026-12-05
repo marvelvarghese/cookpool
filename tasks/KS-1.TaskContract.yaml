@@ -1,0 +1,14 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-1
+  title: "The Shared Kitchen spec"
+spec:
+  goal: "The KS doc set, parity checklist and task contracts are on main."
+  affects:
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-1.TaskContract.yaml
+  doneWhen:
+    - "epic.yaml, README, design, implementation plan, risks, parity.md and KS-1..KS-11 contracts are merged"
+    - "IMPLEMENTATION-STATUS.md and parity.md are updated as built"
+  gates: []

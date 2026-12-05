@@ -1,0 +1,51 @@
+apiVersion: orun.io/v1
+kind: Epic
+metadata:
+  name: cookpool-shared-kitchen
+  key: KS
+spec:
+  title: "Shared Kitchen & Auto-Split: Cookpool rebuilt on the Cookpool × SplitEco design"
+  summary: "Cookpool's mobile UI is rebuilt from the Shared Kitchen & Auto-Split prototype: four tabs (Cook, Pantry, Shop, SplitEco), an emerald/slate glass look in Manrope and Plus Jakarta Sans, swipe-to-use pantry rows that split the cost to the buyer on SplitEco, a recipe page that scales by its main ingredient, a cooked-dishes drawer with four split methods, a shopping list that restocks, and a SplitEco tab with balances and activity. Every element of the prototype is checked off in parity.md. The Home, Groups and You tabs, the old frame and the money leftovers are deleted."
+  state: backlog
+  milestones:
+    - name: "KS0 — the spec"
+      exitCriteria:
+        - "this doc set, parity.md and the KS task contracts are on main"
+      tasks: [KS-1]
+    - name: "KS1 — the look and the four tabs"
+      exitCriteria:
+        - "the app uses the prototype's fonts, colors, glass cards, sheets, toast and press states in light and dark"
+        - "the tab bar is Cook, Pantry, Shop, SplitEco and opens on Pantry"
+      tasks: [KS-2]
+    - name: "KS2 — the pantry"
+      exitCriteria:
+        - "the Pantry tab has the kitchen picker, Scan, Add, search, category chips and rows with buyer, price, use-by, tag, note and a stock bar"
+        - "swiping a row right or tapping Use takes an amount; using someone else's item posts a finalized expense to SplitEco"
+      tasks: [KS-3, KS-4]
+    - name: "KS3 — adding and scanning"
+      exitCriteria:
+        - "Add picks from the kitchen catalogue or configures a new item with quantity, unit, price, bought by, tag and note"
+        - "Scan reads a receipt through SplitEco or collects several photos into one batch"
+      tasks: [KS-5]
+    - name: "KS4 — cooking"
+      exitCriteria:
+        - "the Cook tab lists recipes with match %, missing count, time and filters; a recipe page scales by its main ingredient"
+        - "Cooked! Save puts the dish in the Cooked drawer, which posts it to the pantry and finalizes it Equal, Servings, Exact or %"
+      tasks: [KS-6, KS-7]
+    - name: "KS5 — shopping"
+      exitCriteria:
+        - "the Shop tab lists low and missing items with last prices; Bought & Stock adds the ticked ones to the pantry"
+      tasks: [KS-8]
+    - name: "KS6 — the SplitEco tab"
+      exitCriteria:
+        - "Owed to you and You owe, Balances with Got it and Pay UPI, Activity with its three filters, all read from SplitEco"
+      tasks: [KS-9]
+    - name: "KS7 — settings and the parity check"
+      exitCriteria:
+        - "the avatar opens Settings & Profile with Appearance and the account rows"
+        - "every line of parity.md is ticked or listed as a departure"
+      tasks: [KS-10]
+    - name: "KS8 — the clean-up"
+      exitCriteria:
+        - "Home, Groups, You tab roots, the old frame, newFrame(), the Tamarind canvas kit and the money leftovers are deleted"
+      tasks: [KS-11]

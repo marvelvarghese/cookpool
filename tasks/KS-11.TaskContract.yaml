@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-11
+  title: "Clean-up"
+spec:
+  goal: "The old frame, the removed tabs and the money leftovers are deleted."
+  affects:
+    - apps/**
+    - packages/**
+    - tests/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-11.TaskContract.yaml
+  doneWhen:
+    - "newFrame(), the old frame pages, Home, Groups and You tab roots, ledger-ui, ledger-data, money.ts and debts.ts are deleted or reduced to what the new tabs use"
+    - "typecheck, lint and tests pass"
+    - "IMPLEMENTATION-STATUS.md and parity.md are updated as built"
+  gates: []

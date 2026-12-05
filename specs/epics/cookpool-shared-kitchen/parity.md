@@ -1,0 +1,143 @@
+# Parity checklist
+
+Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it ships it, or marks it `[~]` with a departure number. Source: parity-inventory.md §5.
+
+- [ ] 1. [Global] Manrope + Plus Jakarta Sans fonts, heading letter-spacing
+- [ ] 2. [Global] Light/dark theme via html.dark, persisted
+- [ ] 3. [Global] Body radial gradient bg (light/dark)
+- [ ] 4. [Global] Phone frame max 412px, 844px tall at sm, 36px radius, ring + shadow
+- [ ] 5. [Global] .cookpool-canvas gradient (light/dark)
+- [ ] 6. [Global] .glass-card style (light/dark)
+- [ ] 7. [Global] screen-enter animation on every screen
+- [ ] 8. [Global] stagger-item row animation with --i delay 28ms
+- [ ] 9. [Global] pressable scale(0.96) press state
+- [ ] 10. [Global] no-scrollbar scroll areas
+- [ ] 11. [Global] Toast pill with emerald dot, 1.7s, single instance
+- [ ] 12. [Global] Bottom sheet modal with backdrop blur, sheetUp/sheetDown
+- [ ] 13. [Global] Drag handle bar
+- [ ] 14. [Global] Swipe-down-to-close (>85px), spring back, ignores inputs
+- [ ] 15. [Global] Backdrop tap closes
+- [ ] 16. [Global] Lucide icons
+- [ ] 17. [Nav] 4-tab bottom bar: Cook/utensils, Pantry/package, Shop/shopping-bag, Spliteco/split
+- [ ] 18. [Nav] Active tab emerald-600/400, inactive slate-400
+- [ ] 19. [Nav] Translucent blurred nav background + top border
+- [ ] 20. [Nav] navigate() scrolls content to top; default tab Pantry
+- [ ] 21. [Pantry] Group selector button (map-pin tile, name, chevron-down)
+- [ ] 22. [Pantry] Subline "Personal · Private" / "{n} members" · "{n} items"
+- [ ] 23. [Pantry] Scan button (scan-line)
+- [ ] 24. [Pantry] Add button (plus, primary)
+- [ ] 25. [Pantry] Search input "Search pantry items or who bought..."
+- [ ] 26. [Pantry] Search clear (x) button
+- [ ] 27. [Pantry] Search across name/buyer/category/tag/note
+- [ ] 28. [Pantry] Category chips All/Low(n)/Produce/Dairy & Eggs/Grains/Proteins/Pantry
+- [ ] 29. [Pantry] Swipe hint row (move-horizontal)
+- [ ] 30. [Pantry] Rounded white list sheet, internal scroll
+- [ ] 31. [Pantry] Sort by useByDays ascending
+- [ ] 32. [Pantry] Row icon tile via getItemIcon mapping (11 rules)
+- [ ] 33. [Pantry] Row name + tag chip
+- [ ] 34. [Pantry] Low red dot (<25%)
+- [ ] 35. [Pantry] Meta: buyer (You/name) · price · useBy (rose if ≤1 day) · italic note
+- [ ] 36. [Pantry] Personal pantry meta hides buyer
+- [ ] 37. [Pantry] Remaining qty + progress bar (emerald/rose)
+- [ ] 38. [Pantry] Use button per row
+- [ ] 39. [Pantry] Row tap opens Use modal (suppressed after swipe)
+- [ ] 40. [Pantry] Swipe-right fill overlay + live pill
+- [ ] 41. [Pantry] Swipe quantity snapping (pcs/10/5)
+- [ ] 42. [Pantry] Swipe pill cost text for others' items
+- [ ] 43. [Pantry] Swipe-back "Cancelled" state
+- [ ] 44. [Pantry] Vertical scroll not hijacked by swipe
+- [ ] 45. [Pantry] Swipe commit: deduct, expense, low→shopping, toast
+- [ ] 46. [Pantry] Empty state "No items here yet"
+- [ ] 47. [GroupSheet] Title "Select a Kitchen Group" + close
+- [ ] 48. [GroupSheet] Search "Search for your flat, villa, or office..."
+- [ ] 49. [GroupSheet] Pantry rows with users/home icon, members/items sub
+- [ ] 50. [GroupSheet] Active row emerald border + check-circle-2
+- [ ] 51. [GroupSheet] Select pantry → close + rerender
+- [ ] 52. [GroupSheet] Dashed "Add New Kitchen Group"
+- [ ] 53. [NewGroup] Name input + "Create Kitchen Group"; validation toast
+- [ ] 54. [UseSheet] Eyebrow owner + remaining; title "Use {name}"
+- [ ] 55. [UseSheet] 4 unit-specific preset buttons with active state
+- [ ] 56. [UseSheet] Amount input (live preview update)
+- [ ] 57. [UseSheet] Measurement select (unit conversions)
+- [ ] 58. [UseSheet] Auto-Split preview glass card (base used, cost, owed to)
+- [ ] 59. [UseSheet] CTA "Use from Pantry" / "Use & Auto-Split ₹x"
+- [ ] 60. [UseSheet] Confirm logic + toasts
+- [ ] 61. [Catalogue] "Pick Kitchen Item" + "Adding to {pantry}"
+- [ ] 62. [Catalogue] Search "Search 28+ kitchen staples..."
+- [ ] 63. [Catalogue] 28-item list rows with icon, category · ~qty unit, chevron
+- [ ] 64. [Catalogue] Not-in-catalogue "Configure \"{q}\"" fallback
+- [ ] 65. [CatConfig] Back arrow-left, eyebrow, item title
+- [ ] 66. [CatConfig] Quantity / Unit(ml,L,g,kg,pcs) / Price fields
+- [ ] 67. [CatConfig] Bought-by select (shared pantries only)
+- [ ] 68. [CatConfig] Tag chips Breakfast/Dinner/Urgent/Organic/Shared toggle
+- [ ] 69. [CatConfig] Note input
+- [ ] 70. [CatConfig] "Add to {pantry}" with L/kg normalization
+- [ ] 71. [Scan] Fixed 500px sheet, eyebrow + dynamic title
+- [ ] 72. [Scan] Receipt OCR | Multi-Photo segmented tabs
+- [ ] 73. [Scan] Dark viewport + animated scan line
+- [ ] 74. [Scan] Receipt mock: "Receipt Detected · 4 Items", "Total ₹934"
+- [ ] 75. [Scan] Multi-photo snap buttons + Tomatoes/+ Eggs/+ Coffee with count
+- [ ] 76. [Scan] Queue list rows + empty text
+- [ ] 77. [Scan] "Add {n} Items to {pantry}" (disabled when 0)
+- [ ] 78. [Cook] Header chef-hat tile, "Cookpool", pantry name
+- [ ] 79. [Cook] "Cooked (n)" button opens drawer
+- [ ] 80. [Cook] "R" avatar opens Settings
+- [ ] 81. [Cook] Recipe search
+- [ ] 82. [Cook] Filter chips All recipes / Ready now (0 missing) / Under 20m
+- [ ] 83. [Cook] Recipes sorted by missing count
+- [ ] 84. [Cook] Recipe card image + gradient
+- [ ] 85. [Cook] Missing badge (emerald "✓ 0 missing · Cook now" / "{n} missing")
+- [ ] 86. [Cook] Time chip
+- [ ] 87. [Cook] Source · match% eyebrow + title
+- [ ] 88. [Cook] Footer kcal · protein + "Open & Scale"
+- [ ] 89. [CookPage] Sticky bar: back, title, Save
+- [ ] 90. [CookPage] Hero with scaled kcal and est cost chip
+- [ ] 91. [CookPage] Main ingredient ratio card: −, input, unit, +
+- [ ] 92. [CookPage] 0.5x/1x/1.5x/2x presets with active state
+- [ ] 93. [CookPage] Ingredients (x/y) list with checkboxes
+- [ ] 94. [CookPage] Per-ingredient qty input (main rescales)
+- [ ] 95. [CookPage] Unchecked ingredient dimmed
+- [ ] 96. [CookPage] Steps with number badges, tap to strike-through
+- [ ] 97. [CookPage] "Cooked! Save (₹x)" CTA → cooked list + drawer
+- [ ] 98. [CookPage] Save tweaks toast
+- [ ] 99. [Drawer] "Cooked Dishes" header + subtitle + close
+- [ ] 100. [Drawer] Dish card: title, Pending/Split ✓ badge, meta line
+- [ ] 101. [Drawer] Post to Pantry / In Pantry button
+- [ ] 102. [Drawer] Finalize Split / Edit Split button
+- [ ] 103. [Drawer] Empty "No cooked dishes yet."
+- [ ] 104. [Finalize] Back to drawer, eyebrow, title, close
+- [ ] 105. [Finalize] Total cost glass card + "{n} used" chip
+- [ ] 106. [Finalize] Mode segmented Equal / Servings / Exact ₹ / %
+- [ ] 107. [Finalize] Member rows toggle include (min 1)
+- [ ] 108. [Finalize] Servings steppers
+- [ ] 109. [Finalize] Exact ₹ input
+- [ ] 110. [Finalize] Percent input
+- [ ] 111. [Finalize] Per-member computed share
+- [ ] 112. [Finalize] Save Draft
+- [ ] 113. [Finalize] Finalize & Split / Update Split → expenses + pantry servings sync
+- [ ] 114. [Shop] Header "Shopping List" + subtitle + "+ Item"
+- [ ] 115. [Shop] Restock & Share glass card with count and total
+- [ ] 116. [Shop] "Bought & Stock" button → pantry + navigate
+- [ ] 117. [Shop] Checkbox rows with reason + last price, tap toggles
+- [ ] 118. [Shop] Auto-added low items from use/swipe
+- [ ] 119. [Spliteco] Header + "Auto-Synced" badge + subtitle
+- [ ] 120. [Spliteco] Owed to you / You owe stat cards
+- [ ] 121. [Spliteco] Balances (n) | Activity (n) segmented
+- [ ] 122. [Spliteco] Balance rows: avatar, name, Settled/Owes you/You owe
+- [ ] 123. [Spliteco] Got it / Pay UPI settle buttons, ✓ when settled
+- [ ] 124. [Spliteco] Activity filter chips All activity / You used / Others used
+- [ ] 125. [Spliteco] Date-grouped activity headers
+- [ ] 126. [Spliteco] Activity row: avatar, title, "{user} used · Paid by {payer}", signed colored amount
+- [ ] 127. [Spliteco] Empty "No matching activity"
+- [ ] 128. [Settings] "Settings & Profile" header
+- [ ] 129. [Settings] Appearance Light/Dark segmented + toast
+- [ ] 130. [Settings] Reset Demo Data
+- [ ] 131. [RecipeModal] (unreachable) hero, ingredient have/missing icons, step timer buttons, "Cooked! Deduct & Auto-Split"
+- [ ] 132. [Timers] (unreachable) Kitchen Timers modal: +3/5/10/15m, live mm:ss, Pause/Start, delete
+- [ ] 133. [Timers] Global 1s ticker + "Timer done: {label}!" toast
+- [ ] 134. [Data] localStorage persistence key cookpool_shared_v3 + validation
+- [ ] 135. [Data] Seed data (pantries, members, 11 items, 3 recipes, 1 dish, 2 shopping, 1 timer, 7 expenses)
+- [ ] 136. [Data] 28-item kitchen catalogue
+- [ ] 137. [Logic] Balance computation incl. settlements
+- [ ] 138. [Logic] Recipe match % and ready filter
+- [ ] 139. [Logic] INR formatting en-IN
