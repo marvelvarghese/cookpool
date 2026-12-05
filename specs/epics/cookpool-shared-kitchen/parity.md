@@ -120,20 +120,6 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [x] 116. [Shop] "Bought & Stock" button → pantry + navigate — KS-8
 - [~] 117. [Shop] Checkbox rows with reason + last price, tap toggles — KS-8 (staple reason wording, empty state)
 - [x] 118. [Shop] Auto-added low items from use/swipe — KS-8 (KS-4 lines show their `reason` and last price; Low/Out staples too)
-- [ ] 119. [Spliteco] Header + "Auto-Synced" badge + subtitle
-- [ ] 120. [Spliteco] Owed to you / You owe stat cards
-- [ ] 121. [Spliteco] Balances (n) | Activity (n) segmented
-- [ ] 122. [Spliteco] Balance rows: avatar, name, Settled/Owes you/You owe
-- [ ] 123. [Spliteco] Got it / Pay UPI settle buttons, ✓ when settled
-- [ ] 124. [Spliteco] Activity filter chips All activity / You used / Others used
-- [ ] 125. [Spliteco] Date-grouped activity headers
-- [ ] 126. [Spliteco] Activity row: avatar, title, "{user} used · Paid by {payer}", signed colored amount
-- [ ] 127. [Spliteco] Empty "No matching activity"
-- [ ] 114. [Shop] Header "Shopping List" + subtitle + "+ Item"
-- [ ] 115. [Shop] Restock & Share glass card with count and total
-- [ ] 116. [Shop] "Bought & Stock" button → pantry + navigate
-- [ ] 117. [Shop] Checkbox rows with reason + last price, tap toggles
-- [ ] 118. [Shop] Auto-added low items from use/swipe — backend done KS-4 (shopping line `reason`, `lastPriceMinor`); UI pending
 - [x] 119. [Spliteco] Header + "Auto-Synced" badge + subtitle — KS-9
 - [x] 120. [Spliteco] Owed to you / You owe stat cards — KS-9
 - [x] 121. [Spliteco] Balances (n) | Activity (n) segmented — KS-9
@@ -149,11 +135,9 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [x] 131. [RecipeModal] (unreachable) hero, ingredient have/missing icons, step timer buttons, "Cooked! Deduct & Auto-Split" — KS-6 (its step timer buttons, on the cook page)
 - [~] 132. [Timers] (unreachable) Kitchen Timers modal: +3/5/10/15m, live mm:ss, Pause/Start, delete — KS-6, departure 11
 - [x] 133. [Timers] Global 1s ticker + "Timer done: {label}!" toast — KS-6
-- [ ] 134. [Data] localStorage persistence key cookpool_shared_v3 + validation
-- [ ] 135. [Data] Seed data (pantries, members, 11 items, 3 recipes, 1 dish, 2 shopping, 1 timer, 7 expenses)
-- [ ] 136. [Data] 28-item kitchen catalogue
+- [~] 134. [Data] localStorage persistence key cookpool_shared_v3 + validation — departure: data lives in Cookpool's worker and SplitEco; only the chosen kitchen is kept on the device
+- [~] 135. [Data] Seed data — departure: real accounts, no demo seed
+- [x] 136. [Data] 28-item kitchen catalogue — KS-5
 - [~] 137. [Logic] Balance computation incl. settlements — KS-9 (departure 7)
-- [ ] 138. [Logic] Recipe match % and ready filter
-- [ ] 137. [Logic] Balance computation incl. settlements
 - [x] 138. [Logic] Recipe match % and ready filter — KS-6 (against the active kitchen)
-- [ ] 139. [Logic] INR formatting en-IN
+- [x] 139. [Logic] INR formatting en-IN — KS-2

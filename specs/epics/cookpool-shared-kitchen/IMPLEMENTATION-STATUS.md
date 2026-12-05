@@ -4,15 +4,13 @@
 |---|---|---|---|---|
 | KS0 | Spec | KS-1 | Done | #309 |
 | KS1 | Look and four tabs | KS-2 | Done | #310 |
-| KS2 | Pantry | KS-3, KS-4 | KS-4 merged; KS-3 in review | #311, #314 |
-| KS3 | Add and scan | KS-5 | In review | `components/ks-pantry/`: KsAddItemSheet, KsScanSheet, KsPantrySheets on /pantry (`?sheet=add`, `?sheet=scan[&mode=multi]`) #313 |
-| KS4 | Cooking | KS-6, KS-7 | KS-6 merged; KS-7 in review | #316 |
-| KS5 | Shopping | KS-8 | Built | /shop on the list (device ticks, `useNeedActions.add`) and the list run (`useListRunSave`) |
-| KS6 | SplitEco tab | KS-9 | Not started | |
-| KS5 | Shopping | KS-8 | Not started | |
-| KS6 | SplitEco tab | KS-9 | In review | |
-| KS7 | Settings and parity | KS-10 | In progress | Part 1: Settings & Profile sheet on /cook?sheet=settings |
-| KS8 | Clean-up | KS-11 | Done | Old frame, `newFrame()`, Home/You tab roots, old Cook hub, dish maker, Use page and dead kitchen modules deleted |
+| KS2 | Pantry | KS-3, KS-4 | Done | #314, #311 |
+| KS3 | Add and scan | KS-5 | Done | #313 |
+| KS4 | Cooking | KS-6, KS-7 | Done | #316, #318 |
+| KS5 | Shopping | KS-8 | Done | #312 |
+| KS6 | SplitEco tab | KS-9 | Done | #315 |
+| KS7 | Settings and parity | KS-10 | Done | #317, this PR |
+| KS8 | Clean-up | KS-11 | Done | #319 |
 
 ## Departures
 
@@ -38,3 +36,4 @@
 13. **Post to Pantry opens the dish for claims (parity 101, 113) — KS-7.** A dish in the pantry is the existing claims model: Post to Pantry (`POST /v1/kitchen/me/dishes/{dsh}/post`) turns the cook's draft dish open, so everyone in the kitchen can claim its servings, and whatever is unclaimed at finalize becomes the cook's leftovers item ("In Pantry" once open or once leftovers exist). There is no separate "Cooked" item with a servings count. A dish just for its cook says it already lives in their pantry.
 14. **Every split mode is stored as exact paise (parity 106–113) — KS-7.** The sheet sends `{ mode, members }` to `…/shares` (Save Draft) and `…/correct` (Update Split); the worker resolves Equal, Servings and % by largest remainder and keeps Exact, writing each member as an exact share that adds up to the total. Exact and % must add up before Finalize enables ("₹x left" / "x% left"), the fix design.md asks for. The mode itself is not stored: a saved split reopens as Equal when it is even to the paisa, else as Exact. Finalize & Split saves the shares and closes the dish's run, so SplitEco gets one itemized expense after the 10-minute undo window (SX-6); the badge reads Split ✓ at once on this device and for everyone once the run posts. Members are the kitchen's (SplitEco group's) members who can claim — viewers are left out.
 15. **Old tab roots redirect (KS-11).** `/home` replaces itself with `/pantry`, and `/you` (with no `?sheet=`) with `/cook?sheet=settings`; the `/you/*` pages still open You's sheets (`/you?sheet=…`), which the Settings rows rely on. `/groups` stays as a page (a Settings row) but is no longer a tab root: it has a Back to Settings. The desktop rail's Quick add (Cooked · Used · Bought) stays; the phone's + Add sheet and today's 900px sidebar are gone. The manifest opens on `/pantry` (its `id` stays `/home`) and always has the two new shortcuts. SplitEco's auth handoff contracts stay: identity-worker still serves them.
+16. **No local demo data (parity 134, 135) — KS-10.** The prototype keeps everything in localStorage with seed data; Cookpool's data lives in its worker and SplitEco, so there is no seed or Reset.

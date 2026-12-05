@@ -6,7 +6,7 @@ metadata:
 spec:
   title: "Shared Kitchen & Auto-Split: Cookpool rebuilt on the Cookpool × SplitEco design"
   summary: "Cookpool's mobile UI is rebuilt from the Shared Kitchen & Auto-Split prototype: four tabs (Cook, Pantry, Shop, SplitEco), an emerald/slate glass look in Manrope and Plus Jakarta Sans, swipe-to-use pantry rows that split the cost to the buyer on SplitEco, a recipe page that scales by its main ingredient, a cooked-dishes drawer with four split methods, a shopping list that restocks, and a SplitEco tab with balances and activity. Every element of the prototype is checked off in parity.md. The Home, Groups and You tabs, the old frame and the money leftovers are deleted."
-  state: backlog
+  state: completed
   milestones:
     - name: "KS0 — the spec"
       exitCriteria:
