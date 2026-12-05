@@ -27,14 +27,14 @@ const W = 390;
 describe("the release: distance or velocity", () => {
   it("goes past 35% of the width, whatever the speed (short of a flick back)", () => {
     expect(TAB_SWIPE_FRACTION).toBe(0.35);
-    expect(tabSwipeRelease("/pantry", -W * 0.35, 0, W)).toEqual({ href: "/groups", direction: "next" });
+    expect(tabSwipeRelease("/pantry", -W * 0.35, 0, W)).toEqual({ href: "/shop", direction: "next" });
     expect(tabSwipeRelease("/pantry", -W * 0.35 + 1, 0, W)).toBeNull();
-    expect(tabSwipeRelease("/pantry", W * 0.5, 0.2, W)).toEqual({ href: "/home", direction: "prev" });
+    expect(tabSwipeRelease("/pantry", W * 0.5, 0.2, W)).toEqual({ href: "/cook", direction: "prev" });
   });
 
   it("a quick flick toward the tab beside goes, from 24 px on", () => {
-    expect(tabSwipeRelease("/pantry", -30, -0.5, W)).toEqual({ href: "/groups", direction: "next" });
-    expect(tabSwipeRelease("/pantry", 30, 0.8, W)).toEqual({ href: "/home", direction: "prev" });
+    expect(tabSwipeRelease("/pantry", -30, -0.5, W)).toEqual({ href: "/shop", direction: "next" });
+    expect(tabSwipeRelease("/pantry", 30, 0.8, W)).toEqual({ href: "/cook", direction: "prev" });
     expect(tabSwipeRelease("/pantry", -30, -0.49, W)).toBeNull(); // not quite a flick
     expect(tabSwipeRelease("/pantry", -20, -2, W)).toBeNull(); // too short to be one
   });
@@ -42,13 +42,13 @@ describe("the release: distance or velocity", () => {
   it("a flick back cancels even past the distance", () => {
     expect(tabSwipeRelease("/pantry", -250, 0.6, W)).toBeNull();
     expect(tabSwipeRelease("/pantry", 250, -0.6, W)).toBeNull();
-    expect(tabSwipeRelease("/pantry", -250, 0.3, W)).toEqual({ href: "/groups", direction: "next" }); // drifting back slowly still goes
+    expect(tabSwipeRelease("/pantry", -250, 0.3, W)).toEqual({ href: "/shop", direction: "next" }); // drifting back slowly still goes
   });
 
   it("never past the first or last tab", () => {
-    expect(tabSwipeRelease("/home", 300, 2, W)).toBeNull();
-    expect(tabSwipeRelease("/you", -300, -2, W)).toBeNull();
-    expect(tabSwipeRelease("/groups", 0, 2, W)).toBeNull();
+    expect(tabSwipeRelease("/cook", 300, 2, W)).toBeNull();
+    expect(tabSwipeRelease("/spliteco", -300, -2, W)).toBeNull();
+    expect(tabSwipeRelease("/shop", 0, 2, W)).toBeNull();
   });
 });
 
@@ -66,9 +66,9 @@ describe("rubber band past the ends", () => {
   });
 
   it("applies only toward an end", () => {
-    expect(tabSwipeOffset("/home", 120, W)).toBeCloseTo(rubberBand(120, W), 9);
-    expect(tabSwipeOffset("/home", -120, W)).toBe(-120);
-    expect(tabSwipeOffset("/you", -120, W)).toBeCloseTo(rubberBand(-120, W), 9);
+    expect(tabSwipeOffset("/cook", 120, W)).toBeCloseTo(rubberBand(120, W), 9);
+    expect(tabSwipeOffset("/cook", -120, W)).toBe(-120);
+    expect(tabSwipeOffset("/spliteco", -120, W)).toBeCloseTo(rubberBand(-120, W), 9);
   });
 });
 
@@ -155,7 +155,7 @@ describe("the tab bar's finger", () => {
     expect(barDirection(-1, 2)).toBeNull();
   });
 
-  it("at rest the current tab is highlighted with a tinted pill, with the floating Add pill above; its drags are its own (TSK-5)", () => {
+  it("at rest the current tab is emerald, with no + beside the bar (KS-2); its drags are its own", () => {
     const html = renderToStaticMarkup(
       React.createElement(PathnameContext.Provider, { value: "/pantry" }, React.createElement(KitchenTabBar, { onAdd: () => undefined, addOpen: false, newFrame: true })),
     );
@@ -166,10 +166,10 @@ describe("the tab bar's finger", () => {
     const current = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]).filter((a) => a.includes('aria-current="page"'));
     expect(current).toHaveLength(1);
     expect(current[0]).toContain('href="/pantry"');
-    expect(current[0]).toContain("text-[var(--sw-link)]");
-    expect(html).toContain("bg-[var(--sw-tint)]");
-    expect(html).toContain('data-plus=""');
-    expect(html).toContain('aria-haspopup="menu"');
+    expect(current[0]).toContain("text-emerald-600");
+    // KS-2: the prototype's bar has no + and no menu.
+    expect(html).not.toContain('data-plus=""');
+    expect(html).not.toContain('aria-haspopup="menu"');
   });
 
   it("ticks a light haptic at each crossing, only where vibrate exists and never with reduced motion", () => {

@@ -5,7 +5,7 @@
  * active-tab matching are unit-testable.
  */
 
-export type KitchenTabId = "home" | "pantry" | "add" | "groups" | "people" | "cook" | "money" | "you";
+export type KitchenTabId = "home" | "pantry" | "add" | "groups" | "people" | "cook" | "money" | "you" | "shop" | "spliteco";
 
 export interface KitchenNavLink {
   id: Exclude<KitchenTabId, "add">;
@@ -68,19 +68,18 @@ export function isKitchenTabActive(id: KitchenTabId, pathname: string | null | u
   return id !== "add" && activeKitchenTab(pathname) === id;
 }
 
-// ── The new frame's four tabs (cookpool-masala TM-4; were five, RC-2) ─
+// ── The four tabs (cookpool-shared-kitchen KS-2; were Home · Kitchen · Groups · You, TM-4) ─
 
 /**
- * The new frame (`newFrame()`, everywhere but prod): Home · Kitchen ·
- * Groups · You, a bottom bar on phones and the sidebar from 900px; the + tab
- * goes (each tab's main action sits at its top: Groceries on Kitchen).
+ * The Shared Kitchen prototype's bar (parity-inventory §1): Cook · Pantry · Shop · SplitEco, a
+ * bottom bar on phones and the rail on desktop, no + (each screen's own Add and Scan replace it;
+ * the old add routes, /use, /pantry/new and /pantry/run, stay reachable from them).
  */
 export const NEW_FRAME_TABS: readonly KitchenNavLink[] = [
-  { id: "home", kind: "link", href: "/home", label: "Home", icon: "House" },
-  { id: "pantry", kind: "link", href: "/pantry", label: "Kitchen", icon: "ShoppingBasket" },
-  // Money went (SX-2: SplitEco owns it); its place is Groups.
-  { id: "groups", kind: "link", href: "/groups", label: "Groups", icon: "UsersRound" },
-  { id: "you", kind: "link", href: "/you", label: "You", icon: "PlainPerson" },
+  { id: "cook", kind: "link", href: "/cook", label: "Cook", icon: "Utensils" },
+  { id: "pantry", kind: "link", href: "/pantry", label: "Pantry", icon: "Package" },
+  { id: "shop", kind: "link", href: "/shop", label: "Shop", icon: "ShoppingBag" },
+  { id: "spliteco", kind: "link", href: "/spliteco", label: "SplitEco", icon: "Split" },
 ];
 
 /** The phone's tabs in a frame: today's five (with + Add) or the new frame's. */
@@ -88,17 +87,13 @@ export function kitchenTabs(newFrame: boolean): readonly KitchenNavItem[] {
   return newFrame ? NEW_FRAME_TABS : KITCHEN_TABS;
 }
 
-// Paths that belong to a new-frame tab besides its own. Use is Home's first
-// field; a dish, and the recipe and session screens still to come, are
-// cooking; people are Groups'. Community lives in Cook (cookpool-community CM-5, design
-// §4): the feed, people search, Activity, a profile (`/u/…`) and a post (`/p/…`).
+// Paths that belong to a tab besides its own (KS-2). Cooking — dishes, recipes, explore and
+// community (`/u/…`, `/p/…`) — is Cook's; Use and Home's old pages are Pantry's; the groups and
+// people pages, money's old home, are SplitEco's. You (and its /connect) belongs to no tab.
 const NEW_FRAME_PREFIXES: Partial<Record<KitchenNavLink["id"], readonly string[]>> = {
-  home: ["/use"],
-  // cookpool-masala TM-4: cooking lives in Kitchen (design §5, §7), so Cook's paths are Kitchen's.
-  pantry: ["/cook", "/dishes", "/recipes", "/explore", "/r", "/community", "/u", "/p"],
-  groups: ["/people"],
-  // The consent page an assistant opens (cookpool-mcp MC-4) is You's, beside Connected assistants.
-  you: ["/connect"],
+  cook: ["/dishes", "/recipes", "/explore", "/r", "/community", "/u", "/p"],
+  pantry: ["/use", "/home"],
+  spliteco: ["/groups", "/people"],
 };
 
 /** The new frame's tab a pathname belongs to: a tab's own path or under it, or one of its extra prefixes. */

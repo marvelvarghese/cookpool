@@ -20,7 +20,7 @@
  * (a query that changes), there is none, and the navigation is today's.
  */
 
-import { NEW_FRAME_TABS, activeNewFrameTab } from "./nav";
+import { activeNewFrameTab } from "./nav";
 import { NEW_FRAME_TAB_PAGES, SCREENS_WITH_PARENT, TAB_PAGES, backParent, trailStamp } from "./back";
 import { SESSION_PATH } from "./cook-session-path";
 import { normalizePath, type TransitionKind } from "@/lib/transitions";
@@ -30,11 +30,11 @@ import { staticPageFor } from "@/lib/static-pages.mjs";
 export type Direction = "back" | "forward";
 
 /**
- * The tabs' roots (`nav.ts`): `/home`, `/pantry`, `/money`, `/you`, and `/cook`, which
- * left the bar in cookpool-masala TM-4 but stays a root (no back control, tab
- * cross-fades) until Kitchen's cook list takes its place (TM-7).
+ * The roots that cross-fade (back.ts's `NEW_FRAME_TAB_PAGES`): the four tabs (`nav.ts`, KS-2:
+ * `/cook`, `/pantry`, `/shop`, `/spliteco`), and `/home`, `/groups` and `/you`, the old tabs'
+ * roots, which stay roots (no back control) until KS-11 retires them.
  */
-export const TAB_ROOTS: readonly string[] = [...NEW_FRAME_TABS.map((t) => t.href), "/cook"];
+export const TAB_ROOTS: readonly string[] = NEW_FRAME_TAB_PAGES;
 
 /** Whether a pathname is one of the five tabs' roots. */
 export function isTabRoot(pathname: string): boolean {

@@ -147,9 +147,9 @@ describe("the pages", () => {
     expect(ASSISTANTS_HREF).toBe("/you/assistants");
   });
 
-  it("are the You tab's in the new frame, and go back to You", () => {
-    expect(activeNewFrameTab("/connect")).toBe("you");
-    expect(activeNewFrameTab("/you/assistants")).toBe("you");
+  it("belong to no tab since KS-2 (You left the bar), and go back to You", () => {
+    expect(activeNewFrameTab("/connect")).toBeNull();
+    expect(activeNewFrameTab("/you/assistants")).toBeNull();
     expect(activeNewFrameTab("/connectx")).toBeNull();
     expect(backParent("/connect", {}, { newFrame: true })).toBe("/you");
     expect(backParent("/you/assistants", {}, { newFrame: true })).toBe("/you");

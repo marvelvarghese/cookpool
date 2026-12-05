@@ -67,7 +67,7 @@ describe("SplitEco is the only way in (SX-3)", () => {
   it("has the signed-out notice and the Terms line", () => {
     expect(SIGNED_OUT_NOTICE).toBe("You were signed out. Sign in to carry on.");
     expect(TERMS_SENTENCE).toBe("By continuing you agree to the Terms and the Privacy notice.");
-    expect(termsHref("/login/help?next=%2Fhome")).toBe("/login/help?next=%2Fhome#privacy");
+    expect(termsHref("/login/help?next=%2Fpantry")).toBe("/login/help?next=%2Fpantry#privacy");
   });
 
   it("checks the support address loosely", () => {
@@ -81,7 +81,7 @@ describe("next: SplitEco's returnTo", () => {
   it("carries only a safe next through SplitEco", () => {
     const origin = "https://cookpool-web-console-next-prod.x.workers.dev";
     expect(oauthReturnTo(origin, "/groups/flat-4b")).toBe(`${origin}/auth/callback?next=%2Fgroups%2Fflat-4b`);
-    expect(oauthReturnTo(`${origin}/`, "/pantry?filter=soon")).toBe(`${origin}/auth/callback?next=%2Fpantry%3Ffilter%3Dsoon`);
+    expect(oauthReturnTo(`${origin}/`, "/groups?filter=soon")).toBe(`${origin}/auth/callback?next=%2Fgroups%3Ffilter%3Dsoon`);
     expect(oauthReturnTo(origin, null)).toBe(`${origin}/auth/callback`);
     expect(oauthReturnTo(origin, "//evil.example")).toBe(`${origin}/auth/callback`);
     expect(oauthReturnTo(origin, "/\\evil.example")).toBe(`${origin}/auth/callback`);
@@ -242,7 +242,7 @@ describe("first run: who is asked for a name, and never in a loop", () => {
     expect(afterOAuthPath({ ok: true, user: named }, "/groups/flat-4b")).toBe("/groups/flat-4b");
     // A read that fails never traps anyone on the Name step.
     expect(afterOAuthPath({ ok: false, status: 503 }, "/groups/flat-4b")).toBe("/groups/flat-4b");
-    expect(afterOAuthPath({ ok: false, status: 0 }, null)).toBe("/home");
+    expect(afterOAuthPath({ ok: false, status: 0 }, null)).toBe("/pantry");
     expect(afterOAuthPath({ ok: true, user: nameless }, "https://evil.example")).toBe("/login?step=name");
   });
 
@@ -255,29 +255,29 @@ describe("first run: who is asked for a name, and never in a loop", () => {
   });
 
   it("the kitchen asks once per person per device, and only after a successful read", () => {
-    expect(firstRunRedirect({ ok: true, user: nameless }, null, "/home")).toBe("/login?step=name");
+    expect(firstRunRedirect({ ok: true, user: nameless }, null, "/pantry")).toBe("/login?step=name");
     expect(firstRunRedirect({ ok: true, user: nameless }, "usr_someone_else", "/groups/flat-4b")).toBe(
       "/login?step=name&next=%2Fgroups%2Fflat-4b",
     );
     // Asked already on this device: never again.
-    expect(firstRunRedirect({ ok: true, user: nameless }, "usr_1", "/home")).toBeNull();
+    expect(firstRunRedirect({ ok: true, user: nameless }, "usr_1", "/pantry")).toBeNull();
     // Not read yet, or the read failed: nothing.
-    expect(firstRunRedirect(null, null, "/home")).toBeNull();
-    expect(firstRunRedirect({ ok: false, status: 503 }, null, "/home")).toBeNull();
+    expect(firstRunRedirect(null, null, "/pantry")).toBeNull();
+    expect(firstRunRedirect({ ok: false, status: 503 }, null, "/pantry")).toBeNull();
     // Named: nothing.
-    expect(firstRunRedirect({ ok: true, user: named }, null, "/home")).toBeNull();
+    expect(firstRunRedirect({ ok: true, user: named }, null, "/pantry")).toBeNull();
   });
 
   it("cannot loop: kitchen → Name step whose read fails → back → not asked again", () => {
     let asked: string | null = null;
     // 1. The kitchen reads the profile, remembers the ask, and redirects.
-    const to = firstRunRedirect({ ok: true, user: nameless }, asked, "/pantry");
-    expect(to).toBe("/login?step=name&next=%2Fpantry");
+    const to = firstRunRedirect({ ok: true, user: nameless }, asked, "/groups");
+    expect(to).toBe("/login?step=name&next=%2Fgroups");
     asked = nameless.id;
     // 2. The Name step cannot read the profile: it goes straight back.
     const check = nameCheck({ ok: false, status: 503 });
     expect(check.kind).toBe("go");
     // 3. Back in the kitchen, the (cached) profile still has no name, but it was asked.
-    expect(firstRunRedirect({ ok: true, user: nameless }, asked, "/pantry")).toBeNull();
+    expect(firstRunRedirect({ ok: true, user: nameless }, asked, "/groups")).toBeNull();
   });
 });

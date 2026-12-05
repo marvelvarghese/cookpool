@@ -90,6 +90,8 @@ describe("which screens pull to refresh", () => {
       "/dishes/:dishRef",
       "/community",
       "/community/activity",
+      "/shop",
+      "/spliteco",
     ]);
   });
 
