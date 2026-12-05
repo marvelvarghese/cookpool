@@ -195,6 +195,7 @@ const LIVE_ME_ROUTES: Readonly<Record<string, { method: string; type: KitchenLiv
   "kitchen.me.dishes": { method: "POST", type: "dish.added" },
   "kitchen.me.dish.finalize": { method: "POST", type: "cook.closed" },
   "kitchen.me.dish.cancel": { method: "POST", type: "cook.closed" },
+  "kitchen.me.dish.post": { method: "POST", type: "dish.added" },
   "kitchen.me.purchases": { method: "POST", type: "stock.changed" },
   "kitchen.me.purchase": { method: "DELETE", type: "stock.changed" },
 });

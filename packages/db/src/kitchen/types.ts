@@ -851,6 +851,13 @@ export interface KitchenRepository extends AsksRepository, CommunityRepository, 
   claimDish(input: ClaimDishInput): Promise<KitchenDishResult<KitchenDishRecord>>;
   /** Replace every share of a draft or open dish (see `SetDishSharesInput`). */
   setDishShares(input: SetDishSharesInput): Promise<KitchenDishResult<KitchenDishRecord>>;
+  /**
+   * Post a draft dish to its kitchen's pantry (cookpool-shared-kitchen KS-7):
+   * it opens for claims — its servings are there for the kitchen to take —
+   * its shares kept. An open dish answers as it is; any other state is
+   * `dish_not_open`.
+   */
+  openDish(input: { dishId: string; now: Date }): Promise<KitchenDishResult<KitchenDishRecord>>;
   /** Finalize a dish: its dish transaction, its leftovers and its state, in ONE batch (see `FinalizeDishInput`). */
   finalizeDish(input: FinalizeDishInput): Promise<KitchenDishResult<SplitDish>>;
   /** Correct a finalized dish: a reversal and a new dish transaction, in ONE batch (see `CorrectDishInput`). */

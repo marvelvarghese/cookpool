@@ -100,21 +100,21 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [x] 96. [CookPage] Steps with number badges, tap to strike-through — KS-6
 - [x] 97. [CookPage] "Cooked! Save (₹x)" CTA → cooked list + drawer — KS-6 (cooks a draft dish, then `/cook?sheet=cooked`)
 - [x] 98. [CookPage] Save tweaks toast — KS-6
-- [ ] 99. [Drawer] "Cooked Dishes" header + subtitle + close
-- [ ] 100. [Drawer] Dish card: title, Pending/Split ✓ badge, meta line
-- [ ] 101. [Drawer] Post to Pantry / In Pantry button
-- [ ] 102. [Drawer] Finalize Split / Edit Split button
-- [ ] 103. [Drawer] Empty "No cooked dishes yet."
-- [ ] 104. [Finalize] Back to drawer, eyebrow, title, close
-- [ ] 105. [Finalize] Total cost glass card + "{n} used" chip
-- [ ] 106. [Finalize] Mode segmented Equal / Servings / Exact ₹ / %
-- [ ] 107. [Finalize] Member rows toggle include (min 1)
-- [ ] 108. [Finalize] Servings steppers
-- [ ] 109. [Finalize] Exact ₹ input
-- [ ] 110. [Finalize] Percent input
-- [ ] 111. [Finalize] Per-member computed share
-- [ ] 112. [Finalize] Save Draft
-- [ ] 113. [Finalize] Finalize & Split / Update Split → expenses + pantry servings sync
+- [x] 99. [Drawer] "Cooked Dishes" header + subtitle + close — KS-7
+- [x] 100. [Drawer] Dish card: title, Pending/Split ✓ badge, meta line — KS-7
+- [~] 101. [Drawer] Post to Pantry / In Pantry button — KS-7, departure 13
+- [x] 102. [Drawer] Finalize Split / Edit Split button — KS-7
+- [x] 103. [Drawer] Empty "No cooked dishes yet." — KS-7
+- [x] 104. [Finalize] Back to drawer, eyebrow, title, close — KS-7
+- [x] 105. [Finalize] Total cost glass card + "{n} used" chip — KS-7
+- [x] 106. [Finalize] Mode segmented Equal / Servings / Exact ₹ / % — KS-7 (departure 14)
+- [x] 107. [Finalize] Member rows toggle include (min 1) — KS-7
+- [x] 108. [Finalize] Servings steppers — KS-7
+- [x] 109. [Finalize] Exact ₹ input — KS-7
+- [x] 110. [Finalize] Percent input — KS-7
+- [x] 111. [Finalize] Per-member computed share — KS-7
+- [x] 112. [Finalize] Save Draft — KS-7
+- [~] 113. [Finalize] Finalize & Split / Update Split → expenses + pantry servings sync — KS-7, departures 13, 14
 - [~] 114. [Shop] Header "Shopping List" + subtitle + "+ Item" — KS-8 (+ Item adds to the list)
 - [x] 115. [Shop] Restock & Share glass card with count and total — KS-8
 - [x] 116. [Shop] "Bought & Stock" button → pantry + navigate — KS-8

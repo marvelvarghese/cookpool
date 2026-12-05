@@ -9,8 +9,10 @@ spec:
     - apps/kitchen-worker/**
     - packages/contracts/**
     - packages/db/**
+    - packages/sdk/**
     - apps/web-console-next/**
     - tests/web-console-next/**
+    - tests/kitchen-worker/**
     - specs/epics/cookpool-shared-kitchen/**
     - tasks/KS-7.TaskContract.yaml
   doneWhen:

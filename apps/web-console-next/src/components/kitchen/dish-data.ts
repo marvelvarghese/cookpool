@@ -103,7 +103,7 @@ export function useGroupDishes(orgId: string) {
 }
 
 /** Put a write's answer in the dish's cache entry and refresh every other dish read, and Home's inbox (CP-23). */
-function putDish(qc: QueryClient, dish: KitchenDish): void {
+export function putDish(qc: QueryClient, dish: KitchenDish): void {
   qc.setQueryData(qk.kitchenDish(dish.id), dish);
   void qc.invalidateQueries({
     queryKey: qk.kitchenDishes(),
@@ -113,7 +113,7 @@ function putDish(qc: QueryClient, dish: KitchenDish): void {
 }
 
 /** After a write that moved money: the ledgers it touched, the cross-group reads, every pantry. */
-function refreshMoney(qc: QueryClient, dish: KitchenDish, alsoSources: boolean): void {
+export function refreshMoney(qc: QueryClient, dish: KitchenDish, alsoSources: boolean): void {
   const groups = new Set<string>();
   if (dish.orgId) groups.add(dish.orgId);
   if (alsoSources) {

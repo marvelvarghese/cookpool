@@ -38,6 +38,7 @@ import {
   handleCorrectDish,
   handleFinalizeDish,
   handleFinalizeMyDish,
+  handlePostMyDish,
   handleSetDishShares,
   handleSetPortion,
 } from "./handlers/dish-split.js";
@@ -446,6 +447,12 @@ const ME_ROUTES: readonly MeRoute[] = [
     name: "kitchen.me.dish.cancel",
     pattern: /^\/v1\/kitchen\/me\/dishes\/([^/]+)\/cancel$/,
     methods: { POST: handleCancelDish },
+  },
+  // Posting one's draft dish to its kitchen's pantry: open for claims (KS-7).
+  {
+    name: "kitchen.me.dish.post",
+    pattern: /^\/v1\/kitchen\/me\/dishes\/([^/]+)\/post$/,
+    methods: { POST: handlePostMyDish },
   },
   // Finalizing one's own dish, shared or just for them (CP-16).
   {

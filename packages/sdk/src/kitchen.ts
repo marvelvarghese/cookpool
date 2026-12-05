@@ -45,6 +45,9 @@ import type {
   CorrectDishRequest,
   CorrectDishResponse,
   FinalizeDishResponse,
+  PostDishResponse,
+  DishModeSplitRequest,
+  CorrectDishByModeRequest,
   SetDishSharesRequest,
   SetDishSharesResponse,
   SetPortionRequest,
@@ -877,7 +880,7 @@ export class KitchenClient {
    * a `ValidationError` with `reason: "not_in_group"`; portions over what was
    * cooked a `ConflictError` with `reason: "claims_exceed_portions"`.
    */
-  setDishShares(orgId: string, dishId: string, body: SetDishSharesRequest, opts: RequestOptions = {}): Promise<SetDishSharesResponse> {
+  setDishShares(orgId: string, dishId: string, body: SetDishSharesRequest | DishModeSplitRequest, opts: RequestOptions = {}): Promise<SetDishSharesResponse> {
     return this.transport.request<SetDishSharesResponse>(
       { method: "PUT", path: this.groupPath(orgId, `dishes/${encodeURIComponent(dishId)}/shares`), body },
       opts,
@@ -923,6 +926,20 @@ export class KitchenClient {
   }
 
   /**
+   * POST /v1/kitchen/me/dishes/:dishId/post (cookpool-shared-kitchen KS-7)
+   *
+   * The cook posts a draft dish shared with a kitchen to its pantry: it opens
+   * for claims. An open dish answers as it is; any other is a
+   * `ConflictError` with `reason: "dish_not_open"`.
+   */
+  postDish(dishId: string, opts: RequestOptions = {}): Promise<PostDishResponse> {
+    return this.transport.request<PostDishResponse>(
+      { method: "POST", path: this.mePath(`dishes/${encodeURIComponent(dishId)}/post`), body: {} },
+      opts,
+    );
+  }
+
+  /**
    * POST /v1/kitchen/me/dishes/:dishId/finalize
    *
    * The cook finalizes their own dish: one just for them is only marked
@@ -945,7 +962,7 @@ export class KitchenClient {
    * `ConflictError` with `reason: "dish_not_open"`. Pass
    * `opts.idempotencyKey`: the same key twice corrects once.
    */
-  correctDish(orgId: string, dishId: string, body: CorrectDishRequest, opts: RequestOptions = {}): Promise<CorrectDishResponse> {
+  correctDish(orgId: string, dishId: string, body: CorrectDishRequest | CorrectDishByModeRequest, opts: RequestOptions = {}): Promise<CorrectDishResponse> {
     return this.transport.request<CorrectDishResponse>(
       { method: "POST", path: this.groupPath(orgId, `dishes/${encodeURIComponent(dishId)}/correct`), body },
       opts,

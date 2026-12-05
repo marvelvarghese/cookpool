@@ -31,6 +31,9 @@ import {
   leftoversName,
   newShares,
   parseShares,
+  parseModeSplit,
+  sharesForMode,
+  type ParsedModeSplit,
   portionsHalfOf,
   sharesMisfit,
   splitDish,
@@ -107,13 +110,30 @@ function refused(ctx: RequestContext, error: KitchenDishError, doing: string): R
   return dishErrorResponse(ctx.requestId, error, doing);
 }
 
-/** The shares body of `…/shares` and `…/correct`, and the correction's note. */
-function parseSharesBody(body: Record<string, unknown>, withNote: boolean): { ok: true; shares: ParsedShare[]; note: string | null } | { ok: false; fields: Fields } {
+/** The shares as a body sends them: listed, or a split mode resolved once the dish's total is read (KS-7). */
+type SharesSent = { kind: "shares"; shares: ParsedShare[] } | { kind: "mode"; split: ParsedModeSplit };
+
+/** The shares body of `…/shares` and `…/correct` (`shares`, or `{ mode, members }`), and the correction's note. */
+function parseSharesBody(body: Record<string, unknown>, withNote: boolean): { ok: true; sent: SharesSent; note: string | null } | { ok: false; fields: Fields } {
   const fields = new Fields();
-  const shares = parseShares(fields, body.shares);
+  let sent: SharesSent | undefined;
+  if (body.mode !== undefined && body.mode !== null) {
+    const split = parseModeSplit(fields, body);
+    if (split) sent = { kind: "mode", split };
+  } else {
+    const shares = parseShares(fields, body.shares);
+    if (shares) sent = { kind: "shares", shares };
+  }
   const note = withNote ? text(fields, "note", body.note, 500, true) : null;
-  if (!fields.ok || shares === undefined || note === undefined) return { ok: false, fields };
-  return { ok: true, shares, note };
+  if (!fields.ok || sent === undefined || note === undefined) return { ok: false, fields };
+  return { ok: true, sent, note };
+}
+
+/** The shares to write for `dish`: as listed, or its total split by the mode (422 when Exact or % do not add up). */
+function resolveShares(ctx: RequestContext, dish: KitchenDishRecord, sent: SharesSent): ParsedShare[] | Response {
+  if (sent.kind === "shares") return sent.shares;
+  const shares = sharesForMode(dish.totalMinor, sent.split);
+  return typeof shares === "string" ? validationError(ctx.requestId, { members: [shares] }) : shares;
 }
 
 // ── Claims, and anyone's portion (SM-6) ────────────────────
@@ -210,13 +230,15 @@ export async function handleSetDishShares(ctx: OrgContext, request: Request, par
     if (dish.state !== "draft" && dish.state !== "open") {
       return dishErrorResponse(ctx.requestId, { kind: "dish_not_open", state: dish.state }, "split again (correct it instead)");
     }
-    const outsiders = await eatersInGroup(ctx, parsed.shares);
+    const shares = resolveShares(ctx, dish, parsed.sent);
+    if (shares instanceof Response) return shares;
+    const outsiders = await eatersInGroup(ctx, shares);
     if (outsiders) return outsiders;
-    const misfit = sharesMisfit(ctx.requestId, dish, parsed.shares);
+    const misfit = sharesMisfit(ctx.requestId, dish, shares);
     if (misfit) return misfit;
 
     const result = await ctx.timings.measure("db", () =>
-      repo.setDishShares({ dish, shares: newShares(parsed.shares), setBy: ctx.actor.subjectId, now: ctx.now() }),
+      repo.setDishShares({ dish, shares: newShares(shares), setBy: ctx.actor.subjectId, now: ctx.now() }),
     );
     return result.ok ? dishResponse(ctx, result.value) : refused(ctx, result.error, "split again");
   });
@@ -524,9 +546,11 @@ export async function handleCorrectDish(ctx: OrgContext, request: Request, param
     let dish = read.dish;
     const notTheirs = await cookOrAdmin(ctx, dish, "correct");
     if (notTheirs) return notTheirs;
-    const outsiders = await eatersInGroup(ctx, parsed.shares);
+    const shares = resolveShares(ctx, dish, parsed.sent);
+    if (shares instanceof Response) return shares;
+    const outsiders = await eatersInGroup(ctx, shares);
     if (outsiders) return outsiders;
-    const misfit = sharesMisfit(ctx.requestId, dish, parsed.shares);
+    const misfit = sharesMisfit(ctx.requestId, dish, shares);
     if (misfit) return misfit;
 
     for (let attempt = 0; ; attempt += 1) {
@@ -534,7 +558,7 @@ export async function handleCorrectDish(ctx: OrgContext, request: Request, param
       if (dish.state !== "finalized") {
         return dishErrorResponse(ctx.requestId, { kind: "dish_not_open", state: dish.state }, "corrected until it is finalized");
       }
-      const plan = await planCorrect(ctx, repo, dish, { shares: parsed.shares, note: parsed.note, idemKey: idem.key });
+      const plan = await planCorrect(ctx, repo, dish, { shares, note: parsed.note, idemKey: idem.key });
       if (plan instanceof Response) return plan;
       const result = await ctx.timings.measure("db", () => repo.correctDish(plan));
       if (result.ok) {
@@ -547,5 +571,39 @@ export async function handleCorrectDish(ctx: OrgContext, request: Request, param
       if (!fresh.ok) return fresh.response;
       dish = fresh.dish;
     }
+  });
+}
+
+// ── Post to the pantry (cookpool-shared-kitchen KS-7) ──────
+
+/**
+ * POST /v1/kitchen/me/dishes/{dsh}/post — the cook posts a draft dish shared
+ * with a kitchen to its pantry: it opens for claims, so its servings are
+ * there for everyone in the kitchen to take (Home's "n of m portions left",
+ * the group's Dishes tab), and whatever is unclaimed at finalize becomes the
+ * cook's leftovers. Its shares are kept. Posting an open dish again answers
+ * it as it is; a dish just for its cook, or one finalized or canceled, is
+ * 409 `dish_not_open`.
+ */
+export async function handlePostMyDish(ctx: RequestContext, _request: Request, params: readonly string[]): Promise<Response> {
+  const dishId = parsePublicId("dsh", params[0]!);
+  if (!dishId) return notFound(ctx.requestId);
+  const groups = await myGroups(ctx);
+  if (!groups) return unavailable(ctx.requestId);
+  const scope = readable(ctx, groups);
+
+  return withKitchenRepo(ctx, async (repo) => {
+    const found = await ctx.timings.measure("db", () => repo.getDish(dishId, scope));
+    if (!found.ok) return found.error.kind === "not_found" ? notFound(ctx.requestId) : unavailable(ctx.requestId);
+    const dish = found.value;
+    if (dish.cook !== ctx.actor.subjectId) {
+      return forbidden(ctx.requestId, "Only whoever cooked a dish can post it to the pantry", KITCHEN_ERROR_REASONS.NOT_CREATOR);
+    }
+    if (dish.state === "open") return dishResponse(ctx, dish);
+    if (dish.state !== "draft" || !dish.orgId) {
+      return dishErrorResponse(ctx.requestId, { kind: "dish_not_open", state: dish.state }, "posted to the pantry");
+    }
+    const result = await ctx.timings.measure("db", () => repo.openDish({ dishId: dish.id, now: ctx.now() }));
+    return result.ok ? dishResponse(ctx, result.value) : refused(ctx, result.error, "posted to the pantry");
   });
 }

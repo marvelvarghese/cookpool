@@ -68,6 +68,7 @@ export type DishesRepository = Pick<
   | "cancelDish"
   | "claimDish"
   | "setDishShares"
+  | "openDish"
   | "finalizeDish"
   | "correctDish"
 >;
@@ -739,6 +740,24 @@ export function createDishesRepository(executor: SqlExecutor): DishesRepository 
       try {
         const assigned = await findDish("d.id = $1", [dish.id]);
         return assigned ? { ok: true, value: assigned } : NOT_FOUND;
+      } catch (err) {
+        return internal(err);
+      }
+    },
+
+    async openDish({ dishId, now }) {
+      try {
+        const current = await findDish("d.id = $1", [dishId]);
+        if (!current) return NOT_FOUND;
+        if (current.state === "open") return { ok: true, value: current };
+        if (current.state !== "draft" || !current.orgId) return fail({ kind: "dish_not_open", state: current.state });
+        await executor.execute(
+          `UPDATE kitchen_dishes SET state = 'open', split_mode = 'claims', version = version + 1, updated_at = $2
+            WHERE id = $1 AND state = 'draft'`,
+          [dishId, now],
+        );
+        const opened = await findDish("d.id = $1", [dishId]);
+        return opened ? { ok: true, value: opened } : NOT_FOUND;
       } catch (err) {
         return internal(err);
       }
