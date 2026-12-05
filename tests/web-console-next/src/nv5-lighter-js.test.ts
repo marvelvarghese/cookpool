@@ -13,7 +13,7 @@ const read = (p: string) => readFileSync(`${APP}/${p}`, "utf8");
 describe("each frame downloads only its own tab", () => {
   it.each([
     ["src/app/(kitchen)/home/page.tsx", "today-home-page", "NewHome", "TodayHome"],
-    ["src/app/(kitchen)/pantry/page.tsx", "today-pantry-page", "NewPantry", "TodaysPantry"],
+    ["src/app/(kitchen)/pantry/page.tsx", "today-pantry-page", "KsPantry", "TodaysPantry"],
     ["src/app/(kitchen)/you/page.tsx", "you-settings-ui", "CanvasYou", "YouSettings"],
   ])("%s", (file, old, fresh, today) => {
     const src = read(file);
