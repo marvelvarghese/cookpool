@@ -22,46 +22,46 @@ Every element of the prototype. A task ticks a line (`[x] … — KS-n`) when it
 - [x] 18. [Nav] Active tab emerald-600/400, inactive slate-400 — KS-2
 - [x] 19. [Nav] Translucent blurred nav background + top border — KS-2
 - [x] 20. [Nav] navigate() scrolls content to top; default tab Pantry — KS-2
-- [ ] 21. [Pantry] Group selector button (map-pin tile, name, chevron-down)
-- [ ] 22. [Pantry] Subline "Personal · Private" / "{n} members" · "{n} items"
-- [ ] 23. [Pantry] Scan button (scan-line)
-- [ ] 24. [Pantry] Add button (plus, primary)
-- [ ] 25. [Pantry] Search input "Search pantry items or who bought..."
-- [ ] 26. [Pantry] Search clear (x) button
-- [ ] 27. [Pantry] Search across name/buyer/category/tag/note
-- [ ] 28. [Pantry] Category chips All/Low(n)/Produce/Dairy & Eggs/Grains/Proteins/Pantry
-- [ ] 29. [Pantry] Swipe hint row (move-horizontal)
-- [ ] 30. [Pantry] Rounded white list sheet, internal scroll
-- [ ] 31. [Pantry] Sort by useByDays ascending
-- [ ] 32. [Pantry] Row icon tile via getItemIcon mapping (11 rules)
-- [ ] 33. [Pantry] Row name + tag chip
-- [ ] 34. [Pantry] Low red dot (<25%)
-- [ ] 35. [Pantry] Meta: buyer (You/name) · price · useBy (rose if ≤1 day) · italic note
-- [ ] 36. [Pantry] Personal pantry meta hides buyer
-- [ ] 37. [Pantry] Remaining qty + progress bar (emerald/rose)
-- [ ] 38. [Pantry] Use button per row
-- [ ] 39. [Pantry] Row tap opens Use modal (suppressed after swipe)
-- [ ] 40. [Pantry] Swipe-right fill overlay + live pill
-- [ ] 41. [Pantry] Swipe quantity snapping (pcs/10/5)
-- [ ] 42. [Pantry] Swipe pill cost text for others' items
-- [ ] 43. [Pantry] Swipe-back "Cancelled" state
-- [ ] 44. [Pantry] Vertical scroll not hijacked by swipe
-- [ ] 45. [Pantry] Swipe commit: deduct, expense, low→shopping, toast — backend done KS-4 (use → SplitEco run, low → shopping list, `autoSplit` for the toast); UI pending
-- [ ] 46. [Pantry] Empty state "No items here yet"
-- [ ] 47. [GroupSheet] Title "Select a Kitchen Group" + close
-- [ ] 48. [GroupSheet] Search "Search for your flat, villa, or office..."
-- [ ] 49. [GroupSheet] Pantry rows with users/home icon, members/items sub
-- [ ] 50. [GroupSheet] Active row emerald border + check-circle-2
-- [ ] 51. [GroupSheet] Select pantry → close + rerender
-- [ ] 52. [GroupSheet] Dashed "Add New Kitchen Group"
-- [ ] 53. [NewGroup] Name input + "Create Kitchen Group"; validation toast
-- [ ] 54. [UseSheet] Eyebrow owner + remaining; title "Use {name}"
-- [ ] 55. [UseSheet] 4 unit-specific preset buttons with active state
-- [ ] 56. [UseSheet] Amount input (live preview update)
-- [ ] 57. [UseSheet] Measurement select (unit conversions)
-- [ ] 58. [UseSheet] Auto-Split preview glass card (base used, cost, owed to)
-- [ ] 59. [UseSheet] CTA "Use from Pantry" / "Use & Auto-Split ₹x"
-- [ ] 60. [UseSheet] Confirm logic + toasts — backend done KS-4 (share math, mass tbsp/tsp/cup, `autoSplit {splitAmount, owedTo}`); UI pending
+- [x] 21. [Pantry] Group selector button (map-pin tile, name, chevron-down) — KS-3
+- [x] 22. [Pantry] Subline "Personal · Private" / "{n} members" · "{n} items" — KS-3
+- [x] 23. [Pantry] Scan button (scan-line) — KS-3
+- [x] 24. [Pantry] Add button (plus, primary) — KS-3
+- [x] 25. [Pantry] Search input "Search pantry items or who bought..." — KS-3
+- [x] 26. [Pantry] Search clear (x) button — KS-3
+- [x] 27. [Pantry] Search across name/buyer/category/tag/note — KS-3
+- [x] 28. [Pantry] Category chips All/Low(n)/Produce/Dairy & Eggs/Grains/Proteins/Pantry — KS-3
+- [x] 29. [Pantry] Swipe hint row (move-horizontal) — KS-3
+- [~] 30. [Pantry] Rounded white list sheet, internal scroll — KS-3, departure 2
+- [x] 31. [Pantry] Sort by useByDays ascending — KS-3
+- [x] 32. [Pantry] Row icon tile via getItemIcon mapping (11 rules) — KS-3
+- [x] 33. [Pantry] Row name + tag chip — KS-3
+- [x] 34. [Pantry] Low red dot (<25%) — KS-3
+- [x] 35. [Pantry] Meta: buyer (You/name) · price · useBy (rose if ≤1 day) · italic note — KS-3
+- [x] 36. [Pantry] Personal pantry meta hides buyer — KS-3
+- [x] 37. [Pantry] Remaining qty + progress bar (emerald/rose) — KS-3
+- [x] 38. [Pantry] Use button per row — KS-3
+- [x] 39. [Pantry] Row tap opens Use modal (suppressed after swipe) — KS-3
+- [x] 40. [Pantry] Swipe-right fill overlay + live pill — KS-3
+- [x] 41. [Pantry] Swipe quantity snapping (pcs/10/5) — KS-3
+- [x] 42. [Pantry] Swipe pill cost text for others' items — KS-3
+- [x] 43. [Pantry] Swipe-back "Cancelled" state — KS-3
+- [x] 44. [Pantry] Vertical scroll not hijacked by swipe — KS-3
+- [x] 45. [Pantry] Swipe commit: deduct, expense, low→shopping, toast — backend done KS-4 (use → SplitEco run, low → shopping list, `autoSplit` for the toast); UI pending — KS-3
+- [x] 46. [Pantry] Empty state "No items here yet" — KS-3
+- [x] 47. [GroupSheet] Title "Select a Kitchen Group" + close — KS-3
+- [x] 48. [GroupSheet] Search "Search for your flat, villa, or office..." — KS-3
+- [x] 49. [GroupSheet] Pantry rows with users/home icon, members/items sub — KS-3
+- [x] 50. [GroupSheet] Active row emerald border + check-circle-2 — KS-3
+- [x] 51. [GroupSheet] Select pantry → close + rerender — KS-3
+- [x] 52. [GroupSheet] Dashed "Add New Kitchen Group" — KS-3
+- [x] 53. [NewGroup] Name input + "Create Kitchen Group"; validation toast — KS-3
+- [x] 54. [UseSheet] Eyebrow owner + remaining; title "Use {name}" — KS-3
+- [x] 55. [UseSheet] 4 unit-specific preset buttons with active state — KS-3
+- [x] 56. [UseSheet] Amount input (live preview update) — KS-3
+- [x] 57. [UseSheet] Measurement select (unit conversions) — KS-3
+- [x] 58. [UseSheet] Auto-Split preview glass card (base used, cost, owed to) — KS-3
+- [x] 59. [UseSheet] CTA "Use from Pantry" / "Use & Auto-Split ₹x" — KS-3
+- [x] 60. [UseSheet] Confirm logic + toasts — backend done KS-4 (share math, mass tbsp/tsp/cup, `autoSplit {splitAmount, owedTo}`); UI pending — KS-3
 - [ ] 61. [Catalogue] "Pick Kitchen Item" + "Adding to {pantry}"
 - [ ] 62. [Catalogue] Search "Search 28+ kitchen staples..."
 - [ ] 63. [Catalogue] 28-item list rows with icon, category · ~qty unit, chevron
