@@ -62,7 +62,6 @@ export function useLayerBack(open: boolean, close: (() => void) | undefined): vo
 /** Row typography following SplitEco's iOS 15/13 scale (600 semibold). */
 export const CV_ROW_TITLE = "text-[15px] font-semibold";
 export const CV_ROW_SUB = "text-[13px] font-normal";
-export const CV_SCREEN_TITLE = "min-w-0 flex-1 truncate text-[20px] font-semibold";
 export const CV_TEXT_ACTION = "min-h-9 shrink-0 text-[14px] font-semibold text-[var(--sw-link)] hover:underline disabled:opacity-40";
 export function cvRowButton(main: boolean): string {
   return cx(SW_BTN, "h-8 px-3 py-1 text-[13px]", main ? SW_BTN_PRIMARY : SW_BTN_GREY);
@@ -85,15 +84,6 @@ export function CanvasFace({ name, size = 40, me = false }: { name: string; size
   return <PatternAvatar seed={name} initial={initial} me={me} size={size} />;
 }
 
-/** SplitEco buttons: primary (Tamarind filled), quiet (grey gradient), chip (pill). */
-export function CanvasButton({ kind = "primary", children, className, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "primary" | "quiet" | "chip" }) {
-  const k = {
-    primary: cx(SW_BTN, SW_BTN_PRIMARY, "h-11 px-5 text-[15px]"),
-    quiet: cx(SW_BTN, SW_BTN_GREY, "h-11 px-5 text-[15px]"),
-    chip: "inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[var(--sw-line-strong)] bg-[var(--sw-bg-2)] px-3.5 text-[14px] font-semibold text-[var(--sw-link)] hover:bg-[var(--sw-bg-3)]",
-  }[kind];
-  return <button type="button" data-cv={`button-${kind}`} className={cx(k, className)} {...rest}>{children}</button>;
-}
 
 /** The segmented switch (People | Groups): a pill that slides under the chosen one. */
 export function CanvasSegmented<T extends string>({ label, options, value, onChange }: { label: string; options: ReadonlyArray<{ value: T; label: string }>; value: T; onChange: (v: T) => void }) {
@@ -178,16 +168,6 @@ export function CanvasLineTile({ icon, initial }: { icon?: FoodIconName | null; 
   return <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] bg-[var(--sw-tint)] text-[14px] font-semibold text-[var(--sw-link)]">{(initial ?? "?").charAt(0).toUpperCase()}</span>;
 }
 
-/** SplitEco grouped settings card: uppercase muted section header + crisp hairline-divided list. */
-export function CanvasGroupCard({ title, children }: { title: string; children: React.ReactNode }) {
-  const id = `cv-group-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
-  return (
-    <section aria-labelledby={id} data-cv="group-card" className="cv-rise">
-      <h2 id={id} className="mb-1.5 px-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--sw-muted)]">{title}</h2>
-      <div className="overflow-hidden rounded-[6px] border border-[var(--sw-line)] bg-[var(--sw-bg)] divide-y divide-[var(--sw-line)]">{children}</div>
-    </section>
-  );
-}
 const CHEVRON = <ChevronRight className="h-4 w-4 shrink-0 text-[var(--sw-muted)]" strokeWidth={2.2} aria-hidden />;
 export function CanvasMenuRow({ icon, label, value, href, onClick, accent = false }: {
   icon: React.ReactNode; label: string; value?: React.ReactNode; href?: string; onClick?: () => void; accent?: boolean;
@@ -398,13 +378,6 @@ export function CanvasMorph({ open, from, label, onClose, children }: { open: bo
   );
 }
 
-/**
- * CV-17: the full-bleed cream page Cooked! still sits on. The other pushed
- * screens moved to the KS kit's `KsPushedScreen` (KS-16).
- */
-export function CanvasPage({ children, label }: { children: React.ReactNode; label?: string }) {
-  return <div data-cv="page" aria-label={label} className="cv-rise -mx-4 -mt-3 flex min-h-dvh flex-col bg-background sm:-mx-6">{children}</div>;
-}
 /** A white card's caps label inside it ("STEPS · 5", "INGREDIENTS"): 12/800 muted. */
 export const CV_CARD_LABEL = "text-[12px] font-extrabold uppercase text-muted-foreground";
 /** A field on a white card: the cream fill, radius 14, 48 tall, 15/700, no border. */
@@ -417,31 +390,12 @@ export function CanvasStepNumber({ n, quiet = false }: { n: number; quiet?: bool
 export function cvBarButton(main: boolean): string {
   return cx("cv-press flex h-14 w-full items-center justify-center gap-2 rounded-[18px] px-4 text-[16px] font-extrabold disabled:opacity-50", main ? "bg-primary text-primary-foreground" : "bg-card text-foreground");
 }
-/** The foot held at the bottom over the cream: its buttons side by side (1 : 2 for two), or stacked with `stack`. */
-export function CanvasFootBar({ children, stack = false }: { children: React.ReactNode; stack?: boolean }) {
-  const n = React.Children.toArray(children).filter(Boolean).length;
-  return (
-    <div data-toast-above="" data-cv="foot-bar" className={cx("sticky bottom-[var(--cp-bottom-bar,0px)] z-30 mt-auto gap-2.5 bg-background px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3", stack ? "flex flex-col" : cx("grid", n > 1 ? "grid-cols-[1fr_2fr]" : "grid-cols-1"))}>
-      {children}
-    </div>
-  );
-}
 /** The round white Back as a button (the head's, on the card it sits on the cream). */
 export function CanvasBackButton({ onBack, label = "Back" }: { onBack: () => void; label?: string }) {
   return (
     <button type="button" aria-label={label} onClick={onBack} data-cv="back" className="cv-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
     </button>
-  );
-}
-/** cookpool-canvas CV-17 (the pantry routes): the Main board's BOUGHT pushed screen — its header (Back, 22/800), white add field, Scan card, the bought line's stepper and ₹ box, a chip and the held button. */
-export function CanvasPushedHeader({ title, onBack, backLabel, trailing }: { title: React.ReactNode; onBack: () => void; backLabel?: string; trailing?: React.ReactNode }) {
-  return (
-    <header data-cv="pushed-header" className="flex items-center gap-3">
-      <CanvasBackButton onBack={onBack} {...(backLabel ? { label: backLabel } : {})} />
-      <h1 className="min-w-0 flex-1 truncate text-[22px] font-extrabold">{title}</h1>
-      {trailing}
-    </header>
   );
 }
 /** The white field (the board's "Add an item"): wrap a label around an icon and its input. */
@@ -486,12 +440,3 @@ export function CanvasPriceBox({ prefix, value, label, onChange, placeholder, in
   );
 }
 
-/** A grey line in a white card (CV-17): an empty list, or what could not load, with its one quiet button. */
-export function CanvasNote({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
-  return (
-    <div data-cv="note" className="flex min-h-14 items-center justify-between gap-3 rounded-[22px] bg-card px-4 py-3">
-      <p className="text-[13px] font-semibold text-muted-foreground">{children}</p>
-      {action ?? null}
-    </div>
-  );
-}

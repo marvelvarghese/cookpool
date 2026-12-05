@@ -9,19 +9,13 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { cwd } from "node:process";
-import { CanvasMiniStepper, CanvasPriceBox, CanvasPushedHeader, CanvasScanCard, cvChip } from "@web-console-next/components/canvas/kit";
+import { CanvasMiniStepper, CanvasPriceBox, CanvasScanCard, cvChip } from "@web-console-next/components/canvas/kit";
 
 const src = `${cwd()}/../../apps/web-console-next/src`;
 const read = (p: string) => readFileSync(`${src}/${p}`, "utf8");
 const noop = () => undefined;
 
 describe("the kit's pushed-screen pieces (CV-17)", () => {
-  it("draws the round Back and the 22/800 title", () => {
-    const html = renderToStaticMarkup(React.createElement(CanvasPushedHeader, { title: "Add item", onBack: noop }));
-    expect(html).toContain('data-cv="pushed-header"');
-    expect(html).toContain('aria-label="Back"');
-    expect(html).toContain("text-[22px] font-extrabold");
-  });
 
   it("draws Scan the receipt as the board's card, the bought line's stepper and ₹ box", () => {
     expect(renderToStaticMarkup(React.createElement(CanvasScanCard, { onClick: noop }))).toContain("Scan the receipt");

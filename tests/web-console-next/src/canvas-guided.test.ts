@@ -86,18 +86,21 @@ describe("the board", () => {
 
   it("draws the name, Step 2 of 5, the segments, the step in 24/800, the 36 icons, the ring, Meanwhile, and Back and Next step", () => {
     const out = renderToStaticMarkup(React.createElement(CanvasStep, props));
-    expect(out).toContain('text-[13px] font-extrabold uppercase text-muted-foreground">Dal tadka<');
-    expect(out).toContain(">Step 2 of 5<");
-    expect(out.split("h-1.5 flex-1 rounded-[3px] bg-primary").length - 1).toBe(2);
-    expect(out.split("h-1.5 flex-1 rounded-[3px] bg-cp-line").length - 1).toBe(3);
-    expect(out).toContain('font-ks-display text-[24px] font-bold leading-[1.3]">Fry the onion');
+    expect(out).toContain('uppercase tracking-wide">Dal tadka<');
+    expect(out).toMatch(/>Step (<!-- -->)?2(<!-- -->)? of (<!-- -->)?5</);
+    // KS-18: the step's name, progress and read-aloud stay in the fixed header; only the step scrolls.
+    expect(out.indexOf('role="progressbar"')).toBeLessThan(out.indexOf('data-ks="pushed-scroller"'));
+    expect(out.split("h-1.5 flex-1 rounded-full bg-emerald-500").length - 1).toBe(2);
+    expect(out.split("h-1.5 flex-1 rounded-full bg-slate-200").length - 1).toBe(3);
+    expect(out).toContain("font-ks-display text-[24px] font-bold leading-[1.3]");
+    expect(out).toContain(">Fry the onion");
     expect(out).toContain("width:36px");
-    expect(out).toContain("conic-gradient(hsl(var(--primary)) 0 62%, hsl(var(--cp-line)) 62% 100%)");
+    expect(out).toContain("conic-gradient(rgb(16 185 129) 0 62%");
     expect(out).toContain(">5:12<");
     expect(out).toContain(">Timer running<");
     expect(out).toContain(">Until soft, about 8 min<");
     expect(out).toContain(">Pause<");
-    expect(out).toContain("bg-cp-soon-tint");
+    expect(out).toContain("bg-amber-50");
     expect(out).toContain(">MEANWHILE<");
     expect(out).toContain("grid-cols-[1fr_2fr]");
     expect(out).toContain(">Back<");
