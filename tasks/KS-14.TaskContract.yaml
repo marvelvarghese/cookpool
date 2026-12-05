@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-14
+  title: "Splash in the KS look, and no gesture that moves the page"
+spec:
+  goal: "The launch splash and status-bar colours match the Shared Kitchen prototype, and no pull-to-refresh or edge swipe drags the page or header."
+  affects:
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-14.TaskContract.yaml
+  doneWhen:
+    - "the splash shows the emerald chef-hat tile and Cookpool in Plus Jakarta Sans on the KS canvas, static, fading out only"
+    - "manifest and theme-color use the KS canvas colours"
+    - "pulling down or swiping from the edge on a tab never moves the header or the page"
+    - "the cooking session bar over KS screens is in KS styling"
+  gates: []
