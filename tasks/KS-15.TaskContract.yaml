@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-15
+  title: "A proper Profile page with every feature of the old You"
+spec:
+  goal: "/you is a fixed KS Profile page reached from the avatar's Settings sheet, holding every old You feature, and each /you/* page is rebuilt with the KS kit."
+  affects:
+    - apps/web-console-next/src/app/(kitchen)/you/**
+    - apps/web-console-next/src/app/(kitchen)/u/**
+    - apps/web-console-next/src/components/ks/**
+    - apps/web-console-next/src/components/kitchen/back.ts
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-15.TaskContract.yaml
+  doneWhen:
+    - "/you shows the person, followers and following, cooking stats and every old You row, with a sticky header and only the list scrolling"
+    - "profile edit, name, recipes and cooks, AI, assistants, blocked and notifications are KS screens with a back control"
+    - "the Settings sheet's profile card and Profile & all settings row open /you"
+  gates: []
