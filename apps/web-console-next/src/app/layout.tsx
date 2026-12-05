@@ -42,8 +42,9 @@ export const viewport: Viewport = {
   userScalable: false,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FBF6F0" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    // KS-14: the Shared Kitchen canvas's top in light and dark (`.cookpool-canvas`).
+    { media: "(prefers-color-scheme: light)", color: "#D5E3DC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D131A" },
   ],
 };
 

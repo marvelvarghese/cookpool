@@ -859,15 +859,15 @@ describe("the bar on every tab (design §4.4)", () => {
     expect(sessionBarShows("/home", blankSession(NOW))).toBe(false);
   });
 
-  it("is dark, with the pot in the cook colour and a white Resume", () => {
+  it("is dark, with the pot on an emerald tile and a white Resume", () => {
     const html = renderToStaticMarkup(React.createElement(SessionBarCard, { view: sessionBarView(s, later)! }));
     expect(html).toContain("Chicken curry");
     expect(html).toContain("Cooking · 12 min · 1 of 6 in");
     expect(html).toContain('href="/cook/session"');
     expect(html).toContain(">Resume<");
-    // RV-4: the cook strip's tokens (ink in light, the tint in dark), the pot in the cook colour.
-    expect(html).toContain("background-color:hsl(var(--cp-cook-bg))");
-    expect(html).toContain("bg-cp-cook text-cp-on-cook");
+    // KS-14: the Shared Kitchen look — slate-900 card, emerald pot tile.
+    expect(html).toContain("bg-slate-900");
+    expect(html).toContain("bg-emerald-600 text-white");
     expect(html).toContain("data-toast-above");
     // CV-17: the new frame has no sidebar, so the bar is the one above the tab bar at every width.
     expect(html).not.toContain("min-[900px]:hidden");
