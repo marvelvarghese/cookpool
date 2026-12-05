@@ -11,7 +11,7 @@ import { wrap } from "@/lib/api";
 import { qk } from "@/lib/query";
 import { useSession } from "@/lib/session";
 import { recordRecentGroup } from "@/lib/recent-groups";
-import { KsItemIcon, KsGlassCard, KsScreen, KsSheet, KsSheetHeader, formatINR, ksStagger, ksToast } from "@/components/ks";
+import { KsItemIcon, KsGlassCard, KsScreen, KsStickyHeader, KsSheet, KsSheetHeader, formatINR, ksToast } from "@/components/ks";
 import { useProfile } from "./data";
 import { useMemberNames, useMyBalances } from "./people-data";
 import { refreshPantry, usePantries, usePantryItems } from "./pantry-data";
@@ -143,7 +143,7 @@ export function KsPantry() {
 
   return (
     <KsScreen className="font-ks">
-      <div className="shrink-0 space-y-3 px-5 pb-3 pt-4">
+      <KsStickyHeader className="shrink-0 space-y-3 px-5 pb-3 pt-4">
         <div className="flex items-center justify-between gap-2">
           <button type="button" onClick={() => setPicker(true)} className="pressable flex min-w-0 items-center gap-2.5 text-left">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
@@ -221,7 +221,7 @@ export function KsPantry() {
             <span>Swipe right on any item to measure &amp; auto-split</span>
           </p>
         </div>
-      </div>
+      </KsStickyHeader>
 
       <div className="flex-1 divide-y divide-slate-100 rounded-t-[26px] bg-white px-5 pb-6 pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.05)] ks-dark:divide-white/5 ks-dark:bg-[#121821]">
         {shown.length ? (
@@ -283,7 +283,7 @@ export function KsPantry() {
 /** One row with swipe-right-to-use (prototype setupPantrySwipeToUse). */
 function PantrySwipeRow({
   row,
-  index,
+  index: _index,
   personal,
   justSwiped,
   onOpen,
@@ -344,6 +344,13 @@ function PantrySwipeRow({
       setPill("Cancelled", view.pillVisible, true);
       return;
     }
+    if (view.qty !== s.qty && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      try {
+        navigator.vibrate(6);
+      } catch {
+        // Not allowed here.
+      }
+    }
     s.qty = view.qty;
     if (f) {
       f.style.width = `${Math.round(view.ratio * 100)}%`;
@@ -374,7 +381,6 @@ function PantrySwipeRow({
   return (
     <div
       ref={card}
-      style={ksStagger(index)}
       role="button"
       tabIndex={0}
       aria-label={`Use ${row.name}`}
@@ -388,7 +394,7 @@ function PantrySwipeRow({
       onPointerMove={onPointerMove}
       onPointerUp={finish}
       onPointerCancel={finish}
-      className="stagger-item relative -mx-2 cursor-pointer touch-pan-y select-none overflow-hidden rounded-xl px-2 py-3 transition-colors hover:bg-slate-50/70 ks-dark:hover:bg-white/5"
+      className="relative -mx-2 cursor-pointer touch-pan-y select-none overflow-hidden rounded-xl px-2 py-3 transition-colors hover:bg-slate-50/70 ks-dark:hover:bg-white/5"
     >
       <div
         ref={fill}

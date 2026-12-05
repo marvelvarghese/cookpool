@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { PackagePlus } from "lucide-react";
-import { KS_SURFACE, KsButton, KsCheckbox, KsGlassCard, KsPressable, KsScreen, KsScreenHeader, KsSheet, KsSheetHeader, formatINR, ksStagger, ksToast } from "@/components/ks";
+import { KS_SURFACE, KsButton, KsCheckbox, KsGlassCard, KsPressable, KsScreen, KsScreenHeader, KsStickyHeader, KsSheet, KsSheetHeader, formatINR, ksStagger, ksToast } from "@/components/ks";
 import { cn } from "@/lib/cn";
 import { useProfile } from "./data";
 import { useMemberNames } from "./people-data";
@@ -58,7 +58,7 @@ export function KsShopPage() {
 
   return (
     <KsScreen>
-      <div className="space-y-4 px-5 pb-6 pt-4">
+      <KsStickyHeader className="px-5 pb-3 pt-4">
         <KsScreenHeader
           title="Shopping List"
           subtitle="Low items & last paid prices"
@@ -71,6 +71,8 @@ export function KsShopPage() {
             </KsPressable>
           }
         />
+      </KsStickyHeader>
+      <div className="space-y-4 px-5 pb-6 pt-1">
 
         <KsGlassCard className="flex items-center justify-between gap-3 rounded-2xl p-4">
           <div>

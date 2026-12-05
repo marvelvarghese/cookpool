@@ -17,7 +17,7 @@ import { KsCookedSheets } from "./cooked-ui";
 import { initialsOf } from "./avatar";
 import { ksToast } from "./toast";
 import { KsSettingsSheet } from "./settings-sheet";
-import { KsCheckbox, KsChip, KsGlassCard, KsScreen, KsSearch, ksStagger } from "./ui";
+import { KsCheckbox, KsChip, KsGlassCard, KsScreen, KsSearch, KsStickyHeader, ksStagger } from "./ui";
 import {
   COOK_FILTERS,
   PRESETS,
@@ -90,7 +90,7 @@ export function KsCookTab() {
 
   return (
     <KsScreen>
-      <div className="space-y-4 px-5 pb-6 pt-4">
+      <KsStickyHeader className="space-y-4 px-5 pb-3 pt-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
@@ -130,7 +130,8 @@ export function KsCookTab() {
             </KsChip>
           ))}
         </div>
-
+      </KsStickyHeader>
+      <div className="space-y-4 px-5 pb-6 pt-1">
         {loading ? (
           <div className="space-y-4" aria-hidden>
             <Skeleton className="h-56 w-full rounded-2xl" />

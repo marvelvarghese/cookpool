@@ -9,7 +9,7 @@
      * `--font-jakarta` (app/layout.tsx). The system fonts after it carry what it
      * does not cover (Devanagari and the other Indic scripts, CJK, Arabic, emoji).
      */
-    --font-sans: var(--font-jakarta), system-ui, sans-serif;
+    --font-sans: var(--font-manrope), var(--font-jakarta), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
     /* Light theme — "paper" surface */
@@ -1011,13 +1011,11 @@ html[data-vt]::view-transition-old(kp-share-tile):only-child {
     box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.5);
   }
 
-  .screen-enter {
-    animation: ksScreenEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
+  /* KS-12: screens and rows appear in place — no slide-in or row cascade (it read as the page moving around). */
+  .screen-enter,
   .stagger-item {
-    opacity: 0;
-    animation: ksRowStagger 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    animation-delay: calc(var(--i, 0) * 28ms);
+    animation: none;
+    opacity: 1;
   }
   .sheet-enter {
     animation: ksSheetUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -1125,5 +1123,23 @@ html[data-vt]::view-transition-old(kp-share-tile):only-child {
   100% {
     transform: translateY(4px);
     opacity: 0.25;
+  }
+}
+
+/*
+ * KS-12: the prototype's type everywhere — Manrope for text, Plus Jakarta Sans for headings — also in
+ * sheets and dialogs portalled outside the screens, and a page that doesn't bounce or rubber-band.
+ */
+@layer base {
+  body {
+    font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-jakarta), var(--font-manrope), -apple-system, sans-serif;
+    letter-spacing: -0.025em;
   }
 }

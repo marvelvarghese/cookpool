@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-12
+  title: "Native feel: the prototype's fonts, sticky headers, no tab swipe"
+spec:
+  goal: "Cookpool reads and moves like a native app: Manrope and Plus Jakarta Sans everywhere, sticky tab headers, each page keeps its own scroll, no tab swipe fighting swipe-to-use."
+  affects:
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-12.TaskContract.yaml
+  doneWhen:
+    - "text is Manrope and headings Plus Jakarta Sans on every screen, sheet and dialog"
+    - "Cook, Pantry, Shop and SplitEco headers stay at the top while the page scrolls"
+    - "no swipe between tabs and no page slide or row cascade; each page opens at its own scroll, not the last page's"
+    - "swiping a pantry row to measure no longer moves the page"
+  gates: []

@@ -129,8 +129,8 @@ describe("one font (MY-24)", () => {
     expect(font).toContain('weight: "200 800"');
     expect(readFileSync(`${APP}/src/app/layout.tsx`, "utf8")).toContain("className={`${plusJakartaSans.variable} ${manrope.variable}`}");
     const css = readFileSync(`${APP}/src/styles/globals.css`, "utf8");
-    // The root and the kitchen share the one `--font-sans`; the kitchen no longer sets its own.
-    expect(css).toContain("--font-sans: var(--font-jakarta), system-ui");
+    // KS-12: the root and the kitchen share one `--font-sans` — Manrope text (the prototype's), Plus Jakarta Sans after it.
+    expect(css).toContain("--font-sans: var(--font-manrope), var(--font-jakarta)");
     expect(css).not.toContain("--font-cookpool");
     expect(css).not.toMatch(/"Inter"/);
     expect(css).toMatch(/html,\s*body \{[^}]*font-family: var\(--font-sans\)[^}]*font-variant-numeric: tabular-nums/);
