@@ -1,0 +1,16 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: KS-13
+  title: "Fixed native shell and the prototype font, for real"
+spec:
+  goal: "Tab roots are pinned like Paytrol's screens so the page never drags or bounces, and the .cookpool rule no longer overrides Manrope and bold weights."
+  affects:
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-shared-kitchen/**
+    - tasks/KS-13.TaskContract.yaml
+  doneWhen:
+    - "Cook, Pantry, Shop, SplitEco and the recipe page are fixed to the viewport with a solid strip under the status bar and only their list scrolling"
+    - "text renders in Manrope and headings in Plus Jakarta Sans with 700/800 weights"
+  gates: []

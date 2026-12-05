@@ -11,7 +11,7 @@ import { wrap } from "@/lib/api";
 import { qk } from "@/lib/query";
 import { useSession } from "@/lib/session";
 import { recordRecentGroup } from "@/lib/recent-groups";
-import { KsItemIcon, KsGlassCard, KsScreen, KsStickyHeader, KsSheet, KsSheetHeader, formatINR, ksToast } from "@/components/ks";
+import { KsItemIcon, KsGlassCard, KsStickyHeader, KsTabScreen, KsSheet, KsSheetHeader, formatINR, ksToast } from "@/components/ks";
 import { useProfile } from "./data";
 import { useMemberNames, useMyBalances } from "./people-data";
 import { refreshPantry, usePantries, usePantryItems } from "./pantry-data";
@@ -142,7 +142,7 @@ export function KsPantry() {
   };
 
   return (
-    <KsScreen className="font-ks">
+    <KsTabScreen className="font-ks">
       <KsStickyHeader className="shrink-0 space-y-3 px-5 pb-3 pt-4">
         <div className="flex items-center justify-between gap-2">
           <button type="button" onClick={() => setPicker(true)} className="pressable flex min-w-0 items-center gap-2.5 text-left">
@@ -276,7 +276,7 @@ export function KsPantry() {
         Catalogue sheets here, open while the param names them, adding to
         `active` (the kitchen chosen above); closing removes the param.
       */}
-    </KsScreen>
+    </KsTabScreen>
   );
 }
 
