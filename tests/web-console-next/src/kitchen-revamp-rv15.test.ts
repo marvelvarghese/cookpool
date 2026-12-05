@@ -17,7 +17,6 @@ import {
   usedMeta,
   waitingMine,
 } from "@web-console-next/components/kitchen/inbox-needs";
-import { NEW_HOME_SECTIONS, TODAY_HOME_SECTIONS } from "@web-console-next/components/kitchen/new-home";
 import { cookNowTag, groupsCookedMeta, youPaid } from "@web-console-next/components/kitchen/new-home-look";
 import { historyFace, itemSubtitle, quickPicks, ringLines } from "@web-console-next/components/kitchen/item-page";
 import { runOutEstimate } from "@web-console-next/components/kitchen/item-use";
@@ -30,7 +29,6 @@ import { ASK_NOW, makeAsk } from "./kitchen-ask-fixtures";
 
 const SRC = `${cwd()}/../../apps/web-console-next/src`;
 const kitchen = (f: string) => readFileSync(`${SRC}/components/kitchen/${f}`, "utf8");
-const app = (f: string) => readFileSync(`${SRC}/app/(kitchen)/${f}`, "utf8");
 
 const NOW = new Date(2026, 10, 8, 12, 0);
 const ctx = { meId: ME, names: NAMES, now: NOW };
@@ -92,27 +90,6 @@ const flag = {
   currency: "INR",
   flaggedAt: "2026-11-08T09:00:00.000Z",
 } as unknown as InboxItem;
-
-describe("Home's order (the board)", () => {
-  it("has no install card over Home (CV-3, the quiet frame); prod's Home is as it was", () => {
-    expect([...NEW_HOME_SECTIONS]).toEqual(["greeting", "quick-actions", "todo", "cook-tonight"]);
-    expect([...TODAY_HOME_SECTIONS]).toEqual(["greeting", "install", "money", "quick-use", "todo", "recent"]);
-  });
-
-  it("has the quick actions in place of the field (HM-2), no usual chips, and no Install card (CV-3)", () => {
-    const home = kitchen("new-home-ui.tsx");
-    expect(home).toContain("<HomeQuickActions />");
-    expect(home).not.toContain("<HomeUseField />");
-    expect(home).not.toContain("<QuickUse");
-    expect(home).not.toContain("<InstallCard");
-    const field = kitchen("quick-use-ui.tsx");
-    const fresh = field.slice(field.indexOf("export function HomeUseField"));
-    expect(fresh).not.toMatch(/SayIt|useUsuals|doItAgainRows/);
-    // Prod's Home keeps its field, usuals and Say it.
-    // (its own chunk since cookpool-native NV-5, today-home-page.tsx)
-    expect(kitchen("today-home-page.tsx")).toContain("<QuickUse meId={meId} />");
-  });
-});
 
 describe("Needs you's rows (every kind, the board's words)", () => {
   it("says an open dish as who cooked and a portion's price, in whole rupees when whole", () => {
@@ -269,14 +246,10 @@ describe("the item page (RvItem)", () => {
 });
 
 describe("tokens and weights", () => {
-  const files = ["inbox-needs-ui.tsx", "inbox-needs-rows-ui.tsx", "inbox-row-ui.tsx", "ask-card-ui.tsx", "ask-ui.tsx", "amount-picker-ui.tsx", "item-actions-ui.tsx", "new-home-ui.tsx", "new-home-parts-ui.tsx"];
+  const files = ["inbox-needs-ui.tsx", "inbox-needs-rows-ui.tsx", "inbox-row-ui.tsx", "ask-card-ui.tsx", "ask-ui.tsx", "amount-picker-ui.tsx", "item-actions-ui.tsx", "new-home-parts-ui.tsx"];
   it.each(files)("%s has no raw hex and no weight over 500", (f) => {
     const src = kitchen(f);
     expect(src).not.toMatch(/#[0-9A-Fa-f]{6}\b/);
     expect(src).not.toMatch(/font-(semibold|bold|extrabold)/);
-  });
-
-  it("puts the item page's old-frame bar on --cp-bottom-bar", () => {
-    expect(app("pantry/[itemRef]/page.tsx")).toContain("bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem))]");
   });
 });

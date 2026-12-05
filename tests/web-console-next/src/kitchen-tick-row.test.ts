@@ -15,7 +15,6 @@ import {
   tickWrite,
   usualUnitKey,
 } from "@web-console-next/components/kitchen/tick-row";
-import { usualNowRows } from "@web-console-next/components/kitchen/pantry-look";
 import { itemLadder } from "@web-console-next/components/kitchen/pantry-set";
 import { FLAT, PERSONAL_REF, groupRef, makeItem, makeUsual, morningUsual } from "./kitchen-pantry-fixtures";
 
@@ -188,21 +187,5 @@ describe("the usual unit, kept per food on the device", () => {
     for (let i = 0; i < USUAL_UNITS_MAX + 5; i++) units = putUsualUnit(units, `k${i}`, "u:ml");
     expect(Object.keys(units)).toHaveLength(USUAL_UNITS_MAX);
     expect(units["k0"]).toBeUndefined();
-  });
-});
-
-describe("Usual now", () => {
-  const rows = ["a", "b", "c", "d"].map((id) => ({ id, canUse: id !== "d", pending: false }));
-  const usual = (itemId: string, count: number, usedCount = 3) => ({ itemId, usedCount, now: count > 0 ? morningUsual(250_000, count) : null });
-
-  it("lists what you use at this time of day, most uses in it first, only what you can use", () => {
-    const got = usualNowRows(rows, [usual("a", 2), usual("b", 5), usual("c", 0), usual("d", 9), usual("x", 9)], { show: { kind: "all" } });
-    expect(got.map((r) => r.id)).toEqual(["b", "a"]);
-  });
-
-  it("is empty while searching, on another chip, or without usuals", () => {
-    expect(usualNowRows(rows, [usual("a", 2)], { show: { kind: "all" }, query: "mi" })).toEqual([]);
-    expect(usualNowRows(rows, [usual("a", 2)], { show: { kind: "soon" } })).toEqual([]);
-    expect(usualNowRows(rows, null, { show: { kind: "all" } })).toEqual([]);
   });
 });

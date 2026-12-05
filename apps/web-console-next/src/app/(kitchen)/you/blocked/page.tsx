@@ -1,12 +1,11 @@
 "use client";
 
-import { YouSheetRedirect } from "@/components/kitchen/frame-ui";
+import { YouSheetPage } from "@/components/kitchen/canvas-you-ui";
 
 /**
- * Blocked people (CM-5) is You's blocked sheet in the new frame (cookpool-canvas CV-13): the
- * address lands on You with it open. It exists only in the new frame: today's
- * visitor is sent to You (`NEW_FRAME_ONLY`).
+ * Blocked people (CM-5) is You's blocked sheet (cookpool-canvas CV-13): the
+ * address lands on You with it open.
  */
 export default function Page() {
-  return <YouSheetRedirect page="/you/blocked" sheet="blocked" />;
+  return <YouSheetPage sheet="blocked" />;
 }

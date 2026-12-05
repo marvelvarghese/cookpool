@@ -1,11 +1,8 @@
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { MyProfile } from "@saas/contracts/kitchen";
-import { resetAppConfigForTests } from "@web-console-next/lib/app-config";
-import { frameRedirect, newFrame } from "@web-console-next/lib/features";
 import { STATIC_PAGES, redirectRules, staticPageFor } from "@web-console-next/lib/static-pages.mjs";
 import { backParent } from "@web-console-next/components/kitchen/back";
-import { activeKitchenTab, activeNewFrameTab } from "@web-console-next/components/kitchen/nav";
 import {
   BLOCKED_HREF,
   COMMUNITY_HREF,
@@ -44,19 +41,6 @@ import { CookHubView } from "@web-console-next/components/kitchen/cook-hub-views
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 const NOW = new Date("2026-11-08T10:00:00Z");
 
-const g = globalThis as unknown as { window?: { location: { host: string } } };
-function onHost<T>(host: string, run: () => T): T {
-  const had = g.window;
-  g.window = { location: { host } };
-  resetAppConfigForTests();
-  try {
-    return run();
-  } finally {
-    if (had === undefined) delete g.window;
-    else g.window = had;
-    resetAppConfigForTests();
-  }
-}
 
 function myProfile(patch: Partial<MyProfile> = {}): MyProfile {
   return {
@@ -304,36 +288,13 @@ describe("Community's pages: Cook's, files, new frame only", () => {
     expect(redirectRules()).toEqual(expect.arrayContaining(["/u/:handle /u/_.html 200", "/p/:postId /p/_.html 200"]));
   });
 
-  it("count as the Cook tab, where cooking lives (KS-2; HandleSetup in no tab), never a sibling prefix", () => {
-    for (const path of ["/community", "/community?tab=discover", "/community/search", "/community/activity", "/u/meeracooks", "/p/pst_1"]) {
-      expect([path, activeNewFrameTab(path.split("?")[0])]).toEqual([path, "cook"]);
-    }
-    expect(activeNewFrameTab("/you/profile")).toBeNull();
-    expect(activeNewFrameTab("/you/blocked")).toBeNull();
-    expect(activeNewFrameTab("/use")).toBe("pantry");
-    expect(activeNewFrameTab("/pantry")).toBe("pantry");
-    expect(activeNewFrameTab("/communityx")).toBeNull();
-    expect(activeNewFrameTab("/ux")).toBeNull();
-    // Today's frame has no Community: its tabs are as they were.
-    expect(activeKitchenTab("/community")).toBeNull();
-    expect(activeKitchenTab("/u/meeracooks")).toBeNull();
-  });
-
   it("go back: search, Activity, a profile and a post to Community; Community to Cook", () => {
-    expect(backParent("/community", {}, { newFrame: true })).toBe("/cook");
-    expect(backParent("/community/search", {}, { newFrame: true })).toBe(COMMUNITY_HREF);
-    expect(backParent("/u/meeracooks", {}, { newFrame: true })).toBe(COMMUNITY_HREF);
-    expect(backParent("/p/pst_1", {}, { newFrame: true })).toBe(COMMUNITY_HREF);
-    expect(backParent("/you/profile", {}, { newFrame: true })).toBe("/you");
-    expect(backParent(BLOCKED_HREF, {}, { newFrame: true })).toBe(HANDLE_SETUP_HREF);
+    expect(backParent("/community")).toBe("/cook");
+    expect(backParent("/community/search")).toBe(COMMUNITY_HREF);
+    expect(backParent("/u/meeracooks")).toBe(COMMUNITY_HREF);
+    expect(backParent("/p/pst_1")).toBe(COMMUNITY_HREF);
+    expect(backParent("/you/profile")).toBe("/you");
+    expect(backParent(BLOCKED_HREF)).toBe(HANDLE_SETUP_HREF);
     expect(PEOPLE_SEARCH_HREF).toBe("/community/search");
-  });
-
-  it("with newFrame false nothing changes: each sends today's visitor away; prod uses unified frame (TSK-5)", () => {
-    for (const p of COOK) expect([p, frameRedirect(p, false)]).toEqual([p, "/home"]);
-    for (const p of YOU) expect([p, frameRedirect(p, false)]).toEqual([p, "/you"]);
-    expect(onHost("cookpool.store", () => frameRedirect("/u/:handle", newFrame()))).toBeNull();
-    expect(onHost("stage.cookpool.store", () => frameRedirect("/u/:handle", newFrame()))).toBeNull();
-    expect(onHost("stage.cookpool.store", () => frameRedirect("/community", newFrame()))).toBeNull();
   });
 });

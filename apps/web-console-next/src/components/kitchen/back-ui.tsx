@@ -4,7 +4,6 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { newFrame } from "@/lib/features";
 import { DEFAULT_PARENT, backParent, createTrail, type BackKnown, type Trail } from "./back";
 import { useKitchenRouter } from "./transition-ui";
 
@@ -42,7 +41,7 @@ export function useBack(known?: BackKnown): () => void {
   const router = useKitchenRouter();
   const pathname = usePathname();
   const pane = React.useContext(PaneBack);
-  const parent = backParent(pathname, known, { newFrame: newFrame() }) ?? DEFAULT_PARENT;
+  const parent = backParent(pathname, known) ?? DEFAULT_PARENT;
   return React.useCallback(() => {
     if (pane) return pane();
     if (trail?.canGoBack()) router.back();

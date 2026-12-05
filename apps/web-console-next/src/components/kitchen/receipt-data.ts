@@ -4,7 +4,7 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AiReceiptResponse, AiStatus } from "@saas/contracts/kitchen";
 import { wrap, type ApiResult } from "@/lib/api";
-import { COOKING_AI_ON, newFrame } from "@/lib/features";
+import { COOKING_AI_ON } from "@/lib/features";
 import { useSession } from "@/lib/session";
 import { qk, useApiQuery } from "@/lib/query";
 import { useAiSwitch } from "@/lib/ai-switches";
@@ -31,7 +31,7 @@ export function useAiStatus(enabled = true) {
  */
 export function useReceiptScanShows(): boolean {
   const switchOn = useAiSwitch("receipt");
-  return receiptScanShows({ isNewFrame: newFrame(), switchOn });
+  return receiptScanShows({ isNewFrame: true, switchOn });
 }
 
 /** Read a receipt photo (base64 JPEG): kitchen-worker sends it to SplitEco's /scan (SX-7). */

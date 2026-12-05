@@ -5,23 +5,21 @@ import Link from "@/components/kitchen/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { newFrame } from "@/lib/features";
 import { Button } from "@/components/ui/button";
 import { SkeletonRow } from "@/components/ui/skeleton";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { useGroups } from "@/components/kitchen/data";
 import { filterGroups, groupMemberNames, sortGroups } from "@/components/kitchen/groups";
-import { showGroupSearch } from "@/components/kitchen/group-page";
 import { KCard, K_BUTTON, K_BUTTON_QUIET, K_ROWS, K_SECTION, K_TITLE } from "@/components/kitchen/kit";
 import { PatternAvatar, SW_BTN, SW_BTN_PRIMARY } from "@/components/kitchen/sw-ui";
 import { useMyBalances } from "@/components/kitchen/people-data";
+import { BackButton } from "@/components/kitchen/back-ui";
 import { NewGroupDialog } from "@/components/kitchen/new-group-dialog";
 
 /**
  * Groups (CP-5; SM-11; the revamp RV-5, the canvas's `RvGroups`): Start a
  * kitchen (SX-4: import a SplitEco group or create one; joining happens in
- * SplitEco) as one quiet button at the top, then the search (always
- * in the new frame, past 8 groups in today's), then one list, the groups you
+ * SplitEco) as one quiet button at the top, then the search, then one list, the groups you
  * opened last first, each on one line under its name: "4 people · +₹87.00",
  * the amount coloured by direction, "settled" at zero; no role words and no
  * sort control. The search finds groups by name or by the people in them (RV-23). `?new=1` opens it from elsewhere (Home's
@@ -60,10 +58,10 @@ export default function GroupsPage() {
   }, [router, pathname, searchParams]);
 
   const all = groups.data ?? [];
-  // The revamp (RV-5): the search is always there in the new frame; today's frame keeps it past 8 groups.
-  const searching = all.length > 0 && (newFrame() || showGroupSearch(all.length));
-  // The new frame's search also finds a group by the people in it (RV-23).
-  const members = React.useMemo(() => (newFrame() ? groupMemberNames(balances.data?.people) : null), [balances.data]);
+  // The revamp (RV-5): the search is always there.
+  const searching = all.length > 0;
+  // The search also finds a group by the people in it (RV-23).
+  const members = React.useMemo(() => groupMemberNames(balances.data?.people), [balances.data]);
   const shown = React.useMemo(
     () => sortGroups(filterGroups(all, searching ? query : "", members), "recent", recentSlugs),
     [all, query, searching, members, recentSlugs],
@@ -72,6 +70,8 @@ export default function GroupsPage() {
   return (
     <div className="space-y-3.5">
       <header className="sticky top-0 z-20 -mx-[var(--cp-gutter,16px)] flex items-center justify-between gap-2 border-b border-[var(--sw-line)] bg-[var(--sw-bg)] px-4 py-3 md:-mt-4">
+        {/* No longer a tab (cookpool-shared-kitchen KS-11): Settings links here, so it has a Back. */}
+        <BackButton />
         <h1 className={cn(K_TITLE, "min-w-0 flex-1 text-[var(--sw-fg)]")}>Groups</h1>
         <button type="button" className={cn(SW_BTN, SW_BTN_PRIMARY, "text-[14px]")} onClick={() => setNewOpen(true)}>
           <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
@@ -88,7 +88,7 @@ export default function GroupsPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={newFrame() ? "Search groups or people" : "Search groups"}
+            placeholder="Search groups or people"
             autoComplete="off"
             className="min-w-0 flex-1 bg-transparent text-[15px] font-normal text-[var(--sw-fg)] outline-none placeholder:text-[var(--sw-muted)]"
           />

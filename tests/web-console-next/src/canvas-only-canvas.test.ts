@@ -9,7 +9,7 @@ describe("only the canvas (CV-17)", () => {
   it("uses the unified SplitEco desktop rail and mobile tab bar across all environments (TSK-5)", () => {
     const layout = read("app/(kitchen)/layout.tsx");
     expect(layout).toContain("<DesktopTopBar />");
-    expect(layout).toContain("<DesktopRail onPickBill={pickBill} />");
+    expect(layout).toContain("<DesktopRail />");
     expect(layout).toContain("<DesktopRightAside />");
     expect(layout).toContain("max-w-[1110px]");
     const bar = read("components/kitchen/tab-bar.tsx");

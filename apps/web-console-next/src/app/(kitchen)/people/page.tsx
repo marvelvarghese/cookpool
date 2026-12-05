@@ -4,7 +4,6 @@ import Link from "@/components/kitchen/link";
 import { useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { newFrame } from "@/lib/features";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BackButton } from "@/components/kitchen/back-ui";
@@ -36,15 +35,11 @@ function TodayPeople() {
   return (
     <div className="space-y-4">
       <header className="flex min-h-11 flex-wrap items-center justify-between gap-3">
-        {newFrame() ? (
-          // In the new frame People is reached from Money, not a tab (cookpool-recipes RC-2): it has a Back.
-          <div className="flex min-w-0 items-center gap-1">
-            <BackButton />
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight">People</h1>
-          </div>
-        ) : (
+        {/* People is no tab (cookpool-recipes RC-2): it has a Back. */}
+        <div className="flex min-w-0 items-center gap-1">
+          <BackButton />
           <h1 className="text-[26px] font-extrabold leading-tight tracking-tight">People</h1>
-        )}
+        </div>
         {group ? (
           <Link
             href="/people"

@@ -2,8 +2,6 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { CreateKitchenTimerRequest } from "@saas/contracts/kitchen";
 import { KITCHEN_TIMER_ERROR_REASONS, isKitchenTimerUrl, stepTimeAt } from "@saas/contracts/kitchen";
-import { resetAppConfigForTests } from "@web-console-next/lib/app-config";
-import { frameRedirect, newFrame } from "@web-console-next/lib/features";
 import { pathParam, redirectRules, staticPageFor } from "@web-console-next/lib/static-pages.mjs";
 import { backParent } from "@web-console-next/components/kitchen/back";
 import {
@@ -399,32 +397,11 @@ describe("the plan: totals, each step at the size, the rule in words, Meanwhile"
   });
 });
 
-describe("the plan exists only in the new frame", () => {
-  const g = globalThis as unknown as { window?: { location: { host: string } } };
-  function onHost<T>(host: string, run: () => T): T {
-    const had = g.window;
-    g.window = { location: { host } };
-    resetAppConfigForTests();
-    try {
-      return run();
-    } finally {
-      if (had === undefined) delete g.window;
-      else g.window = had;
-      resetAppConfigForTests();
-    }
-  }
-
-  it("shows on both prod and stage in the unified frame (TSK-5)", () => {
-    expect(frameRedirect("/recipes/:recipeId/plan", false)).toBe("/home");
-    expect(frameRedirect("/recipes/:recipeId/plan", true)).toBeNull();
-    expect(onHost("cookpool.store", () => frameRedirect("/recipes/:recipeId/plan", newFrame()))).toBeNull();
-    expect(onHost("stage.cookpool.store", () => frameRedirect("/recipes/:recipeId/plan", newFrame()))).toBeNull();
-  });
-
+describe("the plan", () => {
   it("is the recipe's static shell, and goes back to its recipe", () => {
     expect(staticPageFor("/recipes/rcp_1/plan")).toBe("/recipes/:recipeId/plan");
     expect(pathParam("/recipes/:recipeId", "recipeId", "/recipes/rcp_1/plan")).toBe("rcp_1");
     expect(redirectRules()).toContain("/recipes/:recipeId/plan /recipes/_/plan.html 200");
-    expect(backParent("/recipes/rcp_1/plan", {}, { newFrame: true })).toBe("/recipes/rcp_1");
+    expect(backParent("/recipes/rcp_1/plan")).toBe("/recipes/rcp_1");
   });
 });

@@ -6,7 +6,6 @@ import { Bell, ChevronLeft, ChevronRight, Download, Settings } from "lucide-reac
 import { useQueryClient } from "@tanstack/react-query";
 import type { NotificationKind, NotificationPreference } from "@saas/contracts/notifications";
 import { cn } from "@/lib/cn";
-import { newFrame } from "@/lib/features";
 import { wrap } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useApiQuery, qk } from "@/lib/query";
@@ -288,7 +287,7 @@ function PushSwitches({
     });
   };
 
-  const shown = pushRows(newFrame()).map((row) => ({ ...row, on: shownOn(row.kind, kinds, deviceState, flipping[row.kind]) }));
+  const shown = pushRows(true).map((row) => ({ ...row, on: shownOn(row.kind, kinds, deviceState, flipping[row.kind]) }));
   const anyOn = shown.some((row) => row.on && flipping[row.kind] === undefined);
 
   const sendTest = async () => {
@@ -573,5 +572,5 @@ function usePushOff(settingsOpen: boolean): boolean {
   }, [live, settingsOpen]);
   if (!live || !prefs.data || !state) return false;
   const kinds = kindsOn(prefs.data.preferences);
-  return !pushRows(newFrame()).some((row) => shownOn(row.kind, kinds, state));
+  return !pushRows(true).some((row) => shownOn(row.kind, kinds, state));
 }

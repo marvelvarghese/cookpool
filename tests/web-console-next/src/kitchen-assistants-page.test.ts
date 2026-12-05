@@ -2,10 +2,7 @@
 // the tabs, the list and Disconnect; and the two pages in both frames.
 
 import { DEFAULT_APP_CONFIG, mcpOrigin, mcpPublicUrl, resolveAppConfig } from "@web-console-next/lib/app-config";
-import { frameRedirect } from "@web-console-next/lib/features";
 import { STATIC_PAGES, staticPageFor } from "@web-console-next/lib/static-pages.mjs";
-import { backParent } from "@web-console-next/components/kitchen/back";
-import { activeKitchenTab, activeNewFrameTab } from "@web-console-next/components/kitchen/nav";
 import { qk } from "@web-console-next/lib/query-keys";
 import {
   ASSISTANTS_HREF,
@@ -145,22 +142,5 @@ describe("the pages", () => {
     expect(staticPageFor("/connect")).toBe("/connect");
     expect(staticPageFor("/you/assistants")).toBe("/you/assistants");
     expect(ASSISTANTS_HREF).toBe("/you/assistants");
-  });
-
-  it("belong to no tab since KS-2 (You left the bar), and go back to You", () => {
-    expect(activeNewFrameTab("/connect")).toBeNull();
-    expect(activeNewFrameTab("/you/assistants")).toBeNull();
-    expect(activeNewFrameTab("/connectx")).toBeNull();
-    expect(backParent("/connect", {}, { newFrame: true })).toBe("/you");
-    expect(backParent("/you/assistants", {}, { newFrame: true })).toBe("/you");
-    // Today's tabs are as they were.
-    expect(activeKitchenTab("/connect")).toBeNull();
-  });
-
-  it("show in the new frame; today's frame sends /connect Home and Connected assistants to You", () => {
-    expect(frameRedirect("/connect", true)).toBeNull();
-    expect(frameRedirect("/you/assistants", true)).toBeNull();
-    expect(frameRedirect("/connect", false)).toBe("/home");
-    expect(frameRedirect("/you/assistants", false)).toBe("/you");
   });
 });

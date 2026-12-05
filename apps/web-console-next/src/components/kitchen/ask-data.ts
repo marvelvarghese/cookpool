@@ -9,7 +9,6 @@ import { wrap, type ApiResult } from "@/lib/api";
 import { applyPatches, pendingId } from "@/lib/optimistic";
 import { useApiQuery, qk } from "@/lib/query";
 import { useSession } from "@/lib/session";
-import { newFrame } from "@/lib/features";
 import { useToast } from "@/components/ui/toast";
 import { beginWrite, queryCacheOf } from "./optimistic-data";
 import { REFUSAL_MS, refusedToast, type UndoResult } from "./undo";
@@ -54,7 +53,7 @@ export function loadAsks(client: Client) {
 }
 
 /** The asks you answer and your own from the last day; read only in the new frame. */
-export function useAsks(enabled: boolean = newFrame()) {
+export function useAsks(enabled: boolean = true) {
   const { client } = useSession();
   const qc = useQueryClient();
   const asks = useApiQuery<AsksResponse>(qk.kitchenAsks(), () => loadAsks(client), { enabled });
@@ -372,7 +371,7 @@ export function useCookAsk(meId: string, save: (change: (s: CookSession) => Cook
 /** Keep a session's asks as the server has them (while any line asks): each answer reaches its line. */
 export function useSessionAsks(session: CookSession, save: (change: (s: CookSession) => CookSession) => void): void {
   const asking = session.lines.some((l) => l.ask || lineAskTake(l));
-  const asks = useAsks(asking && newFrame());
+  const asks = useAsks(asking);
   const mine = asks.data?.mine ?? null;
   React.useEffect(() => {
     if (mine) save((s) => syncLineAsks(s, mine, new Date()));

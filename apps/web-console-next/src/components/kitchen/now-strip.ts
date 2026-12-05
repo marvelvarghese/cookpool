@@ -31,17 +31,11 @@ export function tzOffsetOf(at: Date): number {
 }
 
 /**
- * The usuals read for a frame. Today's: `{ limit: 10 }` under
- * `qk.kitchenUsuals()`, exactly as before. The new frame's: every row's
- * usual with this device's offset, keyed by the part of the day, so a read
+ * The usuals read: every row's usual with this device's offset, keyed by the part of the day, so a read
  * from 10:55 isn't still "morning" at 11:05 — the key moves on and the read
  * runs again (under the same prefix, so a stock write still refreshes it).
  */
-export function usualsRead(
-  isNewFrame: boolean,
-  at: Date,
-): { key: readonly unknown[]; query: { limit: number; tzOffset?: number }; bucket: UsualBucket | null } {
-  if (!isNewFrame) return { key: qk.kitchenUsuals(), query: { limit: USUALS_LIMIT }, bucket: null };
+export function usualsRead(at: Date): { key: readonly unknown[]; query: { limit: number; tzOffset?: number }; bucket: UsualBucket } {
   const tzOffset = tzOffsetOf(at);
   const bucket = usualBucketAt(at, tzOffset);
   return { key: qk.kitchenUsualsAt(bucket), query: { limit: PANTRY_USUALS_LIMIT, tzOffset }, bucket };

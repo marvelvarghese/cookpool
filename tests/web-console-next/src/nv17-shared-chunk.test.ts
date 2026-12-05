@@ -46,7 +46,6 @@ describe("what every tab shares does not import the engines", () => {
     ["components/kitchen/you.ts", /from "\.\/sign-in"/],
     ["components/kitchen/home.ts", /from "\.\/dish"/],
     ["components/kitchen/back.ts", /from "\.\/pantry"/],
-    ["components/kitchen/home-actions.ts", /from "\.\/receipt-run"/],
     ["components/kitchen/recipes-data.ts", /from "\.\/guided-steps"/],
     ["app/(kitchen)/layout.tsx", /from "@\/components\/kitchen\/sign-in"/],
   ])("%s", (file, banned) => expect(read(file)).not.toMatch(banned));

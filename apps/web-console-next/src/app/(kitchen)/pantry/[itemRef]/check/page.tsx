@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "@/components/kitchen/data";
 import { KCard, K_BUTTON, K_BUTTON_QUIET } from "@/components/kitchen/kit";
-import { useNewFrameOnly } from "@/components/kitchen/frame-ui";
 import { useGroupRole } from "@/components/kitchen/ledger-data";
 import { useMemberNames } from "@/components/kitchen/people-data";
 import { useKitchenItem } from "@/components/kitchen/pantry-data";
@@ -20,13 +19,10 @@ import { StockCheckCanvas } from "@/components/kitchen/stock-check-canvas-ui";
  * Fix how much is left (cookpool-pantry PN-7, design §7): the stock check
  * of one item, from its page. The address names the item as its page's does
  * (`/pantry/me:itm_…/check`, `/pantry/org:org_…:itm_…/check`), read from the
- * address (SM-2: one prerendered file serves every item). It exists only in
- * the new frame: a prod visitor is sent to the Pantry.
+ * address (SM-2: one prerendered file serves every item)..
  */
 export default function StockCheckPage() {
-  const shows = useNewFrameOnly("/pantry/:itemRef/check");
   const ref = parseItemRef(usePathParam("/pantry/:itemRef/check", "itemRef"));
-  if (!shows) return <Skeleton className="h-8 w-32" aria-hidden />;
   if (!ref) return <CheckNotFound />;
   return <CheckLoader key={itemRefParam(ref)} itemRef={ref} />;
 }

@@ -3,7 +3,6 @@ import {
   NOW_STRIP_MAX,
   NOW_STRIP_USUALS,
   PANTRY_USUALS_LIMIT,
-  USUALS_LIMIT,
   inTray,
   msToNextBucket,
   nowHeading,
@@ -115,13 +114,8 @@ describe("Log several's tray (design §1.3)", () => {
 describe("the usuals read (design §2.1)", () => {
   const at = new Date("2026-11-08T02:40:00.000Z");
 
-  it("is exactly today's in today's frame", () => {
-    expect(usualsRead(false, at)).toEqual({ key: qk.kitchenUsuals(), query: { limit: USUALS_LIMIT }, bucket: null });
-    expect(USUALS_LIMIT).toBe(10);
-  });
-
   it("sends the device's offset, asks for a usual per row, and is keyed by the part of the day", () => {
-    const read = usualsRead(true, at);
+    const read = usualsRead(at);
     const tz = -at.getTimezoneOffset();
     expect(read.query).toEqual({ limit: PANTRY_USUALS_LIMIT, tzOffset: tz });
     expect(PANTRY_USUALS_LIMIT).toBe(100);

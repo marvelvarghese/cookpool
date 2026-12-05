@@ -39,10 +39,6 @@ describe("New measure", () => {
 });
 
 describe("the Measure drawer is where units are picked", () => {
-  it("opens from a Kitchen tick row's unit, with New measure", () => {
-    expect(kitchen("tick-row-ui.tsx")).toContain("<MeasureDrawer");
-    expect(kitchen("kitchen-tick-ui.tsx")).toMatch(/drawer=\{\{/);
-  });
 
   it("replaces Add item's unit chips with the accordion box, and the title is Add item", () => {
     const page = src("app/(kitchen)/pantry/new/page.tsx");

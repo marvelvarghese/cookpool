@@ -59,12 +59,12 @@ export const NO_TAB_SWIPE = [
 
 // ── Where, and to which tab ───────────────────────────────────────
 
-/** The tabs' roots in order (`nav.ts`): `/home`, `/pantry`, `/cook`, `/groups`, `/you`. */
+/** The tabs' roots in order (`nav.ts`): `/cook`, `/pantry`, `/shop`, `/spliteco`. */
 export const TAB_SWIPE_ORDER: readonly string[] = NEW_FRAME_TABS.map((t) => t.href);
 
-/** Whether the screen swipes between tabs: a tab's root (not a page under it), in the new frame, below 900 px. */
-export function tabSwipeOn(pathname: string | null | undefined, ctx: { newFrame: boolean; width: number }): boolean {
-  if (!pathname || !ctx.newFrame || !(ctx.width < WIDE_MIN_PX)) return false;
+/** Whether the screen swipes between tabs: a tab's root (not a page under it), below 900 px. */
+export function tabSwipeOn(pathname: string | null | undefined, ctx: { width: number }): boolean {
+  if (!pathname || !(ctx.width < WIDE_MIN_PX)) return false;
   return TAB_SWIPE_ORDER.includes(normalizePath(pathname));
 }
 

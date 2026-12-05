@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { listenForDrags, prefersReducedMotion } from "@/lib/gestures";
 import { normalizePath, transitions } from "@/lib/transitions";
-import { isTabActiveIn, kitchenTabs, type AddAction, type KitchenNavLink } from "./nav";
+import { NEW_FRAME_TABS, isTabActiveIn } from "./nav";
 import { barDirection } from "./tab-swipe";
 import { rememberTab } from "./tab-preview";
 import { navigate } from "./transition-ui";
@@ -19,18 +19,8 @@ import { kitchenIcon } from "./icons";
  * - No + button or menu (TSK-5's floating Add pill went; the add routes stay reachable)
  * - Hidden on desktop (`md:hidden`), where `DesktopTopBar` + `DesktopRail` take over.
  */
-export function KitchenTabBar({
-  onAdd,
-  addOpen: _addOpen,
-  newFrame: _newFrame = true,
-  onPickBill,
-}: {
-  onAdd: () => void;
-  addOpen: boolean;
-  newFrame?: boolean;
-  onPickBill?: (action: AddAction) => void;
-}) {
-  return <SplitEcoTabBar onPickBill={onPickBill ?? (() => onAdd())} />;
+export function KitchenTabBar() {
+  return <SplitEcoTabBar />;
 }
 
 function tick(): void {
@@ -42,10 +32,10 @@ function tick(): void {
   }
 }
 
-function SplitEcoTabBar(_props: { onPickBill: (action: AddAction) => void }) {
+function SplitEcoTabBar() {
   const pathname = usePathname();
-  const tabs = kitchenTabs(true).filter((item): item is KitchenNavLink => item.kind === "link");
-  const active = tabs.findIndex((item) => isTabActiveIn(true, item.id, pathname));
+  const tabs = NEW_FRAME_TABS;
+  const active = tabs.findIndex((item) => isTabActiveIn(item.id, pathname));
   const nav = React.useRef<HTMLElement>(null);
   const list = React.useRef<HTMLUListElement>(null);
   const [slideAt, setSlideAt] = React.useState<number | null>(null);

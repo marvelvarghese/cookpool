@@ -1,11 +1,7 @@
-import * as React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import type { AiRecipeCheck, AiRecipeDraft, AiRecipeDraftStep, AiStatus } from "@saas/contracts/kitchen";
-import { frameRedirect } from "@web-console-next/lib/features";
 import { aiSwitchOn } from "@web-console-next/lib/ai-switches";
 import { encodeAttempts } from "@web-console-next/components/kitchen/receipt-image";
 import { recipeRequest, errorsFromDetails, setLine, moveLine, updateStep } from "@web-console-next/components/kitchen/recipe-form";
-import { CookHubView } from "@web-console-next/components/kitchen/cook-hub-views";
 import {
   PHOTO_UNUSABLE,
   RECIPE_PHOTO_HREF,
@@ -97,20 +93,6 @@ describe("where Recipe from a photo shows", () => {
     expect(photoRequested("?photo=1")).toBe(true);
     expect(photoRequested("?photo=0")).toBe(false);
     expect(photoRequested("")).toBe(false);
-  });
-
-  it("never in today's frame, and today's My recipes is unchanged", () => {
-    expect(recipePhotoShows({ isNewFrame: false, status: status(), switchOn: true })).toBe(false);
-    expect(frameRedirect("/recipes/new", false)).toBe("/home");
-    const hub = { cookNow: null, saved: [], recipesLoading: false, recipesFailed: false };
-    const plain = renderToStaticMarkup(React.createElement(CookHubView, hub));
-    const withNothing = renderToStaticMarkup(React.createElement(CookHubView, { ...hub, photoAction: null }));
-    expect(withNothing).toBe(plain);
-    expect(plain).not.toContain("From a photo");
-    const withEntry = renderToStaticMarkup(
-      React.createElement(CookHubView, { ...hub, photoAction: React.createElement("a", { href: RECIPE_PHOTO_HREF }, "From a photo") }),
-    );
-    expect(withEntry).toContain('href="/recipes/new?photo=1"');
   });
 
   it("sends the photo at 1600 px on the long side", () => {

@@ -1,7 +1,5 @@
 import type { AiReceiptLine, AiReceiptResponse } from "@saas/contracts/kitchen";
-import { frameRedirect } from "@web-console-next/lib/features";
 import { aiSwitchOn, parseAiSwitches } from "@web-console-next/lib/ai-switches";
-import { boughtHref } from "@web-console-next/components/kitchen/pantry-list";
 import { pantryPick, pricePick, runSummary, runToast, stepPick, tickedLine, toggleTick } from "@web-console-next/components/kitchen/shopping-run";
 import {
   RECEIPT_SCAN_HREF,
@@ -361,11 +359,5 @@ describe("where Scan a receipt shows", () => {
     expect(scanRequested(new URLSearchParams("scan=1&x=2"))).toBe(true);
     expect(scanRequested("")).toBe(false);
     expect(scanRequested(null)).toBe(false);
-  });
-
-  it("with newFrame false nothing changes: no scan, the run sends to the Pantry, + Groceries goes to the run (RV-24: the list's)", () => {
-    expect(receiptScanShows({ isNewFrame: false, switchOn: true })).toBe(false);
-    expect(frameRedirect("/pantry/run", false)).toBe("/pantry");
-    expect(boughtHref()).toBe("/pantry/run?from=list");
   });
 });

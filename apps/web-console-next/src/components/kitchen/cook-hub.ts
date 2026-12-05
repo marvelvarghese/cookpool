@@ -13,7 +13,7 @@
  * Pure and dependency-free (contract types and helpers), so unit-testable.
  */
 
-import { factorForPortions, type CookNowEntry, type KitchenRecipe, type RecipeSummary } from "@saas/contracts/kitchen";
+import { factorForPortions, type CookNowEntry, type RecipeSummary } from "@saas/contracts/kitchen";
 import type { CachePatch } from "@/lib/optimistic";
 import { qk } from "@/lib/query-keys";
 import { dayText } from "./when";
@@ -26,23 +26,8 @@ import {
   halvesText,
   lowerFirst,
   recipeHref,
-  sessionHref,
   upperFirst,
 } from "./recipes";
-
-// ── /cook: which screen ───────────────────────────────────────────
-
-/**
- * What `/cook` shows (design §8): the Cook hub in the new frame; today's
- * dish maker in prod. Cook with it (`/cook?item=…`, from an item's page)
- * starts a dish from that item: in prod the dish maker, in the new frame
- * the item goes into the cooking session, the dish page (cookpool-canvas
- * CV-7).
- */
-export function cookPageShows(isNewFrame: boolean, itemParam: string | null | undefined): "hub" | "dish-maker" | "session" {
-  if (!isNewFrame) return "dish-maker";
-  return itemParam ? "session" : "hub";
-}
 
 // ── A recipe's tile ───────────────────────────────────────────────
 
@@ -73,46 +58,6 @@ export function recipeTile(recipe: Pick<RecipeSummary, "id" | "name">): { initia
   return { initial, ...color };
 }
 
-// ── Cook now (design §5.4) ────────────────────────────────────────
-
-export type CookNowFilter = "can" | "one";
-
-/** How many recipes each segment holds: nothing missing, and one missing. */
-export function cookNowCounts(entries: readonly CookNowEntry[]): Record<CookNowFilter, number> {
-  let can = 0;
-  let one = 0;
-  for (const e of entries) {
-    if (e.match.missing === 0) can += 1;
-    else if (e.match.missing === 1) one += 1;
-  }
-  return { can, one };
-}
-
-/** The segments' words: "Can make 3", "Missing 1 · 2". */
-export function cookNowFilterLabel(filter: CookNowFilter, counts: Record<CookNowFilter, number>): string {
-  return filter === "can" ? `Can make ${counts.can}` : `Missing 1 · ${counts.one}`;
-}
-
-/** The segment shown first: Can make when there is any, else Missing 1. */
-export function defaultCookNowFilter(entries: readonly CookNowEntry[]): CookNowFilter {
-  return cookNowCounts(entries).can > 0 ? "can" : "one";
-}
-
-/** The section shows only when one of its segments holds something. */
-export function showsCookNow(entries: readonly CookNowEntry[]): boolean {
-  const c = cookNowCounts(entries);
-  return c.can + c.one > 0;
-}
-
-/**
- * The portions Cook now says it is "for": what the stock allows
- * (`forPortionsHalf`), or — when something is missing and the server gives
- * none — what the recipe serves as written.
- */
-export function cookNowPortionsHalf(entry: CookNowEntry): number {
-  return entry.forPortionsHalf ?? entry.recipe.servesHalf;
-}
-
 /**
  * The factor Start begins a session at: the most the stock allows, as the
  * row says it ("for 3": f = 3 ÷ serves), else the recipe as written.
@@ -120,39 +65,6 @@ export function cookNowPortionsHalf(entry: CookNowEntry): number {
 export function cookNowStartFactor(entry: CookNowEntry): number {
   if (entry.forPortionsHalf === null || entry.forPortionsHalf <= 0) return WRITTEN_FACTOR;
   return clampFactor(factorForPortions(entry.recipe.servesHalf, entry.forPortionsHalf));
-}
-
-export interface CookNowRow {
-  id: string;
-  name: string;
-  tile: { initial: string; bg: string; fg: string };
-  /** "Have all 5 · for 3" (green), "Missing yogurt · for 2" (muted). */
-  meta: string;
-  tone: "have" | "muted";
-  href: string;
-  startHref: string;
-}
-
-/** One segment's rows, in the server's order (fewest missing, then the most you can make, then the most recently cooked). */
-export function cookNowRows(entries: readonly CookNowEntry[], filter: CookNowFilter): CookNowRow[] {
-  return entries
-    .filter((e) => (filter === "can" ? e.match.missing === 0 : e.match.missing === 1))
-    .map((e) => {
-      const forText = `for ${halvesText(cookNowPortionsHalf(e))}`;
-      const meta =
-        filter === "can"
-          ? `Have all ${e.match.lines} · ${forText}`
-          : `Missing ${lowerFirst(e.match.missingNames[0] ?? "1")} · ${forText}`;
-      return {
-        id: e.recipe.id,
-        name: e.recipe.name,
-        tile: recipeTile(e.recipe),
-        meta,
-        tone: filter === "can" ? "have" : "muted",
-        href: recipeHref(e.recipe.id),
-        startHref: sessionHref(e.recipe.id, cookNowStartFactor(e)),
-      };
-    });
 }
 
 /** Home's strip holds this many. */
@@ -168,18 +80,6 @@ export interface CookNowCard {
   href: string;
 }
 
-/** Home's Cook now: the first three, each opening its recipe. None when Cook now has nothing. */
-export function homeCookNowCards(entries: readonly CookNowEntry[]): CookNowCard[] {
-  return entries.slice(0, HOME_COOK_NOW).map((e) => {
-    const missing = e.match.missing;
-    const text =
-      missing === 0
-        ? `Have all · for ${halvesText(cookNowPortionsHalf(e))}`
-        : `Missing ${missing}${e.match.missingNames[0] ? ` · ${lowerFirst(e.match.missingNames[0])}` : ""}`;
-    return { id: e.recipe.id, name: e.recipe.name, tile: recipeTile(e.recipe), text, tone: missing === 0 ? "have" : "muted", href: recipeHref(e.recipe.id) };
-  });
-}
-
 // ── My recipes ────────────────────────────────────────────────────
 
 /** Yours and your copies, last cooked first (never cooked last), then the newest. */
@@ -191,50 +91,6 @@ export function sortMyRecipes<T extends Pick<RecipeSummary, "lastCookedAt" | "cr
       return b.lastCookedAt.localeCompare(a.lastCookedAt);
     }
     return b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id);
-  });
-}
-
-/** Its ingredients on one line: "Chicken, onions, tomatoes, yogurt". */
-export function ingredientNames(recipe: Pick<KitchenRecipe, "lines">): string {
-  return recipe.lines.map((l, i) => (i === 0 ? upperFirst(l.name) : lowerFirst(l.name))).join(", ");
-}
-
-/** Until the whole recipe is read: its main item and how many more ("Chicken + 7 more"). */
-export function ingredientsTeaser(recipe: Pick<RecipeSummary, "main" | "lineCount">): string {
-  const more = recipe.lineCount - (recipe.main ? 1 : 0);
-  if (!recipe.main) return `${recipe.lineCount} ${recipe.lineCount === 1 ? "item" : "items"}`;
-  return more > 0 ? `${upperFirst(recipe.main.name)} + ${more} more` : upperFirst(recipe.main.name);
-}
-
-export interface MyRecipeCard {
-  id: string;
-  name: string;
-  href: string;
-  /** Every ingredient's name, or the main item and a count until the recipe is read. */
-  items: string;
-  /** "Serves 4", "from Anu" or "Saved by 3", "Cooked today". */
-  meta: string[];
-  startHref: string;
-}
-
-/** My recipes' cards, in order; `full` holds the recipes read in full so far (for their ingredients). */
-export function myRecipeCards(
-  recipes: readonly RecipeSummary[],
-  full: ReadonlyMap<string, Pick<KitchenRecipe, "lines">>,
-  now: Date,
-): MyRecipeCard[] {
-  return sortMyRecipes(recipes).map((r) => {
-    const lines = full.get(r.id);
-    const who = fromText(r) ?? (r.savedBy > 0 ? `Saved by ${r.savedBy}` : null);
-    const seen = r.lastCookedAt ? `Cooked ${dayText(r.lastCookedAt, now)}` : null;
-    return {
-      id: r.id,
-      name: r.name,
-      href: recipeHref(r.id),
-      items: lines && lines.lines.length > 0 ? ingredientNames(lines) : ingredientsTeaser(r),
-      meta: [`Serves ${halvesText(r.servesHalf)}`, who, seen].filter((m): m is string => !!m),
-      startHref: sessionHref(r.id, WRITTEN_FACTOR),
-    };
   });
 }
 
@@ -301,13 +157,6 @@ export function savedHubRows(recipes: readonly RecipeSummary[], cookNow: readonl
 export function hubMatches(row: Pick<HubRow, "name">, query: string): boolean {
   const q = query.trim().toLowerCase();
   return q === "" || row.name.toLowerCase().includes(q);
-}
-
-// ── You (design §1.4) ─────────────────────────────────────────────
-
-/** You's numbers: how many recipes you have, and how many copies people saved of them. */
-export function recipeStats(recipes: readonly Pick<RecipeSummary, "savedBy">[]): { recipes: number; savedBy: number } {
-  return { recipes: recipes.length, savedBy: recipes.reduce((n, r) => n + r.savedBy, 0) };
 }
 
 /** You's two lists. */

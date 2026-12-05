@@ -1,10 +1,10 @@
 "use client";
 
 import { useInfiniteQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import type { ActivityPage, KitchenTxn } from "@saas/contracts/kitchen";
+import type { ActivityPage } from "@saas/contracts/kitchen";
 import { wrap, type ApiErrorBody } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import { afterWrites, useApiQuery, qk } from "@/lib/query";
+import { afterWrites, qk } from "@/lib/query";
 import { canManageGroup, canWriteInGroup, roleFromKitchen, type GroupRole } from "./groups";
 import { useGroupMembers } from "./people-data";
 
@@ -16,8 +16,6 @@ import { useGroupMembers } from "./people-data";
 
 const ACTIVITY_PAGE = 25;
 /** The debts behind a plan read the whole feed: 100 a page, up to 5,000 entries. */
-const ALL_PAGE = 100;
-const ALL_MAX_PAGES = 50;
 
 async function unwrap<T>(fn: () => Promise<T>): Promise<T> {
   const r = await wrap(fn);
@@ -35,36 +33,6 @@ export function useActivityFeed(orgId: string) {
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
   });
-}
-
-export interface AllActivity {
-  txns: KitchenTxn[];
-  /** More than the app reads at once: the debts shown are the newest ones only. */
-  truncated: boolean;
-}
-
-/** The whole feed (for "Show the debts behind this"); only fetched when `enabled`. */
-export function useAllActivity(orgId: string, enabled: boolean) {
-  const { client } = useSession();
-  return useApiQuery<AllActivity>(
-    qk.kitchenActivityAll(orgId),
-    () =>
-      wrap(async () => {
-        const txns: KitchenTxn[] = [];
-        let cursor: string | null = null;
-        for (let page = 0; page < ALL_MAX_PAGES; page++) {
-          const res: ActivityPage = await client.kitchen.activity(
-            orgId,
-            cursor ? { cursor, limit: ALL_PAGE } : { limit: ALL_PAGE },
-          );
-          txns.push(...res.items);
-          cursor = res.nextCursor;
-          if (!cursor) return { txns, truncated: false };
-        }
-        return { txns, truncated: true };
-      }),
-    { enabled },
-  );
 }
 
 type Client = ReturnType<typeof useSession>["client"];

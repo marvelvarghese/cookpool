@@ -19,31 +19,6 @@ export function Money({ minor, currency, className }: { minor: number; currency:
   return <span className={cn("tabular-nums", className)}>{formatMinor(minor, currency)}</span>;
 }
 
-/** A balance in words: "gets back ₹40.75" (blue), "owes ₹24.00" (orange), "settled up". */
-export function BalanceWords({
-  minor,
-  currency,
-  you = false,
-  className,
-}: {
-  minor: number;
-  currency: string;
-  /** Second person ("you get back", "you owe"). */
-  you?: boolean;
-  className?: string;
-}) {
-  if (minor === 0) {
-    return <span className={cn("text-sm text-muted-foreground", className)}>{you ? "You're settled up" : "settled up"}</span>;
-  }
-  const getsBack = minor > 0;
-  return (
-    <span className={cn("text-sm", getsBack ? "text-cp-owed" : "text-cp-owe", className)}>
-      {getsBack ? (you ? "you get back" : "gets back") : you ? "you owe" : "owes"}{" "}
-      <Money minor={Math.abs(minor)} currency={currency} className="font-medium" />
-    </span>
-  );
-}
-
 /** A person's round avatar: "You" in green, others' initials (or id tag) in grey. */
 export function PersonAvatar({
   subjectId,

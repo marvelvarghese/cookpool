@@ -67,30 +67,6 @@ export function minorToInput(minor: number): string {
   return `${minor < 0 ? "-" : ""}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
 }
 
-/**
- * A percentage as hundredths of a percent ("33.33" → 3333, "100" → 10000),
- * so percentages add up exactly too. Null when it is not 0–100 with at most
- * two decimals. A trailing % is allowed.
- */
-export function parsePercentHundredths(input: string): number | null {
-  const cleaned = input.replace(/[\s%]/g, "");
-  const m = /^(\d*)(?:\.(\d{0,2}))?$/.exec(cleaned);
-  if (!m || cleaned === "" || cleaned === ".") return null;
-  const whole = m[1] ?? "";
-  const frac = m[2] ?? "";
-  if (whole.replace(/^0+(?=\d)/, "").length > 3) return null;
-  const value = Number(whole || "0") * 100 + Number(frac.padEnd(2, "0"));
-  return value <= 10_000 ? value : null;
-}
-
-/** Hundredths of a percent for display: 3333 → "33.33%", 10000 → "100%". */
-export function formatPercentHundredths(hundredths: number): string {
-  const whole = Math.floor(hundredths / 100);
-  const frac = hundredths % 100;
-  if (frac === 0) return `${whole}%`;
-  return `${whole}.${String(frac).padStart(2, "0").replace(/0$/, "")}%`;
-}
-
 /** What an amount input is prefixed with: "₹" for INR, "AED" for a code with no symbol. */
 export function currencyPrefix(currency = "INR"): string {
   return formatMinor(0, currency).replace("0.00", "").trim();

@@ -4,7 +4,6 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { cookSessions, useCookSession } from "@/lib/cook-session-store";
-import { newFrame } from "@/lib/features";
 import { dishHref } from "./dish";
 import { rememberStepSeed } from "./community-share-ui";
 import { readLongPrep } from "@/lib/long-prep-store";
@@ -89,7 +88,7 @@ function SessionGate({ meId, wanted }: { meId: string; wanted: { recipeId: strin
   if (choice === "start" && wanted) return <StartFromRecipe meId={meId} recipeId={wanted.recipeId} f={wanted.f} />;
   if (!session || choice === "start") return <SessionSkeleton />;
   // A recipe with steps cooks step by step (cookpool-guided GC-5), until Just tick what I use.
-  if (guidedScreen(session, newFrame())) return <GuidedCook meId={meId} session={session} />;
+  if (guidedScreen(session, true)) return <GuidedCook meId={meId} session={session} />;
   return <LiveCook meId={meId} session={session} onLeave={() => setLeaving(true)} />;
 }
 

@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { cwd } from "node:process";
 import type { AiUseProposal, KitchenStaple, ShoppingItem, StaplePantry, StaplesResponse } from "@saas/contracts/kitchen";
 import { shoppingLines } from "@saas/contracts/kitchen";
 import {
@@ -22,7 +20,6 @@ import {
   viewShow,
 } from "@web-console-next/components/kitchen/kitchen-staples";
 
-import { tabBarHidden } from "@web-console-next/components/kitchen/nav";
 import { ANU, DEV, FLAT, ME, NAMES, PERSONAL_REF, groupPantry, groupRef, makeItem, personalPantry } from "./kitchen-pantry-fixtures";
 
 // cookpool-revamp RV-21 (the canvas's RvKitchenB and RvShopping): the title
@@ -30,7 +27,6 @@ import { ANU, DEV, FLAT, ME, NAMES, PERSONAL_REF, groupPantry, groupRef, makeIte
 // with its sheet (Running low · Out · Got more and the equal split), the
 // shopping list's count and lines, and Say it ticking rows.
 
-const read = (file: string) => readFileSync(`${cwd()}/../../apps/web-console-next/src/components/kitchen/${file}`, "utf8");
 
 function staple(o: Partial<KitchenStaple> & { name: string }): KitchenStaple {
   return {
@@ -76,13 +72,6 @@ describe("rows: use soon and the stock bar (RV-21)", () => {
     expect(stockBar({ qtyLeftMilli: 150, qtyBoughtMilli: 1000 }, { expired: false })).toEqual({ pct: 15, tone: "low", text: "Running low, 15 percent left" });
     expect(stockBar({ qtyLeftMilli: 250, qtyBoughtMilli: 1000 }, { expired: true }).tone).toBe("expired");
     expect(stockBar({ qtyLeftMilli: 1, qtyBoughtMilli: 1000 }, { expired: false }).pct).toBe(4);
-  });
-
-  it("wires the bar and the line into the Kitchen's rows, and the Log bar onto RV-19's bottom bar", () => {
-    const ui = read("kitchen-tick-ui.tsx");
-    expect(ui).toContain("kitchenRowMeta(base, row.status, useBy)");
-    expect(ui).toContain("<StockBar {...bar} />");
-    expect(ui).toContain("var(--cp-bottom-bar,");
   });
 });
 
@@ -153,15 +142,6 @@ describe("the shopping list (RV-21)", () => {
     expect(listAmount(1000, "packet")).toBe("1 packet");
     expect(listAmount(null, "g")).toBeNull();
   });
-
-  it("is a pushed screen without the tab bar, its own static page, and Done shopping opens the run", () => {
-    expect(tabBarHidden(true, "/pantry/list")).toBe(true);
-    expect(tabBarHidden(false, "/pantry/list")).toBe(false);
-    const ui = read("shopping-list-ui.tsx");
-    // RV-22: "Done shopping · N items" opens the run with the ticked rows (LIST_RUN_HREF, /pantry/run?from=list).
-    expect(ui).toContain("href={LIST_RUN_HREF}");
-    expect(ui).toContain("{bar.title}");
-  });
 });
 
 describe("Say it ticks the rows it names (RV-21)", () => {
@@ -178,15 +158,6 @@ describe("Say it ticks the rows it names (RV-21)", () => {
     ]);
     const ticks = saidTicks({ lines: [said(eggs, 2, "pcs"), said(eggs, 3, "pcs"), said(milk, 250, "ml")] }, rows);
     expect(ticks).toEqual([{ id: eggs.id, box: { typed: "2", unit: "u:pcs" } }]);
-  });
-
-  it("is inside the search, hidden without AI, and the separate Say it box is gone", () => {
-    const ui = read("pantry-new-ui.tsx");
-    expect(read("canvas-kitchen-ui.tsx")).toContain('aria-label="Say what you used"');
-    expect(ui).toContain("shows: sayShows");
-    expect(ui).not.toContain("SayItBox");
-    expect(ui).not.toContain("UseSoonStrip");
-    expect(ui).toContain("Groceries");
   });
 });
 

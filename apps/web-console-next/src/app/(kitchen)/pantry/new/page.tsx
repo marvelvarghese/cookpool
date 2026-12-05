@@ -27,7 +27,6 @@ import { useMemberNames, useMyRoles } from "@/components/kitchen/people-data";
 import { useAddItem, useKitchenItem, useMembersOf, usePantries } from "@/components/kitchen/pantry-data";
 import { MAIN_BUTTON, MainButtonLabel } from "@/components/kitchen/faces-ui";
 import { NoteField } from "@/components/kitchen/item-note-ui";
-import { newFrame } from "@/lib/features";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
 import { fromBeforeTerm, historyFill, historySuggestion, shownSuggestions } from "@/components/kitchen/from-before";
 import { useItemHistory } from "@/components/kitchen/from-before-data";
@@ -100,7 +99,7 @@ export default function AddItemPage() {
   );
   const asked = parsePantryParam(searchParams?.get("pantry"));
   // `?from=` fills the form from an item (PN-6), in the new frame only; one that can't be read leaves it empty.
-  const fromRef = React.useMemo(() => addFormFrom(searchParams?.get("from"), newFrame()), [searchParams]);
+  const fromRef = React.useMemo(() => addFormFrom(searchParams?.get("from"), true), [searchParams]);
   const from = useKitchenItem(fromRef);
   const fromWaiting = fromRef !== null && from.loading;
 
@@ -120,7 +119,7 @@ export default function AddItemPage() {
     ? (pantries.data.find((p) => pantryKey(p) === asked) ?? null)
     : null;
   // `?name=` (Say what you used's Add it, cookpool-ai AI-7) fills the name, in the new frame only.
-  const name = addFormName(searchParams?.get("name"), newFrame());
+  const name = addFormName(searchParams?.get("name"), true);
   return <AddItemForm pantries={writable} start={start} meId={meId} viewerOf={viewerOnly} from={fromRef ? from.data : null} name={name} />;
 }
 
@@ -147,7 +146,7 @@ function AddItemForm({
   const recentSlugs = useRecentGroupSlugs();
   const today = React.useMemo(() => localIsoDay(new Date()), []);
   // The new frame's Note (RC-3); the page is read in the browser, so the host decides once.
-  const notes = React.useMemo(() => newFrame(), []);
+  const notes = true;
   // Filled from `?from=`'s item the way a pick from before fills it, once.
   const [startFill] = React.useState(() =>
     from ? historyFill(historyEntryOfItem(from, meId), initialItemForm({ today, pantry: start, meId }), { today, pantries, fallbackPantry: start, meId }) : null,

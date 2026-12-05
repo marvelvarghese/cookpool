@@ -48,13 +48,6 @@ describe("Sign in (RvSignIn, SX-3)", () => {
     expect(out).toContain("Good to see you again.");
     expect(out).not.toContain("You&#x27;re square");
   });
-
-  it("turns dark on for sign-in only with the new look, after mount", () => {
-    const page = readFileSync(`${SRC}/app/login/page.tsx`, "utf8");
-    expect(page).toContain("useKitchenBodyTheme(newLook)");
-    expect(page).toContain("newLook && KITCHEN_NEW_LOOK_CLASS");
-    expect(readFileSync(`${SRC}/components/kitchen/sign-in-screens-ui.tsx`, "utf8")).toMatch(/React\.useEffect\(\(\) => setOn\(newFrame\(\)\), \[\]\)/);
-  });
 });
 
 describe("the new look's rules in RV-6's screens", () => {
@@ -62,7 +55,6 @@ describe("the new look's rules in RV-6's screens", () => {
   // CV-14: the feed, a post and Activity are Community.dc.html (800s), so they left it too.
   // CV-17: profiles, people rows and their parts (community-profile-ui, community-views) are on the canvas kit too.
   const FILES = [
-    "components/kitchen/you-settings-ui.tsx",
     "components/kitchen/sign-in-ui.tsx",
     "components/kitchen/sign-in-screens-ui.tsx",
     "components/kitchen/sign-in-help-ui.tsx",

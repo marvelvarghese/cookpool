@@ -3,20 +3,15 @@
 import * as React from "react";
 import Link from "@/components/kitchen/link";
 import { useSearchParams } from "next/navigation";
-import { CookingPot, MoreHorizontal } from "lucide-react";
+import { CookingPot } from "lucide-react";
 import type { KitchenDish } from "@saas/contracts/kitchen";
 import { usePathParam } from "@/lib/page-param";
-import { cn } from "@/lib/cn";
-import { shareKey, shareTarget } from "@/lib/transitions";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGroups, useProfile } from "@/components/kitchen/data";
-import { KCard, K_BUTTON, K_BUTTON_QUIET } from "@/components/kitchen/kit";
-import { BackButton, useBack } from "@/components/kitchen/back-ui";
+import { KCard, K_BUTTON_QUIET } from "@/components/kitchen/kit";
+import { useBack } from "@/components/kitchen/back-ui";
 import { CanvasDish } from "@/components/kitchen/canvas-dish-ui";
 import { RunStatusCard } from "@/components/kitchen/run-ui";
 import { canManageGroup, canWriteInGroup, roleFromKitchen } from "@/components/kitchen/groups";
@@ -25,8 +20,7 @@ import { useMembersOf } from "@/components/kitchen/pantry-data";
 import { useMemberNames } from "@/components/kitchen/people-data";
 import { itemHref } from "@/components/kitchen/pantry";
 import { useDish, useDishActions, usePortions } from "@/components/kitchen/dish-data";
-import { DishChipPill, DishMoney, MoneyLines, PortionStepper, WhoHadSomeList } from "@/components/kitchen/dish-ui";
-import { newFrame } from "@/lib/features";
+import { DishMoney } from "@/components/kitchen/dish-ui";
 import { offersSaveAsRecipe } from "@/components/kitchen/recipes";
 import { SaveAsRecipeButton } from "@/components/kitchen/recipe-ui";
 import { offersShare } from "@/components/kitchen/community-share";
@@ -38,25 +32,17 @@ import { useKitchenRouter } from "@/components/kitchen/transition-ui";
 import {
   chargedDish,
   OVER_CLAIMED,
-  claimCount,
-  dishByline,
   dishMoneySummary,
-  dishStateChip,
   halfOf,
   isSplitOpen,
-  leftoverNote,
   moneyFlow,
   parseDishRef,
-  portionsLeft,
   sameShares,
   sharesOf,
   splitFor,
   whoHadSome,
   withHalf,
-  type CountTone,
   type ShareDraft,
-  type WhoRow,
-  servingOf,
 } from "@/components/kitchen/dish";
 
 /**
@@ -97,12 +83,6 @@ function DishLoader({ dishId }: { dishId: string }) {
 }
 
 type EditMode = null | "assign" | "correct";
-
-const COUNT_TONES: Record<CountTone, string> = {
-  over: "text-cp-expired",
-  exact: "text-primary",
-  under: "text-foreground",
-};
 
 function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
   const groups = useGroups();
@@ -170,10 +150,10 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
   }, [dish.state, canSplit, startCorrecting]);
 
   // Share this cook? (cookpool-community CM-6): the cook's own dish that
-  // isn't canceled, in the new frame — from Cooked!'s Post to Community, the
+  // isn't canceled — from Cooked!'s Post to Community, the
   // page's Post, or `?share=1`. Since CM-9 posting is its own action: a group
   // dish no longer waits for Finalize.
-  const canShare = offersShare(newFrame(), dish, meId);
+  const canShare = offersShare(true, dish, meId);
   const [shareOpen, setShareOpen] = React.useState(false);
   const [sharedPost, setSharedPost] = useSharedPost(dish.id);
   // Undo on Cooked!'s Posted row (RV-16): the post goes; its toast can put it back.
@@ -196,8 +176,8 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
   // suggest that group).
   const params = useSearchParams();
   const router = useKitchenRouter();
-  const cooked = showsCooked(newFrame(), params?.get(COOKED_PARAM) === "1", dish, meId);
-  const next = dishNextActions(newFrame(), dish, meId, sharedPost);
+  const cooked = showsCooked(true, params?.get(COOKED_PARAM) === "1", dish, meId);
+  const next = dishNextActions(true, dish, meId, sharedPost);
 
   // The shares on screen: the cook's edit, or the dish's own (a portion on its
   // way is in it already: SM-5's patch of the cached dish).
@@ -216,44 +196,8 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
   const rows = whoHadSome({ dish, shares, split, others, editing: editing !== null, ...people });
   // Anyone (not a viewer) steps anyone's portion while the dish is open.
   const stepping = shared && dish.state === "open" && editing === null && canClaim;
-  // One count: what is left of an open dish, else how much was had.
-  const count = dish.state === "open" && editing === null ? portionsLeft(dish, split) : claimCount(dish, split);
-  const hadHalf = Math.min(split.claimedHalf, dish.portionsHalf);
-  const leftovers = leftoverNote({ dish, split, ...people });
   const flow = moneyFlow({ dish, split, ...people });
   const summary = dishMoneySummary({ dish, split, ...people });
-
-  const stepperFor = (row: WhoRow): React.ReactNode => {
-    if (editing) {
-      if (row.exactMinor !== null) return null;
-      return (
-        <PortionStepper
-          value={row.half}
-          serving={servingOf(dish)}
-          max={dish.portionsHalf}
-          who={row.isMe ? "you" : row.label}
-          disabled={actions.busy !== null}
-          onStep={(delta) => {
-            setTouched(true);
-            actions.setError(null);
-            setDraft((cur) => withHalf(cur, row.subjectId, Math.max(0, Math.min(dish.portionsHalf, halfOf(cur, row.subjectId) + delta))));
-          }}
-        />
-      );
-    }
-    if (stepping && row.exactMinor === null) {
-      return (
-        <PortionStepper
-          value={portions.halfOf(row.subjectId)}
-          serving={servingOf(dish)}
-          max={portions.limitOf(row.subjectId)}
-          who={row.isMe ? "you" : row.label}
-          onStep={(delta) => portions.step(row.subjectId, delta)}
-        />
-      );
-    }
-    return null;
-  };
 
   const startAssigning = () => {
     setDraft(sharesOf(dish));
@@ -293,13 +237,9 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
     }
   }
 
-  // The cook's Finalize carries the money line with it (SM-15): held above the
-  // tab bar, it never sits over the line it acts on.
-  const finalizing = !editing && isSplitOpen(dish) && isCook;
-
   const sheets = (
     <>
-      {newFrame() && isCook && (shareOpen || canShare) ? (
+      {isCook && (shareOpen || canShare) ? (
         <ShareCookSheet dish={dish} groupName={groupName} open={shareOpen} onClose={() => setShareOpen(false)} onPosted={setSharedPost} />
       ) : null}
     </>
@@ -346,302 +286,118 @@ function DishView({ dish, meId }: { dish: KitchenDish; meId: string | null }) {
   }
 
 
-  // The new frame (cookpool-canvas CV-8): the Main board's dish page.
-  if (newFrame()) {
-    const editBar =
-      editing === "correct" || (editing === "assign" && (dish.state === "open" || !isCook)) ? (
-        <div className="flex gap-2.5">
-          <button type="button" onClick={stopEditing} disabled={actions.busy !== null} className="cv-press h-[58px] flex-1 rounded-[20px] bg-card text-[17px] font-extrabold disabled:opacity-60">
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => void saveEdit()}
-            disabled={!dirty || split.over || actions.busy !== null}
-            aria-busy={actions.busy === "shares" || actions.busy === "correct"}
-            className="cv-press h-[58px] flex-[1.4] rounded-[20px] bg-primary text-[17px] font-extrabold text-primary-foreground disabled:opacity-60"
-          >
-            {editing === "correct" ? "Post correction" : "Save portions"}
-          </button>
-        </div>
-      ) : editing === "assign" && isCook && dirty ? (
-        <div className="flex gap-2.5">
-          <button type="button" onClick={() => void saveEdit()} disabled={split.over || actions.busy !== null} className="cv-press h-[58px] flex-1 rounded-[20px] bg-card text-[17px] font-extrabold disabled:opacity-60">
-            Save for later
-          </button>
-          <button
-            type="button"
-            onClick={() => void actions.finalize(draft).then((ok) => ok && setTouched(false))}
-            disabled={split.over || portions.pending || actions.busy !== null}
-            className="cv-press h-[58px] flex-[1.4] rounded-[20px] bg-primary text-[17px] font-extrabold text-primary-foreground disabled:opacity-60"
-          >
-            Finalize
-          </button>
-        </div>
-      ) : null;
-    const meHalf = canClaim && meId && dish.state === "open" ? portions.halfOf(meId) : null;
-    const button = (() => {
-      if (!shared || dish.state === "canceled") return null;
-      if (isCook && isSplitOpen(dish)) {
-        return { onClick: () => void actions.finalize(), disabled: split.over || portions.pending || (actions.busy !== null && actions.busy !== "finalize"), done: false, busy: actions.busy === "finalize" };
-      }
-      if (!isCook && canClaim && dish.state === "open") return { onClick: back, disabled: portions.pending, done: false, busy: false };
-      return null;
-    })();
-    return (
-      <>
-        <CanvasDish
-          dish={dish}
-          isCook={isCook}
-          cookName={cookName}
-          groupName={groupName}
-          split={split}
-          rows={rows}
-          myHalf={meHalf}
-          myMax={meId ? portions.limitOf(meId) : 0}
-          onMyStep={(delta) => meId && portions.step(meId, delta)}
-          stepFor={(row) => {
-            if (row.exactMinor !== null) return null;
-            if (editing) {
-              return {
-                value: row.half,
-                max: dish.portionsHalf,
-                onStep: (delta) => {
-                  setTouched(true);
-                  actions.setError(null);
-                  setDraft((cur) => withHalf(cur, row.subjectId, Math.max(0, Math.min(dish.portionsHalf, halfOf(cur, row.subjectId) + delta))));
-                },
-              };
-            }
-            if (stepping && everyone) return { value: portions.halfOf(row.subjectId), max: portions.limitOf(row.subjectId), onStep: (delta) => portions.step(row.subjectId, delta) };
-            return null;
-          }}
-          menu={menu}
-          onBack={back}
-          button={editBar ? null : button}
-          editing={editBar}
-          everyone={everyone}
-          alert={actions.error ?? (split.over ? OVER_CLAIMED : null)}
-          below={
-            <>
-              {stepping && !everyone ? (
-                <button type="button" onClick={() => setEveryone(true)} className="min-h-11 w-full text-[13px] font-bold text-muted-foreground">
-                  Count someone else in
-                </button>
-              ) : null}
-              {editing === "correct" ? (
-                <label className="block rounded-[24px] bg-card p-3.5">
-                  <span className="text-[13px] font-extrabold text-muted-foreground">WHY? (OPTIONAL)</span>
-                  <input value={note} maxLength={500} placeholder="Dev had seconds" onChange={(e) => setNote(e.target.value)} className="mt-1 h-11 w-full border-0 bg-transparent text-base font-bold outline-none" />
-                </label>
-              ) : null}
-              {!editing && isCook && dish.state === "finalized" && dish.leftoverItemId ? (
-                <Link href={itemHref({ kind: "personal", itemId: dish.leftoverItemId })} className="cv-press flex min-h-11 items-center justify-center text-[13px] font-bold text-primary">
-                  Open the leftovers
-                </Link>
-              ) : null}
-              {!editing && dish.orgId ? <RunStatusCard orgId={dish.orgId} runId={dish.id} /> : null}
-              {!editing ? <DishMoney dish={dish} summary={summary} flow={flow} people={people} now={now} /> : null}
-              {!editing && offersSaveAsRecipe(newFrame(), dish) ? <SaveAsRecipeButton dishId={dish.id} /> : null}
-              {!editing && (next.post === "offer" || next.split) ? (
-                <NextActionList
-                  actions={cookedActions({ postId: null, orgId: null, groupName: null }).filter((a) => (a.id === "post" ? next.post === "offer" : next.split))}
-                  postId={sharedPost}
-                  dishId={dish.id}
-                  onPost={() => setShareOpen(true)}
-                  onSplit={() => {}}
-                />
-              ) : null}
-              {!editing && next.post === "posted" ? <DishShareButton postId={sharedPost} onShare={() => setShareOpen(true)} /> : null}
-            </>
+  // The Main board's dish page (cookpool-canvas CV-8).
+  const editBar =
+    editing === "correct" || (editing === "assign" && (dish.state === "open" || !isCook)) ? (
+      <div className="flex gap-2.5">
+        <button type="button" onClick={stopEditing} disabled={actions.busy !== null} className="cv-press h-[58px] flex-1 rounded-[20px] bg-card text-[17px] font-extrabold disabled:opacity-60">
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={() => void saveEdit()}
+          disabled={!dirty || split.over || actions.busy !== null}
+          aria-busy={actions.busy === "shares" || actions.busy === "correct"}
+          className="cv-press h-[58px] flex-[1.4] rounded-[20px] bg-primary text-[17px] font-extrabold text-primary-foreground disabled:opacity-60"
+        >
+          {editing === "correct" ? "Post correction" : "Save portions"}
+        </button>
+      </div>
+    ) : editing === "assign" && isCook && dirty ? (
+      <div className="flex gap-2.5">
+        <button type="button" onClick={() => void saveEdit()} disabled={split.over || actions.busy !== null} className="cv-press h-[58px] flex-1 rounded-[20px] bg-card text-[17px] font-extrabold disabled:opacity-60">
+          Save for later
+        </button>
+        <button
+          type="button"
+          onClick={() => void actions.finalize(draft).then((ok) => ok && setTouched(false))}
+          disabled={split.over || portions.pending || actions.busy !== null}
+          className="cv-press h-[58px] flex-[1.4] rounded-[20px] bg-primary text-[17px] font-extrabold text-primary-foreground disabled:opacity-60"
+        >
+          Finalize
+        </button>
+      </div>
+    ) : null;
+  const meHalf = canClaim && meId && dish.state === "open" ? portions.halfOf(meId) : null;
+  const button = (() => {
+    if (!shared || dish.state === "canceled") return null;
+    if (isCook && isSplitOpen(dish)) {
+      return { onClick: () => void actions.finalize(), disabled: split.over || portions.pending || (actions.busy !== null && actions.busy !== "finalize"), done: false, busy: actions.busy === "finalize" };
+    }
+    if (!isCook && canClaim && dish.state === "open") return { onClick: back, disabled: portions.pending, done: false, busy: false };
+    return null;
+  })();
+  return (
+    <>
+      <CanvasDish
+        dish={dish}
+        isCook={isCook}
+        cookName={cookName}
+        groupName={groupName}
+        split={split}
+        rows={rows}
+        myHalf={meHalf}
+        myMax={meId ? portions.limitOf(meId) : 0}
+        onMyStep={(delta) => meId && portions.step(meId, delta)}
+        stepFor={(row) => {
+          if (row.exactMinor !== null) return null;
+          if (editing) {
+            return {
+              value: row.half,
+              max: dish.portionsHalf,
+              onStep: (delta) => {
+                setTouched(true);
+                actions.setError(null);
+                setDraft((cur) => withHalf(cur, row.subjectId, Math.max(0, Math.min(dish.portionsHalf, halfOf(cur, row.subjectId) + delta))));
+              },
+            };
           }
-        />
-        {sheets}
-        {cancelDialog}
-      </>
-    );
-  }
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <BackButton known={{ groupSlug: group?.slug ?? null }} />
-        {menu.length > 0 ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label="More"
-              className="-mr-2 grid h-11 w-11 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <MoreHorizontal className="h-6 w-6" aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-48 rounded-xl p-1.5">
-              {menu.map((m) => (
-                <DropdownMenuItem
-                  key={m.key}
-                  onSelect={m.onSelect}
-                  disabled={m.disabled ?? false}
-                  className={cn("min-h-11 rounded-lg px-3 text-[15px] font-medium", m.destructive && "text-cp-expired focus:text-cp-expired")}
-                >
-                  {m.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : null}
-      </div>
-
-      <header className="min-w-0 space-y-1">
-        {/* Where a tapped dish card's title lands (RC-11's page transitions). */}
-        <h1 {...shareTarget(shareKey("dish", dish.id), "title")} className="break-words text-[26px] font-medium leading-tight tracking-[-0.02em]">
-          {dish.name}
-        </h1>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-normal text-muted-foreground">
-          <span className="tabular-nums">{dishByline(dish, people)}</span>
-          <DishChipPill chip={dishStateChip(dish)} />
-        </p>
-      </header>
-
-      <div className="grid gap-4 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,380px)] min-[900px]:items-start">
-        <div className="min-w-0 space-y-4">
-          {shared ? (
-            <>
-              <div className="space-y-2">
-                <p className={cn("text-[15px] font-medium tabular-nums", COUNT_TONES[count.tone])}>{count.text}</p>
-                <PortionBar half={hadHalf} of={dish.portionsHalf} over={count.tone === "over"} />
-              </div>
-              <WhoHadSomeList rows={rows} meId={meId} names={names} stepperFor={stepperFor} />
-              {split.over ? (
-                <p role="alert" className="rounded-[14px] bg-cp-expired-tint px-3.5 py-3 text-sm font-normal text-cp-expired">
-                  {OVER_CLAIMED}
-                </p>
-              ) : null}
-              {/* While it is open, what is left shows once: in the count. */}
-              {leftovers && (dish.state !== "open" || editing) ? (
-                <p className="px-1 text-sm font-normal text-muted-foreground tabular-nums">
-                  {leftovers}
-                  {isCook && dish.state === "finalized" && dish.leftoverItemId && !editing ? (
-                    <>
-                      {" · "}
-                      <Link href={itemHref({ kind: "personal", itemId: dish.leftoverItemId })} className="font-medium text-primary underline-offset-2 hover:underline">
-                        Open
-                      </Link>
-                    </>
-                  ) : null}
-                </p>
-              ) : null}
-            </>
-          ) : null}
-        </div>
-
-        <div className="min-w-0 space-y-4">
-          {editing === "correct" ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="correct-note" className="text-sm font-normal">
-                Why? (optional)
-              </Label>
-              <Input
-                id="correct-note"
-                value={note}
-                maxLength={500}
-                placeholder="Dev had seconds"
-                onChange={(e) => setNote(e.target.value)}
-                className="h-11 rounded-xl"
-              />
-            </div>
-          ) : null}
-          {dish.orgId ? <RunStatusCard orgId={dish.orgId} runId={dish.id} /> : null}
-          <DishMoney dish={dish} summary={finalizing ? [] : summary} flow={flow} people={people} now={now} />
-        </div>
-      </div>
-
-      {actions.error ? (
-        <p role="alert" className="rounded-xl bg-cp-expired-tint p-3 text-sm font-medium text-cp-expired">
-          {actions.error}
-        </p>
-      ) : null}
-
-      <ActionBar above={finalizing && summary.length > 0 ? <MoneyLines summary={summary} /> : null}>
-        {editing === "correct" || (editing === "assign" && (dish.state === "open" || !isCook)) ? (
+          if (stepping && everyone) return { value: portions.halfOf(row.subjectId), max: portions.limitOf(row.subjectId), onStep: (delta) => portions.step(row.subjectId, delta) };
+          return null;
+        }}
+        menu={menu}
+        onBack={back}
+        button={editBar ? null : button}
+        editing={editBar}
+        everyone={everyone}
+        alert={actions.error ?? (split.over ? OVER_CLAIMED : null)}
+        below={
           <>
-            <Button variant="ghost" className={cn(K_BUTTON_QUIET, "h-[52px] flex-1")} onClick={stopEditing} disabled={actions.busy !== null}>
-              Cancel
-            </Button>
-            <Button
-              className={cn(K_BUTTON, "h-[52px] flex-[1.4] text-base font-medium")}
-              disabled={!dirty || split.over}
-              loading={actions.busy === "shares" || actions.busy === "correct"}
-              onClick={() => void saveEdit()}
-            >
-              {editing === "correct" ? "Post correction" : "Save portions"}
-            </Button>
-          </>
-        ) : isSplitOpen(dish) && isCook ? (
-          <>
-            {dirty ? (
-              <Button variant="ghost" className={cn(K_BUTTON_QUIET, "h-[52px] flex-1")} loading={actions.busy === "shares"} disabled={split.over || actions.busy !== null} onClick={() => void saveEdit()}>
-                Save for later
-              </Button>
+            {stepping && !everyone ? (
+              <button type="button" onClick={() => setEveryone(true)} className="min-h-11 w-full text-[13px] font-bold text-muted-foreground">
+                Count someone else in
+              </button>
             ) : null}
-            <Button
-              className={cn(K_BUTTON, "h-[60px] flex-[1.4] rounded-[18px] text-[17px] font-medium")}
-              disabled={split.over || portions.pending || (actions.busy !== null && actions.busy !== "finalize")}
-              loading={actions.busy === "finalize"}
-              onClick={() =>
-                void actions.finalize(dirty ? draft : undefined).then((ok) => {
-                  if (ok) setTouched(false);
-                })
-              }
-            >
-              Finalize
-            </Button>
+            {editing === "correct" ? (
+              <label className="block rounded-[24px] bg-card p-3.5">
+                <span className="text-[13px] font-extrabold text-muted-foreground">WHY? (OPTIONAL)</span>
+                <input value={note} maxLength={500} placeholder="Dev had seconds" onChange={(e) => setNote(e.target.value)} className="mt-1 h-11 w-full border-0 bg-transparent text-base font-bold outline-none" />
+              </label>
+            ) : null}
+            {!editing && isCook && dish.state === "finalized" && dish.leftoverItemId ? (
+              <Link href={itemHref({ kind: "personal", itemId: dish.leftoverItemId })} className="cv-press flex min-h-11 items-center justify-center text-[13px] font-bold text-primary">
+                Open the leftovers
+              </Link>
+            ) : null}
+            {!editing && dish.orgId ? <RunStatusCard orgId={dish.orgId} runId={dish.id} /> : null}
+            {!editing ? <DishMoney dish={dish} summary={summary} flow={flow} people={people} now={now} /> : null}
+            {!editing && offersSaveAsRecipe(true, dish) ? <SaveAsRecipeButton dishId={dish.id} /> : null}
+            {!editing && (next.post === "offer" || next.split) ? (
+              <NextActionList
+                actions={cookedActions({ postId: null, orgId: null, groupName: null }).filter((a) => (a.id === "post" ? next.post === "offer" : next.split))}
+                postId={sharedPost}
+                dishId={dish.id}
+                onPost={() => setShareOpen(true)}
+                onSplit={() => {}}
+              />
+            ) : null}
+            {!editing && next.post === "posted" ? <DishShareButton postId={sharedPost} onShare={() => setShareOpen(true)} /> : null}
           </>
-        ) : null}
-      </ActionBar>
-
+        }
+      />
       {sheets}
-
       {cancelDialog}
-    </div>
-  );
-}
-
-/** The count's bar: half portions had, out of all of them (decorative — the count says it). */
-function PortionBar({ half, of, over }: { half: number; of: number; over: boolean }) {
-  const segments = of > 0 && of <= 20;
-  if (segments) {
-    return (
-      <div aria-hidden className="grid gap-1" style={{ gridTemplateColumns: `repeat(${of}, minmax(0, 1fr))` }}>
-        {Array.from({ length: of }, (_, i) => (
-          <span key={i} className={cn("h-2.5 rounded", i < half ? (over ? "bg-cp-expired" : "bg-primary") : "bg-border")} />
-        ))}
-      </div>
-    );
-  }
-  const pct = of > 0 ? Math.min(100, Math.round((half * 100) / of)) : 0;
-  return (
-    <div aria-hidden className="h-2.5 overflow-hidden rounded-full bg-border">
-      <div className={cn("h-full rounded-full", over ? "bg-cp-expired" : "bg-primary")} style={{ width: `${pct}%` }} />
-    </div>
-  );
-}
-
-/**
- * The one main button, at the end of the page and held above the tab bar
- * while the page is longer than the screen. It comes after everything you
- * choose, so scrolling to the end always shows every row above it.
- */
-function ActionBar({ children, above }: { children: React.ReactNode; above?: React.ReactNode }) {
-  const items = React.Children.toArray(children).filter(Boolean);
-  if (items.length === 0) return null;
-  // Opaque, so nothing shows through it half-covered (the audit's rows peeking out under the old fade).
-  return (
-    <div
-      data-toast-above=""
-      className="sticky bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.25rem))] z-30 -mx-[var(--cp-gutter,1rem)] space-y-2 bg-background px-[var(--cp-gutter,1rem)] pb-2 pt-3 min-[900px]:bottom-6 min-[900px]:mx-0 min-[900px]:rounded-[22px] min-[900px]:border min-[900px]:px-4"
-    >
-      {above}
-      <div className="flex gap-2.5">{children}</div>
-    </div>
+    </>
   );
 }
 

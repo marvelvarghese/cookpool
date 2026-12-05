@@ -1,5 +1,4 @@
 import type { KitchenRecipe } from "@saas/contracts/kitchen";
-import { frameRedirect } from "@web-console-next/lib/features";
 import { createCookSessionStore, type SessionStorageLike } from "@web-console-next/lib/cook-session-store";
 import {
   finishPlan,
@@ -176,12 +175,6 @@ describe("the draft (design §3)", () => {
     expect(guidedScreen(cooking(), false)).toBeNull();
     expect(guidedScreen(null, true)).toBeNull();
   });
-});
-
-describe("the prompt (GuidePrompt, design §3.1)", () => {
-
-
-
 });
 
 describe("long prep, with the recipe page (GC-6)", () => {
@@ -371,11 +364,6 @@ describe("whistles (design §3.4)", () => {
   });
 });
 
-describe("Done (GuideDone, design §3.6)", () => {
-
-
-});
-
 describe("Finish posts the step log (design §5)", () => {
   const choices = { unticked: "all" as const, postTo: FLAT.orgId, halves: { [ME]: 2, [MEERA]: 2 }, roster: [MEERA, ME], meId: ME, save: false };
   const groups = [{ ...FLAT, currency: "INR", balanceMinor: 0, role: "builder" as const, memberCount: 2 }];
@@ -426,15 +414,6 @@ describe("Just tick what I use (RC-6, unchanged)", () => {
     s = { ...s, guide: { ...s.guide!, timers: s.guide!.timers.map((t, i) => ({ ...t, serverId: i === 0 ? "tmr_soak" : "tmr_masala", push: "set" as const })) } };
     const tick = chooseMode(s, "tick", at(5));
     expect(tick.guide).toMatchObject({ mode: "tick", timers: [], cancels: ["tmr_masala"] });
-  });
-});
-
-describe("prod", () => {
-  it("sends a prod visitor Home, as the session does; guided mode is the new frame's", () => {
-    expect(frameRedirect("/cook/session", false)).toBe("/home");
-    expect(frameRedirect("/cook/session", true)).toBeNull();
-    expect(guidedScreen(curry(), false)).toBeNull();
-    expect(guidedScreen(cooking(), false)).toBeNull();
   });
 });
 

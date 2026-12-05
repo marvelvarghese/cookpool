@@ -9,13 +9,10 @@
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { KitchenItem, ReachableItem } from "@saas/contracts/kitchen";
-import { resetAppConfigForTests } from "@web-console-next/lib/app-config";
-import { newFrame } from "@web-console-next/lib/features";
 import { applyPatches, type CacheKey, type CacheLike } from "@web-console-next/lib/optimistic";
 import { qk } from "@web-console-next/lib/query-keys";
 import {
   ITEM_FIELDS,
-  boughtSections,
   firstItemError,
   initialItemForm,
   previewItemForm,
@@ -43,39 +40,6 @@ import { ANU, DEV, FLAT, ME, PERSONAL_REF, groupRef, makeItem } from "./kitchen-
 const TODAY = "2026-11-08";
 const CURRY = "For Sunday's curry";
 
-// ── The frame ─────────────────────────────────────────────────────
-
-const g = globalThis as unknown as { window?: { location: { host: string } } };
-
-/** Serve the page on `host` (null: no window, as on the server), for `run`. */
-function onHost<T>(host: string | null, run: () => T): T {
-  const had = g.window;
-  if (host === null) delete g.window;
-  else g.window = { location: { host } };
-  resetAppConfigForTests();
-  try {
-    return run();
-  } finally {
-    if (had === undefined) delete g.window;
-    else g.window = had;
-    resetAppConfigForTests();
-  }
-}
-
-const PROD = "cookpool.store";
-const STAGE = "stage.cookpool.store";
-
-describe("the new frame (newFrame)", () => {
-  it("is on across all environments including prod, stage, dev, and local (TSK-5)", () => {
-    expect(onHost(PROD, newFrame)).toBe(true);
-    expect(onHost("cookpool-web-console-next-prod.cookpool.workers.dev", newFrame)).toBe(true);
-    expect(onHost(STAGE, newFrame)).toBe(true);
-    expect(onHost("cookpool-web-console-next-stage.cookpool.workers.dev", newFrame)).toBe(true);
-    expect(onHost("localhost:3000", newFrame)).toBe(true);
-    expect(onHost("cookpool-web-console-next.cookpool.workers.dev", newFrame)).toBe(true);
-  });
-});
-
 // ── Bought: the Note field ────────────────────────────────────────
 
 function form(patch: Partial<ItemForm> = {}): ItemForm {
@@ -96,16 +60,6 @@ const field = (props: Partial<React.ComponentProps<typeof NoteField>> = {}) =>
   );
 
 describe("Bought's Note, in both frames", () => {
-  it("is under the details in the new frame, and not there at all in prod", () => {
-    expect(boughtSections(false, true)).toEqual(["pantry", "name", "amount", "category", "useBy", "note"]);
-    expect(boughtSections(true, true)).toEqual(["pantry", "name", "amount", "category", "paidBy", "waste", "useBy", "note"]);
-    // Prod: today's form, section for section.
-    expect(boughtSections(false)).toEqual(["pantry", "name", "amount", "category", "useBy"]);
-    expect(boughtSections(true, false)).toEqual(["pantry", "name", "amount", "category", "paidBy", "waste", "useBy"]);
-    // The page asks the host (all environments use the unified frame, TSK-5).
-    expect(onHost(PROD, () => boughtSections(true, newFrame())).at(-1)).toBe("note");
-    expect(onHost(STAGE, () => boughtSections(true, newFrame())).at(-1)).toBe("note");
-  });
 
   it("starts empty and sends nothing then — the request is today's, key for key", () => {
     expect(initialItemForm({ today: TODAY, meId: ME }).note).toBe("");
@@ -202,19 +156,6 @@ describe("the pantry row's note, in both frames", () => {
     expect(html).toContain("lucide-pencil");
     expect(html).toMatch(/class="min-w-0 truncate">For Sunday&#x27;s curry</);
     expect(html).toContain('<span class="sr-only">Note: </span>');
-  });
-
-  it("is not there in prod: the row renders exactly what it rendered before", () => {
-    const item = paneer();
-    const before = withoutNote(item);
-    // In prod the page passes notes: false — the row is today's row, byte for byte.
-    expect(phoneRow(item, false)).toBe(phoneRow(before));
-    expect(phoneRow(item)).toBe(phoneRow(before));
-    expect(phoneRow(item, false)).not.toContain("lucide-pencil");
-    expect(pantryListRow(item, { showPantry: true }).note).toBeNull();
-    // The page asks the host (all environments use the unified frame, TSK-5).
-    expect(onHost(PROD, () => pantryListRow(item, { showPantry: true, notes: newFrame() }).note)).toBe(CURRY);
-    expect(onHost(STAGE, () => pantryListRow(item, { showPantry: true, notes: newFrame() }).note)).toBe(CURRY);
   });
 
   it("shows nothing for an item without a note, or one read before notes", () => {

@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import NextLink from "next/link";
-import { newFrame } from "@/lib/features";
 import { shareSourceOf, transitions, type ShareScope } from "@/lib/transitions";
 import { linkTransition } from "./transitions";
 import { navigate, transitionsReady } from "./transition-ui";
@@ -32,7 +31,6 @@ const Link = React.forwardRef<HTMLAnchorElement, KitchenLinkProps>(function Link
       onClick={(event) => {
         onClick?.(event);
         const plan = linkTransition(event, props.href, {
-          newFrame: newFrame(),
           ready: transitionsReady(),
           supported: transitions.supported(),
           location: window.location,

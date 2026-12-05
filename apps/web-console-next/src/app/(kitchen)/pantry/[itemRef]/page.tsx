@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "@/components/kitchen/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRightLeft, ChevronDown, CookingPot, Trash2, X } from "lucide-react";
+import { ArrowRightLeft, ChevronDown, X } from "lucide-react";
 import type { KitchenItem, KitchenStockMove } from "@saas/contracts/kitchen";
 import { usePathParam } from "@/lib/page-param";
 import { cn } from "@/lib/cn";
@@ -17,7 +17,7 @@ import { useProfile } from "@/components/kitchen/data";
 import { KCard, K_BUTTON, K_BUTTON_QUIET, K_CARD, K_SECTION } from "@/components/kitchen/kit";
 import { pillClass } from "@/components/kitchen/new-home-parts-ui";
 import { firstThree } from "@/components/kitchen/new-home-look";
-import { BackButton, useBack } from "@/components/kitchen/back-ui";
+import { useBack } from "@/components/kitchen/back-ui";
 import { CV_CARD_FOOT, CV_HEADING, CV_PUSHED, CV_ROW_SUB, CV_ROW_TITLE, CV_TEXT_ACTION, CanvasBackButton, CanvasChoiceRows, CanvasFoodTile, CanvasMenuRow, CanvasPanel, cvRowButton } from "@/components/canvas/kit";
 import { foodIconFor, groupIconFor } from "@/components/kitchen/food-icons";
 import { useGroupRole } from "@/components/kitchen/ledger-data";
@@ -33,39 +33,27 @@ import {
   useKitchenItem,
   usePantries,
   useUsuals,
-  useWasteItem,
 } from "@/components/kitchen/pantry-data";
 import { usualFor } from "@/components/kitchen/quick-use";
 import { CookWithItPill, ItemActionsRow, ItemLevel, ItemOwnerChip, QuickUse } from "@/components/kitchen/item-page-ui";
-import { StockBar, UseByPill } from "@/components/kitchen/pantry-ui";
-import { WasteConfirm } from "@/components/kitchen/item-actions-ui";
 import { SwipeRow } from "@/components/kitchen/row-gestures-ui";
-import { MAIN_BUTTON } from "@/components/kitchen/faces-ui";
 import { CountedAs } from "@/components/kitchen/measures-ui";
 import { measureRow, measuresOf } from "@/components/kitchen/measures";
 import { ItemNoteCard } from "@/components/kitchen/item-note-ui";
 import { canEditNote, noteOf } from "@/components/kitchen/item-note";
 import { useSetItemNote } from "@/components/kitchen/item-note-data";
-import { newFrame } from "@/lib/features";
 import {
-  barTone,
   itemHref,
   itemRefParam,
-  leftPercent,
   orderPantries,
-  pantryChipLabel,
   pantryLabel,
   parseItemRef,
-  quickUseHref,
-  expiryChip,
-  expiryText,
   type ItemRef,
 } from "@/components/kitchen/pantry";
-import { canSwipeUndoMove, canUndoMove, costPerText, historyRows, isUnused, itemFacts, keepAmountsTogether, transferNote, transferTargets } from "@/components/kitchen/item-use";
+import { canSwipeUndoMove, canUndoMove, costPerText, historyRows, isUnused, keepAmountsTogether, transferNote, transferTargets } from "@/components/kitchen/item-use";
 import { historyFace } from "@/components/kitchen/item-page";
 import { Face } from "@/components/kitchen/faces-ui";
 import { useRecentGroupSlugs } from "@/lib/recent-groups";
-import { cookHref } from "@/components/kitchen/dish-maker";
 import { undoneToast } from "@/components/kitchen/undo";
 import { usePrefetchKitchen } from "@/components/kitchen/prefetch";
 import { askName } from "@/components/kitchen/ask-before-use";
@@ -152,53 +140,7 @@ const STATE_LABEL: Record<KitchenItem["state"], string | null> = {
 };
 
 function ItemView(ctx: ItemCtx) {
-  // The new frame's page (cookpool-pantry PN-7): today's frame renders exactly as before.
-  if (newFrame()) return <NewItemView {...ctx} />;
-  return <TodayItemView {...ctx} />;
-}
-
-function TodayItemView(ctx: ItemCtx) {
-  const { item, roleKnown, canWrite } = ctx;
-  const personal = item.pantry.kind === "personal";
-  const live = item.state === "active" && item.qtyLeftMilli > 0;
-  const stateLabel = STATE_LABEL[item.state];
-  const canUseHere = live && roleKnown && canWrite;
-
-  return (
-    <div className="space-y-5">
-      <BackButton />
-      {/* The name and where it is (SM-15, the canvas's MeasureItem): category, who paid and the rest are one line below. */}
-      <header className="flex min-w-0 flex-wrap items-center gap-2">
-        <h1 className="min-w-0 break-words text-[26px] font-extrabold leading-tight tracking-tight">{item.name}</h1>
-        <span className={CHIP}>{pantryChipLabel(item.pantry)}</span>
-        {stateLabel ? <span className={CHIP}>{stateLabel}</span> : null}
-      </header>
-
-      <div className="grid gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,380px)] min-[900px]:items-start">
-        <div className="min-w-0 space-y-5">
-          <StockCard {...ctx} />
-          {newFrame() ? <NoteCard {...ctx} /> : null}
-          {item.state === "active" ? <CountedAs item={item} canWrite={roleKnown && canWrite} /> : null}
-          {live && roleKnown && !canWrite ? <p className="px-1 text-sm text-muted-foreground">You only view {pantryLabel(item.pantry)}.</p> : null}
-        </div>
-
-        <div className="min-w-0 space-y-5">
-          {live && roleKnown && canWrite ? <ActionsCard {...ctx} /> : null}
-          {personal && item.state === "active" ? <MoveCard {...ctx} /> : null}
-          <HistoryCard {...ctx} />
-        </div>
-      </div>
-
-      {/* One way to use an item (the audit's "two UIs for the same job"): Use some opens /use on it. */}
-      {canUseHere ? (
-        <div data-toast-above="" className="sticky bottom-[var(--cp-bottom-bar,calc(env(safe-area-inset-bottom)+5.75rem))] z-30 min-[900px]:static min-[900px]:max-w-sm">
-          <Button asChild className={cn(MAIN_BUTTON, "text-[17px] font-extrabold shadow-[0_8px_24px_rgba(23,32,27,0.18)] min-[900px]:shadow-none")}>
-            <Link href={quickUseHref(item)}>Use some</Link>
-          </Button>
-        </div>
-      ) : null}
-    </div>
-  );
+  return <NewItemView {...ctx} />;
 }
 
 /**
@@ -323,7 +265,6 @@ function MeasuresAndNote({ ctx, children }: { ctx: ItemCtx; children: React.Reac
   );
 }
 
-const CHIP = "inline-flex shrink-0 items-center rounded-full bg-muted px-2.5 py-1 text-[13px] font-medium text-muted-foreground";
 
 /** A quiet button beside the one main button: Cook with it, Wasted, Move to a group. */
 const SECONDARY =
@@ -331,23 +272,6 @@ const SECONDARY =
 
 // ── Stock ──────────────────────────────────────────────────────────
 
-/** What is left of what was bought, a bar, and the rest in one line (SM-15: the six-cell grid). */
-function StockCard({ item, meId, names }: ItemCtx) {
-  const chip = expiryChip(item);
-  const long = expiryText(item);
-  const facts = itemFacts(item, { meId, names });
-  return (
-    <section aria-label="Stock" className="space-y-3 rounded-[22px] border bg-card p-5">
-      {chip && long ? <UseByPill chip={{ ...chip, label: long }} className="px-2.5 py-1" /> : null}
-      <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className="text-[34px] font-extrabold leading-none tracking-tight tabular-nums">{facts.left}</span>
-        <span className="text-[15px] text-muted-foreground">{facts.of}</span>
-      </p>
-      <StockBar percent={leftPercent(item)} tone={barTone(item)} thick />
-      <p className="text-sm font-semibold tabular-nums text-muted-foreground">{facts.line}</p>
-    </section>
-  );
-}
 
 // ── Note (RC-3) ────────────────────────────────────────────────────
 
@@ -369,36 +293,6 @@ function NoteCard({ item, meId, role, roleKnown, canWrite }: ItemCtx) {
 
 // ── Cook with it · Mark wasted ─────────────────────────────────────
 
-function ActionsCard({ itemRef, item, meId, names, roster }: ItemCtx) {
-  const wasteItem = useWasteItem();
-  const [open, setOpen] = React.useState(false);
-
-  // At once (SM-5): nothing left on screen and the Undo toast up before the
-  // server answers; a refusal is put back and the toast says why.
-  const waste = () => {
-    setOpen(false);
-    void wasteItem({ ref: itemRef, item, meId, idempotencyKey: crypto.randomUUID() });
-  };
-
-  return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2.5">
-        {/* The dish maker (CP-15), with this item already in the dish. */}
-        <Link href={cookHref(itemRef)} className={SECONDARY}>
-          <CookingPot className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-          Cook with it
-        </Link>
-        <button type="button" aria-expanded={open} aria-controls="waste-preview" onClick={() => setOpen((o) => !o)} className={SECONDARY}>
-          <Trash2 className="h-5 w-5 text-muted-foreground" aria-hidden />
-          Wasted
-        </button>
-      </div>
-      {open ? (
-        <WasteConfirm id="waste-preview" item={item} roster={roster} meId={meId} names={names} onKeep={() => setOpen(false)} onWaste={waste} />
-      ) : null}
-    </div>
-  );
-}
 
 // ── Move to a group ────────────────────────────────────────────────
 

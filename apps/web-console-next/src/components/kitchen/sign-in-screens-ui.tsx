@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { newFrame } from "@/lib/features";
 import { SPLITECO_BUSY, SPLITECO_BUTTON, SPLITECO_HELPER, TERMS_LEAD, termsHref, type SignInNotice } from "./sign-in";
 import { CANT_SIGN_IN } from "./sign-in-screens";
 import { NoticeBox, SIGN_IN_PRIMARY, SignInMark } from "./sign-in-ui";
@@ -72,14 +71,13 @@ export function SignInFooter({ helpHref, className }: { helpHref: string; classN
 }
 
 /**
- * Whether the sign-in pages wear the new look's dark mode (RV-6): where
- * `newFrame()` is true (stage first), read after mount so the prerendered
- * file and the first render match. Sign-in has no raw colours left, so it
- * reads in both themes; prod stays light until the new frame ships there.
+ * Whether the sign-in pages wear the new look's dark mode (RV-6): on after mount, so the
+ * prerendered file and the first render match. Sign-in has no raw colours left, so it reads in
+ * both themes.
  */
 export function useSignInNewLook(): boolean {
   const [on, setOn] = React.useState(false);
-  React.useEffect(() => setOn(newFrame()), []);
+  React.useEffect(() => setOn(true), []);
   return on;
 }
 

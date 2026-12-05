@@ -20,7 +20,6 @@ import {
 } from "@web-console-next/components/kitchen/shopping-list";
 import { adjustText, destChoices, extraRow, matchReceipt, payerChoices, runStartRows, runView, type RunInput } from "@web-console-next/components/kitchen/list-run";
 import { spreadAdjustment } from "@web-console-next/components/kitchen/receipt-adjust";
-import { tabBarHidden } from "@web-console-next/components/kitchen/nav";
 import { ANU, DEV, FLAT, ME, NAMES, TRIP } from "./kitchen-pantry-fixtures";
 
 // cookpool-revamp RV-22 (the boards RvShopping and RvShoppingRun): the
@@ -159,13 +158,6 @@ describe("the shopping list (RV-22, RvShopping)", () => {
     ]);
     expect(needSuggestions("ginger", ctx).map((x) => x.name)).toEqual(["Ginger"]);
     expect(needSuggestions("  ", ctx)).toEqual([]);
-  });
-
-  it("hides the tab bar on the list and on the run opened from it, not on the old run", () => {
-    expect(tabBarHidden(true, "/pantry/list")).toBe(true);
-    expect(tabBarHidden(true, "/pantry/run", "?from=list")).toBe(true);
-    expect(tabBarHidden(true, "/pantry/run")).toBe(false);
-    expect(tabBarHidden(false, "/pantry/run", "from=list")).toBe(false);
   });
 
   it("draws the rows with the shared TickRow box, and has no Bought wording", () => {
@@ -354,7 +346,6 @@ describe("the shopping run from the list (RV-22, RvShoppingRun)", () => {
   it("is what /pantry/run renders from the list, keeping the old run otherwise, and its bar sits on --cp-bottom-bar", () => {
     const page = read("app/(kitchen)/pantry/run/page.tsx");
     expect(page).toContain("list ? <ListRun /> : <ShoppingRun />");
-    expect(page).toContain('useNewFrameOnly("/pantry/run")');
     const ui = read("components/kitchen/list-run-ui.tsx");
     expect(ui).toContain('data-toast-above=""');
     expect(ui).toContain("Scan the receipt");

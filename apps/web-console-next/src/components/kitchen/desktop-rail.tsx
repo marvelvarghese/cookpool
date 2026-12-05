@@ -20,7 +20,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { NEW_FRAME_TABS, PLUS_MENU, isTabActiveIn, type AddAction } from "./nav";
+import { NEW_FRAME_TABS, PLUS_MENU, isTabActiveIn } from "./nav";
 import { kitchenIcon } from "./icons";
 import { PLUS_TONES } from "./tab-bar";
 import { SessionBar } from "./session-bar";
@@ -210,7 +210,7 @@ export function DesktopTopBar() {
  * SplitEco-style sticky 200px left navigation sidebar (desktop >= 768px).
  * Displays primary sections, the user's kitchens, shortcuts, and the + Add menu.
  */
-export function DesktopRail({ onPickBill }: { onPickBill: (action: AddAction) => void }) {
+export function DesktopRail() {
   const pathname = usePathname();
   const groups = useGroups();
   const balances = useMyBalances();
@@ -247,7 +247,7 @@ export function DesktopRail({ onPickBill }: { onPickBill: (action: AddAction) =>
       <nav aria-label="Main" className="flex flex-col">
         {NEW_FRAME_TABS.map((item) => {
           const Icon = kitchenIcon(item.icon);
-          const active = isTabActiveIn(true, item.id, pathname);
+          const active = isTabActiveIn(item.id, pathname);
           return (
             <SideLink key={item.id} href={item.href} active={active}>
               <Icon
@@ -324,20 +324,7 @@ export function DesktopRail({ onPickBill }: { onPickBill: (action: AddAction) =>
                   <span className="truncate">{action.label}</span>
                 </>
               );
-              return action.pickGroup ? (
-                <button
-                  key={action.id}
-                  type="button"
-                  role="menuitem"
-                  className={cls}
-                  onClick={() => {
-                    setMenu(false);
-                    onPickBill(action);
-                  }}
-                >
-                  {face}
-                </button>
-              ) : (
+              return (
                 <Link key={action.id} href={action.href} role="menuitem" className={cls} onClick={() => setMenu(false)}>
                   {face}
                 </Link>

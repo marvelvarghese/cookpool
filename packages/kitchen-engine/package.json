@@ -9,8 +9,7 @@
     "./units": "./src/units.ts",
     "./ledger": "./src/ledger.ts",
     "./splits": "./src/splits.ts",
-    "./settle": "./src/settle.ts",
-    "./drive": "./src/drive.ts"
+    "./settle": "./src/settle.ts"
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json",

@@ -1,12 +1,11 @@
 "use client";
 
-import { YouSheetRedirect } from "@/components/kitchen/frame-ui";
+import { YouSheetPage } from "@/components/kitchen/canvas-you-ui";
 
 /**
- * Cookpool AI (AI-7) is You's ai sheet in the new frame (cookpool-canvas CV-13): the
- * address lands on You with it open. It exists only in the new frame: today's
- * visitor is sent to You (`NEW_FRAME_ONLY`).
+ * Cookpool AI (AI-7) is You's ai sheet (cookpool-canvas CV-13): the
+ * address lands on You with it open.
  */
 export default function Page() {
-  return <YouSheetRedirect page="/you/ai" sheet="ai" />;
+  return <YouSheetPage sheet="ai" />;
 }

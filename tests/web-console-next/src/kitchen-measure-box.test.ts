@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { cwd } from "node:process";
 import type { StaplePantry } from "@saas/contracts/kitchen";
 import {
   UNIT_SUBTITLES,
@@ -12,8 +10,6 @@ import {
 import { ALL_LIST_UNITS, extraRow, runView } from "@web-console-next/components/kitchen/list-run";
 import { ME, NAMES } from "./kitchen-pantry-fixtures";
 
-const SRC = `${cwd()}/../../apps/web-console-next/src`;
-const read = (f: string) => readFileSync(`${SRC}/${f}`, "utf8");
 
 describe("custom measurement box logic (all four dimensions)", () => {
   it("offers matching base units per dimension — never hardcoding grams", () => {
@@ -157,13 +153,5 @@ describe("custom measurements in the Bought shopping run (ListRun)", () => {
     });
     expect(v.sections[0]!.rows[0]!.measures).toEqual([]);
     expect(v.plan!.purchase!.measuresByIndex).toBeUndefined();
-  });
-
-  it("wires matching expanded box selectors into /pantry/new, ListRun and AmountSheet", () => {
-    expect(read("app/(kitchen)/pantry/new/page.tsx")).toContain("<MeasureAccordionBox");
-    expect(read("components/kitchen/list-run-ui.tsx")).toContain("<RowMeasureBox");
-    expect(read("components/kitchen/list-run-data.ts")).toContain("measuresByIndex");
-    expect(read("components/kitchen/amount-sheet-ui.tsx")).toContain("<SheetMeasureBoxes");
-    expect(read("components/kitchen/pantry-new-ui.tsx")).toContain("onAddMeasure=");
   });
 });
