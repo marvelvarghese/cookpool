@@ -481,6 +481,16 @@ export interface KitchenItem {
    */
   note?: string | null;
   /**
+   * The shared kitchen's tag on it (KS-4): one of ITEM_TAGS, or null. Every
+   * answer that carries an item carries it; optional only for older types.
+   */
+  tag?: ItemTag | null;
+  /**
+   * Which of the Pantry's chips it sits under (KS-4): its category when that
+   * is one of KITCHEN_CATEGORIES, else read from its name (`kitchenCategoryOf`).
+   */
+  kitchenCategory?: KitchenCategory;
+  /**
    * Ask before use (PN-8, ./kitchen-asks.ts): its buyer asks to be asked
    * first. Every group item carries it (false unless turned on); a personal
    * item never asks and leaves it out.
@@ -582,6 +592,8 @@ export interface CreatePersonalItemRequest {
    * only: it moves no money.
    */
   note?: string | null;
+  /** The shared kitchen's tag (KS-4): one of ITEM_TAGS, or null for none. */
+  tag?: ItemTag | null;
 }
 
 /**
@@ -621,6 +633,8 @@ export interface UpdatePersonalItemRequest {
    * however much is used, and writes nothing to the ledger.
    */
   note?: string | null;
+  /** The shared kitchen's tag (KS-4): one of ITEM_TAGS; null clears it. Words only. */
+  tag?: ItemTag | null;
   version?: number;
 }
 
@@ -990,7 +1004,33 @@ export interface StockMoveResponse {
   txn: KitchenTxn | null;
 }
 
-export type UseItemResponse = StockMoveResponse;
+/**
+ * A use of someone else's item in a shared kitchen (KS-4): what the caller
+ * now owes its buyer, posted to SplitEco as one finalized expense once the
+ * undo window (`closesAt`) is over. Undo it by reversing the use's
+ * transaction (POST …/kitchen/txns/{txn}/reverse): the stock comes back and
+ * the expense is never sent (or is deleted, if it already was).
+ */
+export interface UseAutoSplit {
+  /** The caller's share in major units, 2 decimals (₹12.5 → 12.5). */
+  splitAmount: number;
+  splitAmountMinor: number;
+  currency: string;
+  /** The buyer (`usr_…`): who is paid back. */
+  owedTo: string;
+  /** The run (`txn_…`, the use's transaction). */
+  runId: string;
+  /** When it goes to SplitEco (ISO-8601). */
+  closesAt: string;
+}
+
+/** POST …/items/{itm}/uses answers this. */
+export interface UseItemResponse extends StockMoveResponse {
+  /** Set when the use posts to SplitEco (someone else's item, in a shared kitchen); null otherwise. */
+  autoSplit?: UseAutoSplit | null;
+  /** The item ran low (left/bought < LOW_STOCK_RATIO) and was added to the kitchen's shopping list now. */
+  addedToShopping?: boolean;
+}
 export type WasteItemResponse = StockMoveResponse;
 export type TransferItemResponse = StockMoveResponse;
 export type UndoMoveResponse = StockMoveResponse;
@@ -1709,6 +1749,75 @@ export const MAX_DISH_SHARES = 50;
 
 /** What leftovers are filed under in the cook's pantry. */
 export const LEFTOVERS_CATEGORY = "Leftovers";
+
+// ── The shared kitchen (cookpool-shared-kitchen KS-4) ─────
+
+/** The Pantry's category chips, in order. */
+export const KITCHEN_CATEGORIES = ["Produce", "Dairy & Eggs", "Grains", "Proteins", "Pantry", "Cooked"] as const;
+export type KitchenCategory = (typeof KITCHEN_CATEGORIES)[number];
+
+/** The tags an item may carry. */
+export const ITEM_TAGS = ["Breakfast", "Dinner", "Urgent", "Organic", "Shared", "Cooked Dish"] as const;
+export type ItemTag = (typeof ITEM_TAGS)[number];
+
+export function isItemTag(value: unknown): value is ItemTag {
+  return typeof value === "string" && (ITEM_TAGS as readonly string[]).includes(value);
+}
+
+/** Below this share of what was bought left, a use adds the item to the shopping list. */
+export const LOW_STOCK_RATIO = 0.2;
+/** The reason such a line carries. */
+export const LOW_STOCK_REASON = "Running low in pantry";
+
+/**
+ * The Use sheet's measurements, to the item's base unit (ml, g or pcs).
+ * Volume ones match the engine's units; a spoon or cup of something weighed
+ * is the prototype's grams (tbsp 15, tsp 5, cup 150).
+ */
+export const USE_UNIT_CONVERSIONS = {
+  ml: { ml: 1, L: 1000, tbsp: 15, tsp: 5, cup: 240 },
+  g: { g: 1, kg: 1000, tbsp: 15, tsp: 5, cup: 150 },
+  pcs: { pcs: 1 },
+} as const;
+
+const CATEGORY_WORDS: ReadonlyArray<[KitchenCategory, readonly string[]]> = [
+  ["Cooked", ["leftover", "cooked"]],
+  ["Dairy & Eggs", ["dairy", "egg"]],
+  ["Produce", ["produce", "vegetable", "veg", "fruit", "herb", "greens"]],
+  ["Grains", ["grain", "cereal", "bakery", "bread", "flour"]],
+  ["Proteins", ["protein", "meat", "fish", "seafood", "poultry"]],
+  ["Pantry", ["pantry", "spice", "condiment", "oil", "sauce", "staple", "beverage", "snack"]],
+];
+
+// From the name, in order: the prototype's catalogue and its getItemIcon words.
+const NAME_WORDS: ReadonlyArray<[KitchenCategory, readonly string[]]> = [
+  ["Produce", ["eggplant", "brinjal"]],
+  ["Pantry", ["almond butter", "peanut butter", "oil", "honey", "soy", "sauce", "coffee", "espresso", "tea", "salt", "sugar", "spice", "masala", "vinegar", "jam"]],
+  ["Dairy & Eggs", ["milk", "egg", "paneer", "yogurt", "yoghurt", "curd", "butter", "cheese", "ghee", "cream"]],
+  ["Grains", ["rice", "quinoa", "oat", "pasta", "penne", "bread", "atta", "flour", "noodle", "poha", "rava", "sourdough"]],
+  ["Proteins", ["chicken", "meat", "mutton", "salmon", "fish", "prawn", "tofu", "dal", "lentil", "chickpea", "bean"]],
+  ["Produce", ["avocado", "tomato", "onion", "pepper", "asparagus", "spinach", "garlic", "lemon", "lime", "potato", "carrot", "ginger", "chilli", "chili", "coriander", "banana", "apple", "mango", "cucumber", "cabbage", "mushroom", "lettuce", "greens"]],
+];
+
+/**
+ * Which Pantry chip an item sits under: its category when it is one of
+ * KITCHEN_CATEGORIES (any case); else words in the category (Leftovers →
+ * Cooked, Vegetables → Produce …); else words in its name, as the
+ * prototype's catalogue files them; else Pantry. Pure.
+ */
+export function kitchenCategoryOf(name: string, category: string | null | undefined): KitchenCategory {
+  const c = (category ?? "").trim().toLowerCase();
+  const exact = KITCHEN_CATEGORIES.find((k) => k.toLowerCase() === c);
+  if (exact) return exact;
+  // A word starting where a word starts: "oil" is in "Olive oil", not in "Boiled eggs".
+  const has = (text: string, w: string) => text.split(/[^a-z]+/).some((_, i, parts) => parts.slice(i).join(" ").startsWith(w));
+  if (c) {
+    for (const [k, words] of CATEGORY_WORDS) if (words.some((w) => has(c, w))) return k;
+  }
+  const n = name.toLowerCase();
+  for (const [k, words] of NAME_WORDS) if (words.some((w) => has(n, w))) return k;
+  return "Pantry";
+}
 
 /**
  * PUT /v1/organizations/{org}/kitchen/dishes/{dsh}/claims/me

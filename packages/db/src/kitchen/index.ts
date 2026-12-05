@@ -276,6 +276,7 @@ export type {
   CloseRunInput,
   IdleRun,
   RunPurchaseLine,
+  RunUse,
   RunChanges,
   KitchenRunsRepository,
 } from "./runs.js";

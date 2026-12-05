@@ -22,6 +22,10 @@ import {
   type PantryRef,
   type PantryTotals,
   type WastePolicy,
+  ITEM_TAGS,
+  isItemTag,
+  kitchenCategoryOf,
+  type ItemTag,
 } from "@saas/contracts/kitchen";
 import { isUuid } from "@saas/db/ids";
 import type {
@@ -159,6 +163,9 @@ export function toKitchenItem(
     // Whoever can read the item reads its note (RC-3): every route that
     // answers with an item has already scoped it to the caller's pantries.
     note: record.note,
+    // The shared kitchen (KS-4): its tag, and the Pantry chip it sits under.
+    tag: (record.tag ?? null) as ItemTag | null,
+    kitchenCategory: kitchenCategoryOf(record.name, record.category),
     // Ask before use (PN-8): every group item says; a personal item never asks.
     ...(record.ownerKind === "group" ? { askFirst: record.askFirst === true, ...ask } : {}),
   };
@@ -332,6 +339,14 @@ function noteValue(fields: Fields, value: unknown): string | null | undefined {
   return note;
 }
 
+/** `tag` (KS-4): one of ITEM_TAGS, or null / "" for none; undefined after a field error. */
+function tagValue(fields: Fields, value: unknown): ItemTag | null | undefined {
+  if (value === undefined || value === null || value === "") return null;
+  if (isItemTag(value)) return value;
+  fields.add("tag", `Must be one of: ${ITEM_TAGS.join(", ")}, or null`);
+  return undefined;
+}
+
 export interface ParsedNewItem extends ParsedQuantity {
   name: string;
   category: string;
@@ -346,6 +361,8 @@ export interface ParsedNewItem extends ParsedQuantity {
   wastePolicy: WastePolicy | null;
   /** Trimmed; null when none was sent (or only spaces). */
   note: string | null;
+  /** The shared kitchen's tag (KS-4); null for none. */
+  tag: ItemTag | null;
   /** Ask before use (PN-8), group items only: "Ask me first", and who never needs to ask. */
   askFirst: boolean;
   allowed: string[];
@@ -395,6 +412,7 @@ export function parseNewItem(body: Record<string, unknown>, options: { group: bo
   const boughtOn = body.boughtOn === undefined || body.boughtOn === null ? null : isoDate(fields, "boughtOn", body.boughtOn) ?? null;
   const expiresOn = body.expiresOn === undefined || body.expiresOn === null ? null : isoDate(fields, "expiresOn", body.expiresOn) ?? null;
   const note = noteValue(fields, body.note) ?? null;
+  const tag = tagValue(fields, body.tag) ?? null;
   const ask = askFields(fields, body, options.group);
   let paidBy: string | null = null;
   let wastePolicy: WastePolicy | null = null;
@@ -421,6 +439,7 @@ export function parseNewItem(body: Record<string, unknown>, options: { group: bo
       paidBy,
       wastePolicy,
       note,
+      tag,
       askFirst: ask.askFirst ?? false,
       allowed: ask.allowed ?? [],
     },
@@ -437,6 +456,8 @@ export interface ParsedItemEdit {
   wastePolicy?: WastePolicy | null;
   /** Trimmed; null clears it. */
   note?: string | null;
+  /** KS-4; null clears it. */
+  tag?: ItemTag | null;
   /** Ask before use (PN-8), group items only. */
   askFirst?: boolean;
   /** Replaces who never needs to ask. */
@@ -485,6 +506,10 @@ export function parseItemEdit(body: Record<string, unknown>, options: { group: b
     const note = noteValue(fields, body.note);
     if (note !== undefined) edit.note = note;
   }
+  if (body.tag !== undefined) {
+    const tag = tagValue(fields, body.tag);
+    if (tag !== undefined) edit.tag = tag;
+  }
   Object.assign(edit, askFields(fields, body, options.group));
   if (body.version !== undefined) {
     if (typeof body.version === "number" && Number.isSafeInteger(body.version) && body.version >= 1) edit.version = body.version;
@@ -492,7 +517,7 @@ export function parseItemEdit(body: Record<string, unknown>, options: { group: b
   }
   const changes = Object.keys(edit).filter((k) => k !== "version");
   if (fields.ok && changes.length === 0) {
-    fields.add("body", `Provide at least one of: name, category, expiresOn, quantity, priceMinor${options.group ? ", wastePolicy" : ""}, note${options.group ? ", askFirst, allowed" : ""}`);
+    fields.add("body", `Provide at least one of: name, category, expiresOn, quantity, priceMinor${options.group ? ", wastePolicy" : ""}, note, tag${options.group ? ", askFirst, allowed" : ""}`);
   }
   return fields.ok ? { ok: true, value: edit } : { ok: false, fields: fields.errors };
 }
@@ -520,6 +545,7 @@ export function itemChanges(edit: ParsedItemEdit, quantity: ParsedQuantity | und
   if (edit.priceMinor !== undefined) changes.priceMinor = edit.priceMinor;
   if (edit.wastePolicy !== undefined) changes.wastePolicy = edit.wastePolicy;
   if (edit.note !== undefined) changes.note = edit.note;
+  if (edit.tag !== undefined) changes.tag = edit.tag;
   if (edit.askFirst !== undefined) changes.askFirst = edit.askFirst;
   return changes;
 }

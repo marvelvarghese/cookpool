@@ -18,6 +18,7 @@ import type {
   SearchItemsQuery,
   SearchItemsResponse,
   StockMoveResponse,
+  UseItemResponse,
   TransferItemRequest,
   UseGroupItemRequest,
   UsePersonalItemRequest,
@@ -509,14 +510,17 @@ export class KitchenClient {
    * not in the group a `ValidationError` with `reason: "not_in_group"`.
    * `measure` (one of the item's measures, SM-13) instead of `unit` counts
    * `quantity` in it; the move keeps its words as `label` ("2 onions").
+   * Someone else's item (KS-4): `autoSplit` says what the caller owes its
+   * buyer, sent to SplitEco after the undo window; `addedToShopping` that it
+   * ran low and joined the kitchen's shopping list.
    */
   useGroupItem(
     orgId: string,
     itemId: string,
     body: UseGroupItemRequest,
     opts: RequestOptions = {},
-  ): Promise<StockMoveResponse> {
-    return this.transport.request<StockMoveResponse>(
+  ): Promise<UseItemResponse> {
+    return this.transport.request<UseItemResponse>(
       { method: "POST", path: this.groupPath(orgId, `items/${encodeURIComponent(itemId)}/uses`), body },
       opts,
     );
