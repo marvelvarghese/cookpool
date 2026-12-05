@@ -3,10 +3,10 @@ import { KS_PROFILE_HREF, KS_SETTINGS_ROWS, appearanceSubtitle, appearanceToast,
 describe("KS-10 Settings & Profile", () => {
   it("reaches what the removed tabs did", () => {
     const hrefs = KS_SETTINGS_ROWS.map((r) => r.href);
-    for (const h of ["/you/notifications", "/groups", "/you/cooks", "/community", "/explore", "/you/assistants", "/you/blocked", "/you/settings"]) expect(hrefs).toContain(h);
+    for (const h of ["/you/notifications", "/groups", "/you/cooks", "/community", "/explore", "/you/assistants", "/you/blocked", "/you"]) expect(hrefs).toContain(h);
     expect(KS_SETTINGS_ROWS.map((r) => r.id)).toEqual(expect.arrayContaining(["install", "spliteco", "signout"]));
     expect(KS_SETTINGS_ROWS.at(-1)?.id).toBe("signout");
-    expect(KS_PROFILE_HREF).toBe("/you/profile");
+    expect(KS_PROFILE_HREF).toBe("/you");
   });
 
   it("shows Light or Dark, System following the phone", () => {

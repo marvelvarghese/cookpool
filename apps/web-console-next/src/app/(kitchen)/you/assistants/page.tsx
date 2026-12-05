@@ -1,11 +1,8 @@
 "use client";
 
-import { YouSheetPage } from "@/components/kitchen/canvas-you-ui";
+import { KsAssistantsScreen } from "@/components/ks/profile-ui";
 
-/**
- * Connected assistants (MC-4) is You's assistants sheet (cookpool-canvas CV-13): the
- * address lands on You with it open.
- */
+/** /you/assistants (cookpool-shared-kitchen KS-15): a Profile sub-page in the Shared Kitchen look. */
 export default function Page() {
-  return <YouSheetPage sheet="assistants" />;
+  return <KsAssistantsScreen />;
 }

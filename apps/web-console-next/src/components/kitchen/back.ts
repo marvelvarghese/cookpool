@@ -72,7 +72,7 @@ const PARENTS: Readonly<Record<string, ParentRule>> = {
   "/u/:handle": () => "/community",
   "/p/:postId": () => "/community",
   "/you/profile": () => "/you",
-  "/you/blocked": () => "/you/profile",
+  "/you/blocked": () => "/you",
   // Your assistant, connected (cookpool-mcp MC-4): both are You's.
   "/connect": () => "/you",
   "/you/assistants": () => "/you",

@@ -1,11 +1,8 @@
 "use client";
 
-import { YouSheetPage } from "@/components/kitchen/canvas-you-ui";
+import { KsBlockedScreen } from "@/components/ks/profile-ui";
 
-/**
- * Blocked people (CM-5) is You's blocked sheet (cookpool-canvas CV-13): the
- * address lands on You with it open.
- */
+/** /you/blocked (cookpool-shared-kitchen KS-15): a Profile sub-page in the Shared Kitchen look. */
 export default function Page() {
-  return <YouSheetPage sheet="blocked" />;
+  return <KsBlockedScreen />;
 }
