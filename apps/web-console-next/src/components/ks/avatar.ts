@@ -3,8 +3,8 @@
  * amber, purple, cycling; an unknown member is slate with "?".
  */
 export const KS_AVATAR_TONES: readonly string[] = [
-  "bg-[#0F172A] text-white ks-dark:bg-emerald-600",
-  "bg-emerald-600 text-white",
+  "bg-[#4A3728] text-white ks-dark:bg-[#8C6239]",
+  "bg-[#8C6239] text-white",
   "bg-sky-600 text-white",
   "bg-amber-600 text-white",
   "bg-purple-600 text-white",

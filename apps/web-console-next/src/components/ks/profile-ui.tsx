@@ -91,7 +91,7 @@ const ROW_ICONS: Record<KsProfileRowId, React.ComponentType<{ className?: string
 
 const H2 = "px-1 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 ks-dark:text-slate-400";
 const FIELD =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none focus:border-emerald-500 ks-dark:border-white/10 ks-dark:bg-white/5 ks-dark:text-white";
+  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-[#2B2118] outline-none focus:border-[#8C6239] ks-dark:border-white/10 ks-dark:bg-white/5 ks-dark:text-white";
 const LABEL = "text-xs font-bold text-slate-700 ks-dark:text-slate-300";
 const MUTED = "text-xs text-slate-500 ks-dark:text-slate-400";
 
@@ -144,7 +144,7 @@ function KsSwitch({ checked, onChange, label }: { checked: boolean; onChange: (v
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-emerald-500" : "bg-slate-300 ks-dark:bg-white/20")}
+      className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-[#9C6644]" : "bg-slate-300 ks-dark:bg-white/20")}
     >
       <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[left]", checked ? "left-[22px]" : "left-0.5")} />
     </button>
@@ -235,7 +235,7 @@ export function KsProfilePage() {
       <KsStickyHeader className="bg-[#F6F7F9] px-5 pb-3 pt-4 ks-dark:bg-[#0B0F14]">
         <div className="flex items-center gap-3">
           <KsBackButton onClick={back} />
-          <h1 className="flex-1 font-ks-display text-[26px] font-bold leading-tight text-slate-900 ks-dark:text-white">Profile</h1>
+          <h1 className="flex-1 font-ks-display text-[26px] font-bold leading-tight text-[#2B2118] ks-dark:text-white">Profile</h1>
           <button
             type="button"
             onClick={() => router.push(KS_YOU_PAGES.edit)}
@@ -250,19 +250,19 @@ export function KsProfilePage() {
         <KsGlassCard className="flex flex-col items-center p-5 text-center">
           <button type="button" aria-label="Edit profile" onClick={() => router.push(KS_YOU_PAGES.edit)} className="relative">
             <KsAvatar name={name || null} index={0} className="h-20 w-20 text-2xl" />
-            <span aria-hidden className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-[#0F172A] text-white ring-2 ring-white ks-dark:bg-emerald-500 ks-dark:text-slate-950 ks-dark:ring-[#121821]">
+            <span aria-hidden className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-[#4A3728] text-white ring-2 ring-white ks-dark:bg-[#9C6644] ks-dark:text-slate-950 ks-dark:ring-[#121821]">
               <Pencil className="h-3.5 w-3.5" />
             </span>
           </button>
           {profile.loading ? (
             <span className="mt-3 h-6 w-36 animate-pulse rounded-md bg-slate-200 ks-dark:bg-white/10" />
           ) : (
-            <h2 className="mt-3 max-w-full truncate font-ks-display text-xl font-bold text-slate-900 ks-dark:text-white">{name || "You"}</h2>
+            <h2 className="mt-3 max-w-full truncate font-ks-display text-xl font-bold text-[#2B2118] ks-dark:text-white">{name || "You"}</h2>
           )}
           <p className="max-w-full truncate text-sm text-slate-500 ks-dark:text-slate-400">{ksProfileSubline(pub?.handle, user?.email)}</p>
           {pub?.about ? <p className="mt-1.5 max-w-[280px] text-sm text-slate-700 ks-dark:text-slate-300">{pub.about}</p> : null}
           {profile.error && !user ? (
-            <button type="button" onClick={profile.reload} className="mt-2 text-xs font-bold text-emerald-600">
+            <button type="button" onClick={profile.reload} className="mt-2 text-xs font-bold text-[#8C6239]">
               Couldn&apos;t load your name · Try again
             </button>
           ) : null}
@@ -270,17 +270,17 @@ export function KsProfilePage() {
             {pub ? (
               <>
                 <button type="button" onClick={() => router.push(profileHref(pub.handle, "followers"))}>
-                  <b className="text-slate-900 ks-dark:text-white">{counts ? countText(counts.followers) : "–"}</b> followers
+                  <b className="text-[#2B2118] ks-dark:text-white">{counts ? countText(counts.followers) : "–"}</b> followers
                 </button>
                 <button type="button" onClick={() => router.push(profileHref(pub.handle, "following"))}>
-                  <b className="text-slate-900 ks-dark:text-white">{counts ? countText(counts.following) : "–"}</b> following
+                  <b className="text-[#2B2118] ks-dark:text-white">{counts ? countText(counts.following) : "–"}</b> following
                 </button>
-                <button type="button" onClick={() => router.push(profileHref(pub.handle))} className="font-bold text-emerald-600 ks-dark:text-emerald-400">
+                <button type="button" onClick={() => router.push(profileHref(pub.handle))} className="font-bold text-[#8C6239] ks-dark:text-[#C89F7B]">
                   Public profile ›
                 </button>
               </>
             ) : mine.loading ? null : (
-              <button type="button" onClick={() => router.push(KS_YOU_PAGES.edit)} className="font-bold text-emerald-600 ks-dark:text-emerald-400">
+              <button type="button" onClick={() => router.push(KS_YOU_PAGES.edit)} className="font-bold text-[#8C6239] ks-dark:text-[#C89F7B]">
                 Pick a handle so cooks can follow you ›
               </button>
             )}
@@ -291,7 +291,7 @@ export function KsProfilePage() {
 
         <KsGlassCard className="flex items-center justify-between p-4">
           <div>
-            <p className="text-sm font-bold text-slate-900 ks-dark:text-white">Appearance</p>
+            <p className="text-sm font-bold text-[#2B2118] ks-dark:text-white">Appearance</p>
             <p className={MUTED}>{appearanceSubtitle(look)}</p>
           </div>
           <KsSegmented
@@ -300,8 +300,8 @@ export function KsProfilePage() {
             value={look}
             onChange={(v) => v !== look && chooseLook(v)}
             options={[
-              { id: "light", label: "Light", activeClassName: "bg-[#0F172A] text-white" },
-              { id: "dark", label: "Dark", activeClassName: "bg-emerald-500 text-slate-950" },
+              { id: "light", label: "Light", activeClassName: "bg-[#4A3728] text-white" },
+              { id: "dark", label: "Dark", activeClassName: "bg-[#9C6644] text-slate-950" },
             ]}
           />
         </KsGlassCard>
@@ -329,7 +329,7 @@ export function KsProfilePage() {
 
         {confirmOut ? (
           <div className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 ks-dark:border-rose-500/30 ks-dark:bg-rose-500/10">
-            <p className="text-sm font-semibold text-slate-900 ks-dark:text-white">Sign out? You can sign back in with SplitEco.</p>
+            <p className="text-sm font-semibold text-[#2B2118] ks-dark:text-white">Sign out? You can sign back in with SplitEco.</p>
             <SignOutButtons onCancel={() => setConfirmOut(false)} />
           </div>
         ) : (
@@ -384,7 +384,7 @@ function MenuRow({
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 ks-dark:bg-white/10 ks-dark:text-slate-300">
         <Icon className="h-4 w-4" aria-hidden />
       </span>
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 ks-dark:text-white">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[#2B2118] ks-dark:text-white">{label}</span>
       {value ? <span className="max-w-[45%] truncate text-xs text-slate-500 ks-dark:text-slate-400">{value}</span> : null}
       {external ? <ExternalLink className="h-4 w-4 text-slate-400" aria-hidden /> : <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />}
     </button>
@@ -408,19 +408,19 @@ function CookingStats({ meId, onOpen }: { meId: string; onOpen: () => void }) {
       <div className="grid grid-cols-3 text-center">
         {stats.map((s, i) => (
           <div key={s.label} className={i === 1 ? "border-x border-slate-100 ks-dark:border-white/10" : undefined}>
-            <div className="font-ks-display text-xl font-bold text-slate-900 ks-dark:text-white">{s.value}</div>
+            <div className="font-ks-display text-xl font-bold text-[#2B2118] ks-dark:text-white">{s.value}</div>
             <div className="text-[11px] font-semibold text-slate-500 ks-dark:text-slate-400">{s.label}</div>
           </div>
         ))}
       </div>
       <div aria-hidden className="mt-3 flex h-12 items-end gap-1.5">
         {weekBars(weeks).map((w, i) => (
-          <span key={i} className={cn("flex-1 rounded-md", w.now ? "bg-emerald-500" : "bg-emerald-100 ks-dark:bg-emerald-500/20")} style={{ height: `${w.pct}%` }} />
+          <span key={i} className={cn("flex-1 rounded-md", w.now ? "bg-[#9C6644]" : "bg-[#EDE0D4] ks-dark:bg-[#9C6644]/20")} style={{ height: `${w.pct}%` }} />
         ))}
       </div>
       <div className="mt-1.5 flex justify-between text-[11px] font-bold text-slate-500 ks-dark:text-slate-400">
         <span>Cooks a week · last 8</span>
-        <span className="text-slate-900 ks-dark:text-white">{weeks[weeks.length - 1] ?? 0} this week ›</span>
+        <span className="text-[#2B2118] ks-dark:text-white">{weeks[weeks.length - 1] ?? 0} this week ›</span>
       </div>
     </button>
   );
@@ -439,7 +439,7 @@ export function KsEditProfileScreen() {
       ) : mine.error && !mine.data ? (
         <Empty>
           Couldn&apos;t load your profile.{" "}
-          <button type="button" onClick={mine.reload} className="font-bold text-emerald-600">
+          <button type="button" onClick={mine.reload} className="font-bold text-[#8C6239]">
             Try again
           </button>
         </Empty>
@@ -491,7 +491,7 @@ function ProfileForm({ groupName }: { groupName: string | null }) {
         </label>
         <div className="space-y-1.5">
           <label htmlFor="ks-handle" className={LABEL}>Handle</label>
-          <span className={cn(FIELD, "flex items-center gap-0.5", note.tone === "ok" && "border-emerald-500", note.tone === "bad" && "border-rose-500")}>
+          <span className={cn(FIELD, "flex items-center gap-0.5", note.tone === "ok" && "border-[#8C6239]", note.tone === "bad" && "border-rose-500")}>
             <span aria-hidden className="text-slate-400">@</span>
             <input
               id="ks-handle"
@@ -505,7 +505,7 @@ function ProfileForm({ groupName }: { groupName: string | null }) {
               className="min-w-0 flex-1 bg-transparent outline-none"
             />
           </span>
-          <p id="ks-handle-note" aria-live="polite" className={cn("text-xs", note.tone === "ok" ? "text-emerald-600" : note.tone === "bad" ? "text-rose-600" : "text-slate-500")}>
+          <p id="ks-handle-note" aria-live="polite" className={cn("text-xs", note.tone === "ok" ? "text-[#8C6239]" : note.tone === "bad" ? "text-rose-600" : "text-slate-500")}>
             {note.text}
           </p>
         </div>
@@ -527,9 +527,9 @@ function ProfileForm({ groupName }: { groupName: string | null }) {
               onClick={() => edit({ privacy: m.id })}
               className={cn("pressable flex w-full items-start gap-3 px-4 py-3 text-left", i > 0 && "border-t border-slate-100 ks-dark:border-white/5")}
             >
-              <span className={cn("mt-0.5 h-4 w-4 shrink-0 rounded-full border-2", draft.privacy === m.id ? "border-emerald-500 bg-emerald-500 ring-2 ring-inset ring-white ks-dark:ring-[#121821]" : "border-slate-300 ks-dark:border-white/30")} />
+              <span className={cn("mt-0.5 h-4 w-4 shrink-0 rounded-full border-2", draft.privacy === m.id ? "border-[#8C6239] bg-[#9C6644] ring-2 ring-inset ring-white ks-dark:ring-[#121821]" : "border-slate-300 ks-dark:border-white/30")} />
               <span>
-                <span className="block text-sm font-semibold text-slate-900 ks-dark:text-white">{m.title}</span>
+                <span className="block text-sm font-semibold text-[#2B2118] ks-dark:text-white">{m.title}</span>
                 <span className={MUTED}>{m.sub}</span>
               </span>
             </button>
@@ -538,7 +538,7 @@ function ProfileForm({ groupName }: { groupName: string | null }) {
       </section>
 
       {profile ? (
-        <button type="button" onClick={() => router.push(profileHref(profile.handle))} className="px-1 text-xs font-bold text-emerald-600 ks-dark:text-emerald-400">
+        <button type="button" onClick={() => router.push(profileHref(profile.handle))} className="px-1 text-xs font-bold text-[#8C6239] ks-dark:text-[#C89F7B]">
           See your public profile ›
         </button>
       ) : null}
@@ -563,7 +563,7 @@ function KsFollowRequests() {
         {rows.map((row, i) => (
           <div key={row.userId} className={cn("flex items-center gap-3 px-4 py-3", i > 0 && "border-t border-slate-100 ks-dark:border-white/5")}>
             <KsAvatar name={row.name} index={i + 1} />
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 ks-dark:text-white">{row.name}</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[#2B2118] ks-dark:text-white">{row.name}</span>
             <KsButton variant="emerald" onClick={() => answer(row, true)}>
               Accept<span className="sr-only"> {row.name}</span>
             </KsButton>
@@ -619,7 +619,7 @@ export function KsNameScreen() {
             <div className="flex items-center gap-3">
               <KsAvatar name={shownName(user)} index={0} size="lg" />
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900 ks-dark:text-white">{shownName(user)}</p>
+                <p className="truncate text-sm font-bold text-[#2B2118] ks-dark:text-white">{shownName(user)}</p>
                 <p className={cn(MUTED, "truncate")}>{user.email}</p>
               </div>
             </div>
@@ -688,11 +688,11 @@ export function KsCooksScreen() {
         <Panel label={list === "recipes" ? "Recipes" : "Cooks"}>
           {rows.map((r, i) => (
             <button key={r.id} type="button" onClick={() => router.push(r.href)} className={cn("pressable flex w-full items-center gap-3 px-4 py-3 text-left", i > 0 && "border-t border-slate-100 ks-dark:border-white/5")}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ks-dark:bg-emerald-500/15 ks-dark:text-emerald-400">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F5EDE4] text-[#8C6239] ks-dark:bg-[#9C6644]/15 ks-dark:text-[#C89F7B]">
                 <UtensilsCrossed className="h-4 w-4" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-slate-900 ks-dark:text-white">{r.title}</span>
+                <span className="block truncate text-sm font-semibold text-[#2B2118] ks-dark:text-white">{r.title}</span>
                 {r.sub ? <span className={cn(MUTED, "block truncate")}>{r.sub}</span> : null}
               </span>
               <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />
@@ -727,12 +727,12 @@ export function KsAiScreen() {
         ) : (
           view.today.map((b) => (
             <div key={b.label}>
-              <div className="flex justify-between text-sm font-bold text-slate-900 ks-dark:text-white">
+              <div className="flex justify-between text-sm font-bold text-[#2B2118] ks-dark:text-white">
                 <span>{b.label} today</span>
                 <span>{b.text}</span>
               </div>
               <span role="meter" aria-label={b.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={b.pct} className="mt-2 block h-2 rounded bg-slate-100 ks-dark:bg-white/10">
-                <span className={cn("block h-2 rounded", b.full ? "bg-amber-500" : "bg-emerald-500")} style={{ width: `${b.pct}%` }} />
+                <span className={cn("block h-2 rounded", b.full ? "bg-amber-500" : "bg-[#9C6644]")} style={{ width: `${b.pct}%` }} />
               </span>
             </div>
           ))
@@ -743,15 +743,15 @@ export function KsAiScreen() {
         {view.switches.map((t, i) => (
           <div key={t.key} className={cn("flex items-center gap-3 px-4 py-3", i > 0 && "border-t border-slate-100 ks-dark:border-white/5")}>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-slate-900 ks-dark:text-white">{t.label}</span>
+              <span className="block text-sm font-semibold text-[#2B2118] ks-dark:text-white">{t.label}</span>
               {t.sub ? <span className={MUTED}>{t.sub}</span> : null}
             </span>
             <KsSwitch label={t.label} checked={t.on} onChange={(v) => setAiSwitch(t.key, v)} />
           </div>
         ))}
       </Panel>
-      <section aria-label="What gets sent" className="space-y-1 rounded-2xl bg-emerald-50 p-4 text-xs text-slate-700 ks-dark:bg-emerald-500/10 ks-dark:text-slate-300">
-        <b className="block text-slate-900 ks-dark:text-white">What gets sent:</b>
+      <section aria-label="What gets sent" className="space-y-1 rounded-2xl bg-[#F5EDE4] p-4 text-xs text-slate-700 ks-dark:bg-[#9C6644]/10 ks-dark:text-slate-300">
+        <b className="block text-[#2B2118] ks-dark:text-white">What gets sent:</b>
         {view.sent.map((l) => (
           <span key={l} className="block">{l}</span>
         ))}
@@ -783,7 +783,7 @@ export function KsBlockedScreen() {
               <div key={b.userId} className={cn("flex items-center gap-3 px-4 py-3", i > 0 && "border-t border-slate-100 ks-dark:border-white/5")}>
                 <KsAvatar name={row.name} index={i + 1} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-slate-900 ks-dark:text-white">{row.name}</span>
+                  <span className="block truncate text-sm font-semibold text-[#2B2118] ks-dark:text-white">{row.name}</span>
                   {row.sub ? <span className={cn(MUTED, "block truncate")}>{row.sub}</span> : null}
                 </span>
                 <KsButton variant="ghost" onClick={() => block(b, false)}>

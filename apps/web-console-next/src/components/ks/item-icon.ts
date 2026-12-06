@@ -34,7 +34,7 @@ const RULES: readonly { words: readonly string[]; icon: KsItemIconName; tone: st
   { words: ["cheese", "paneer", "butter", "yogurt"], icon: "sandwich", tone: "bg-indigo-50 ks-dark:bg-indigo-500/15 text-indigo-600 ks-dark:text-indigo-400" },
 ];
 
-const PRODUCE: KsItemIconSpec = { icon: "leaf", tone: "bg-emerald-50 ks-dark:bg-emerald-500/15 text-emerald-600 ks-dark:text-emerald-400" };
+const PRODUCE: KsItemIconSpec = { icon: "leaf", tone: "bg-[#F5EDE4] ks-dark:bg-[#9C6644]/15 text-[#8C6239] ks-dark:text-[#C89F7B]" };
 const FALLBACK: KsItemIconSpec = { icon: "package", tone: "bg-slate-100 ks-dark:bg-white/10 text-slate-600 ks-dark:text-slate-300" };
 
 export function getItemIcon(name: string | null | undefined, category?: string | null): KsItemIconSpec {

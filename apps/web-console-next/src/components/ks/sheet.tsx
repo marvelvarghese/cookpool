@@ -181,7 +181,7 @@ export function KsSheet({ open, onClose, children, label, labelledBy, className 
         aria-labelledby={labelledBy}
         tabIndex={-1}
         className={cn(
-          "no-scrollbar max-h-[90%] w-full max-w-[480px] touch-pan-y overflow-y-auto rounded-t-[26px] bg-white shadow-2xl outline-none ks-dark:bg-[#121821]",
+          "no-scrollbar max-h-[90%] w-full max-w-[480px] touch-pan-y overflow-y-auto rounded-t-[26px] bg-white shadow-2xl outline-none ks-dark:bg-[#1C1612]",
           leaving ? "sheet-exit" : "sheet-enter",
           className,
         )}
@@ -231,10 +231,10 @@ export function KsSheetHeader({
           </button>
         ) : null}
         <div className="min-w-0">
-          {eyebrow ? <span className="text-[11px] font-bold text-emerald-600 ks-dark:text-emerald-400">{eyebrow}</span> : null}
+          {eyebrow ? <span className="text-[11px] font-bold text-[#8C6239] ks-dark:text-[#C89F7B]">{eyebrow}</span> : null}
           <h2
             id={titleId}
-            className={cn("font-ks-display truncate font-bold text-slate-900 ks-dark:text-white", eyebrow || onBack ? "text-base" : "text-lg")}
+            className={cn("font-ks-display truncate font-bold text-[#2B2118] ks-dark:text-white", eyebrow || onBack ? "text-base" : "text-lg")}
           >
             {title}
           </h2>

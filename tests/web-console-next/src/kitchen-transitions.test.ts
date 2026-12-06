@@ -45,12 +45,12 @@ const kind = (from: string, to: string | null, direction?: "back" | "forward") =
 describe("the kind of a step (transitionKind)", () => {
   it("cross-fades between the tabs' roots (the four, and Home and You, which only redirect), both ways", () => {
     expect(TAB_ROOTS).toEqual([...NEW_FRAME_TABS.map((t) => t.href), "/home", "/you"]);
-    expect(kind("/pantry", "/shop")).toBe("tab");
+    expect(kind("/pantry", "/activity")).toBe("tab");
     expect(kind("/spliteco", "/cook")).toBe("tab");
     expect(kind("/pantry", "/cook")).toBe("tab");
     expect(kind("/cook", "/you")).toBe("tab");
     // A tab is a tab even when the history goes back to it.
-    expect(kind("/shop", "/pantry", "back")).toBe("tab");
+    expect(kind("/activity", "/pantry", "back")).toBe("tab");
   });
 
   it("slides forward from a list to a detail, and from a detail to its plan or edit", () => {

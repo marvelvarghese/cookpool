@@ -1,7 +1,9 @@
 import {
+  Camera,
   CircleUserRound,
   CookingPot,
   HandCoins,
+  History,
   House,
   Package,
   Plus,
@@ -35,9 +37,11 @@ const PlainPerson = createLucideIcon("PlainPerson", [
 
 /** The lucide icons the kitchen nav model names (nav.ts), resolved for rendering. */
 export const KITCHEN_ICONS: Record<string, LucideIcon> = {
+  Camera,
   CircleUserRound,
   CookingPot,
   HandCoins,
+  History,
   House,
   KitchenJar,
   MoneyCard,

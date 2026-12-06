@@ -99,7 +99,7 @@ export function KsScreenHeader({
     <div className={cn("flex items-center justify-between gap-3", className)}>
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <h1 className="font-ks-display text-[26px] font-bold leading-tight text-slate-900 ks-dark:text-white">{title}</h1>
+          <h1 className="font-ks-display text-[26px] font-bold leading-tight text-[#2B2118] ks-dark:text-white">{title}</h1>
           {badge}
         </div>
         {subtitle ? <p className="text-xs text-slate-500 ks-dark:text-slate-400">{subtitle}</p> : null}
@@ -109,10 +109,10 @@ export function KsScreenHeader({
   );
 }
 
-/** The emerald status badge beside a title ("Auto-Synced"). */
+/** The Warm Mud & Clay status badge beside a title ("Auto-Synced"). */
 export function KsBadge({ children, tone = "emerald", className }: { children: React.ReactNode; tone?: "emerald" | "amber" | "rose" | "slate"; className?: string }) {
   const tones = {
-    emerald: "bg-emerald-100 text-emerald-700 ks-dark:bg-emerald-500/20 ks-dark:text-emerald-400",
+    emerald: "bg-[#EDE0D4] text-[#6F4E37] ks-dark:bg-[#9C6644]/20 ks-dark:text-[#C89F7B]",
     amber: "bg-amber-100 text-amber-800",
     rose: "bg-rose-100 text-rose-700 ks-dark:bg-rose-500/20 ks-dark:text-rose-400",
     slate: "bg-slate-100 text-slate-600 ks-dark:bg-white/10 ks-dark:text-slate-300",
@@ -151,18 +151,23 @@ export function KsGlassCard({ className, children, ...rest }: React.HTMLAttribut
   );
 }
 
-/** The plain white list panel (white / #121821, slate-200/80 border, rounded-2xl). */
-export const KS_SURFACE = "bg-white ks-dark:bg-[#121821] border border-slate-200/80 ks-dark:border-white/10";
+/** The plain white list panel (white / #1C1612, slate-200/80 border, rounded-2xl). */
+export const KS_SURFACE = "bg-white ks-dark:bg-[#1C1612] border border-slate-200/80 ks-dark:border-white/10";
+
+/** The 1px Warm Mud separator between sticky header and full-height white list. */
+export function KsMudSeparator({ className }: { className?: string }) {
+  return <div aria-hidden className={cn("h-px w-full shrink-0 bg-[#4A3728]/10 shadow-[0_-2px_8px_rgba(74,55,40,0.05)] ks-dark:bg-white/10", className)} />;
+}
 
 // ── Buttons ───────────────────────────────────────────────────────
 
 export type KsButtonVariant = "primary" | "secondary" | "ghost" | "emerald" | "danger";
 
 const BUTTON_VARIANTS: Record<KsButtonVariant, string> = {
-  primary: "bg-[#0F172A] text-white shadow-md ks-dark:bg-emerald-500 ks-dark:text-slate-950",
-  secondary: "bg-white border border-slate-200 text-slate-800 shadow-sm ks-dark:bg-white/10 ks-dark:border-white/10 ks-dark:text-white",
-  ghost: "bg-slate-100 text-slate-700 ks-dark:bg-white/10 ks-dark:text-white",
-  emerald: "bg-emerald-600 text-white shadow-md ks-dark:bg-emerald-500 ks-dark:text-slate-950",
+  primary: "bg-[#4A3728] text-white shadow-md ks-dark:bg-[#9C6644] ks-dark:text-slate-950",
+  secondary: "bg-white border border-slate-200 text-[#3D2C1E] shadow-sm ks-dark:bg-white/10 ks-dark:border-white/10 ks-dark:text-white",
+  ghost: "bg-slate-100 text-[#3D2C1E] ks-dark:bg-white/10 ks-dark:text-white",
+  emerald: "bg-[#8C6239] text-white shadow-md ks-dark:bg-[#9C6644] ks-dark:text-slate-950",
   danger: "bg-rose-50 text-rose-600 ks-dark:bg-rose-500/15 ks-dark:text-rose-400",
 };
 
@@ -216,7 +221,7 @@ export function KsSegmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("grid gap-1.5 rounded-xl bg-slate-100 p-1 ks-dark:bg-white/10", className)}
+      className={cn("grid gap-1.5 rounded-xl bg-[#4A3728]/5 p-1 ks-dark:bg-white/10", className)}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => {
@@ -231,7 +236,7 @@ export function KsSegmented<T extends string>({
             className={cn(
               "pressable rounded-lg py-2 text-xs font-bold transition",
               on
-                ? (o.activeClassName ?? "bg-white text-slate-900 shadow-sm ks-dark:bg-[#1E293B] ks-dark:text-white")
+                ? (o.activeClassName ?? "bg-white text-[#2B2118] shadow-sm ks-dark:bg-[#3A2B20] ks-dark:text-white")
                 : "text-slate-500 ks-dark:text-slate-400",
             )}
           >
@@ -243,7 +248,7 @@ export function KsSegmented<T extends string>({
   );
 }
 
-/** A filter chip (active emerald-600; or `primary` for the Cook filters' dark style). */
+/** A filter chip (active clay #8C6239; or `primary` espresso #4A3728). */
 export function KsChip({
   active,
   activeTone = "emerald",
@@ -257,12 +262,12 @@ export function KsChip({
       aria-pressed={active}
       {...rest}
       className={cn(
-        "pressable shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition",
+        "pressable shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-semibold transition",
         active
           ? activeTone === "primary"
-            ? "bg-[#0F172A] text-white ks-dark:bg-emerald-500 ks-dark:text-slate-950"
-            : "bg-emerald-600 text-white"
-          : "border border-slate-200 bg-white text-slate-600 ks-dark:border-white/10 ks-dark:bg-white/5 ks-dark:text-slate-300",
+            ? "bg-[#4A3728] text-white shadow-sm ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
+            : "bg-[#8C6239] text-white"
+          : "border border-slate-200/70 bg-white text-slate-600 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-slate-300",
         className,
       )}
     >
@@ -271,7 +276,7 @@ export function KsChip({
   );
 }
 
-/** The square check (emerald-600 filled with a white check; slate-300 outline when off). */
+/** The square check (clay #8C6239 filled with a white check; slate-300 outline when off). */
 export function KsCheckbox({ checked, size = "md", className }: { checked: boolean; size?: "sm" | "md"; className?: string }) {
   return (
     <span
@@ -279,7 +284,7 @@ export function KsCheckbox({ checked, size = "md", className }: { checked: boole
       className={cn(
         "flex shrink-0 items-center justify-center border-2 transition",
         size === "sm" ? "h-5 w-5 rounded-md" : "h-6 w-6 rounded-lg",
-        checked ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-300 ks-dark:border-white/25",
+        checked ? "border-[#8C6239] bg-[#8C6239] text-white" : "border-slate-300 ks-dark:border-white/25",
         className,
       )}
     >

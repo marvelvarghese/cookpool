@@ -22,8 +22,8 @@ export interface KsAddItemSheetProps {
 
 const FIELD = "rounded-xl bg-slate-100 px-3 py-2.5 ks-dark:bg-white/10";
 const FIELD_LABEL = "block text-[10px] font-semibold text-slate-500 ks-dark:text-slate-400";
-const FIELD_INPUT = "w-full bg-transparent font-ks-display text-base font-bold tabular-nums text-slate-900 focus:outline-none ks-dark:text-white";
-const MAIN = "pressable w-full rounded-xl bg-[#0F172A] py-3.5 text-sm font-bold text-white shadow-md disabled:opacity-45 ks-dark:bg-emerald-500 ks-dark:text-slate-950";
+const FIELD_INPUT = "w-full bg-transparent font-ks-display text-base font-bold tabular-nums text-[#2B2118] focus:outline-none ks-dark:text-white";
+const MAIN = "pressable w-full rounded-xl bg-[#4A3728] py-3.5 text-sm font-bold text-white shadow-md disabled:opacity-45 ks-dark:bg-[#9C6644] ks-dark:text-slate-950";
 
 /** The catalogue picker and its configure step (prototype openCatalogueAddModal, inventory §3.4–3.5). */
 export function KsAddItemSheet({ open, onClose, kitchen, target = "pantry", onAdded }: KsAddItemSheetProps) {
@@ -89,7 +89,7 @@ export function KsAddItemSheet({ open, onClose, kitchen, target = "pantry", onAd
           {shared && target === "pantry" ? (
             <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 ks-dark:bg-white/5">
               <label htmlFor="ks-add-buyer" className="text-xs font-semibold text-slate-600 ks-dark:text-slate-300">Bought by</label>
-              <select id="ks-add-buyer" value={draft.boughtBy ?? meId ?? ""} onChange={(e) => patch({ boughtBy: e.target.value })} className="bg-transparent text-xs font-bold text-slate-900 focus:outline-none ks-dark:text-white">
+              <select id="ks-add-buyer" value={draft.boughtBy ?? meId ?? ""} onChange={(e) => patch({ boughtBy: e.target.value })} className="bg-transparent text-xs font-bold text-[#2B2118] focus:outline-none ks-dark:text-white">
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>{p.label}</option>
                 ))}
@@ -110,7 +110,7 @@ export function KsAddItemSheet({ open, onClose, kitchen, target = "pantry", onAd
                       onClick={() => patch({ tag: draft.tag === tg ? "" : tg })}
                       className={cn(
                         "pressable shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition",
-                        draft.tag === tg ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600 ks-dark:bg-white/10 ks-dark:text-slate-300",
+                        draft.tag === tg ? "bg-[#8C6239] text-white" : "bg-slate-100 text-slate-600 ks-dark:bg-white/10 ks-dark:text-slate-300",
                       )}
                     >
                       {tg}
@@ -127,7 +127,7 @@ export function KsAddItemSheet({ open, onClose, kitchen, target = "pantry", onAd
                   maxLength={80}
                   onChange={(e) => patch({ note: e.target.value })}
                   placeholder="e.g. For Sunday biryani, save for breakfast..."
-                  className="w-full rounded-xl bg-slate-100 px-3.5 py-2.5 text-xs font-medium text-slate-900 focus:outline-none ks-dark:bg-white/10 ks-dark:text-white"
+                  className="w-full rounded-xl bg-slate-100 px-3.5 py-2.5 text-xs font-medium text-[#2B2118] focus:outline-none ks-dark:bg-white/10 ks-dark:text-white"
                 />
               </div>
             </>
@@ -147,7 +147,7 @@ export function KsAddItemSheet({ open, onClose, kitchen, target = "pantry", onAd
                 <div className="flex min-w-0 items-center gap-3">
                   <KsItemIcon name={c.name} category={c.category} className="h-8 w-8 shrink-0" />
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-900 ks-dark:text-white">{c.name}</p>
+                    <p className="truncate text-sm font-semibold text-[#2B2118] ks-dark:text-white">{c.name}</p>
                     <p className="text-[11px] text-slate-500 ks-dark:text-slate-400">
                       {c.category} · ~{c.defaultQty} {c.unit}
                     </p>
@@ -159,7 +159,7 @@ export function KsAddItemSheet({ open, onClose, kitchen, target = "pantry", onAd
             {filtered.length === 0 ? (
               <div className="space-y-2 py-5 text-center">
                 <p className="text-xs text-slate-500">Not in catalogue?</p>
-                <button type="button" onClick={() => setDraft(configureDraft(q, meId))} className="pressable rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white">
+                <button type="button" onClick={() => setDraft(configureDraft(q, meId))} className="pressable rounded-xl bg-[#8C6239] px-4 py-2 text-xs font-bold text-white">
                   Configure &quot;{q}&quot;
                 </button>
               </div>

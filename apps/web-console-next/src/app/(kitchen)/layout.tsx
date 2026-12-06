@@ -23,6 +23,7 @@ import { tabBarHidden } from "@/components/kitchen/nav";
 import { useProfile } from "@/components/kitchen/data";
 import { firstRunRedirect } from "@/components/kitchen/first-run-name";
 import { KsToastRoot } from "@/components/ks/toast";
+import { AddNavProvider } from "@/components/kitchen/add-nav-context";
 
 /**
  * Cookpool, the consumer app (epic cookpool-kitchen, CP-5), beside the admin
@@ -100,8 +101,9 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
   useKitchenBodyTheme(newLook);
 
   return (
-    // `overflow-x-clip`: nothing in the frame widens the page — not even `<main>` while
-    // the edge swipe slides it away, which would let the phone pan or zoom out (PW-7).
+    <AddNavProvider>
+    {/* `overflow-x-clip`: nothing in the frame widens the page — not even `<main>` while
+        the edge swipe slides it away, which would let the phone pan or zoom out (PW-7). */}
     <div
       ref={frame}
       data-tabbar={frameNew ? (barHidden ? "hidden" : "shown") : undefined}
@@ -168,6 +170,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
       {/* What Back may go back to (PW-3): the screens this frame has shown. */}
       <BackTrailRecorder />
     </div>
+    </AddNavProvider>
   );
 }
 

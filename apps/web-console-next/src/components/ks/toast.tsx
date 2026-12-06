@@ -67,7 +67,7 @@ export function KsToastRoot({ className }: { className?: string }) {
             leaving ? "translate-y-1 opacity-0" : "translate-y-0 opacity-100",
           )}
         >
-          <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 ks-dark:bg-emerald-600" />
+          <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C89F7B] ks-dark:bg-[#8C6239]" />
           <span className="truncate">{toast.message}</span>
         </div>
       ) : null}

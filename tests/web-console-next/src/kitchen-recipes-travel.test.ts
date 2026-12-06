@@ -167,8 +167,8 @@ describe("Explore: search and kinds", () => {
     expect(out).toContain('value="dal"');
     expect(out).toContain("Search recipes");
     expect(out.match(/aria-pressed="true"[^>]*>Rice</g)).toHaveLength(1);
-    // KS-16: the chosen chip is the KS emerald chip.
-    expect(out).toMatch(/aria-pressed="true" class="[^"]*bg-emerald-600[^"]*">Rice</);
+    // CK-2: the chosen chip is the Clay Kitchen chip.
+    expect(out).toMatch(/aria-pressed="true" class="[^"]*bg-\[#8C6239\][^"]*">Rice</);
     expect(out).toMatch(/aria-pressed="false"[^>]*>Snacks</);
   });
 });

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ChevronDown, Home, MapPin, MoveHorizontal, Plus, ScanLine, Search, Users, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Home, MapPin, MoveHorizontal, Plus, Search, ShoppingBag, Users, X } from "lucide-react";
 import type { Pantry, UseGroupItemRequest, UseItemResponse } from "@saas/contracts/kitchen";
 import type { PublicOrganization } from "@saas/contracts/membership";
 import { cn } from "@/lib/cn";
@@ -11,7 +11,9 @@ import { wrap } from "@/lib/api";
 import { qk } from "@/lib/query";
 import { useSession } from "@/lib/session";
 import { recordRecentGroup } from "@/lib/recent-groups";
-import { KsItemIcon, KsGlassCard, KsStickyHeader, KsTabScreen, KsSheet, KsSheetHeader, formatINR, ksToast } from "@/components/ks";
+import { KsItemIcon, KsGlassCard, KsMudSeparator, KsStickyHeader, KsTabScreen, KsSheet, KsSheetHeader, formatINR, ksToast } from "@/components/ks";
+import { useStaples } from "./kitchen-staples-data";
+import { shoppingCount } from "./kitchen-staples";
 import { useProfile } from "./data";
 import { useMemberNames, useMyBalances } from "./people-data";
 import { refreshPantry, usePantries, usePantryItems } from "./pantry-data";
@@ -20,7 +22,6 @@ import { validateGroupName } from "./groups";
 import { milliToDecimal } from "./item-use";
 import {
   KS_PANTRY_CHIPS,
-  KS_PANTRY_SHEET_PARAM,
   KS_SWIPE_LOCK_PX,
   KS_SWIPE_SCROLL_PX,
   ksBaseMilli,
@@ -37,7 +38,6 @@ import {
   ksUseUnits,
   type KsPantryChip,
   type KsPantryRow,
-  type KsPantrySheet,
 } from "./ks-pantry";
 
 const ACTIVE_KEY = "cookpool.ks.activePantry";
@@ -92,6 +92,8 @@ export function KsPantry() {
   const names = useMemberNames();
   const balances = useMyBalances();
   const pantries = usePantries();
+  const staples = useStaples();
+  const shopCount = staples.data ? shoppingCount(staples.data) : 0;
   const list = React.useMemo(() => pantries.data ?? [], [pantries.data]);
 
   const [stored, setStored] = React.useState<string | null>(null);
@@ -124,14 +126,10 @@ export function KsPantry() {
   const [using, setUsing] = React.useState<KsPantryRow | null>(null);
   const justSwiped = React.useRef(false);
 
-  // Scan and Add open search params; KS-5 mounts its sheets on them (see the mount point below).
-  const openSheet = (sheet: KsPantrySheet) => {
-    const next = new URLSearchParams(params.toString());
-    next.set(KS_PANTRY_SHEET_PARAM, sheet);
-    router.push(`${pathname}?${next.toString()}`, { scroll: false });
-  };
-  const onScan = () => openSheet("scan");
-  const onAdd = () => openSheet("add");
+  // Keep pathname/params referenced for future deep-link sheets
+  void pathname;
+  void params;
+  const openShop = () => router.push("/shop");
 
   const logUse = useKsUse();
   const commitSwipe = async (row: KsPantryRow, qty: number) => {
@@ -146,13 +144,13 @@ export function KsPantry() {
       <KsStickyHeader className="shrink-0 space-y-3 px-5 pb-3 pt-4">
         <div className="flex items-center justify-between gap-2">
           <button type="button" onClick={() => setPicker(true)} className="pressable flex min-w-0 items-center gap-2.5 text-left">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8C6239] text-white shadow-sm">
               <MapPin className="h-5 w-5" aria-hidden />
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <span className="font-ks-display truncate text-base font-extrabold text-slate-900 ks-dark:text-white">{active?.name ?? "Pantry"}</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                <span className="font-ks-display truncate text-base font-extrabold text-[#2B2118] ks-dark:text-white">{active?.name ?? "Pantry"}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-[#8C6239]" aria-hidden />
               </div>
               <p className="truncate text-[11px] text-slate-500 ks-dark:text-slate-400">
                 {active ? ksPantrySubline(active, memberCount(active), rows.length) : " "}
@@ -162,25 +160,20 @@ export function KsPantry() {
           <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={onScan}
-              title="Scan Receipt or Photos"
-              className="pressable flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
+              onClick={openShop}
+              title="Shopping List"
+              className="pressable flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-[#3D2C1E] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
             >
-              <ScanLine className="h-4 w-4 text-emerald-600" aria-hidden />
-              <span>Scan</span>
-            </button>
-            <button
-              type="button"
-              onClick={onAdd}
-              className="pressable flex items-center gap-1 rounded-xl bg-[#0F172A] px-3.5 py-2.5 text-xs font-bold text-white shadow-sm ks-dark:bg-emerald-500 ks-dark:text-slate-950"
-            >
-              <Plus className="h-4 w-4" aria-hidden />
-              <span>Add</span>
+              <ShoppingBag className="h-4 w-4 text-[#8C6239] ks-dark:text-[#C89F7B]" aria-hidden />
+              <span>Shop</span>
+              {shopCount > 0 ? (
+                <span className="rounded-full bg-[#8C6239] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">{shopCount}</span>
+              ) : null}
             </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-xl border border-white bg-white/95 px-3.5 py-2 shadow-sm ks-dark:border-white/10 ks-dark:bg-[#121821]">
+        <div className="flex items-center gap-2 rounded-xl border border-white bg-white/95 px-3.5 py-2 shadow-sm ks-dark:border-white/10 ks-dark:bg-[#1C1612]">
           <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
           <input
             type="text"
@@ -188,7 +181,7 @@ export function KsPantry() {
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search pantry"
             placeholder="Search pantry items or who bought..."
-            className="flex-1 bg-transparent text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none ks-dark:text-white"
+            className="flex-1 bg-transparent text-xs font-medium text-[#2B2118] placeholder-slate-400 focus:outline-none ks-dark:text-white"
           />
           {search ? (
             <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="text-slate-400 hover:text-slate-700">
@@ -208,7 +201,7 @@ export function KsPantry() {
                 className={cn(
                   "pressable shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition",
                   chip === c
-                    ? "bg-emerald-600 text-white"
+                    ? "bg-[#8C6239] text-white"
                     : "border border-slate-200/70 bg-white text-slate-600 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-slate-300",
                 )}
               >
@@ -217,13 +210,14 @@ export function KsPantry() {
             ))}
           </div>
           <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 ks-dark:text-slate-400">
-            <MoveHorizontal className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
+            <MoveHorizontal className="h-3.5 w-3.5 text-[#8C6239]" aria-hidden />
             <span>Swipe right on any item to measure &amp; auto-split</span>
           </p>
         </div>
       </KsStickyHeader>
 
-      <div className="flex-1 divide-y divide-slate-100 rounded-t-[26px] bg-white px-5 pb-6 pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.05)] ks-dark:divide-white/5 ks-dark:bg-[#121821]">
+      <KsMudSeparator />
+      <div className="flex-1 divide-y divide-slate-100 bg-white px-5 pb-6 pt-1.5 ks-dark:divide-white/5 ks-dark:bg-[#1C1612]">
         {shown.length ? (
           shown.map((row, idx) => (
             <PantrySwipeRow
@@ -238,7 +232,7 @@ export function KsPantry() {
           ))
         ) : items.loading && !items.data ? null : (
           <div className="py-12 text-center">
-            <p className="font-ks-display font-bold text-slate-900 ks-dark:text-white">No items here yet</p>
+            <p className="font-ks-display font-bold text-[#2B2118] ks-dark:text-white">No items here yet</p>
             <p className="mt-1 text-xs text-slate-500">Tap Add or Scan to stock this shared kitchen.</p>
           </div>
         )}
@@ -308,8 +302,8 @@ function PantrySwipeRow({
     p.textContent = text;
     p.style.opacity = visible ? "1" : "0";
     p.classList.toggle("bg-slate-500", cancelled);
-    p.classList.toggle("bg-[#0F172A]", !cancelled);
-    p.classList.toggle("ks-dark:bg-emerald-500", !cancelled);
+    p.classList.toggle("bg-[#4A3728]", !cancelled);
+    p.classList.toggle("ks-dark:bg-[#9C6644]", !cancelled);
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -394,16 +388,17 @@ function PantrySwipeRow({
       onPointerMove={onPointerMove}
       onPointerUp={finish}
       onPointerCancel={finish}
-      className="relative -mx-2 cursor-pointer touch-pan-y select-none overflow-hidden rounded-xl px-2 py-3 transition-colors hover:bg-slate-50/70 ks-dark:hover:bg-white/5"
+      style={{ ["--i" as string]: _index } as React.CSSProperties}
+      className="stagger-item relative -mx-2 cursor-pointer touch-pan-y select-none overflow-hidden rounded-xl px-2 py-3 transition-colors hover:bg-slate-50/70 ks-dark:hover:bg-white/5"
     >
       <div
         ref={fill}
-        className="pointer-events-none absolute inset-y-0.5 left-0 rounded-xl border-r-2 border-emerald-500 bg-emerald-500/15 transition-opacity duration-150 ks-dark:bg-emerald-400/20"
+        className="pointer-events-none absolute inset-y-0.5 left-0 rounded-xl border-r-2 border-[#8C6239] bg-[#9C6644]/15 transition-opacity duration-150 ks-dark:bg-[#9C6644]/20"
         style={{ width: "0%", opacity: 0 }}
       />
       <div
         ref={pill}
-        className="pointer-events-none absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-lg bg-[#0F172A] px-2.5 py-1 text-[11px] font-bold tabular-nums text-white shadow-md transition-opacity duration-150 ks-dark:bg-emerald-500 ks-dark:text-slate-950"
+        className="pointer-events-none absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-lg bg-[#4A3728] px-2.5 py-1 text-[11px] font-bold tabular-nums text-white shadow-md transition-opacity duration-150 ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
         style={{ opacity: 0 }}
       />
 
@@ -412,9 +407,9 @@ function PantrySwipeRow({
           <KsItemIcon name={row.name} category={row.category} className="h-9 w-9 rounded-xl" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <h3 className="truncate text-[14px] font-semibold text-slate-900 ks-dark:text-white">{row.name}</h3>
+              <h3 className="truncate text-[14px] font-semibold text-[#2B2118] ks-dark:text-white">{row.name}</h3>
               {row.tag ? (
-                <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 ks-dark:bg-emerald-500/15 ks-dark:text-emerald-300">{row.tag}</span>
+                <span className="rounded bg-[#F5EDE4] px-1.5 py-0.5 text-[9px] font-bold text-[#6F4E37] ks-dark:bg-[#9C6644]/15 ks-dark:text-[#E6CCB2]">{row.tag}</span>
               ) : null}
               {row.low ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" title="Low" /> : null}
             </div>
@@ -438,11 +433,11 @@ function PantrySwipeRow({
 
         <div className="flex shrink-0 items-center gap-2.5">
           <div className="w-20 text-right">
-            <span className="block text-xs font-bold tabular-nums text-slate-900 ks-dark:text-white">
+            <span className="block text-xs font-bold tabular-nums text-[#2B2118] ks-dark:text-white">
               {row.remaining} {row.unit}
             </span>
             <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100 ks-dark:bg-white/10">
-              <div className={cn("h-full rounded-full", row.low ? "bg-rose-500" : "bg-emerald-500")} style={{ width: `${Math.min(100, row.pct)}%` }} />
+              <div className={cn("h-full rounded-full", row.low ? "bg-rose-500" : "bg-[#9C6644]")} style={{ width: `${Math.min(100, row.pct)}%` }} />
             </div>
           </div>
           <button
@@ -497,7 +492,7 @@ function KitchenPickerSheet({
             onChange={(e) => setQ(e.target.value)}
             aria-label="Search kitchens"
             placeholder="Search for your flat, villa, or office..."
-            className="flex-1 bg-transparent text-sm text-slate-900 focus:outline-none ks-dark:text-white"
+            className="flex-1 bg-transparent text-sm text-[#2B2118] focus:outline-none ks-dark:text-white"
           />
         </div>
         <div className="no-scrollbar max-h-64 space-y-2 overflow-y-auto">
@@ -513,24 +508,24 @@ function KitchenPickerSheet({
                 onClick={() => onPick(key)}
                 className={cn(
                   "pressable flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition",
-                  isActive ? "border-emerald-500 bg-emerald-50/70 ks-dark:bg-emerald-500/15" : "border-slate-200 bg-white ks-dark:border-white/10 ks-dark:bg-white/5",
+                  isActive ? "border-[#8C6239] bg-[#F5EDE4]/70 ks-dark:bg-[#9C6644]/15" : "border-slate-200 bg-white ks-dark:border-white/10 ks-dark:bg-white/5",
                 )}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     className={cn(
                       "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                      isActive ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600 ks-dark:bg-white/10 ks-dark:text-slate-300",
+                      isActive ? "bg-[#8C6239] text-white" : "bg-slate-100 text-slate-600 ks-dark:bg-white/10 ks-dark:text-slate-300",
                     )}
                   >
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
                   <div className="min-w-0">
-                    <p className="font-ks-display truncate text-sm font-bold text-slate-900 ks-dark:text-white">{p.name}</p>
+                    <p className="font-ks-display truncate text-sm font-bold text-[#2B2118] ks-dark:text-white">{p.name}</p>
                     <p className="text-xs text-slate-500 ks-dark:text-slate-400">{ksPickerSubline(p, members)}</p>
                   </div>
                 </div>
-                {isActive ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden /> : null}
+                {isActive ? <CheckCircle2 className="h-5 w-5 shrink-0 text-[#8C6239]" aria-hidden /> : null}
               </button>
             );
           })}
@@ -538,7 +533,7 @@ function KitchenPickerSheet({
         <button
           type="button"
           onClick={onNew}
-          className="pressable flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 py-3.5 text-sm font-bold text-emerald-700 ks-dark:border-white/20 ks-dark:text-emerald-400"
+          className="pressable flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 py-3.5 text-sm font-bold text-[#6F4E37] ks-dark:border-white/20 ks-dark:text-[#C89F7B]"
         >
           <Plus className="h-4 w-4" aria-hidden />
           <span>Add New Kitchen Group</span>
@@ -600,7 +595,7 @@ function NewKitchenGroupSheet({ open, onClose, onCreated }: { open: boolean; onC
         <button
           type="submit"
           disabled={busy}
-          className="pressable w-full rounded-xl bg-[#0F172A] py-3.5 text-sm font-bold text-white disabled:opacity-60 ks-dark:bg-emerald-500 ks-dark:text-slate-950"
+          className="pressable w-full rounded-xl bg-[#4A3728] py-3.5 text-sm font-bold text-white disabled:opacity-60 ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
         >
           Create Kitchen Group
         </button>
@@ -664,7 +659,7 @@ function UseItemSheet({ row, meId, names, onClose }: { row: KsPantryRow | null; 
                 className={cn(
                   "pressable rounded-xl border py-2.5 text-xs font-bold transition",
                   amount === p.amount && unit === p.unit
-                    ? "border-transparent bg-[#0F172A] text-white ks-dark:bg-emerald-500 ks-dark:text-slate-950"
+                    ? "border-transparent bg-[#4A3728] text-white ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
                     : "border-slate-200 bg-slate-50 text-slate-700 ks-dark:border-white/10 ks-dark:bg-white/5 ks-dark:text-slate-200",
                 )}
               >
@@ -681,7 +676,7 @@ function UseItemSheet({ row, meId, names, onClose }: { row: KsPantryRow | null; 
                 min="0.1"
                 value={amount}
                 onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
-                className="font-ks-display w-full bg-transparent text-xl font-bold tabular-nums text-slate-900 focus:outline-none ks-dark:text-white"
+                className="font-ks-display w-full bg-transparent text-xl font-bold tabular-nums text-[#2B2118] focus:outline-none ks-dark:text-white"
               />
             </label>
             <label className="block rounded-xl bg-slate-100 px-4 py-3 ks-dark:bg-white/10">
@@ -689,7 +684,7 @@ function UseItemSheet({ row, meId, names, onClose }: { row: KsPantryRow | null; 
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="font-ks-display w-full bg-transparent text-lg font-bold text-slate-900 focus:outline-none ks-dark:text-white"
+                className="font-ks-display w-full bg-transparent text-lg font-bold text-[#2B2118] focus:outline-none ks-dark:text-white"
               >
                 {ksUseUnits(r).map((u) => (
                   <option key={u} value={u}>
@@ -701,13 +696,13 @@ function UseItemSheet({ row, meId, names, onClose }: { row: KsPantryRow | null; 
           </div>
           <KsGlassCard className="flex items-center justify-between rounded-2xl p-4">
             <div>
-              <span className="block text-[11px] font-bold text-emerald-600 ks-dark:text-emerald-400">Auto-Split on Spliteco</span>
+              <span className="block text-[11px] font-bold text-[#8C6239] ks-dark:text-[#C89F7B]">Auto-Split on Spliteco</span>
               <span className="text-xs tabular-nums text-slate-500 ks-dark:text-slate-400">
                 {Math.round(base)} {r.unit} of {r.total} {r.unit}
               </span>
             </div>
             <div className="text-right">
-              <div className="font-ks-display text-2xl font-extrabold tabular-nums text-slate-900 ks-dark:text-white">{r.mine ? "₹0" : formatINR(cost, true)}</div>
+              <div className="font-ks-display text-2xl font-extrabold tabular-nums text-[#2B2118] ks-dark:text-white">{r.mine ? "₹0" : formatINR(cost, true)}</div>
               <span className="text-[10px] text-slate-400">{r.mine ? "You own this item" : `Owed to ${r.buyer}`}</span>
             </div>
           </KsGlassCard>
@@ -715,7 +710,7 @@ function UseItemSheet({ row, meId, names, onClose }: { row: KsPantryRow | null; 
             type="button"
             disabled={busy}
             onClick={() => void confirm()}
-            className="pressable w-full rounded-xl bg-[#0F172A] py-3.5 text-sm font-bold text-white shadow-md disabled:opacity-60 ks-dark:bg-emerald-500 ks-dark:text-slate-950"
+            className="pressable w-full rounded-xl bg-[#4A3728] py-3.5 text-sm font-bold text-white shadow-md disabled:opacity-60 ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
           >
             {r.mine ? "Use from Pantry" : `Use & Auto-Split ${formatINR(cost, true)}`}
           </button>

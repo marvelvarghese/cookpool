@@ -62,7 +62,7 @@ export function cookPageHref(recipeId: string): string {
   return `/recipes/${encodeURIComponent(recipeId)}/cook`;
 }
 
-const CARD = "bg-white ks-dark:bg-[#121821] rounded-2xl border border-slate-200/80 ks-dark:border-white/10";
+const CARD = "bg-white ks-dark:bg-[#1C1612] rounded-2xl border border-slate-200/80 ks-dark:border-white/10";
 
 /** The dish photo stand-in: recipes carry no photo, so every card shows the gradient and a dish icon. */
 function RecipeArt({ className }: { className?: string }) {
@@ -93,11 +93,11 @@ export function KsCookTab() {
       <KsStickyHeader className="space-y-4 px-5 pb-3 pt-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8C6239] text-white shadow-sm">
               <ChefHat className="h-5 w-5" aria-hidden />
             </span>
             <div>
-              <span className="block font-ks-display text-lg font-bold leading-none text-slate-900 ks-dark:text-white">Cookpool</span>
+              <span className="block font-ks-display text-lg font-bold leading-none text-[#2B2118] ks-dark:text-white">Cookpool</span>
               <span className="text-[11px] font-medium text-slate-500 ks-dark:text-slate-400">{kitchen?.name ?? " "}</span>
             </div>
           </div>
@@ -107,14 +107,14 @@ export function KsCookTab() {
               onClick={() => router.push(COOKED_SHEET_HREF)}
               className="pressable flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
             >
-              <UtensilsCrossed className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
+              <UtensilsCrossed className="h-3.5 w-3.5 text-[#8C6239]" aria-hidden />
               <span>Cooked{pending ? ` (${pending})` : ""}</span>
             </button>
             <button
               type="button"
               aria-label="Settings & Profile"
               onClick={() => router.push(SETTINGS_SHEET_HREF)}
-              className="pressable flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F172A] text-sm font-bold text-white shadow-sm ks-dark:bg-emerald-600"
+              className="pressable flex h-10 w-10 items-center justify-center rounded-xl bg-[#4A3728] text-sm font-bold text-white shadow-sm ks-dark:bg-[#8C6239]"
             >
               {me ? initialsOf(me).slice(0, 1) : "?"}
             </button>
@@ -157,7 +157,7 @@ export function KsCookTab() {
                       <span
                         className={cn(
                           "rounded-lg px-3 py-1 text-[11px] font-bold shadow-sm",
-                          match.missingCount === 0 ? "bg-emerald-500 text-white" : "bg-white/95 text-slate-900",
+                          match.missingCount === 0 ? "bg-[#9C6644] text-white" : "bg-white/95 text-[#2B2118]",
                         )}
                       >
                         {missingBadge(match.missingCount)}
@@ -172,7 +172,7 @@ export function KsCookTab() {
                     ) : null}
                   </div>
                   <div className="absolute bottom-3 left-4 right-4">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#E6CCB2]">
                       {sourceWord(recipe)}
                       {match ? ` · ${match.matchPct}% match` : ""}
                     </span>
@@ -184,7 +184,7 @@ export function KsCookTab() {
                   <span className="font-medium tabular-nums">
                     {recipe.lineCount} ingredients · serves {recipe.serves}
                   </span>
-                  <span className="flex items-center gap-1 font-bold text-emerald-600 ks-dark:text-emerald-400">
+                  <span className="flex items-center gap-1 font-bold text-[#8C6239] ks-dark:text-[#C89F7B]">
                     Open &amp; Scale <ChevronRight className="h-3.5 w-3.5" aria-hidden />
                   </span>
                 </div>
@@ -274,11 +274,11 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
           >
             <ChevronLeft className="h-5 w-5" aria-hidden />
           </button>
-          <span className="truncate font-ks-display text-sm font-bold text-slate-900 ks-dark:text-white">{recipe.name}</span>
+          <span className="truncate font-ks-display text-sm font-bold text-[#2B2118] ks-dark:text-white">{recipe.name}</span>
           <button
             type="button"
             onClick={() => void onSave()}
-            className="pressable rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-emerald-400"
+            className="pressable rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#6F4E37] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-[#C89F7B]"
           >
             Save
           </button>
@@ -290,12 +290,12 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
             <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between">
               <div>
-                <span className="text-[11px] font-bold text-emerald-300">
+                <span className="text-[11px] font-bold text-[#E6CCB2]">
                   {recipe.minutes !== null ? `${recipe.minutes} min · ` : ""}serves {draftServings(recipe.serves, draft)}
                 </span>
                 <h1 className="font-ks-display text-lg font-bold leading-snug text-white">{recipe.name}</h1>
               </div>
-              <span className="rounded-lg bg-white/95 px-2.5 py-1 text-xs font-extrabold tabular-nums text-slate-900">{formatINR(Math.round(cost))}</span>
+              <span className="rounded-lg bg-white/95 px-2.5 py-1 text-xs font-extrabold tabular-nums text-[#2B2118]">{formatINR(Math.round(cost))}</span>
             </div>
           </div>
 
@@ -303,8 +303,8 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
             <KsGlassCard className="space-y-2.5 rounded-2xl p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 ks-dark:text-emerald-400">Main Ingredient Ratio</span>
-                  <p className="font-ks-display text-sm font-bold text-slate-900 ks-dark:text-white">{main.name}</p>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C6239] ks-dark:text-[#C89F7B]">Main Ingredient Ratio</span>
+                  <p className="font-ks-display text-sm font-bold text-[#2B2118] ks-dark:text-white">{main.name}</p>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button type="button" aria-label="Less" onClick={() => setDraft((d) => scaleDraft(d, minusTarget(d.mainQty)))} className={STEP_BUTTON}>
@@ -314,7 +314,7 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
                     value={draft.mainQty}
                     label={`${main.name} amount`}
                     onCommit={(v) => setDraft((d) => scaleDraft(d, v))}
-                    className="w-16 rounded-lg border border-slate-200 bg-white py-1 text-center font-ks-display text-base font-extrabold tabular-nums text-slate-900 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
+                    className="w-16 rounded-lg border border-slate-200 bg-white py-1 text-center font-ks-display text-base font-extrabold tabular-nums text-[#2B2118] ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
                   />
                   <span className="text-xs font-bold text-slate-500">{main.unit}</span>
                   <button type="button" aria-label="More" onClick={() => setDraft((d) => scaleDraft(d, plusTarget(d.mainQty)))} className={STEP_BUTTON}>
@@ -332,7 +332,7 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
                     className={cn(
                       "pressable flex-1 rounded-lg py-1.5 text-[11px] font-bold",
                       presetActive(draft, mult)
-                        ? "bg-[#0F172A] text-white ks-dark:bg-emerald-500 ks-dark:text-slate-950"
+                        ? "bg-[#4A3728] text-white ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
                         : "bg-white/80 text-slate-600 ks-dark:bg-white/10 ks-dark:text-slate-300",
                     )}
                   >
@@ -345,7 +345,7 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
 
           <div className={cn("space-y-2.5 p-4", CARD)}>
             <div className="flex items-center justify-between">
-              <h2 className="font-ks-display text-sm font-bold text-slate-900 ks-dark:text-white">
+              <h2 className="font-ks-display text-sm font-bold text-[#2B2118] ks-dark:text-white">
                 Ingredients ({checkedCount(draft)}/{draft.lines.length})
               </h2>
               <span className="text-[11px] text-slate-400">Uncheck or edit qty</span>
@@ -361,7 +361,7 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
                     className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                   >
                     <KsCheckbox checked={l.checked} size="sm" />
-                    <span className="truncate text-xs font-semibold text-slate-900 ks-dark:text-white">{l.name}</span>
+                    <span className="truncate text-xs font-semibold text-[#2B2118] ks-dark:text-white">{l.name}</span>
                   </button>
                   <div className="flex shrink-0 items-center gap-1.5">
                     {l.qty !== null ? (
@@ -370,7 +370,7 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
                           value={l.qty}
                           label={`${l.name} amount`}
                           onCommit={(v) => setDraft((d) => setLineQty(d, l.position, v))}
-                          className="w-16 rounded-lg bg-slate-100 px-2 py-1 text-right text-xs font-bold tabular-nums text-slate-900 focus:outline-none ks-dark:bg-white/10 ks-dark:text-white"
+                          className="w-16 rounded-lg bg-slate-100 px-2 py-1 text-right text-xs font-bold tabular-nums text-[#2B2118] focus:outline-none ks-dark:bg-white/10 ks-dark:text-white"
                         />
                         <span className="w-7 text-[11px] text-slate-500">{l.unit}</span>
                       </>
@@ -389,7 +389,7 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
             type="button"
             disabled={busy}
             onClick={() => void onCooked()}
-            className="pressable w-full rounded-xl bg-[#0F172A] py-3.5 text-sm font-bold text-white shadow-md disabled:opacity-60 ks-dark:bg-emerald-500 ks-dark:text-slate-950"
+            className="pressable w-full rounded-xl bg-[#4A3728] py-3.5 text-sm font-bold text-white shadow-md disabled:opacity-60 ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
           >
             Cooked! Save ({formatINR(Math.round(cost))})
           </button>
@@ -456,14 +456,14 @@ function Steps({ recipe, draft, onToggle }: { recipe: KitchenRecipe; draft: Cook
     <>
       {live.length ? (
         <div className={cn("space-y-2.5 p-4", CARD)}>
-          <h2 className="font-ks-display text-sm font-bold text-slate-900 ks-dark:text-white">Kitchen Timers</h2>
+          <h2 className="font-ks-display text-sm font-bold text-[#2B2118] ks-dark:text-white">Kitchen Timers</h2>
           {live.map((t) => (
             <TimerRow key={t.id} timer={t} now={now} timers={timers} />
           ))}
         </div>
       ) : null}
       <div className={cn("space-y-2.5 p-4", CARD)}>
-        <h2 className="font-ks-display text-sm font-bold text-slate-900 ks-dark:text-white">Steps</h2>
+        <h2 className="font-ks-display text-sm font-bold text-[#2B2118] ks-dark:text-white">Steps</h2>
         {recipe.steps.map((text, i) => {
           const minutes = stepTimerMinutes(recipe.guidedSteps?.[i]);
           const done = !!draft.steps[i];
@@ -479,7 +479,7 @@ function Steps({ recipe, draft, onToggle }: { recipe: KitchenRecipe; draft: Cook
                 }}
                 className={cn("flex cursor-pointer gap-2.5 rounded-xl bg-slate-50 p-3 ks-dark:bg-white/5", done ? "line-through opacity-50" : "")}
               >
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-100 text-xs font-bold text-emerald-700 ks-dark:bg-emerald-500/20 ks-dark:text-emerald-300">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#EDE0D4] text-xs font-bold text-[#6F4E37] ks-dark:bg-[#9C6644]/20 ks-dark:text-[#E6CCB2]">
                   {i + 1}
                 </span>
                 <p className="text-xs leading-relaxed text-slate-700 ks-dark:text-slate-200">{text}</p>
@@ -491,7 +491,7 @@ function Steps({ recipe, draft, onToggle }: { recipe: KitchenRecipe; draft: Cook
                     const ok = await timers.start(stepTimerLabel(recipe.name, i), minutes * 60);
                     ksToast(ok ? `Started ${minutes}m timer` : "Couldn't start the timer");
                   }}
-                  className="pressable ml-7 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-emerald-700 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-emerald-400"
+                  className="pressable ml-7 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-[#6F4E37] ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-[#C89F7B]"
                 >
                   <Timer className="h-3.5 w-3.5" aria-hidden />
                   <span>Start {minutes}m timer</span>
@@ -511,14 +511,14 @@ function TimerRow({ timer, now, timers }: { timer: CookTimer; now: number; timer
   return (
     <div className="flex items-center justify-between rounded-2xl bg-slate-50 p-4 ks-dark:bg-white/5">
       <div>
-        <p className="text-sm font-semibold text-slate-900 ks-dark:text-white">{timer.label}</p>
-        <p className="mt-0.5 font-ks-display text-2xl font-extrabold tabular-nums text-emerald-600 ks-dark:text-emerald-400">{formatSec(left)}</p>
+        <p className="text-sm font-semibold text-[#2B2118] ks-dark:text-white">{timer.label}</p>
+        <p className="mt-0.5 font-ks-display text-2xl font-extrabold tabular-nums text-[#8C6239] ks-dark:text-[#C89F7B]">{formatSec(left)}</p>
       </div>
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => (running ? timers.pause(timer, left) : void timers.resume(timer))}
-          className="pressable inline-flex items-center gap-1 rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-bold text-white ks-dark:bg-emerald-500 ks-dark:text-slate-950"
+          className="pressable inline-flex items-center gap-1 rounded-xl bg-[#4A3728] px-3.5 py-2 text-xs font-bold text-white ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
         >
           {running ? <Pause className="h-3 w-3" aria-hidden /> : <Play className="h-3 w-3" aria-hidden />}
           {running ? "Pause" : "Start"}

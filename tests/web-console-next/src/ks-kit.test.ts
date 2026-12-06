@@ -75,15 +75,15 @@ describe("getItemIcon (the prototype's 11 rules, in order)", () => {
 
   it("gives each icon its tint, light and dark", () => {
     expect(getItemIcon("milk").tone).toBe("bg-sky-50 ks-dark:bg-sky-500/15 text-sky-600 ks-dark:text-sky-400");
-    expect(getItemIcon("x", "Produce").tone).toContain("bg-emerald-50");
+    expect(getItemIcon("x", "Produce").tone).toContain("bg-[#F5EDE4]");
     expect(getItemIcon("x").tone).toBe("bg-slate-100 ks-dark:bg-white/10 text-slate-600 ks-dark:text-slate-300");
   });
 });
 
 describe("avatars", () => {
-  it("colour members by index: you dark, then emerald, sky, amber, purple, cycling", () => {
-    expect(avatarTone(0)).toContain("bg-[#0F172A]");
-    expect(avatarTone(1)).toContain("bg-emerald-600");
+  it("colour members by index: you espresso, then clay, sky, amber, purple, cycling", () => {
+    expect(avatarTone(0)).toContain("bg-[#4A3728]");
+    expect(avatarTone(1)).toContain("bg-[#8C6239]");
     expect(avatarTone(2)).toContain("bg-sky-600");
     expect(avatarTone(3)).toContain("bg-amber-600");
     expect(avatarTone(4)).toContain("bg-purple-600");

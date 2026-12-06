@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { PackagePlus } from "lucide-react";
-import { KS_SURFACE, KsButton, KsCheckbox, KsGlassCard, KsPressable, KsScreenHeader, KsStickyHeader, KsTabScreen, KsSheet, KsSheetHeader, formatINR, ksStagger, ksToast } from "@/components/ks";
+import { ChevronLeft, PackagePlus } from "lucide-react";
+import { KS_SURFACE, KsButton, KsCheckbox, KsGlassCard, KsPressable, KsStickyHeader, KsTabScreen, KsSheet, KsSheetHeader, formatINR, ksStagger, ksToast } from "@/components/ks";
 import { cn } from "@/lib/cn";
 import { useProfile } from "./data";
 import { useMemberNames } from "./people-data";
@@ -59,25 +59,34 @@ export function KsShopPage() {
   return (
     <KsTabScreen>
       <KsStickyHeader className="px-5 pb-3 pt-4">
-        <KsScreenHeader
-          title="Shopping List"
-          subtitle="Low items & last paid prices"
-          action={
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
             <KsPressable
-              onClick={() => setAdding(true)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
+              onClick={() => router.push("/pantry")}
+              aria-label="Back to Pantry"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#2B2118] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
             >
-              + Item
+              <ChevronLeft className="h-5 w-5" aria-hidden />
             </KsPressable>
-          }
-        />
+            <div className="min-w-0">
+              <h1 className="truncate font-ks-display text-[24px] font-bold leading-tight text-[#2B2118] ks-dark:text-white">Shopping List</h1>
+              <p className="truncate text-xs text-slate-500 ks-dark:text-slate-400">Low items &amp; last paid prices</p>
+            </div>
+          </div>
+          <KsPressable
+            onClick={() => setAdding(true)}
+            className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-[#3D2C1E] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
+          >
+            + Item
+          </KsPressable>
+        </div>
       </KsStickyHeader>
       <div className="space-y-4 px-5 pb-6 pt-1">
 
         <KsGlassCard className="flex items-center justify-between gap-3 rounded-2xl p-4">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 ks-dark:text-emerald-400">Restock &amp; Share</span>
-            <p className="mt-0.5 font-ks-display text-xl font-extrabold tabular-nums text-slate-900 ks-dark:text-white">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C6239] ks-dark:text-[#C89F7B]">Restock &amp; Share</span>
+            <p className="mt-0.5 font-ks-display text-xl font-extrabold tabular-nums text-[#2B2118] ks-dark:text-white">
               {shop.checkedCount} items · {formatINR(shop.checkedTotal)}
             </p>
             <p className="text-[11px] text-slate-500 ks-dark:text-slate-400">Adds to {shop.kitchen}</p>
@@ -85,7 +94,7 @@ export function KsShopPage() {
           <KsPressable
             onClick={boughtAndStock}
             disabled={busy}
-            className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-3 text-xs font-bold text-white shadow-md ks-dark:bg-emerald-500 ks-dark:text-slate-950"
+            className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#4A3728] px-4 py-3 text-xs font-bold text-white shadow-md ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
           >
             <PackagePlus className="h-4 w-4" />
             <span>Bought &amp; Stock</span>
@@ -108,11 +117,11 @@ export function KsShopPage() {
                 <div className="flex min-w-0 items-center gap-3">
                   <KsCheckbox checked={item.checked} />
                   <div className="min-w-0">
-                    <p className={cn("truncate text-sm font-semibold", item.checked ? "text-slate-900 ks-dark:text-white" : "text-slate-400")}>{item.name}</p>
+                    <p className={cn("truncate text-sm font-semibold", item.checked ? "text-[#2B2118] ks-dark:text-white" : "text-slate-400")}>{item.name}</p>
                     <p className="truncate text-[11px] text-slate-500 ks-dark:text-slate-400">{item.reason}</p>
                   </div>
                 </div>
-                <span className="font-ks-display text-sm font-bold tabular-nums text-slate-900 ks-dark:text-white">
+                <span className="font-ks-display text-sm font-bold tabular-nums text-[#2B2118] ks-dark:text-white">
                   {item.lastPriceMinor !== null ? formatINR(item.lastPriceMinor / 100) : "—"}
                 </span>
               </KsPressable>

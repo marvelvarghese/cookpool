@@ -22,8 +22,8 @@ export function KsBackButton({ onClick, className }: { onClick: () => void; clas
       onClick={onClick}
       aria-label="Back"
       className={cn(
-        "pressable grid h-10 w-10 shrink-0 place-items-center rounded-full border border-slate-200/80 bg-white text-slate-700 shadow-sm",
-        "ks-dark:border-white/10 ks-dark:bg-[#121821] ks-dark:text-slate-200",
+        "pressable grid h-10 w-10 shrink-0 place-items-center rounded-full border border-slate-200/80 bg-white text-[#3D2C1E] shadow-sm",
+        "ks-dark:border-white/10 ks-dark:bg-[#1C1612] ks-dark:text-slate-200",
         className,
       )}
     >

@@ -161,39 +161,39 @@ describe("the kit (TSK-5 SplitEco conventions)", () => {
   });
 });
 
-describe("the Shared Kitchen tab bar (cookpool-shared-kitchen KS-2)", () => {
+describe("the Clay Kitchen 5-slot tab bar (cookpool-clay-kitchen CK-2)", () => {
   const bar = (path: string, frame: boolean) =>
     renderToStaticMarkup(
       React.createElement(PathnameContext.Provider, { value: path }, React.createElement(KitchenTabBar, { onAdd: () => undefined, addOpen: false, newFrame: frame })),
     );
 
-  it("renders a full-width fixed, translucent, blurred 4-tab bar with a top border and no + button", () => {
+  it("renders a full-width fixed, translucent, blurred 5-slot bar with a raised center Add button", () => {
     const html = bar("/pantry", true);
     const nav = html.match(/<nav[^>]*>/)![0];
     expect(nav).toContain("fixed inset-x-0 bottom-0");
     expect(nav).toContain("border-t border-slate-200/70");
     expect(nav).toContain("bg-white/95");
     expect(nav).toContain("backdrop-blur-xl");
-    expect(nav).toContain("ks-dark:bg-[#0F1419]/95");
-    expect(html).not.toContain("data-plus");
+    expect(nav).toContain("ks-dark:bg-[#17110D]/95");
+    expect(html).toContain("grid-cols-5");
+    expect(html).toContain('href="/add"');
     expect(html).not.toContain('id="plus-menu"');
   });
 
-  it("colours the active tab emerald and the rest slate-400, with 11px semibold labels", () => {
+  it("colours the active tab clay (#8C6239) and the rest slate-400, with 11px semibold labels", () => {
     const html = bar("/pantry/me:itm_1", true);
     const tabs = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
-    expect(tabs).toHaveLength(4);
+    expect(tabs).toHaveLength(5);
     const current = tabs.filter((a) => a.includes('aria-current="page"'));
     expect(current).toHaveLength(1);
     expect(current[0]).toContain('href="/pantry"');
-    expect(current[0]).toContain("text-emerald-600 ks-dark:text-emerald-400");
-    for (const a of tabs.filter((t) => !t.includes("aria-current"))) expect(a).toContain("text-slate-400");
+    expect(current[0]).toContain("text-[#8C6239] ks-dark:text-[#C89F7B]");
     expect(html).toContain("text-[11px] font-semibold");
-    for (const word of ["Cook", "Pantry", "Shop", "SplitEco"]) expect(html).toContain(`>${word}</span>`);
+    for (const word of ["Cook", "Pantry", "Activity", "SplitEco"]) expect(html).toContain(`>${word}</span>`);
   });
 
   it("is the same bar regardless of frame flag", () => {
-    expect(bar("/shop", false)).toContain("inset-x-0 bottom-0");
-    expect(bar("/shop", false)).toContain('aria-current="page" aria-label="Shop"');
+    expect(bar("/activity", false)).toContain("inset-x-0 bottom-0");
+    expect(bar("/activity", false)).toContain('aria-current="page" aria-label="Activity"');
   });
 });

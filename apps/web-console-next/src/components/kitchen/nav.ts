@@ -6,7 +6,7 @@
  * and the + Add sheet went with the old frame (cookpool-shared-kitchen KS-11).
  */
 
-export type KitchenTabId = "cook" | "pantry" | "shop" | "spliteco";
+export type KitchenTabId = "cook" | "pantry" | "activity" | "spliteco";
 
 export interface KitchenNavLink {
   id: KitchenTabId;
@@ -20,26 +20,25 @@ function underPrefix(prefix: string, pathname: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-// ── The four tabs (cookpool-shared-kitchen KS-2; were Home · Kitchen · Groups · You, TM-4) ─
+// ── The four outer tabs (cookpool-clay-kitchen CK-2; center slot is + Add / Capture → /add) ─
 
 /**
- * The Shared Kitchen prototype's bar (parity-inventory §1): Cook · Pantry · Shop · SplitEco, a
- * bottom bar on phones and the rail on desktop, no + (each screen's own Add and Scan replace it;
- * the old add routes, /use, /pantry/new and /pantry/run, stay reachable from them).
+ * The Clay Kitchen 5-slot bottom bar: Cook · Pantry · [+ Add / Capture] · Activity · SplitEco.
+ * Shop moves into the Pantry header; Activity takes the 4th tab slot.
  */
 export const NEW_FRAME_TABS: readonly KitchenNavLink[] = [
   { id: "cook", kind: "link", href: "/cook", label: "Cook", icon: "Utensils" },
   { id: "pantry", kind: "link", href: "/pantry", label: "Pantry", icon: "Package" },
-  { id: "shop", kind: "link", href: "/shop", label: "Shop", icon: "ShoppingBag" },
+  { id: "activity", kind: "link", href: "/activity", label: "Activity", icon: "History" },
   { id: "spliteco", kind: "link", href: "/spliteco", label: "SplitEco", icon: "Split" },
 ];
 
-// Paths that belong to a tab besides its own (KS-2). Cooking — dishes, recipes, explore and
-// community (`/u/…`, `/p/…`) — is Cook's; Use and Home's old pages are Pantry's; the groups and
+// Paths that belong to a tab besides its own (CK-2). Cooking — dishes, recipes, explore and
+// community (`/u/…`, `/p/…`) — is Cook's; Shop, Use and Home's old pages are Pantry's; the groups and
 // people pages, money's old home, are SplitEco's. You (and its /connect) belongs to no tab.
 const NEW_FRAME_PREFIXES: Partial<Record<KitchenTabId, readonly string[]>> = {
   cook: ["/dishes", "/recipes", "/explore", "/r", "/community", "/u", "/p"],
-  pantry: ["/use", "/home"],
+  pantry: ["/shop", "/use", "/home"],
   spliteco: ["/groups", "/people"],
 };
 

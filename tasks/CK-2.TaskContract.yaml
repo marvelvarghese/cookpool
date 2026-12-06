@@ -7,6 +7,7 @@ spec:
   goal: "Cookpool wears the Warm Earthy Mud & Clay palette and spring motion with the 5-slot bottom nav and Shop moved to the Pantry header."
   affects:
     - apps/web-console-next/**
+    - tests/web-console-next/**
     - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
     - tasks/CK-2.TaskContract.yaml
   doneWhen:

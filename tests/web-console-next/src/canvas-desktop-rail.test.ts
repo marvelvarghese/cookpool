@@ -42,10 +42,10 @@ describe("the SplitEco desktop shell and rail (TSK-5)", () => {
     expect(layout).toContain("md:border-x md:border-[var(--sw-line)]");
   });
 
-  it("hides the mobile tab bar from md (768px); KS-2 took the FAB away", () => {
+  it("hides the mobile tab bar from md (768px); CK-2 uses the 5-slot center Add/Capture bar", () => {
     const bar = read("components/kitchen/tab-bar.tsx");
     expect(bar.match(/md:hidden/g)?.length).toBeGreaterThanOrEqual(1);
-    expect(bar).toContain("grid-cols-4");
+    expect(bar).toContain("grid-cols-5");
   });
 
   it("uses SplitEco's 768px desktop breakpoint", () => {
