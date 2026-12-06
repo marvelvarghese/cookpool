@@ -1,0 +1,16 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-4
+  title: "Camera-first Add page with 3-snap batch drawer"
+spec:
+  goal: "The /add page provides a wide live camera viewfinder, center nav Capture morph, and a 3-snap swipeable drawer for Hevy-style batch adding."
+  affects:
+    - apps/web-console-next/**
+    - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
+    - tasks/CK-4.TaskContract.yaml
+  doneWhen:
+    - "/add renders wide camera viewfinder with scan-line, Receipt/Item toggle, shutter flash, and center nav Capture morph"
+    - "3-snap drawer (full/rest/cam-max) supports inline Qty/Price/Tick rows, Measurement & Details modal, custom item add, and batch commit"
+    - "pnpm typecheck, pnpm lint, and pnpm test pass"
+  gates: []

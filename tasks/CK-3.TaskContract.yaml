@@ -1,0 +1,16 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-3
+  title: "Pantry Swiggy-style group selector & swipe-right-to-measure"
+spec:
+  goal: "Pantry features the searchable Kitchen Group Selector sheet and cancellable swipe-right-to-measure & auto-split rows."
+  affects:
+    - apps/web-console-next/**
+    - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
+    - tasks/CK-3.TaskContract.yaml
+  doneWhen:
+    - "Swiggy-style Kitchen Group Selector sheet searches kitchens and supports adding a new kitchen group"
+    - "Swipe-right-to-measure shows live mud fill and cost pill, cancels on swipe-back, and commits use & auto-split on release"
+    - "pnpm typecheck, pnpm lint, and pnpm test pass"
+  gates: []

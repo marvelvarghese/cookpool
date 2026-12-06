@@ -1,0 +1,14 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-1
+  title: "Cookpool Clay Kitchen: epic spec and task contracts"
+spec:
+  goal: "The cookpool-clay-kitchen epic doc set and CK-1..CK-5 task contracts are on main."
+  affects:
+    - specs/epics/cookpool-clay-kitchen/**
+    - tasks/CK-*.TaskContract.yaml
+  doneWhen:
+    - "README, design, implementation-plan, risks-and-open-questions, and IMPLEMENTATION-STATUS exist under specs/epics/cookpool-clay-kitchen/"
+    - "CK-1..CK-5 TaskContract files exist under tasks/"
+  gates: []

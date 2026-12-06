@@ -1,0 +1,15 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-5
+  title: "Activity tab with filters, multi-select, swipe-delete & infinite scroll"
+spec:
+  goal: "The /activity tab shows date-grouped kitchen activity with search, Filter modal, multi-select delete, cancellable swipe-left-to-delete, and infinite scroll."
+  affects:
+    - apps/web-console-next/**
+    - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
+    - tasks/CK-5.TaskContract.yaml
+  doneWhen:
+    - "/activity renders date-grouped entries with search, Filter modal (Type/Person/Date), multi-select delete, swipe-left-to-delete, and infinite scroll"
+    - "IMPLEMENTATION-STATUS.md marks CK0-CK4 done and pnpm typecheck, pnpm lint, and pnpm test pass"
+  gates: []
