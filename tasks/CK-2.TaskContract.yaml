@@ -1,0 +1,16 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-2
+  title: "Warm Mud & Clay theme, spring motion, 5-tab bar & Shop move"
+spec:
+  goal: "Cookpool wears the Warm Earthy Mud & Clay palette and spring motion with the 5-slot bottom nav and Shop moved to the Pantry header."
+  affects:
+    - apps/web-console-next/**
+    - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
+    - tasks/CK-2.TaskContract.yaml
+  doneWhen:
+    - "Mud & Clay tokens and spring animations are active in light and dark modes"
+    - "5-slot bottom nav (Cook | Pantry | + Add/Capture | Activity | SplitEco) and Pantry header Shop button ship"
+    - "pnpm typecheck, pnpm lint, and pnpm test pass"
+  gates: []
