@@ -136,14 +136,14 @@ export function KsScanSheet({ open, onClose, kitchen, initialMode = "receipt", o
         <KsSegmented options={MODES} value={mode} onChange={switchMode} label="Scan mode" className="mb-3 shrink-0 grid-cols-2" />
 
         <div className="relative mb-3 flex h-36 shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-[#0D131A] p-4 text-center">
-          <div className="scan-line absolute inset-x-6 top-2 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent" />
+          <div className="scan-line absolute inset-x-6 top-2 h-0.5 bg-gradient-to-r from-transparent via-[#C89F7B] to-transparent" />
           {fileInputs}
           {reading ? (
-            <p className="text-xs font-bold text-emerald-400">Reading photo…</p>
+            <p className="text-xs font-bold text-[#C89F7B]">Reading photo…</p>
           ) : mode === "receipt" ? (
             photos > 0 ? (
               <>
-                <p className="text-xs font-bold text-emerald-400">Receipt Detected · {queue.length} Items</p>
+                <p className="text-xs font-bold text-[#C89F7B]">Receipt Detected · {queue.length} Items</p>
                 <p className="mb-2 mt-1 text-[11px] text-slate-400">
                   Total {formatINR(total ?? queue.reduce((s, d) => s + d.price, 0))} · Ready to add to {name}
                 </p>
@@ -180,11 +180,11 @@ export function KsScanSheet({ open, onClose, kitchen, initialMode = "receipt", o
         <div className="no-scrollbar mb-3 flex-1 space-y-1.5 overflow-y-auto">
           {queue.map((item, i) => (
             <div key={`${item.name}-${i}`} className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs ks-dark:bg-white/5">
-              <span className="min-w-0 truncate font-semibold text-slate-900 ks-dark:text-white">
+              <span className="min-w-0 truncate font-semibold text-[#2B2118] ks-dark:text-white">
                 {item.name} · {item.qty} {item.unit}
               </span>
               <span className="flex shrink-0 items-center gap-2">
-                <span className="font-bold tabular-nums text-emerald-600">{formatINR(item.price)}</span>
+                <span className="font-bold tabular-nums text-[#8C6239]">{formatINR(item.price)}</span>
                 <button type="button" aria-label={`Remove ${item.name}`} onClick={() => setQueue((q) => q.filter((_, j) => j !== i))} className="pressable text-slate-400">
                   <X className="h-3.5 w-3.5" aria-hidden />
                 </button>
@@ -202,7 +202,7 @@ export function KsScanSheet({ open, onClose, kitchen, initialMode = "receipt", o
           type="button"
           onClick={() => void commit()}
           disabled={queue.length === 0 || busy}
-          className="pressable w-full shrink-0 rounded-xl bg-[#0F172A] py-3.5 text-sm font-bold text-white disabled:opacity-45 ks-dark:bg-emerald-500 ks-dark:text-slate-950"
+          className="pressable w-full shrink-0 rounded-xl bg-[#4A3728] py-3.5 text-sm font-bold text-white disabled:opacity-45 ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
         >
           Add {queue.length} Items to {name}
         </button>

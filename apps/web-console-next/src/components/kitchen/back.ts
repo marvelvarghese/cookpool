@@ -16,10 +16,10 @@ import { PERSONAL_PANTRY, parseItemRef } from "./item-ref";
 // ── The parent map ────────────────────────────────────────────────
 
 /**
- * The tabs, with no back control and no parent: Cook · Pantry · Shop · SplitEco
- * (cookpool-shared-kitchen KS-2). `/home` and `/you` only redirect (KS-11), so they have none either.
+ * The tabs, with no back control and no parent: Cook · Pantry · Activity · SplitEco
+ * (cookpool-clay-kitchen CK-2). `/home` and `/you` only redirect (KS-11), so they have none either.
  */
-export const TAB_PAGES: readonly string[] = ["/cook", "/pantry", "/shop", "/spliteco", "/home", "/you"];
+export const TAB_PAGES: readonly string[] = ["/cook", "/pantry", "/activity", "/spliteco", "/home", "/you"];
 
 /** Where a screen's parent is when nothing on its address says (an unknown screen). */
 export const DEFAULT_PARENT = "/pantry";
@@ -40,8 +40,10 @@ type ParentRule = (params: Record<string, string>, known: BackKnown) => string;
  * params are as the address spells them, still percent-encoded).
  */
 const PARENTS: Readonly<Record<string, ParentRule>> = {
-  // Use and Add an item: the Pantry.
+  // Use, Shop, and Camera-first Add: the Pantry.
   "/use": () => "/pantry",
+  "/shop": () => "/pantry",
+  "/add": () => "/pantry",
   "/pantry/new": () => "/pantry",
   // The shopping run (cookpool-pantry PN-6): the Pantry's + Bought opens it.
   "/pantry/run": () => "/pantry",

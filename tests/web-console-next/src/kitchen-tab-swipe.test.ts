@@ -23,9 +23,9 @@ import { NEW_FRAME_TABS } from "@web-console-next/components/kitchen/nav";
 
 
 describe("where the tabs swipe", () => {
-  it("follows the tab bar's order: Cook, Pantry, Shop, SplitEco (KS-2)", () => {
-    expect(TAB_SWIPE_ORDER).toEqual(["/cook", "/pantry", "/shop", "/spliteco"]);
-    expect(NEW_FRAME_TABS.map((t) => t.label)).toEqual(["Cook", "Pantry", "Shop", "SplitEco"]);
+  it("follows the tab bar's order: Cook, Pantry, Activity, SplitEco (CK-2)", () => {
+    expect(TAB_SWIPE_ORDER).toEqual(["/cook", "/pantry", "/activity", "/spliteco"]);
+    expect(NEW_FRAME_TABS.map((t) => t.label)).toEqual(["Cook", "Pantry", "Activity", "SplitEco"]);
   });
 
   it("left goes to the next tab, right to the previous, and nothing past either end", () => {
@@ -33,15 +33,15 @@ describe("where the tabs swipe", () => {
     expect(tabSwipeDirection(80)).toBe("prev");
     expect(tabSwipeDirection(0)).toBeNull();
     expect(neighbourTab("/cook", "next")).toBe("/pantry");
-    expect(neighbourTab("/pantry", "next")).toBe("/shop");
-    expect(neighbourTab("/shop", "prev")).toBe("/pantry");
-    expect(neighbourTab("/shop", "next")).toBe("/spliteco");
+    expect(neighbourTab("/pantry", "next")).toBe("/activity");
+    expect(neighbourTab("/activity", "prev")).toBe("/pantry");
+    expect(neighbourTab("/activity", "next")).toBe("/spliteco");
     expect(neighbourTab("/cook", "prev")).toBeNull();
     expect(neighbourTab("/spliteco", "next")).toBeNull();
     expect(neighbourTab("/recipes/rcp_1", "next")).toBeNull();
     expect(tabSwipeTarget("/cook", -100)).toBe("/pantry");
     expect(tabSwipeTarget("/cook", 100)).toBeNull();
-    expect(tabSwipeTarget("/spliteco", 100)).toBe("/shop");
+    expect(tabSwipeTarget("/spliteco", 100)).toBe("/activity");
   });
 });
 
@@ -62,10 +62,10 @@ describe("the numbers", () => {
   });
 
   it("decides only once the finger has gone DECIDE_PX, and only toward a tab that is there", () => {
-    expect(tabSwipeClaims("/shop", -(DECIDE_PX - 1), 0)).toBe(false); // too soon to say
-    expect(tabSwipeClaims("/shop", -DECIDE_PX, 0)).toBe(true);
-    expect(tabSwipeClaims("/shop", DECIDE_PX, 0)).toBe(true);
-    expect(tabSwipeClaims("/shop", -12, 10)).toBe(false); // too vertical: a scroll
+    expect(tabSwipeClaims("/activity", -(DECIDE_PX - 1), 0)).toBe(false); // too soon to say
+    expect(tabSwipeClaims("/activity", -DECIDE_PX, 0)).toBe(true);
+    expect(tabSwipeClaims("/activity", DECIDE_PX, 0)).toBe(true);
+    expect(tabSwipeClaims("/activity", -12, 10)).toBe(false); // too vertical: a scroll
     // RV-12: toward an end it is still taken, to rubber-band (and spring back).
     expect(tabSwipeClaims("/cook", 30, 0)).toBe(true);
     expect(tabSwipeClaims("/spliteco", -30, 0)).toBe(true);
@@ -73,10 +73,10 @@ describe("the numbers", () => {
   });
 
   it("the page follows the finger one to one (RV-12), never past a full width; toward an end it rubber-bands", () => {
-    expect(tabSwipeOffset("/shop", -100, 390)).toBe(-100);
-    expect(tabSwipeOffset("/shop", 40, 390)).toBe(40);
-    expect(tabSwipeOffset("/shop", -1000, 390)).toBe(-390);
-    expect(tabSwipeOffset("/shop", 0, 390)).toBe(0);
+    expect(tabSwipeOffset("/activity", -100, 390)).toBe(-100);
+    expect(tabSwipeOffset("/activity", 40, 390)).toBe(40);
+    expect(tabSwipeOffset("/activity", -1000, 390)).toBe(-390);
+    expect(tabSwipeOffset("/activity", 0, 390)).toBe(0);
     const band = tabSwipeOffset("/cook", 100, 390);
     expect(band).toBeGreaterThan(0);
     expect(band).toBeLessThan(60);
@@ -84,10 +84,10 @@ describe("the numbers", () => {
   });
 
   it("letting go past 35% of the width goes there, with its direction; short of it, nowhere (RV-12; RV-9's was 64 px)", () => {
-    expect(tabSwipeRelease("/shop", -137, 0, 390)).toEqual({ href: "/spliteco", direction: "next" });
-    expect(tabSwipeRelease("/shop", 140, 0, 390)).toEqual({ href: "/pantry", direction: "prev" });
-    expect(tabSwipeRelease("/shop", -136, 0, 390)).toBeNull();
-    expect(tabSwipeRelease("/shop", -64, 0, 390)).toBeNull();
+    expect(tabSwipeRelease("/activity", -137, 0, 390)).toEqual({ href: "/spliteco", direction: "next" });
+    expect(tabSwipeRelease("/activity", 140, 0, 390)).toEqual({ href: "/pantry", direction: "prev" });
+    expect(tabSwipeRelease("/activity", -136, 0, 390)).toBeNull();
+    expect(tabSwipeRelease("/activity", -64, 0, 390)).toBeNull();
     expect(tabSwipeRelease("/cook", 300, 0, 390)).toBeNull();
     expect(tabSwipeRelease("/spliteco", -300, 2, 390)).toBeNull();
   });
@@ -132,7 +132,7 @@ const styleOf: StyleOf = (e) => ({ overflowX: (e as FakeEl).overflowX, overflowY
 describe("the touches it never takes", () => {
   const main = el("main", null, { overflowY: "auto", scrollHeight: 2000, clientHeight: 800 });
   const card = el("card", main);
-  const ctx = { pathname: "/shop", width: 390, sheetOpen: false };
+  const ctx = { pathname: "/activity", width: 390, sheetOpen: false };
   const at = (x: number) => ({ x, y: 400, t: 0 });
 
   it("takes a sideways drag on the page's content", () => {
@@ -227,10 +227,10 @@ describe("with the finger (synthetic touch events)", () => {
     return { prevented: sent.map((e) => e.defaultPrevented), moves, release };
   }
 
-  it("a swipe left on Pantry opens Shop; no move is cancelled before it is known to be sideways", () => {
+  it("a swipe left on Pantry opens Activity; no move is cancelled before it is known to be sideways", () => {
     const s = swipe("/pantry", 300, [[-3, 0], [-6, 1], [-12, 1], [-40, 3], [-90, 4]]);
     expect(s.prevented).toEqual([false, false, true, true, true]);
-    expect(s.release).toEqual({ href: "/shop", direction: "next" });
+    expect(s.release).toEqual({ href: "/activity", direction: "next" });
   });
 
   it("a vertical scroll is never touched", () => {
@@ -241,25 +241,25 @@ describe("with the finger (synthetic touch events)", () => {
   });
 
   it("a diagonal drag that isn't sideways enough stays a scroll", () => {
-    const s = swipe("/shop", 200, [[-6, -5], [-14, -10], [-60, -40]]);
+    const s = swipe("/activity", 200, [[-6, -5], [-14, -10], [-60, -40]]);
     expect(s.prevented.some(Boolean)).toBe(false);
     expect(s.release).toBeNull();
   });
 
   it("a short swipe that comes to rest springs back", () => {
     const hold: Array<[number, number]> = Array.from({ length: 8 }, () => [50, 2]);
-    const s = swipe("/shop", 200, [[10, 0], [30, 2], [50, 2], ...hold]);
+    const s = swipe("/activity", 200, [[10, 0], [30, 2], [50, 2], ...hold]);
     expect(s.moves.length).toBeGreaterThan(0);
     expect(s.release).toBeNull();
   });
 
   it("the same short swipe, flicked, opens the tab (RV-12)", () => {
-    const s = swipe("/shop", 200, [[10, 0], [30, 2], [50, 2]]);
+    const s = swipe("/activity", 200, [[10, 0], [30, 2], [50, 2]]);
     expect(s.release).toEqual({ href: "/pantry", direction: "prev" });
   });
 
   it("from the screen's edge, nothing", () => {
-    const s = swipe("/shop", 10, [[20, 0], [80, 0], [160, 0]]);
+    const s = swipe("/activity", 10, [[20, 0], [80, 0], [160, 0]]);
     expect(s.prevented.some(Boolean)).toBe(false);
     expect(s.release).toBeNull();
   });

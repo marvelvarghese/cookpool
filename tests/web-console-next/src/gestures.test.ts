@@ -78,6 +78,9 @@ describe("which screens pull to refresh", () => {
     "/you/ai",
     // You → Your recipes and cooks (cookpool-revamp RV-6): a Recipes | Cooks switch, as `/you` was.
     "/you/cooks",
+    // Clay Kitchen (CK-2): camera-first Add drawer and Activity tab.
+    "/add",
+    "/activity",
   ];
 
   it("decides for every page: a new page must choose", () => {

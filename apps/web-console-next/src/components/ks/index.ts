@@ -17,6 +17,7 @@ export {
   KsChip,
   KsGlassCard,
   KsItemIcon,
+  KsMudSeparator,
   KsPressable,
   KsScreen,
   KsStickyHeader,

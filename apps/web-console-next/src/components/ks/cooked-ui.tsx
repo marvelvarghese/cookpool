@@ -114,10 +114,10 @@ function CookedDrawer({ onClose, onFinalize }: { onClose: () => void; onFinalize
               <div
                 key={dish.id}
                 style={ksStagger(i)}
-                className="stagger-item rounded-2xl border border-slate-200/80 bg-white p-4 ks-dark:border-white/10 ks-dark:bg-[#121821]"
+                className="stagger-item rounded-2xl border border-slate-200/80 bg-white p-4 ks-dark:border-white/10 ks-dark:bg-[#1C1612]"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-ks-display text-sm font-bold text-slate-900 ks-dark:text-white">{dish.name}</h3>
+                  <h3 className="font-ks-display text-sm font-bold text-[#2B2118] ks-dark:text-white">{dish.name}</h3>
                   <KsBadge tone={split ? "emerald" : "amber"}>{split ? "Split ✓" : "Pending"}</KsBadge>
                 </div>
                 <p className="mt-1 text-xs text-slate-500 tabular-nums ks-dark:text-slate-400">{dishMeta(dish)}</p>
@@ -125,7 +125,7 @@ function CookedDrawer({ onClose, onFinalize }: { onClose: () => void; onFinalize
                   {inPantry ? (
                     <KsButton
                       variant="secondary"
-                      className="border-emerald-200 bg-emerald-50 text-emerald-700 ks-dark:bg-emerald-500/15 ks-dark:text-emerald-300"
+                      className="border-emerald-200 bg-[#F5EDE4] text-[#6F4E37] ks-dark:bg-[#9C6644]/15 ks-dark:text-[#E6CCB2]"
                       onClick={() => void onPost(dish)}
                     >
                       <Check className="h-3.5 w-3.5" aria-hidden /> In Pantry
@@ -281,11 +281,11 @@ function FinalizeForm({
       <KsGlassCard className="flex items-end justify-between rounded-2xl p-4">
         <div>
           <span className="text-[11px] font-semibold text-slate-500 ks-dark:text-slate-400">Total Cost ({dishServings(dish)} servings)</span>
-          <div className="font-ks-display text-2xl font-extrabold tabular-nums text-slate-900 ks-dark:text-white">
+          <div className="font-ks-display text-2xl font-extrabold tabular-nums text-[#2B2118] ks-dark:text-white">
             {formatINR(dish.totalMinor / 100, dish.totalMinor % 100 !== 0)}
           </div>
         </div>
-        <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ks-dark:bg-emerald-500/15 ks-dark:text-emerald-300">
+        <span className="rounded-lg bg-[#F5EDE4] px-2.5 py-1 text-[11px] font-bold text-[#6F4E37] ks-dark:bg-[#9C6644]/15 ks-dark:text-[#E6CCB2]">
           {result.used} used
         </span>
       </KsGlassCard>
@@ -302,7 +302,7 @@ function FinalizeForm({
               className={cn(
                 "flex items-center justify-between gap-2 rounded-xl border p-2.5",
                 on
-                  ? "border-emerald-400/60 bg-emerald-50/50 ks-dark:bg-emerald-500/10"
+                  ? "border-[#C89F7B]/60 bg-[#F5EDE4]/50 ks-dark:bg-[#9C6644]/10"
                   : "border-slate-200 opacity-55 ks-dark:border-white/10",
               )}
             >
@@ -313,7 +313,7 @@ function FinalizeForm({
                 onClick={() => setDraft((d) => toggleDishSplitMember(d, id, dish.totalMinor))}
               >
                 <KsAvatar name={nameOf(id)} index={i} size="sm" />
-                <span className={cn("truncate text-sm font-semibold", on ? "text-slate-900 ks-dark:text-white" : "text-slate-500")}>{nameOf(id)}</span>
+                <span className={cn("truncate text-sm font-semibold", on ? "text-[#2B2118] ks-dark:text-white" : "text-slate-500")}>{nameOf(id)}</span>
               </button>
               <div className="flex items-center gap-2">
                 {on && draft.mode === "servings" ? (
@@ -333,7 +333,7 @@ function FinalizeForm({
                       inputMode="decimal"
                       min={0}
                       aria-label={`${nameOf(id)}'s amount`}
-                      className="w-14 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-right text-xs font-bold text-slate-900 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
+                      className="w-14 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-right text-xs font-bold text-[#2B2118] ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
                       value={draft.exact[id] ?? ""}
                       onChange={(e) => {
                         const v = e.target.value;
@@ -350,7 +350,7 @@ function FinalizeForm({
                       min={0}
                       max={100}
                       aria-label={`${nameOf(id)}'s percent`}
-                      className="w-12 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-right text-xs font-bold text-slate-900 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
+                      className="w-12 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-right text-xs font-bold text-[#2B2118] ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
                       value={draft.pct[id] ?? ""}
                       onChange={(e) => {
                         const v = e.target.value;
@@ -360,7 +360,7 @@ function FinalizeForm({
                     %
                   </label>
                 ) : null}
-                <span className={cn("w-16 text-right text-xs font-bold tabular-nums", on && share != null ? "text-emerald-600 ks-dark:text-emerald-400" : "text-slate-400")}>
+                <span className={cn("w-16 text-right text-xs font-bold tabular-nums", on && share != null ? "text-[#8C6239] ks-dark:text-[#C89F7B]" : "text-slate-400")}>
                   {on && share != null ? formatINR(share / 100, true) : "—"}
                 </span>
               </div>

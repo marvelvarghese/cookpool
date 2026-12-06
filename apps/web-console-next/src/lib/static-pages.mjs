@@ -89,6 +89,9 @@ export const STATIC_PAGES = Object.freeze([
   // The Shared Kitchen's Shop and SplitEco tabs (cookpool-shared-kitchen KS-2).
   "/shop",
   "/spliteco",
+  // The Clay Kitchen's Add and Activity pages (cookpool-clay-kitchen CK-2).
+  "/add",
+  "/activity",
 ]);
 
 const isParam = (segment) => segment.charAt(0) === ":";

@@ -111,7 +111,7 @@ function SettingsBody({ onClose }: { onClose: () => void }) {
       >
         <KsAvatar name={name || null} index={0} size="lg" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-slate-900 ks-dark:text-white">{name || " "}</p>
+          <p className="truncate text-sm font-bold text-[#2B2118] ks-dark:text-white">{name || " "}</p>
           <p className="truncate text-xs text-slate-500 ks-dark:text-slate-400">{handle ? `@${handle}` : user?.email ?? ""}</p>
         </div>
         <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />
@@ -119,7 +119,7 @@ function SettingsBody({ onClose }: { onClose: () => void }) {
 
       <KsGlassCard className="flex items-center justify-between p-4">
         <div>
-          <p className="text-sm font-bold text-slate-900 ks-dark:text-white">Appearance</p>
+          <p className="text-sm font-bold text-[#2B2118] ks-dark:text-white">Appearance</p>
           <p className="text-xs text-slate-500 ks-dark:text-slate-400">{appearanceSubtitle(look)}</p>
         </div>
         <KsSegmented
@@ -128,8 +128,8 @@ function SettingsBody({ onClose }: { onClose: () => void }) {
           value={look}
           onChange={(v) => v !== look && chooseLook(v)}
           options={[
-            { id: "light", label: "Light", activeClassName: "bg-[#0F172A] text-white" },
-            { id: "dark", label: "Dark", activeClassName: "bg-emerald-500 text-slate-950" },
+            { id: "light", label: "Light", activeClassName: "bg-[#4A3728] text-white" },
+            { id: "dark", label: "Dark", activeClassName: "bg-[#9C6644] text-slate-950" },
           ]}
         />
       </KsGlassCard>
@@ -159,7 +159,7 @@ function SettingsBody({ onClose }: { onClose: () => void }) {
                 <Icon className="h-4 w-4" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className={cn("block truncate text-sm font-semibold", danger ? "text-rose-600 ks-dark:text-rose-400" : "text-slate-900 ks-dark:text-white")}>{row.label}</span>
+                <span className={cn("block truncate text-sm font-semibold", danger ? "text-rose-600 ks-dark:text-rose-400" : "text-[#2B2118] ks-dark:text-white")}>{row.label}</span>
                 <span className="block truncate text-xs text-slate-500 ks-dark:text-slate-400">{row.hint}</span>
               </span>
               {external ? <ExternalLink className="h-4 w-4 text-slate-400" aria-hidden /> : danger ? null : <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />}
@@ -170,7 +170,7 @@ function SettingsBody({ onClose }: { onClose: () => void }) {
 
       {confirmOut ? (
         <div className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 ks-dark:border-rose-500/30 ks-dark:bg-rose-500/10">
-          <p className="text-sm font-semibold text-slate-900 ks-dark:text-white">Sign out? You can sign back in with SplitEco.</p>
+          <p className="text-sm font-semibold text-[#2B2118] ks-dark:text-white">Sign out? You can sign back in with SplitEco.</p>
           <div className="grid grid-cols-2 gap-2">
             <KsButton variant="secondary" onClick={() => setConfirmOut(false)}>Cancel</KsButton>
             <KsButton variant="danger" onClick={signOut} disabled={busy} aria-busy={busy || undefined}>Sign out</KsButton>
