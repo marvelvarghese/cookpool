@@ -277,7 +277,11 @@ export function DesktopRail() {
         )}
 
         <SideHeader label="Shortcuts" />
-        <SideLink href="/pantry/list" active={pathname === "/pantry/list"} small>
+        <SideLink href="/add" active={pathname === "/add"} small>
+          <PackagePlus className="h-3.5 w-3.5 shrink-0 text-[var(--sw-muted)]" aria-hidden />
+          <span className="truncate">Camera Add</span>
+        </SideLink>
+        <SideLink href="/shop" active={pathname === "/shop" || pathname === "/pantry/list"} small>
           <ClipboardList className="h-3.5 w-3.5 shrink-0 text-[var(--sw-muted)]" aria-hidden />
           <span className="truncate">Shopping list</span>
         </SideLink>

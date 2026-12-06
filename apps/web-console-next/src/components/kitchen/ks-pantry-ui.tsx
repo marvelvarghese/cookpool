@@ -13,7 +13,7 @@ import { useSession } from "@/lib/session";
 import { recordRecentGroup } from "@/lib/recent-groups";
 import { KsItemIcon, KsGlassCard, KsMudSeparator, KsStickyHeader, KsTabScreen, KsSheet, KsSheetHeader, formatINR, ksToast } from "@/components/ks";
 import { useStaples } from "./kitchen-staples-data";
-import { shoppingCount } from "./kitchen-staples";
+import { KITCHEN_VIEW_KEY, shoppingCount } from "./kitchen-staples";
 import { useProfile } from "./data";
 import { useMemberNames, useMyBalances } from "./people-data";
 import { refreshPantry, usePantries, usePantryItems } from "./pantry-data";
@@ -52,6 +52,7 @@ function readActive(): string | null {
 function writeActive(key: string) {
   try {
     window.localStorage.setItem(ACTIVE_KEY, key);
+    window.localStorage.setItem(KITCHEN_VIEW_KEY, key);
   } catch {
     // Private mode: the choice lasts this visit.
   }
@@ -231,9 +232,19 @@ export function KsPantry() {
             />
           ))
         ) : items.loading && !items.data ? null : (
-          <div className="py-12 text-center">
-            <p className="font-ks-display font-bold text-[#2B2118] ks-dark:text-white">No items here yet</p>
-            <p className="mt-1 text-xs text-slate-500">Tap Add or Scan to stock this shared kitchen.</p>
+          <div className="space-y-3 py-12 text-center">
+            <div>
+              <p className="font-ks-display font-bold text-[#2B2118] ks-dark:text-white">No items here yet</p>
+              <p className="mt-1 text-xs text-slate-500 ks-dark:text-slate-400">Tap + Add below to stock this shared kitchen.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => router.push("/add")}
+              className="pressable inline-flex items-center gap-1.5 rounded-xl bg-[#4A3728] px-4 py-2 text-xs font-bold text-white shadow-sm ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden />
+              <span>Add items</span>
+            </button>
           </div>
         )}
       </div>
@@ -529,6 +540,7 @@ function KitchenPickerSheet({
               </button>
             );
           })}
+          {filtered.length === 0 ? <p className="py-6 text-center text-xs text-slate-400">No matching kitchens</p> : null}
         </div>
         <button
           type="button"
