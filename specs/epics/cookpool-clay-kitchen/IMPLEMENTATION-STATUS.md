@@ -4,8 +4,8 @@
 |---|---|---|---|---|
 | CK0 | Spec | `CK-1` | Done | #328 |
 | CK1 | Mud & Clay theme, motion, 5-tab bar & Shop move | `CK-2` | Done | #329 |
-| CK2 | Pantry group selector & swipe-to-measure | `CK-3` | In review | — |
-| CK3 | Camera-first Add page & 3-snap batch drawer | `CK-4` | Planned | — |
+| CK2 | Pantry group selector & swipe-to-measure | `CK-3` | Done | #330 |
+| CK3 | Camera-first Add page & 3-snap batch drawer | `CK-4` | In review | — |
 | CK4 | Activity tab with filters, swipe-delete & infinite scroll | `CK-5` | Planned | — |
 
 ## Departures
