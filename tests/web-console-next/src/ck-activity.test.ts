@@ -1,9 +1,12 @@
-import type { KitchenTxn } from "@saas/contracts/kitchen";
+import type { KitchenItem, KitchenSplitecoActivity, KitchenTxn } from "@saas/contracts/kitchen";
 import {
   activityDateBucket,
   countActiveFilters,
   filterActivityEntries,
   groupActivityByDate,
+  mergeActivityEntries,
+  pantryItemsToActivityEntries,
+  splitecoActivityToEntries,
   toActivityEntries,
 } from "@web-console-next/components/kitchen/ck-activity";
 
@@ -58,5 +61,43 @@ describe("Clay Kitchen Activity helpers (CK-5)", () => {
 
     const grouped = groupActivityByDate(entries);
     expect(grouped.map((g) => g.label)).toEqual(["Today", "Yesterday"]);
+  });
+
+  it("merges SplitEco activity and pantry item additions newest-first", () => {
+    const sp = splitecoActivityToEntries(
+      [
+        {
+          id: "exp_1",
+          title: "Used 250ml Fresh Milk",
+          amountMinor: 1600,
+          currency: "INR",
+          date: "2026-12-06T11:00:00Z",
+          paidBy: [{ splitecoUserId: "sp_anu", displayName: "Anu" }],
+          usedBy: [{ splitecoUserId: "sp_me", displayName: "You" }],
+        } as KitchenSplitecoActivity,
+      ],
+      { meSplitecoId: "sp_me", now: NOW },
+    );
+    const pi = pantryItemsToActivityEntries(
+      [
+        {
+          id: "itm_1",
+          name: "Organic Eggs",
+          qtyBought: 12,
+          displayUnit: "pcs",
+          priceMinor: 14400,
+          createdAt: "2026-12-06T09:00:00Z",
+          createdBy: "usr_me",
+          paidBy: "usr_me",
+        } as unknown as KitchenItem,
+      ],
+      { meId: "usr_me", names: new Map(), memberIndex: new Map([["usr_me", 0]]), now: NOW },
+    );
+    const merged = mergeActivityEntries([], sp, pi);
+    expect(merged).toHaveLength(2);
+    expect(merged[0]?.id).toBe("sp_exp_1");
+    expect(merged[0]?.type).toBe("use");
+    expect(merged[1]?.id).toBe("pi_itm_1");
+    expect(merged[1]?.type).toBe("add");
   });
 });

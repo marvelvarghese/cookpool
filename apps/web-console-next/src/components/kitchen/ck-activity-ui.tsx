@@ -21,7 +21,8 @@ import {
 } from "@/components/ks";
 import { useProfile } from "./data";
 import { useMemberNames } from "./people-data";
-import { useMembersOf, usePantries, refreshPantry } from "./pantry-data";
+import { useMembersOf, usePantries, usePantryItems, refreshPantry } from "./pantry-data";
+import { useSplitecoActivity } from "./balances-data";
 import { pantryKey } from "./pantry";
 import { useKitchenView } from "./kitchen-view";
 import { flattenActivity } from "./activity";
@@ -31,6 +32,9 @@ import {
   countActiveFilters,
   filterActivityEntries,
   groupActivityByDate,
+  mergeActivityEntries,
+  pantryItemsToActivityEntries,
+  splitecoActivityToEntries,
   toActivityEntries,
   type CkActivityDateFilter,
   type CkActivityEntry,
@@ -68,7 +72,10 @@ export function CkActivityPage() {
   }, [list, kitchenView]);
 
   const orgId = active?.kind === "group" ? active.orgId : null;
+  const activeKey = active ? pantryKey(active) : "personal";
   const feed = useActivityFeed(orgId ?? "");
+  const splitecoAct = useSplitecoActivity(orgId ?? "", Boolean(orgId));
+  const pantryItems = usePantryItems(activeKey, active !== null);
   const members = useMembersOf(orgId);
   const names = useMemberNames(members.data);
 
@@ -93,11 +100,15 @@ export function CkActivityPage() {
   const justSwipedRef = React.useRef(false);
 
   const rawTxns = React.useMemo(() => (orgId ? flattenActivity(feed.data?.pages ?? []) : []), [feed.data?.pages, orgId]);
-  const allEntries = React.useMemo(
-    () =>
-      toActivityEntries(rawTxns, { meId, names, memberIndex, now }).filter((e) => !dismissedIds.includes(e.id)),
-    [dismissedIds, meId, memberIndex, names, now, rawTxns],
-  );
+  const allEntries = React.useMemo(() => {
+    const ledgerEntries = toActivityEntries(rawTxns, { meId, names, memberIndex, now });
+    const spEntries = splitecoActivityToEntries(splitecoAct.data?.activity ?? [], {
+      meSplitecoId: splitecoAct.data?.me ?? null,
+      now,
+    });
+    const pantryEntries = pantryItemsToActivityEntries(pantryItems.data?.items ?? [], { meId, names, memberIndex, now });
+    return mergeActivityEntries(ledgerEntries, spEntries, pantryEntries).filter((e) => !dismissedIds.includes(e.id));
+  }, [dismissedIds, meId, memberIndex, names, now, pantryItems.data?.items, rawTxns, splitecoAct.data?.activity, splitecoAct.data?.me]);
 
   const filtered = React.useMemo(
     () => filterActivityEntries(allEntries, { typeFilter, memberFilter, dateFilter, search }),
@@ -116,25 +127,31 @@ export function CkActivityPage() {
   };
 
   const reverseEntries = async (ids: string[]) => {
-    if (!orgId || ids.length === 0 || busy) return;
+    if (ids.length === 0 || busy) return;
     setBusy(true);
-    let okCount = 0;
+    let reversedCount = 0;
+    let hiddenCount = 0;
     let errMsg: string | null = null;
     for (const id of ids) {
-      const r = await wrap(() => client.kitchen.reverseTxn(orgId, id, {}, { idempotencyKey: crypto.randomUUID() }));
-      if (r.ok) {
-        okCount += 1;
+      const entry = allEntries.find((e) => e.id === id);
+      if (entry?.source === "ledger" && orgId) {
+        const r = await wrap(() => client.kitchen.reverseTxn(orgId, id, {}, { idempotencyKey: crypto.randomUUID() }));
+        if (r.ok) reversedCount += 1;
+        else errMsg = r.error.message;
       } else {
-        errMsg = r.error.message;
+        hiddenCount += 1;
       }
     }
     setBusy(false);
-    if (okCount > 0) {
+    if (reversedCount > 0 || hiddenCount > 0) {
       setDismissedIds((prev) => [...prev, ...ids]);
       setSelectedIds((prev) => prev.filter((id) => !ids.includes(id)));
-      refreshLedger(qc, orgId);
-      refreshPantry(qc, orgId);
-      ksToast(okCount === 1 ? "Undid activity entry" : `Undid ${okCount} activity entries`);
+      if (orgId && reversedCount > 0) {
+        refreshLedger(qc, orgId);
+        refreshPantry(qc, orgId);
+      }
+      const total = reversedCount + hiddenCount;
+      ksToast(total === 1 ? "Removed activity entry" : `Removed ${total} activity entries`);
     } else if (errMsg) {
       ksToast(errMsg);
     }
@@ -225,12 +242,7 @@ export function CkActivityPage() {
 
       <div className="flex min-h-0 flex-1 flex-col bg-white ks-dark:bg-[#1C1612]">
         <div onScroll={onListScroll} className="no-scrollbar flex-1 space-y-5 overflow-y-auto px-5 pb-6 pt-3">
-          {!orgId ? (
-            <div className="py-12 text-center">
-              <p className="font-ks-display font-bold text-[#2B2118] ks-dark:text-white">Shared kitchen activity</p>
-              <p className="mt-1 text-xs text-slate-500">Select a shared kitchen in Pantry to view group activity.</p>
-            </div>
-          ) : feed.isLoading ? (
+          {pantries.loading || (pantryItems.loading && allEntries.length === 0) ? (
             <p className="py-10 text-center text-xs text-slate-400">Loading activity…</p>
           ) : groups.length > 0 ? (
             groups.map((grp) => (

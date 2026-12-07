@@ -42,9 +42,9 @@ export const viewport: Viewport = {
   userScalable: false,
   viewportFit: "cover",
   themeColor: [
-    // KS-14: the Shared Kitchen canvas's top in light and dark (`.cookpool-canvas`).
-    { media: "(prefers-color-scheme: light)", color: "#D5E3DC" },
-    { media: "(prefers-color-scheme: dark)", color: "#0D131A" },
+    // CK-6: the Warm Earthy Mud & Clay canvas top in light and dark (`.cookpool-canvas`).
+    { media: "(prefers-color-scheme: light)", color: "#DFD4C8" },
+    { media: "(prefers-color-scheme: dark)", color: "#1E1712" },
   ],
 };
 
@@ -55,7 +55,7 @@ const STATIC_RSC = process.env.NODE_ENV === "production";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${plusJakartaSans.variable} ${manrope.variable}`}>
-      <body className="min-h-dvh bg-background text-foreground antialiased">
+      <body className={`${manrope.className} min-h-dvh bg-background font-sans text-foreground antialiased`}>
         {/* Before anything else (PW-2): keep the install prompt, and keep a focused field above the keyboard. */}
         <script dangerouslySetInnerHTML={{ __html: appShellScript() }} />
         {/* KC-9: a look pinned in You's Appearance, on <html> before the first paint. */}

@@ -103,11 +103,12 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-manrope)", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        display: ["var(--font-jakarta)", "var(--font-manrope)", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
-        // The Shared Kitchen look (KS-2): Manrope body, Plus Jakarta Sans display.
+        // The Clay Kitchen look: Manrope body, Plus Jakarta Sans display.
         ks: ["var(--font-manrope)", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        "ks-display": ["var(--font-jakarta)", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        "ks-display": ["var(--font-jakarta)", "var(--font-manrope)", "sans-serif"],
       },
       keyframes: {
         "fade-in": {

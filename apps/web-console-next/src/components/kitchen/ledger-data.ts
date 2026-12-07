@@ -32,6 +32,7 @@ export function useActivityFeed(orgId: string) {
     queryFn: ({ pageParam }) => afterWrites(qc, qk.kitchenActivity(orgId), () => loadActivityPage(client, orgId, pageParam))(),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
+    enabled: Boolean(orgId),
   });
 }
 

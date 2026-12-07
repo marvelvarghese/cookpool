@@ -167,10 +167,10 @@ describe("Cookpool startup splash: NV-4 / NV-5 wiring", () => {
     expect(entry).not.toMatch(/>\s*Loading…\s*</);
   });
 
-  it("tints themeColor with the KS canvas top in light and dark (KS-14)", () => {
+  it("tints themeColor with the Mud & Clay canvas top in light and dark (CK-6)", () => {
     const rootLayout = read("src/app/layout.tsx");
-    expect(rootLayout).toContain('color: "#D5E3DC"');
-    expect(rootLayout).toContain('color: "#0D131A"');
+    expect(rootLayout).toContain('color: "#DFD4C8"');
+    expect(rootLayout).toContain('color: "#1E1712"');
   });
 
   it("lazy-loads warm-tabs.ts on cold boot (NV-5 bundle budget) and respects reduced motion", () => {
