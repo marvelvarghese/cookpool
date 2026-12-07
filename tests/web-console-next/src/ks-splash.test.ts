@@ -13,7 +13,7 @@ describe("KS-14 splash", () => {
     const html = renderToStaticMarkup(React.createElement(SplashSurface));
     expect(html).toContain("cookpool-canvas");
     expect(html).toContain("font-ks");
-    expect(html).toContain("bg-emerald-600");
+    expect(html).toContain("bg-[#8C6239]");
     expect(html).toContain("font-ks-display");
     expect(html).toContain(">Cookpool<");
     expect(html).not.toContain("/icons/icon.svg");

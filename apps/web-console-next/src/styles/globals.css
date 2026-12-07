@@ -641,6 +641,7 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
+    letter-spacing: -0.01em;
     /* Amounts and counts line up, as on the Money boards (MY-24). */
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;

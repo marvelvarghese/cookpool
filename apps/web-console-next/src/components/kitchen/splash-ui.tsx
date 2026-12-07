@@ -60,12 +60,12 @@ export function SplashSurface({
       <div className="flex flex-col items-center gap-3.5">
         <span
           aria-hidden="true"
-          className="flex h-[72px] w-[72px] items-center justify-center rounded-[22px] bg-emerald-600 text-white shadow-[0_14px_32px_-10px_rgba(5,150,105,0.55)]"
+          className="flex h-[72px] w-[72px] items-center justify-center rounded-[22px] bg-[#8C6239] text-white shadow-[0_14px_32px_-10px_rgba(74,55,40,0.45)]"
         >
           <ChefHat className="h-9 w-9" strokeWidth={2} />
         </span>
         <div className="flex flex-col items-center gap-1">
-          <span className="font-ks-display text-[28px] font-extrabold leading-none tracking-tight text-slate-900 ks-dark:text-white">
+          <span className="font-ks-display text-[28px] font-extrabold leading-none tracking-tight text-[#2B2118] ks-dark:text-white">
             Cookpool
           </span>
           <span className="text-xs font-medium text-slate-500 ks-dark:text-slate-400">Your shared kitchen</span>
@@ -77,7 +77,7 @@ export function SplashSurface({
           <>
             <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-slate-200 ks-dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-emerald-600 transition-[width] duration-200 ease-out motion-reduce:transition-none"
+                className="h-full rounded-full bg-[#8C6239] transition-[width] duration-200 ease-out motion-reduce:transition-none"
                 style={{ width: `${progress.barPercent}%` }}
               />
             </div>

@@ -1,18 +1,21 @@
 /**
- * Pure filtering, date bucketing, and view-model helpers for the Clay Kitchen Activity tab (CK-5).
- * Dependency-free so every rule is unit-testable.
+ * Pure filtering, date bucketing, and view-model helpers for the Clay Kitchen Activity tab (CK-5/CK-6).
+ * Merges kitchen ledger transactions, SplitEco auto-split activity, and pantry item additions
+ * so both personal and shared kitchens always show complete activity.
  */
 
-import type { KitchenTxn } from "@saas/contracts/kitchen";
+import type { KitchenItem, KitchenSplitecoActivity, KitchenTxn } from "@saas/contracts/kitchen";
 import { memberLabel, type MemberNames } from "./members";
 import { agoText } from "./when";
 
 export type CkActivityTypeFilter = "all" | "use" | "add";
 export type CkActivityDateFilter = "all" | "Today" | "Yesterday" | "Earlier";
 export type CkActivityDateBucket = "Today" | "Yesterday" | "Earlier";
+export type CkActivitySource = "ledger" | "spliteco" | "pantry";
 
 export interface CkActivityEntry {
   id: string;
+  source: CkActivitySource;
   type: "use" | "add";
   title: string;
   actorId: string;
@@ -21,6 +24,7 @@ export interface CkActivityEntry {
   isMe: boolean;
   dateLabel: CkActivityDateBucket;
   timeLabel: string;
+  occurredAtMs: number;
   costRupees: number;
   reversed: boolean;
 }
@@ -43,6 +47,12 @@ export function activityDateBucket(iso: string, now: Date): CkActivityDateBucket
   return "Earlier";
 }
 
+function toMs(iso: string | null | undefined): number {
+  if (!iso) return 0;
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
 export function toActivityEntries(
   txns: readonly KitchenTxn[],
   ctx: {
@@ -61,6 +71,7 @@ export function toActivityEntries(
     const title = txn.title?.trim() || (type === "add" ? "Added pantry item" : "Used pantry item");
     out.push({
       id: txn.id,
+      source: "ledger",
       type,
       title,
       actorId: txn.createdBy,
@@ -69,11 +80,96 @@ export function toActivityEntries(
       isMe,
       dateLabel: activityDateBucket(txn.occurredAt, ctx.now),
       timeLabel: agoText(txn.occurredAt, ctx.now),
+      occurredAtMs: toMs(txn.occurredAt),
       costRupees: Math.round((Math.abs(txn.totalMinor) / 100) * 100) / 100,
       reversed: txn.reversed,
     });
   }
   return out;
+}
+
+export function splitecoActivityToEntries(
+  items: readonly KitchenSplitecoActivity[],
+  ctx: {
+    meSplitecoId: string | null;
+    now: Date;
+  },
+): CkActivityEntry[] {
+  return items.map((a, idx) => {
+    const others = a.usedBy.filter((u) => !a.paidBy.some((p) => p.splitecoUserId === u.splitecoUserId));
+    const firstUser = (others.length > 0 ? others : a.usedBy)[0] ?? a.paidBy[0] ?? null;
+    const userId = firstUser?.splitecoUserId ?? `sp_${idx}`;
+    const isMe = ctx.meSplitecoId !== null && userId === ctx.meSplitecoId;
+    const actorName = isMe ? "You" : firstUser?.displayName || "Member";
+    const iso = a.date.includes("T") ? a.date : `${a.date}T12:00:00Z`;
+    return {
+      id: `sp_${a.id}`,
+      source: "spliteco",
+      type: "use",
+      title: a.title?.trim() || "Shared kitchen split",
+      actorId: userId,
+      actorName,
+      actorIndex: isMe ? 0 : (idx % 4) + 1,
+      isMe,
+      dateLabel: activityDateBucket(iso, ctx.now),
+      timeLabel: agoText(iso, ctx.now),
+      occurredAtMs: toMs(iso),
+      costRupees: Math.round((Math.abs(a.amountMinor) / 100) * 100) / 100,
+      reversed: false,
+    };
+  });
+}
+
+export function pantryItemsToActivityEntries(
+  items: readonly KitchenItem[],
+  ctx: {
+    meId: string | null;
+    names: MemberNames;
+    memberIndex: ReadonlyMap<string, number>;
+    now: Date;
+  },
+): CkActivityEntry[] {
+  return items.map((item) => {
+    const actorId = item.paidBy ?? item.createdBy ?? ctx.meId ?? "me";
+    const isMe = ctx.meId !== null && actorId === ctx.meId;
+    const actorName = isMe ? "You" : memberLabel(actorId, ctx.meId, ctx.names);
+    const iso = item.createdAt || item.boughtOn || ctx.now.toISOString();
+    const qtyLabel = `${item.qtyBought} ${item.displayUnit}`;
+    return {
+      id: `pi_${item.id}`,
+      source: "pantry",
+      type: "add",
+      title: `added ${qtyLabel} ${item.name}`,
+      actorId,
+      actorName,
+      actorIndex: ctx.memberIndex.get(actorId) ?? (isMe ? 0 : null),
+      isMe,
+      dateLabel: activityDateBucket(iso, ctx.now),
+      timeLabel: agoText(iso, ctx.now),
+      occurredAtMs: toMs(iso),
+      costRupees: Math.round((Math.abs(item.priceMinor) / 100) * 100) / 100,
+      reversed: false,
+    };
+  });
+}
+
+/** Merge ledger, SplitEco, and pantry addition entries, deduplicated and sorted newest first. */
+export function mergeActivityEntries(
+  ledger: readonly CkActivityEntry[],
+  spliteco: readonly CkActivityEntry[],
+  pantryAdds: readonly CkActivityEntry[],
+): CkActivityEntry[] {
+  const seenIds = new Set<string>();
+  const all: CkActivityEntry[] = [];
+  for (const list of [ledger, spliteco, pantryAdds]) {
+    for (const e of list) {
+      if (seenIds.has(e.id)) continue;
+      seenIds.add(e.id);
+      all.push(e);
+    }
+  }
+  all.sort((a, b) => b.occurredAtMs - a.occurredAtMs);
+  return all;
 }
 
 export function filterActivityEntries(

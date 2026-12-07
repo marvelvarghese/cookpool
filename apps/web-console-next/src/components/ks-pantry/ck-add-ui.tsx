@@ -81,10 +81,62 @@ export function CkAddPage() {
   const [flashing, setFlashing] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [editingRowId, setEditingRowId] = React.useState<string | null>(null);
+  const [camStatus, setCamStatus] = React.useState<"starting" | "live" | "denied" | "unsupported">("starting");
 
+  const videoRef = React.useRef<HTMLVideoElement>(null);
+  const streamRef = React.useRef<MediaStream | null>(null);
   const cameraInputRef = React.useRef<HTMLInputElement>(null);
   const galleryInputRef = React.useRef<HTMLInputElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
+
+  const stopCamera = React.useCallback(() => {
+    const s = streamRef.current;
+    if (s) {
+      s.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
+
+  const startCamera = React.useCallback(async () => {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setCamStatus("unsupported");
+      return;
+    }
+    setCamStatus("starting");
+    try {
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => {});
+      }
+      setCamStatus("live");
+    } catch {
+      setCamStatus("denied");
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (snap === "full") {
+      stopCamera();
+      return;
+    }
+    void startCamera();
+    return () => {
+      stopCamera();
+    };
+  }, [snap, startCamera, stopCamera]);
 
   const currentY = dragY ?? CK_ADD_SNAP_Y[snap];
   const isFull = snap === "full" && dragY === null;
@@ -146,9 +198,31 @@ export function CkAddPage() {
   );
 
   const openCamera = React.useCallback(() => {
+    const video = videoRef.current;
+    if (camStatus === "live" && video && video.readyState >= 2 && video.videoWidth > 0) {
+      triggerFlash();
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              const file = new File([blob], `capture-${Date.now()}.jpg`, { type: "image/jpeg" });
+              void onPhotoFile(file);
+            }
+          },
+          "image/jpeg",
+          0.85,
+        );
+        return;
+      }
+    }
     triggerFlash();
     cameraInputRef.current?.click();
-  }, [triggerFlash]);
+  }, [camStatus, onPhotoFile, triggerFlash]);
 
   const commitChecked = React.useCallback(async () => {
     if (busy) return;
@@ -325,34 +399,70 @@ export function CkAddPage() {
             className="cam-stage-box relative flex flex-col items-center justify-between overflow-hidden rounded-2xl border-2 border-[#8C6239]/45 bg-[#1A1410] p-4 shadow-lg"
             style={{ height: `${camHeight}px` }}
           >
+            {/* Live Camera Stream injected directly inside the viewfinder box */}
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className={cn(
+                "pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
+                camStatus === "live" ? "opacity-100" : "opacity-0",
+              )}
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/50" />
             <div className={cn("pointer-events-none absolute inset-0 z-30 bg-white opacity-0", flashing && "shutter-flash")} />
-            <div className="scan-line absolute inset-x-6 top-2 h-0.5 bg-gradient-to-r from-transparent via-[#C89F7B] to-transparent" />
+            <div className="scan-line absolute inset-x-6 top-2 z-10 h-0.5 bg-gradient-to-r from-transparent via-[#C89F7B] to-transparent" />
 
             <div className="relative z-10 flex w-full items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-[10px] font-bold text-[#E6CCB2]">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                {reading ? "Reading photo…" : "Camera Live"}
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-black/45 px-2.5 py-1 text-[10px] font-bold text-[#E6CCB2] backdrop-blur-sm">
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    camStatus === "live" ? "animate-pulse bg-emerald-400" : "bg-amber-400",
+                  )}
+                />
+                {reading
+                  ? "Reading photo…"
+                  : camStatus === "live"
+                    ? "Camera Live"
+                    : camStatus === "starting"
+                      ? "Starting camera…"
+                      : "Camera standby"}
               </span>
-              <span className="text-[10px] text-white/60">
+              <span className="rounded-lg bg-black/35 px-2 py-0.5 text-[10px] text-white/80 backdrop-blur-sm">
                 {snap === "cam-max" ? "Expanded View" : "Drag drawer down for bigger cam"}
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={openCamera}
-              disabled={reading}
-              className="detect-pulse relative z-10 cursor-pointer rounded-xl border border-[#C89F7B]/70 bg-black/45 px-5 py-2.5 text-center backdrop-blur-sm"
-            >
-              <p className="text-xs font-bold text-white">
-                {reading
-                  ? "Scanning items with AI…"
-                  : scanKind === "receipt"
-                    ? "Scan Receipt · Auto-fill items & prices"
-                    : "Scan Grocery Item · Auto-detect"}
-              </p>
-              <p className="mt-0.5 text-[10px] text-[#C89F7B]">Tap here or Capture below to snap</p>
-            </button>
+            {camStatus === "denied" ? (
+              <div className="relative z-10 flex flex-col items-center gap-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => void startCamera()}
+                  className="pressable rounded-xl border border-[#C89F7B]/70 bg-black/60 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm"
+                >
+                  Enable Live Camera
+                </button>
+                <p className="text-[10px] text-white/70">Or tap Capture / Gallery to pick a photo</p>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={openCamera}
+                disabled={reading}
+                className="detect-pulse relative z-10 cursor-pointer rounded-xl border border-[#C89F7B]/70 bg-black/45 px-5 py-2.5 text-center backdrop-blur-sm"
+              >
+                <p className="text-xs font-bold text-white">
+                  {reading
+                    ? "Scanning items with AI…"
+                    : scanKind === "receipt"
+                      ? "Scan Receipt · Auto-fill items & prices"
+                      : "Scan Grocery Item · Auto-detect"}
+                </p>
+                <p className="mt-0.5 text-[10px] text-[#C89F7B]">Tap here or Capture below to snap</p>
+              </button>
+            )}
 
             <div className="relative z-10 flex w-full items-center justify-center gap-2">
               <button

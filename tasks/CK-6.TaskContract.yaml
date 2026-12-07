@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-6
+  title: "Fix Manrope/Plus Jakarta Sans fonts, Activity feed visibility, and live camera viewfinder"
+spec:
+  goal: "App uses Manrope + Plus Jakarta Sans everywhere, Activity displays all kitchen adds/uses/SplitEco splits, and /add injects a live camera video stream inside the viewfinder box."
+  affects:
+    - apps/web-console-next/**
+    - tests/web-console-next/**
+    - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
+    - tasks/CK-6.TaskContract.yaml
+  doneWhen:
+    - "Manrope body and Plus Jakarta Sans display fonts load and apply globally, and splash/themeColor match Mud & Clay"
+    - "/activity merges ledger transactions, SplitEco activity, and pantry item additions for both shared and personal kitchens"
+    - "/add injects live getUserMedia <video> stream inside the viewfinder box and captures frames via canvas"
+    - "pnpm typecheck, pnpm lint, and pnpm test pass"
+  gates: []
