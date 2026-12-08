@@ -14,6 +14,7 @@ import { useMyRecipes } from "@/components/kitchen/recipes-data";
 import { useExploreRecipes } from "@/components/kitchen/recipe-travel-data";
 import { refreshAfterDish } from "@/components/kitchen/dish-maker-data";
 import { kitchenMatch, mergeRecipes, PERSONAL_KITCHEN, type CookEntry, type PricedItem, type StockItem } from "./cook";
+import { CATALOGUE_RECIPES, matchCatalogueRecipe } from "./recipe-catalogue";
 
 /**
  * The Cook tab's reads and writes (cookpool-shared-kitchen KS-6) over the
@@ -57,14 +58,15 @@ export function useKitchenStock(): { prices: Map<string, PricedItem>; stock: Map
   }, [items.data, items.loading]);
 }
 
-/** Recipes for the list: yours and saved copies, then your groups' — each with its kitchen match once read. */
+/** Recipes for the list: yours and saved copies, your groups', and the built-in Kerala & Indian catalogue. */
 export function useCookEntries(kitchen: string | null): { entries: (CookEntry & { recipe: RecipeSummary })[]; loading: boolean; error: string | null } {
   const { client } = useSession();
   const mine = useMyRecipes();
   const groups = useExploreRecipes("groups", "", "all");
-  const recipes = React.useMemo(() => mergeRecipes<RecipeSummary>(mine.data, groups.data), [mine.data, groups.data]);
+  const pantryItems = usePantryItems(ALL_KITCHEN_ITEMS);
+  const serverRecipes = React.useMemo(() => mergeRecipes<RecipeSummary>(mine.data, groups.data), [mine.data, groups.data]);
   const matches = useQueries({
-    queries: recipes.map((r) => ({
+    queries: serverRecipes.map((r) => ({
       queryKey: qk.kitchenRecipeMatch(r.id, 1000),
       queryFn: async () => {
         const res = await wrap(() => client.kitchen.recipeMatch(r.id, { f: 1000 }));
@@ -75,11 +77,23 @@ export function useCookEntries(kitchen: string | null): { entries: (CookEntry & 
       staleTime: 30_000,
     })),
   });
-  const entries = recipes.map((recipe, i) => {
+  const serverEntries = serverRecipes.map((recipe, i) => {
     const m = matches[i]?.data as RecipeMatchResponse | undefined;
     return { recipe, match: m && kitchen ? kitchenMatch(m, kitchen) : null };
   });
-  return { entries, loading: mine.loading && !mine.data, error: mine.error?.message ?? null };
+  const existingNames = React.useMemo(
+    () => new Set(serverRecipes.map((r) => r.name.trim().toLowerCase())),
+    [serverRecipes],
+  );
+  const catalogueEntries = React.useMemo(() => {
+    const items = (pantryItems.data?.items ?? []) as ReachableItem[];
+    return CATALOGUE_RECIPES.filter((r) => !existingNames.has(r.name.trim().toLowerCase())).map((recipe) => ({
+      recipe,
+      match: matchCatalogueRecipe(recipe, items, kitchen),
+    }));
+  }, [existingNames, kitchen, pantryItems.data]);
+  const entries = React.useMemo(() => [...serverEntries, ...catalogueEntries], [serverEntries, catalogueEntries]);
+  return { entries, loading: false, error: null };
 }
 
 /** Save tweaks: PATCH the recipe's lines (its owner only). */

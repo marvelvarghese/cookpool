@@ -485,7 +485,12 @@ export function createSpliteco(env: Env, requestId: string, deps: SplitecoDeps =
         const r = await splits("GET", `/expenses?groupId=${encodeURIComponent(groupId)}&source=${SPLITECO_SOURCE}&limit=200`);
         if (!r.ok) return r;
         const raw = Array.isArray(r.value.expenses) ? r.value.expenses : [];
-        return { ok: true, value: raw.map(parseSplitecoExpense).filter((x): x is SplitecoExpense => x !== null) };
+        return {
+          ok: true,
+          value: raw
+            .map(parseSplitecoExpense)
+            .filter((x): x is SplitecoExpense => x !== null && x.source === SPLITECO_SOURCE),
+        };
       },
     };
   }

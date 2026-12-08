@@ -20,6 +20,7 @@ import { KsSettingsSheet } from "./settings-sheet";
 import { KsCheckbox, KsChip, KsGlassCard, KsScreen, KsSearch, KsStickyHeader, KsTabScreen, ksStagger } from "./ui";
 import {
   COOK_FILTERS,
+  PERSONAL_KITCHEN,
   PRESETS,
   checkedCount,
   cookDishRequest,
@@ -49,6 +50,7 @@ import {
   type CookFilter,
 } from "./cook";
 import { useActiveKitchen, useCookEntries, useCookFromRecipe, useCookTimers, useKitchenStock, useSaveTweaks, type CookTimer } from "./cook-data";
+import { findCatalogueRecipe, findCatalogueSpec, photoForRecipe } from "./recipe-catalogue";
 
 /**
  * The Cook tab and the recipe's cook page (cookpool-shared-kitchen KS-6;
@@ -64,10 +66,25 @@ export function cookPageHref(recipeId: string): string {
 
 const CARD = "bg-white ks-dark:bg-[#1C1612] rounded-2xl border border-slate-200/80 ks-dark:border-white/10";
 
-/** The dish photo stand-in: recipes carry no photo, so every card shows the gradient and a dish icon. */
-function RecipeArt({ className }: { className?: string }) {
+/** Dish photo with graceful Mud & Clay gradient fallback if offline or no photo is mapped. */
+function RecipeArt({ photoUrl, alt, className }: { photoUrl?: string | null; alt?: string; className?: string }) {
+  const [failed, setFailed] = React.useState(false);
+  if (photoUrl && !failed) {
+    return (
+      <img
+        src={photoUrl}
+        alt={alt ?? ""}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className={cn("absolute inset-0 h-full w-full object-cover", className)}
+      />
+    );
+  }
   return (
-    <div className={cn("absolute inset-0 flex items-center justify-center bg-gradient-to-br from-emerald-500 via-teal-600 to-slate-800", className)} aria-hidden>
+    <div
+      className={cn("absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#8C6239] via-[#6F4E37] to-[#2B2118]", className)}
+      aria-hidden
+    >
       <UtensilsCrossed className="h-14 w-14 text-white/25" strokeWidth={1.5} />
     </div>
   );
@@ -141,7 +158,10 @@ export function KsCookTab() {
           <p className="py-6 text-center text-xs text-slate-400">Couldn&apos;t load recipes. {error}</p>
         ) : (
           <div className="space-y-4">
-            {ranked.map(({ recipe, match }, idx) => (
+            {ranked.map(({ recipe, match }, idx) => {
+              const spec = findCatalogueSpec(recipe.id);
+              const photo = photoForRecipe(recipe.id, recipe.name);
+              return (
               <button
                 key={recipe.id}
                 type="button"
@@ -149,9 +169,9 @@ export function KsCookTab() {
                 style={ksStagger(idx)}
                 className={cn("stagger-item pressable block w-full overflow-hidden text-left shadow-sm", CARD)}
               >
-                <div className="relative h-44 overflow-hidden">
-                  <RecipeArt />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent" />
+                <div className="relative h-48 overflow-hidden">
+                  <RecipeArt photoUrl={photo} alt={recipe.name} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
                   <div className="absolute left-3 right-3 top-3 flex items-center justify-between">
                     {match ? (
                       <span
@@ -173,23 +193,23 @@ export function KsCookTab() {
                   </div>
                   <div className="absolute bottom-3 left-4 right-4">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#E6CCB2]">
-                      {sourceWord(recipe)}
+                      {spec?.region ?? sourceWord(recipe)}
                       {match ? ` · ${match.matchPct}% match` : ""}
                     </span>
                     <h2 className="mt-0.5 font-ks-display text-lg font-bold leading-snug text-white">{recipe.name}</h2>
                   </div>
                 </div>
                 <div className="flex items-center justify-between px-4 py-3 text-xs text-slate-500 ks-dark:text-slate-400">
-                  {/* Recipes carry no kcal or protein yet; the footer says what is known. */}
                   <span className="font-medium tabular-nums">
-                    {recipe.lineCount} ingredients · serves {recipe.serves}
+                    {spec ? `${spec.kcal} kcal · ${spec.proteinG}g protein` : `${recipe.lineCount} ingredients · serves ${recipe.serves}`}
                   </span>
                   <span className="flex items-center gap-1 font-bold text-[#8C6239] ks-dark:text-[#C89F7B]">
                     Open &amp; Scale <ChevronRight className="h-3.5 w-3.5" aria-hidden />
                   </span>
                 </div>
               </button>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -205,7 +225,11 @@ export function KsCookTab() {
 
 export function KsRecipeCookScreen() {
   const recipeId = parseRecipeRef(usePathParam("/recipes/:recipeId/cook", "recipeId"));
-  const recipe = useRecipe(recipeId);
+  const catalogueRecipe = findCatalogueRecipe(recipeId);
+  const recipe = useRecipe(catalogueRecipe ? null : recipeId);
+  if (catalogueRecipe) {
+    return <CookPage key={catalogueRecipe.id} recipe={catalogueRecipe} isCatalogue />;
+  }
   if (!recipeId || recipe.error) {
     return (
       <KsScreen>
@@ -227,12 +251,12 @@ export function KsRecipeCookScreen() {
   return <CookPage key={recipe.data.recipe.id} recipe={recipe.data.recipe} />;
 }
 
-function CookPage({ recipe }: { recipe: KitchenRecipe }) {
+function CookPage({ recipe, isCatalogue = false }: { recipe: KitchenRecipe; isCatalogue?: boolean }) {
   const router = useKitchenRouter();
   const kitchen = useActiveKitchen();
   const [draft, setDraft] = React.useState<CookDraft>(() => draftFromRecipe(recipe));
   const factor = draftFactorMilli(draft);
-  const match = useRecipeMatch(recipe.id, factor);
+  const match = useRecipeMatch(isCatalogue ? null : recipe.id, factor);
   const { prices, stock } = useKitchenStock();
   const saveTweaks = useSaveTweaks();
   const cook = useCookFromRecipe();
@@ -240,10 +264,10 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
   const main = mainOf(draft.lines);
   const ratio = draftRatio(draft);
   const kitchenKey = kitchen?.key ?? null;
-  const cost = kitchenKey ? estCostMinor(draft, match.data?.lines, kitchenKey, prices) / 100 : 0;
+  const cost = kitchenKey && !isCatalogue ? estCostMinor(draft, match.data?.lines, kitchenKey, prices) / 100 : 0;
 
   const onSave = async () => {
-    if (!canEditRecipe(recipe)) return ksToast("Only your own recipes take tweaks");
+    if (isCatalogue || !canEditRecipe(recipe)) return ksToast("Only your own recipes take tweaks");
     const r = await saveTweaks(recipe.id, { lines: draftLinesInput(recipe, draft) });
     if (!r.ok) return ksToast(r.error.message);
     setDraft((d) => ({ ...d, baseMainQty: d.mainQty, lines: d.lines.map((l) => ({ ...l, baseQty: l.qty })) }));
@@ -252,9 +276,18 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
 
   const onCooked = async () => {
     if (!draft.lines.some((l) => l.checked && (l.qty ?? 0) > 0)) return ksToast("Select at least one ingredient");
-    if (!kitchenKey || !match.data) return ksToast("Still reading your pantry");
+    if (!kitchenKey) return ksToast("Still reading your kitchen");
+    if (!isCatalogue && !match.data) return ksToast("Still reading your pantry");
     setBusy(true);
-    const request = cookDishRequest({ name: recipe.name, recipeId: recipe.id, kitchen: kitchenKey, serves: recipe.serves, draft, matchLines: match.data.lines, stock });
+    const request = isCatalogue
+      ? {
+          name: recipe.name,
+          orgId: kitchenKey === PERSONAL_KITCHEN ? null : kitchenKey,
+          portionsHalf: draftServings(recipe.serves, draft) * 2,
+          splitMode: "assign" as const,
+          ingredients: [],
+        }
+      : cookDishRequest({ name: recipe.name, recipeId: recipe.id, kitchen: kitchenKey, serves: recipe.serves, draft, matchLines: match.data!.lines, stock });
     const r = await cook(request);
     setBusy(false);
     if (!r.ok) return ksToast(r.error.message);
@@ -285,8 +318,8 @@ function CookPage({ recipe }: { recipe: KitchenRecipe }) {
         </div>
 
         <div className="no-scrollbar flex-1 space-y-4 overflow-y-auto px-5 pb-6 pt-3">
-          <div className="relative h-40 overflow-hidden rounded-2xl shadow-sm">
-            <RecipeArt />
+          <div className="relative h-44 overflow-hidden rounded-2xl shadow-sm">
+            <RecipeArt photoUrl={photoForRecipe(recipe.id, recipe.name)} alt={recipe.name} />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
             <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between">
               <div>

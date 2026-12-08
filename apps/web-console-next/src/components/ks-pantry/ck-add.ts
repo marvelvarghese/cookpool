@@ -25,7 +25,11 @@ export interface CkAddRow {
   category: string;
   unit: CkAddUnit;
   qty: number;
+  /** Raw editable text for Qty so users can clear/replace the first digit freely. */
+  qtyText: string;
   price: number;
+  /** Raw editable text for Price so users can clear/replace the first digit freely. */
+  priceText: string;
   days: number;
   checked: boolean;
   tag: string;
@@ -88,7 +92,9 @@ export function buildInitialAddRows(
       category: c.category,
       unit: c.unit,
       qty: c.defaultQty,
+      qtyText: String(c.defaultQty),
       price: c.price,
+      priceText: String(c.price),
       days: c.days,
       checked: false,
       tag: idx !== -1 ? "Recent" : "",
@@ -119,24 +125,32 @@ export function mergeDetectedRows(
     if (!key) continue;
     const existing = next.find((r) => r.name.toLowerCase() === key);
     if (existing) {
+      const nextQty = it.qty > 0 ? it.qty : existing.qty;
+      const nextPrice = it.price >= 0 ? it.price : existing.price;
       const updated: CkAddRow = {
         ...existing,
-        qty: it.qty > 0 ? it.qty : existing.qty,
-        price: it.price >= 0 ? it.price : existing.price,
+        qty: nextQty,
+        qtyText: String(nextQty),
+        price: nextPrice,
+        priceText: String(nextPrice),
         unit: it.unit || existing.unit,
         checked: true,
         tag: isReceipt ? "Receipt" : existing.tag,
       };
       next = [updated, ...next.filter((r) => r.rowId !== existing.rowId)];
     } else {
+      const nextQty = it.qty > 0 ? it.qty : 1;
+      const nextPrice = Math.max(0, it.price || 0);
       next = [
         {
           rowId: `cap_${key}_${next.length}`,
           name: it.name.trim(),
           category: it.category || "Pantry",
           unit: it.unit || "pcs",
-          qty: it.qty > 0 ? it.qty : 1,
-          price: Math.max(0, it.price || 0),
+          qty: nextQty,
+          qtyText: String(nextQty),
+          price: nextPrice,
+          priceText: String(nextPrice),
           days: it.days ?? 7,
           checked: true,
           tag: isReceipt ? "Receipt" : "",
@@ -165,6 +179,44 @@ function toDraftUnit(unit: CkAddUnit): { unit: KsDraftUnit; factor: number } {
     case "tsp":
       return { unit: "ml", factor: 5 };
   }
+}
+
+/** Sanitize decimal text input: allows empty string, digits, and at most one decimal point. */
+export function sanitizeDecimalText(raw: string): string {
+  const cleaned = raw.replace(/[^0-9.]/g, "");
+  const dot = cleaned.indexOf(".");
+  if (dot === -1) return cleaned;
+  return cleaned.slice(0, dot + 1) + cleaned.slice(dot + 1).replace(/\./g, "");
+}
+
+/** Update a row's editable qty or price text without snapping back when cleared to "". */
+export function editRowNumericField(row: CkAddRow, field: "qty" | "price", raw: string): CkAddRow {
+  const text = sanitizeDecimalText(raw);
+  const parsed = text === "" || text === "." ? null : parseFloat(text);
+  if (field === "qty") {
+    return {
+      ...row,
+      qtyText: text,
+      qty: parsed !== null && Number.isFinite(parsed) && parsed >= 0 ? parsed : 0,
+    };
+  }
+  return {
+    ...row,
+    priceText: text,
+    price: parsed !== null && Number.isFinite(parsed) && parsed >= 0 ? parsed : 0,
+  };
+}
+
+/** Normalize a row's qty or price text on blur (qty defaults to 1 if empty/0, price to 0). */
+export function commitRowNumericField(row: CkAddRow, field: "qty" | "price"): CkAddRow {
+  if (field === "qty") {
+    const parsed = parseFloat(row.qtyText);
+    const qty = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+    return { ...row, qty, qtyText: String(qty) };
+  }
+  const parsed = parseFloat(row.priceText);
+  const price = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  return { ...row, price, priceText: String(price) };
 }
 
 /** Convert ticked batch rows into KsAddDraft entries ready for `useKsAddDrafts`. */

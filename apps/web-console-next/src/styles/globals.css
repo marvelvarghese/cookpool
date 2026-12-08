@@ -81,6 +81,10 @@
    * the palette. Dark mode (Gold, no orange; money you owe in pink) is below,
    * for the new frame only (`.cookpool-new`).
    */
+  html:has(.cookpool) {
+    font-size: 108%;
+  }
+
   .cookpool {
     color-scheme: light;
     --background: 32.7 57.9% 96.3%; /* #FBF6F0 Tamarind */

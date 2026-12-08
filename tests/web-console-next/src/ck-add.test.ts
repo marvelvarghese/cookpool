@@ -3,6 +3,8 @@ import {
   CK_ADD_SNAP_Y,
   buildInitialAddRows,
   camHeightFor,
+  commitRowNumericField,
+  editRowNumericField,
   filterAddRows,
   mergeDetectedRows,
   nextSnapFromDrag,
@@ -69,5 +71,26 @@ describe("Camera-first Add page helpers (CK-4)", () => {
     expect(drafts[0]?.unit).toBe("ml");
     expect(drafts[0]?.qty).toBe(480);
     expect(drafts[0]?.boughtBy).toBe("usr_1");
+  });
+
+  it("allows clearing and replacing the first digit of qty and price without snap-back (CK-7)", () => {
+    const row = buildInitialAddRows(KITCHEN_CATALOGUE)[0]!;
+    // Backspacing the only/first digit leaves the field empty so the user can type a new first digit
+    const clearedQty = editRowNumericField(row, "qty", "");
+    expect(clearedQty.qtyText).toBe("");
+    const replacedQty = editRowNumericField(clearedQty, "qty", "2.5");
+    expect(replacedQty.qtyText).toBe("2.5");
+    expect(replacedQty.qty).toBe(2.5);
+
+    const clearedPrice = editRowNumericField(row, "price", "");
+    expect(clearedPrice.priceText).toBe("");
+    expect(clearedPrice.price).toBe(0);
+    const replacedPrice = editRowNumericField(clearedPrice, "price", "185");
+    expect(replacedPrice.priceText).toBe("185");
+    expect(replacedPrice.price).toBe(185);
+
+    // Committing an empty field on blur falls back cleanly
+    expect(commitRowNumericField(clearedQty, "qty")).toMatchObject({ qty: 1, qtyText: "1" });
+    expect(commitRowNumericField(clearedPrice, "price")).toMatchObject({ price: 0, priceText: "0" });
   });
 });
