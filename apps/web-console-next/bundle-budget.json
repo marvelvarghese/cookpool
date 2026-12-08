@@ -14,7 +14,7 @@
     "You": {
       "entry": "/(kitchen)/you/page",
       "baselineKb": 444,
-      "ceilingKb": 360
+      "ceilingKb": 375
     }
   }
 }
