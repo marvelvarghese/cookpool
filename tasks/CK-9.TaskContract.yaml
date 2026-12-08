@@ -1,0 +1,17 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-9
+  title: "Apply editorial UI inspirations to Cook and Kitchen headers"
+spec:
+  goal: "Update the Cook tab header (cream Cooked pill, circular avatar, bold 'Learn New Dishes With Us' headline, soft-filled search bar, rounded-full filter pills) and Kitchen tab header (rounded-full Shop pill, 3 pastel Use First / Fridge / Dry Pantry quick-filter cards, clean rounded search bar) to match the user's UI inspirations."
+  affects:
+    - apps/web-console-next/src/components/ks/cook-ui.tsx
+    - apps/web-console-next/src/components/kitchen/ks-pantry-ui.tsx
+    - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
+    - tasks/CK-9.TaskContract.yaml
+  doneWhen:
+    - "Cook tab renders the warm cream Cooked pill, circular profile avatar, bold two-line editorial headline, soft-filled search bar, and rounded-full filter pills"
+    - "Kitchen tab renders the rounded-full Shop pill, 3 interactive pastel stat cards (Use First, Fridge, Dry Pantry), and rounded search bar"
+    - "pnpm --filter @saas/web-console-next typecheck, lint, and tests pass"
+  gates: []
