@@ -2,14 +2,17 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, ChevronLeft, ImagePlus, Plus, Search, X } from "lucide-react";
+import { Check, ChevronDown, Home, ImagePlus, MapPin, Plus, Search, Users, X } from "lucide-react";
 import type { Pantry } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { KsItemIcon, KsPressable, KsSheet, KsSheetHeader, formatINR, ksToast } from "@/components/ks";
 import { useAddNav } from "@/components/kitchen/add-nav-context";
-import { usePantries } from "@/components/kitchen/pantry-data";
+import { usePantries, usePantryItems } from "@/components/kitchen/pantry-data";
 import { pantryKey } from "@/components/kitchen/pantry";
 import { useKitchenView } from "@/components/kitchen/kitchen-view";
+import { KITCHEN_VIEW_KEY } from "@/components/kitchen/kitchen-staples";
+import { useMyBalances } from "@/components/kitchen/people-data";
+import { ksPantrySubline, ksPickerSubline } from "@/components/kitchen/ks-pantry";
 import { useReadReceipt } from "@/components/kitchen/receipt-data";
 import { shrinkReceiptPhoto } from "@/components/kitchen/receipt-photo";
 import { draftOfReceiptLine } from "./catalogue";
@@ -46,20 +49,46 @@ export function CkAddPage() {
   const router = useRouter();
   const { setAddNav } = useAddNav();
   const pantries = usePantries();
-  const [kitchenView] = useKitchenView();
+  const balances = useMyBalances();
+  const [kitchenView, setKitchenView] = useKitchenView();
   const list = React.useMemo(() => pantries.data ?? [], [pantries.data]);
+  const [storedKey, setStoredKey] = React.useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      setStoredKey(window.localStorage.getItem(ACTIVE_KEY));
+    } catch {
+      setStoredKey(null);
+    }
+  }, []);
 
   const active: Pantry | null = React.useMemo(() => {
     if (!list.length) return null;
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(ACTIVE_KEY);
-    } catch {
-      stored = null;
-    }
-    const target = stored || (kitchenView !== "all" ? kitchenView : null);
+    const target = storedKey || (kitchenView !== "all" ? kitchenView : null);
     return list.find((p) => pantryKey(p) === target) ?? list.find((p) => p.kind === "group") ?? list[0]!;
-  }, [list, kitchenView]);
+  }, [list, storedKey, kitchenView]);
+
+  const activeKey = active ? pantryKey(active) : "personal";
+  const activeItems = usePantryItems(activeKey, active !== null);
+  const itemCount = activeItems.data?.items?.length ?? 0;
+
+  const memberCount = React.useCallback(
+    (p: Pantry) => (p.kind === "personal" ? 1 : (balances.data?.groups.find((g) => g.orgId === p.orgId)?.memberCount ?? null)),
+    [balances.data],
+  );
+
+  const chooseKitchen = (key: string) => {
+    try {
+      window.localStorage.setItem(ACTIVE_KEY, key);
+      window.localStorage.setItem(KITCHEN_VIEW_KEY, key);
+    } catch {
+      // Ignore private-mode storage errors
+    }
+    setStoredKey(key);
+    setKitchenView(key);
+    setPickerOpen(false);
+  };
 
   const catalogue = useKsCatalogue(active, true);
   const { meId } = useKsKitchenPeople(active);
@@ -357,33 +386,44 @@ export function CkAddPage() {
       />
 
       <div className="relative flex-1 overflow-hidden">
-        {/* Top Bar */}
+        {/* Top Bar — Kitchen switcher header with rounded-square icon & Gallery pill */}
         <div
-          className="relative z-10 flex items-center justify-between px-4 pb-1.5 pt-3 transition-all duration-300"
+          className="relative z-10 flex items-center justify-between gap-2 px-4 pb-2 pt-3 transition-all duration-300"
           style={{
             opacity: Math.max(0, 1 - fullProg * 1.5),
             pointerEvents: fullProg > 0.45 ? "none" : "auto",
             transform: isFull ? "translateY(-8px)" : undefined,
           }}
         >
-          <KsPressable
-            onClick={() => router.push("/pantry")}
-            aria-label="Back to Pantry"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white bg-white/95 text-[#2B2118] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            className="pressable flex min-w-0 items-center gap-2.5 text-left"
           >
-            <ChevronLeft className="h-5 w-5" aria-hidden />
-          </KsPressable>
-          <div className="text-center">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#8C6239] ks-dark:text-[#C89F7B]">Adding to</span>
-            <h1 className="font-ks-display text-sm font-bold text-[#2B2118] ks-dark:text-white">{active?.name ?? "Pantry"}</h1>
-          </div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#8C6239] text-white shadow-sm">
+              <MapPin className="h-5 w-5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1">
+                <h1 className="truncate font-ks-display text-base font-extrabold leading-tight text-[#2B2118] ks-dark:text-white">
+                  {active?.name ?? "Kitchen"}
+                </h1>
+                <ChevronDown className="h-4 w-4 shrink-0 text-[#8C6239] ks-dark:text-[#C89F7B]" aria-hidden />
+              </div>
+              <p className="truncate text-[11px] font-medium text-slate-500 ks-dark:text-slate-400">
+                {active ? ksPantrySubline(active, memberCount(active), itemCount) : " "}
+              </p>
+            </div>
+          </button>
+
           <KsPressable
             onClick={() => galleryInputRef.current?.click()}
             aria-label="Choose photo from gallery"
             title="Choose from gallery"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white bg-white/95 text-[#3D2C1E] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200/80 bg-white px-3.5 py-2 text-xs font-bold text-[#2B2118] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
           >
-            <ImagePlus className="h-4 w-4" aria-hidden />
+            <ImagePlus className="h-4 w-4 text-[#8C6239] ks-dark:text-[#C89F7B]" aria-hidden />
+            <span>Gallery</span>
           </KsPressable>
         </div>
 
@@ -727,6 +767,56 @@ export function CkAddPage() {
             </KsPressable>
           </div>
         ) : null}
+      </KsSheet>
+
+      {/* Kitchen Switcher Sheet */}
+      <KsSheet open={pickerOpen} onClose={() => setPickerOpen(false)} label="Switch kitchen">
+        <div className="space-y-3 px-5 pb-6 pt-1">
+          <KsSheetHeader eyebrow="Adding to" title="Switch Kitchen" onClose={() => setPickerOpen(false)} />
+          <div className="space-y-2">
+            {list.map((p) => {
+              const key = pantryKey(p);
+              const isSelected = key === activeKey;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => chooseKitchen(key)}
+                  className={cn(
+                    "pressable flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition",
+                    isSelected
+                      ? "border-[#8C6239] bg-[#F5EDE4]/70 ks-dark:border-[#C89F7B] ks-dark:bg-[#9C6644]/15"
+                      : "border-stone-200/80 bg-white ks-dark:border-white/10 ks-dark:bg-white/5",
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className={cn(
+                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                        isSelected
+                          ? "bg-[#8C6239] text-white"
+                          : "bg-stone-100 text-[#4A3728] ks-dark:bg-white/10 ks-dark:text-[#E6CCB2]",
+                      )}
+                    >
+                      {p.kind === "personal" ? <Home className="h-5 w-5" aria-hidden /> : <Users className="h-5 w-5" aria-hidden />}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-ks-display text-sm font-bold text-[#2B2118] ks-dark:text-white">{p.name}</p>
+                      <p className="truncate text-[11px] text-slate-500 ks-dark:text-slate-400">
+                        {ksPickerSubline(p, memberCount(p))}
+                      </p>
+                    </div>
+                  </div>
+                  {isSelected ? (
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#8C6239] text-white">
+                      <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden />
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </KsSheet>
     </div>
   );

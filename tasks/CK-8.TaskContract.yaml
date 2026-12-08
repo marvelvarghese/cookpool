@@ -1,0 +1,16 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-8
+  title: "Redesign /add page header to match Kitchen header with switcher and Gallery pill"
+spec:
+  goal: "Update the /add page top header to match the Kitchen header layout: rounded-square MapPin icon tile, clickable kitchen switcher with member and item count subline, kitchen picker sheet, and rounded-full Gallery pill button."
+  affects:
+    - apps/web-console-next/src/components/ks-pantry/ck-add-ui.tsx
+    - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
+    - tasks/CK-8.TaskContract.yaml
+  doneWhen:
+    - "/add header shows the rounded-square MapPin icon, kitchen name with chevron dropdown, member/item count subtitle, and rounded-full Gallery pill button"
+    - "Tapping the kitchen header on /add opens a Switch Kitchen sheet that updates the active kitchen"
+    - "pnpm --filter @saas/web-console-next typecheck, lint, and tests pass"
+  gates: []
