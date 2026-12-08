@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-10
+  title: "Cache Cook recipe thumbnails in memory + Cache Storage and show live price on Kitchen swipe-to-use"
+spec:
+  goal: "Persistently cache Cook recipe thumbnail images in memory and browser Cache Storage so revisiting /cook loads thumbnails instantaneously without refetching, and always display the live usage price in the swipe pill on Kitchen items."
+  affects:
+    - apps/web-console-next/src/components/ks/recipe-image-cache.ts
+    - apps/web-console-next/src/components/ks/cook-ui.tsx
+    - apps/web-console-next/src/components/kitchen/ks-pantry.ts
+    - tests/web-console-next/src/ks-pantry.test.ts
+    - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
+    - tasks/CK-10.TaskContract.yaml
+  doneWhen:
+    - "Cook recipe thumbnails are cached in memory and Cache Storage (cookpool-recipe-thumbs-v1) and pre-warmed once per session"
+    - "Swiping any priced item in Kitchen shows both quantity and live ₹ cost in the swipe pill (for both personal/own and shared items)"
+    - "pnpm --filter @saas/web-console-next typecheck, lint, and tests pass"
+  gates: []
