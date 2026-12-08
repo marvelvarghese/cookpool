@@ -25,7 +25,7 @@ import { NEW_FRAME_TABS } from "@web-console-next/components/kitchen/nav";
 describe("where the tabs swipe", () => {
   it("follows the tab bar's order: Cook, Pantry, Activity, SplitEco (CK-2)", () => {
     expect(TAB_SWIPE_ORDER).toEqual(["/cook", "/pantry", "/activity", "/spliteco"]);
-    expect(NEW_FRAME_TABS.map((t) => t.label)).toEqual(["Cook", "Pantry", "Activity", "SplitEco"]);
+    expect(NEW_FRAME_TABS.map((t) => t.label)).toEqual(["Cook", "Kitchen", "Activity", "SplitEco"]);
   });
 
   it("left goes to the next tab, right to the previous, and nothing past either end", () => {

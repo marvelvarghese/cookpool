@@ -57,6 +57,87 @@ export function splitecoBalancesView(b: KitchenBalances, handles: readonly Kitch
   return { rows, owedToYou: total(b.youAreOwed), youOwe: total(b.youOwe), openCount: rows.filter((r) => Math.abs(r.net) >= 0.01).length };
 }
 
+/**
+ * Cookpool-only balances derived strictly from Cookpool-originated SplitEco expenses (`activity`),
+ * excluding any non-Cookpool expenses in the shared SplitEco group (cookpool-clay-kitchen CK-7).
+ */
+export function cookpoolBalancesView(
+  activity: readonly KitchenSplitecoActivity[],
+  me: string | null,
+  people: readonly Pick<KitchenBalances["people"][number], "splitecoUserId" | "displayName" | "isMe">[] = [],
+  handles: readonly KitchenPaymentHandle[] = [],
+): SplitecoBalancesView {
+  const upi = new Map(handles.map((h) => [h.splitecoUserId, h.upiId]));
+  const names = new Map<string, string>();
+  for (const p of people) names.set(p.splitecoUserId, p.displayName || "Someone");
+
+  const netMinor = new Map<string, number>();
+  if (me) {
+    for (const a of activity) {
+      if (a.currency !== INR || a.amountMinor <= 0) continue;
+      const totalPaid = a.paidBy.reduce((s, p) => s + p.amountMinor, 0);
+      if (totalPaid <= 0) continue;
+      for (const p of a.paidBy) {
+        if (p.displayName && !names.has(p.splitecoUserId)) names.set(p.splitecoUserId, p.displayName);
+      }
+      for (const u of a.usedBy) {
+        if (u.displayName && !names.has(u.splitecoUserId)) names.set(u.splitecoUserId, u.displayName);
+      }
+      for (const p of a.paidBy) {
+        const share = p.amountMinor / totalPaid;
+        for (const u of a.usedBy) {
+          if (p.splitecoUserId === u.splitecoUserId) continue;
+          const owed = u.amountMinor * share;
+          if (p.splitecoUserId === me) {
+            netMinor.set(u.splitecoUserId, (netMinor.get(u.splitecoUserId) ?? 0) + owed);
+          } else if (u.splitecoUserId === me) {
+            netMinor.set(p.splitecoUserId, (netMinor.get(p.splitecoUserId) ?? 0) - owed);
+          }
+        }
+      }
+    }
+  }
+
+  const rows: SplitecoBalanceRow[] = [];
+  const seen = new Set<string>();
+  people.forEach((p, index) => {
+    if (p.isMe || p.splitecoUserId === me) return;
+    seen.add(p.splitecoUserId);
+    rows.push({
+      splitecoUserId: p.splitecoUserId,
+      name: p.displayName || "Someone",
+      index,
+      net: rupees(netMinor.get(p.splitecoUserId) ?? 0),
+      upiId: upi.get(p.splitecoUserId) ?? null,
+    });
+  });
+  for (const [id, minor] of netMinor.entries()) {
+    if (id === me || seen.has(id)) continue;
+    rows.push({
+      splitecoUserId: id,
+      name: names.get(id) ?? "Someone",
+      index: rows.length + 1,
+      net: rupees(minor),
+      upiId: upi.get(id) ?? null,
+    });
+  }
+
+  let owedToYou = 0;
+  let youOwe = 0;
+  for (const r of rows) {
+    if (r.net > 0) owedToYou += r.net;
+    else if (r.net < 0) youOwe += -r.net;
+  }
+  owedToYou = Math.round(owedToYou * 100) / 100;
+  youOwe = Math.round(youOwe * 100) / 100;
+  return {
+    rows,
+    owedToYou,
+    youOwe,
+    openCount: rows.filter((r) => Math.abs(r.net) >= 0.01).length,
+  };
+}
+
 /** What a balance row's button does. */
 export type SplitecoSettleAction =
   | { kind: "settled" }

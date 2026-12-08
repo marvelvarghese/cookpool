@@ -18,7 +18,7 @@ import type {
 import { requireGroupAction } from "../authz.js";
 import type { OrgContext } from "../context.js";
 import { notFound, successResponse } from "../http.js";
-import type { SplitecoExpense } from "../spliteco-client.js";
+import { SPLITECO_SOURCE, type SplitecoExpense } from "../spliteco-client.js";
 import { splitecoFailure } from "./kitchens.js";
 
 /** One SplitEco expense as an activity row, named from the roster. Pure. */
@@ -51,7 +51,7 @@ export async function handleSplitecoActivity(ctx: OrgContext): Promise<Response>
   if (!expenses.ok) return splitecoFailure(ctx.requestId, expenses.error);
   const names = new Map(group.ok ? group.value.members.map((m) => [m.userId, m.displayName]) : []);
   const activity = expenses.value
-    .filter((e) => e.deletedAt === null)
+    .filter((e) => e.deletedAt === null && e.source === SPLITECO_SOURCE)
     .map((e) => activityOf(e, names))
     .sort((a, b) => b.date.localeCompare(a.date));
   return successResponse<KitchenSplitecoActivityResponse>({ activity, me: subs?.get(ctx.actor.subjectId) ?? null }, ctx.requestId);

@@ -28,7 +28,7 @@ function underPrefix(prefix: string, pathname: string): boolean {
  */
 export const NEW_FRAME_TABS: readonly KitchenNavLink[] = [
   { id: "cook", kind: "link", href: "/cook", label: "Cook", icon: "Utensils" },
-  { id: "pantry", kind: "link", href: "/pantry", label: "Pantry", icon: "Package" },
+  { id: "pantry", kind: "link", href: "/pantry", label: "Kitchen", icon: "Package" },
   { id: "activity", kind: "link", href: "/activity", label: "Activity", icon: "History" },
   { id: "spliteco", kind: "link", href: "/spliteco", label: "SplitEco", icon: "Split" },
 ];

@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-7
+  title: "Fix Add qty/price editing, Kerala & Indian recipe catalogue with photos, zoomed UI, Cookpool-only SplitEco, and Kitchen tab rename"
+spec:
+  goal: "Fix first-digit editing for Qty and Price on /add, add a rich Kerala & Indian recipe catalogue with photos on /cook, slightly zoom in the consumer UI, restrict SplitEco tab to Cookpool-only expenses, and rename the Pantry tab to Kitchen."
+  affects:
+    - apps/web-console-next/**
+    - apps/kitchen-worker/**
+    - tests/**
+    - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
+    - tasks/CK-7.TaskContract.yaml
+  doneWhen:
+    - "On /add, users can clear and replace the first digit of both Qty and Price freely without snap-back"
+    - "On /cook, a rich Kerala & Indian recipe catalogue (Kozhikoden Biriyani, Chicken Curry, Chilly Chicken, Butter Chicken, Dosa, Ghee Rice, Beef Curry, Beef Roast, and more) displays with dish photos, live pantry match badges, and full Ratio Scaler on /recipes/<id>/cook"
+    - "The Cookpool consumer UI uses a slightly zoomed-in scale for a better mobile UI feel"
+    - "The SplitEco tab shows only Cookpool-originated expenses in both Activity and Balances"
+    - "The Pantry navigation tab label is renamed to Kitchen while keeping /pantry route intact"
+    - "web-console-next and kitchen-worker typecheck, lint, and tests pass"
+  gates: []

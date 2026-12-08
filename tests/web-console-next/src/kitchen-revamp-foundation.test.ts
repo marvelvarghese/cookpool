@@ -189,7 +189,7 @@ describe("the Clay Kitchen 5-slot tab bar (cookpool-clay-kitchen CK-2)", () => {
     expect(current[0]).toContain('href="/pantry"');
     expect(current[0]).toContain("text-[#8C6239] ks-dark:text-[#C89F7B]");
     expect(html).toContain("text-[11px] font-semibold");
-    for (const word of ["Cook", "Pantry", "Activity", "SplitEco"]) expect(html).toContain(`>${word}</span>`);
+    for (const word of ["Cook", "Kitchen", "Activity", "SplitEco"]) expect(html).toContain(`>${word}</span>`);
   });
 
   it("is the same bar regardless of frame flag", () => {

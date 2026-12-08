@@ -20,6 +20,8 @@ import {
   CK_QUICK_TAGS,
   buildInitialAddRows,
   camHeightFor,
+  commitRowNumericField,
+  editRowNumericField,
   filterAddRows,
   mergeDetectedRows,
   nextSnapFromDrag,
@@ -257,14 +259,11 @@ export function CkAddPage() {
   };
 
   const updateField = (rowId: string, field: "qty" | "price", val: string) => {
-    const num = parseFloat(val);
-    setRows((prev) =>
-      prev.map((r) => {
-        if (r.rowId !== rowId) return r;
-        if (field === "qty") return { ...r, qty: Number.isFinite(num) ? Math.max(0.1, num) : r.qty };
-        return { ...r, price: Number.isFinite(num) ? Math.max(0, num) : 0 };
-      }),
-    );
+    setRows((prev) => prev.map((r) => (r.rowId === rowId ? editRowNumericField(r, field, val) : r)));
+  };
+
+  const commitField = (rowId: string, field: "qty" | "price") => {
+    setRows((prev) => prev.map((r) => (r.rowId === rowId ? commitRowNumericField(r, field) : r)));
   };
 
   const updateRowMeta = (rowId: string, patch: Partial<Pick<CkAddRow, "unit" | "tag" | "note">>) => {
@@ -281,7 +280,9 @@ export function CkAddPage() {
         category: "Pantry",
         unit: "pcs",
         qty: 1,
+        qtyText: "1",
         price: 50,
+        priceText: "50",
         days: 7,
         checked: true,
         tag: "Custom",
@@ -592,12 +593,13 @@ export function CkAddPage() {
 
                 <div className="flex items-center justify-center rounded-lg bg-stone-100 px-1.5 py-1.5 ks-dark:bg-white/10">
                   <input
-                    type="number"
-                    step="any"
-                    min="0.1"
+                    type="text"
+                    inputMode="decimal"
                     aria-label={`${c.name} quantity`}
-                    value={c.qty}
+                    value={c.qtyText}
+                    onFocus={(e) => e.currentTarget.select()}
                     onChange={(e) => updateField(c.rowId, "qty", e.target.value)}
+                    onBlur={() => commitField(c.rowId, "qty")}
                     className="w-full bg-transparent text-center font-ks-display text-xs font-bold tabular-nums text-[#2B2118] focus:outline-none ks-dark:text-white"
                   />
                 </div>
@@ -605,12 +607,13 @@ export function CkAddPage() {
                 <div className="flex items-center justify-center rounded-lg bg-stone-100 px-1.5 py-1.5 ks-dark:bg-white/10">
                   <span className="mr-0.5 text-[10px] text-slate-400">₹</span>
                   <input
-                    type="number"
-                    step="1"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     aria-label={`${c.name} price`}
-                    value={c.price}
+                    value={c.priceText}
+                    onFocus={(e) => e.currentTarget.select()}
                     onChange={(e) => updateField(c.rowId, "price", e.target.value)}
+                    onBlur={() => commitField(c.rowId, "price")}
                     className="w-full bg-transparent text-center font-ks-display text-xs font-bold tabular-nums text-[#2B2118] focus:outline-none ks-dark:text-white"
                   />
                 </div>

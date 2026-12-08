@@ -6,6 +6,7 @@ import {
   activityDateLabel,
   activityRow,
   balanceLine,
+  cookpoolBalancesView,
   filterActivity,
   groupActivity,
   settleAction,
@@ -92,5 +93,16 @@ describe("activity", () => {
     expect(activityRow(used, ME, money)).toMatchObject({ line: "Rahul used · Paid by Anu", amount: "-₹80.00", tone: "owe" });
     expect(activityRow(theyUsed, ME, money)).toMatchObject({ line: "Anu used · Paid by Rahul", amount: "+₹60.00", tone: "owed" });
     expect(activityRow(others, ME, money)).toMatchObject({ line: "Meera +1 used · Paid by Anu", amount: "₹300.00", tone: "neutral" });
+  });
+
+  it("derives Cookpool-only balances strictly from Cookpool activity (CK-7)", () => {
+    const view = cookpoolBalancesView(list, ME, balances.people, [{ splitecoUserId: "sub_anu", upiId: "anu@okaxis" }]);
+    // Rahul owes Anu ₹80 (used), Anu owes Rahul ₹60 (theyUsed) => net -₹20 with Anu; Meera & Dev are ₹0
+    expect(view.rows.map((r) => [r.name, r.net, r.upiId])).toEqual([
+      ["Anu", -20, "anu@okaxis"],
+      ["Meera", 0, null],
+      ["Dev", 0, null],
+    ]);
+    expect([view.owedToYou, view.youOwe, view.openCount]).toEqual([0, 20, 1]);
   });
 });

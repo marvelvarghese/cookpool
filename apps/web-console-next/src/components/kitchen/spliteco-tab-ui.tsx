@@ -11,10 +11,10 @@ import {
   SPLITECO_FILTERS,
   activityRow,
   balanceLine,
+  cookpoolBalancesView,
   filterActivity,
   groupActivity,
   settleAction,
-  splitecoBalancesView,
   splitecoKitchen,
   type SplitecoFilter,
 } from "./spliteco-tab";
@@ -39,10 +39,10 @@ export function SplitecoTab() {
   const [filter, setFilter] = React.useState<SplitecoFilter>("all");
   const [now] = React.useState(() => new Date());
 
-  const b = balances.data ? splitecoBalancesView(balances.data, handles) : null;
   const settleUrl = balances.data?.splitecoUrl ?? splitecoAppUrl();
   const me = activity.data?.me ?? balances.data?.people.find((p) => p.isMe)?.splitecoUserId ?? null;
   const all = activity.data?.activity ?? [];
+  const b = activity.data ? cookpoolBalancesView(all, me, balances.data?.people ?? [], handles) : null;
   const shown = filterActivity(all, me, filter);
   const index = new Map((balances.data?.people ?? []).map((p, i) => [p.splitecoUserId, i]));
 
@@ -53,7 +53,7 @@ export function SplitecoTab() {
   return (
     <KsTabScreen>
       <KsStickyHeader className="space-y-3 border-b border-[#4A3728]/10 px-5 pb-3 pt-4 ks-dark:border-white/10">
-        <KsScreenHeader title="Spliteco" badge={<KsBadge>Auto-Synced</KsBadge>} subtitle="Usage-based splits from shared pantries" />
+        <KsScreenHeader title="Spliteco" badge={<KsBadge>Cookpool Only</KsBadge>} subtitle="Cookpool expenses only · Auto-synced with SplitEco" />
 
         <div className="grid grid-cols-2 gap-3">
           <KsGlassCard className="p-4">
@@ -83,10 +83,10 @@ export function SplitecoTab() {
         {!on && !pantries.loading ? (
           <p className="py-8 text-center text-xs text-slate-400">Join a shared kitchen to split with SplitEco</p>
         ) : sub === "balances" ? (
-          balances.loading || pantries.loading ? (
+          activity.loading || pantries.loading ? (
             <p className="py-8 text-center text-xs text-slate-400">Loading…</p>
           ) : !b ? (
-            <CantReach onRetry={balances.reload} />
+            <CantReach onRetry={activity.reload} />
           ) : (
             <div className="divide-y divide-slate-100 ks-dark:divide-white/5">
               {b.rows.map((row, i) => {
