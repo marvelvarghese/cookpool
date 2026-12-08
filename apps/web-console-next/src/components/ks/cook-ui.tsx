@@ -50,7 +50,8 @@ import {
   type CookFilter,
 } from "./cook";
 import { useActiveKitchen, useCookEntries, useCookFromRecipe, useCookTimers, useKitchenStock, useSaveTweaks, type CookTimer } from "./cook-data";
-import { findCatalogueRecipe, findCatalogueSpec, photoForRecipe } from "./recipe-catalogue";
+import { CATALOGUE_SPECS, findCatalogueRecipe, findCatalogueSpec, photoForRecipe } from "./recipe-catalogue";
+import { useCachedRecipeImage, warmRecipeImageCache } from "./recipe-image-cache";
 
 /**
  * The Cook tab and the recipe's cook page (cookpool-shared-kitchen KS-6;
@@ -66,15 +67,17 @@ export function cookPageHref(recipeId: string): string {
 
 const CARD = "bg-white ks-dark:bg-[#1C1612] rounded-2xl border border-slate-200/80 ks-dark:border-white/10";
 
-/** Dish photo with graceful Mud & Clay gradient fallback if offline or no photo is mapped. */
+/** Dish photo backed by memory + Cache Storage with graceful Mud & Clay gradient fallback. */
 function RecipeArt({ photoUrl, alt, className }: { photoUrl?: string | null; alt?: string; className?: string }) {
   const [failed, setFailed] = React.useState(false);
-  if (photoUrl && !failed) {
+  const { src, isCached } = useCachedRecipeImage(photoUrl);
+  if (src && !failed) {
     return (
       <img
-        src={photoUrl}
+        src={src}
         alt={alt ?? ""}
-        loading="lazy"
+        loading={isCached ? "eager" : "lazy"}
+        decoding="async"
         onError={() => setFailed(true)}
         className={cn("absolute inset-0 h-full w-full object-cover", className)}
       />
@@ -104,6 +107,10 @@ export function KsCookTab() {
   const [filter, setFilter] = React.useState<CookFilter>("all");
   const ranked = rankRecipes(entries, filter, search);
   const me = profile.data?.displayName ?? profile.data?.email ?? "";
+
+  React.useEffect(() => {
+    warmRecipeImageCache(CATALOGUE_SPECS.map((s) => s.photoUrl));
+  }, []);
 
   return (
     <KsTabScreen>

@@ -57,10 +57,12 @@ describe("swipe", () => {
     expect(ksSwipeQty(milk, 0.5)).toBe(90);
     expect(ksSwipeQty({ unit: "pcs", remaining: 6, total: 12 }, 0.05)).toBe(1);
   });
-  it("cancels near the start and prices others' items", () => {
+  it("cancels near the start and shows live usage price for both own and others' items", () => {
     expect(ksSwipeView(milk, 10, 300, formatINR)).toEqual({ kind: "cancel", pillVisible: true });
     const v = ksSwipeView(milk, 18 + 234, 300, formatINR);
     expect(v).toMatchObject({ kind: "measure", qty: 180, pill: "Use 180 ml · ₹11.52" });
+    const myMilk = ksPantryRow(item({ paidBy: ME }), ctx);
+    expect(ksSwipeView(myMilk, 18 + 234, 300, formatINR)).toMatchObject({ kind: "measure", qty: 180, pill: "Use 180 ml · ₹11.52" });
   });
 });
 

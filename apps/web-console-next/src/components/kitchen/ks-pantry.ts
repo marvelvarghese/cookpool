@@ -204,7 +204,7 @@ export function ksSwipeView(row: KsPantryRow, dx: number, width: number, formatI
   const ratio = Math.min(1, Math.max(0.05, (dx - KS_SWIPE_CANCEL_PX) / span));
   const qty = ksSwipeQty(row, ratio);
   const cost = ksSplitCost(row, qty);
-  const pill = row.mine ? `Use ${qty} ${row.unit}` : `Use ${qty} ${row.unit} · ${formatINR(cost, true)}`;
+  const pill = cost > 0 ? `Use ${qty} ${row.unit} · ${formatINR(cost, true)}` : `Use ${qty} ${row.unit}`;
   return { kind: "measure", qty, ratio, cost, pill };
 }
 

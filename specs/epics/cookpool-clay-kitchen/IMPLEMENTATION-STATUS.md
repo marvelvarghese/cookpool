@@ -10,7 +10,8 @@
 | CK4 | Font wiring, Activity merge & live camera viewfinder | `CK-6` | Done | #333 |
 | CK4 | Add qty/price editing, Kerala & Indian recipe catalogue with photos, zoomed UI, Cookpool-only SplitEco & Kitchen tab | `CK-7` | Done | #334 |
 | CK4 | Add page Kitchen switcher header & Gallery pill | `CK-8` | Done | #335 |
-| CK4 | Editorial UI inspirations on Cook & Kitchen headers | `CK-9` | In review | this PR |
+| CK4 | Editorial UI inspirations on Cook & Kitchen headers | `CK-9` | Done | #336 |
+| CK4 | Recipe thumbnail persistent cache & live swipe-to-use price | `CK-10` | In review | this PR |
 
 ## Departures
 
