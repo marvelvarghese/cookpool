@@ -119,7 +119,20 @@ export function KsPantry() {
 
   const [search, setSearch] = React.useState("");
   const [chip, setChip] = React.useState<KsPantryChip>("All");
-  const shown = React.useMemo(() => ksFilterRows(rows, search, chip), [rows, search, chip]);
+  const [zone, setZone] = React.useState<"use_first" | "fridge" | "dry" | null>(null);
+  const FRIDGE_CATS = React.useMemo(() => new Set(["Produce", "Dairy & Eggs", "Proteins", "Cooked"]), []);
+  const DRY_CATS = React.useMemo(() => new Set(["Grains", "Pantry"]), []);
+  const useFirstCount = React.useMemo(() => rows.filter((r) => r.low || r.urgent).length, [rows]);
+  const fridgeCount = React.useMemo(() => rows.filter((r) => FRIDGE_CATS.has(r.category)).length, [rows, FRIDGE_CATS]);
+  const dryCount = React.useMemo(() => rows.filter((r) => DRY_CATS.has(r.category)).length, [rows, DRY_CATS]);
+
+  const shown = React.useMemo(() => {
+    const base = ksFilterRows(rows, search, chip);
+    if (zone === "use_first") return base.filter((r) => r.low || r.urgent);
+    if (zone === "fridge") return base.filter((r) => FRIDGE_CATS.has(r.category));
+    if (zone === "dry") return base.filter((r) => DRY_CATS.has(r.category));
+    return base;
+  }, [rows, search, chip, zone, FRIDGE_CATS, DRY_CATS]);
   const low = ksLowCount(rows);
 
   const [picker, setPicker] = React.useState(false);
@@ -145,15 +158,15 @@ export function KsPantry() {
       <KsStickyHeader className="shrink-0 space-y-3 px-5 pb-3 pt-4">
         <div className="flex items-center justify-between gap-2">
           <button type="button" onClick={() => setPicker(true)} className="pressable flex min-w-0 items-center gap-2.5 text-left">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8C6239] text-white shadow-sm">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#8C6239] text-white shadow-sm">
               <MapPin className="h-5 w-5" aria-hidden />
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <span className="font-ks-display truncate text-base font-extrabold text-[#2B2118] ks-dark:text-white">{active?.name ?? "Pantry"}</span>
+                <span className="font-ks-display truncate text-base font-extrabold text-[#2B2118] ks-dark:text-white">{active?.name ?? "Kitchen"}</span>
                 <ChevronDown className="h-4 w-4 shrink-0 text-[#8C6239]" aria-hidden />
               </div>
-              <p className="truncate text-[11px] text-slate-500 ks-dark:text-slate-400">
+              <p className="truncate text-[11px] font-medium text-slate-500 ks-dark:text-slate-400">
                 {active ? ksPantrySubline(active, memberCount(active), rows.length) : " "}
               </p>
             </div>
@@ -163,25 +176,64 @@ export function KsPantry() {
               type="button"
               onClick={openShop}
               title="Shopping List"
-              className="pressable flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-[#3D2C1E] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
+              className="pressable flex items-center gap-1.5 rounded-full border border-stone-200/80 bg-white px-4 py-2 text-xs font-bold text-[#2B2118] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
             >
               <ShoppingBag className="h-4 w-4 text-[#8C6239] ks-dark:text-[#C89F7B]" aria-hidden />
               <span>Shop</span>
               {shopCount > 0 ? (
-                <span className="rounded-full bg-[#8C6239] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">{shopCount}</span>
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#8C6239] px-1.5 text-[10px] font-bold tabular-nums text-white">{shopCount}</span>
               ) : null}
             </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-xl border border-white bg-white/95 px-3.5 py-2 shadow-sm ks-dark:border-white/10 ks-dark:bg-[#1C1612]">
+        <div className="grid grid-cols-3 gap-2.5">
+          <button
+            type="button"
+            aria-pressed={zone === "use_first"}
+            onClick={() => setZone((z) => (z === "use_first" ? null : "use_first"))}
+            className={cn(
+              "pressable rounded-2xl bg-[#FFF4F2] px-3 py-2.5 text-left transition ks-dark:bg-rose-500/15",
+              zone === "use_first" && "ring-2 ring-[#C83E5B]/50",
+            )}
+          >
+            <span className="block text-[11px] font-bold text-[#C83E5B] ks-dark:text-rose-300">Use First</span>
+            <span className="mt-1 block font-ks-display text-lg font-extrabold tabular-nums text-[#1E1926] ks-dark:text-white">{useFirstCount}</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={zone === "fridge"}
+            onClick={() => setZone((z) => (z === "fridge" ? null : "fridge"))}
+            className={cn(
+              "pressable rounded-2xl bg-[#F0F7FF] px-3 py-2.5 text-left transition ks-dark:bg-sky-500/15",
+              zone === "fridge" && "ring-2 ring-[#1B7EA8]/50",
+            )}
+          >
+            <span className="block text-[11px] font-bold text-[#1B7EA8] ks-dark:text-sky-300">Fridge</span>
+            <span className="mt-1 block font-ks-display text-lg font-extrabold tabular-nums text-[#1E1926] ks-dark:text-white">{fridgeCount}</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={zone === "dry"}
+            onClick={() => setZone((z) => (z === "dry" ? null : "dry"))}
+            className={cn(
+              "pressable rounded-2xl bg-[#FFF8EC] px-3 py-2.5 text-left transition ks-dark:bg-amber-500/15",
+              zone === "dry" && "ring-2 ring-[#B57614]/50",
+            )}
+          >
+            <span className="block text-[11px] font-bold text-[#B57614] ks-dark:text-amber-300">Dry Pantry</span>
+            <span className="mt-1 block font-ks-display text-lg font-extrabold tabular-nums text-[#1E1926] ks-dark:text-white">{dryCount}</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2.5 rounded-2xl border border-stone-200/80 bg-white px-4 py-2.5 shadow-sm ks-dark:border-white/10 ks-dark:bg-[#1C1612]">
           <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            aria-label="Search pantry"
-            placeholder="Search pantry items or who bought..."
+            aria-label="Search kitchen"
+            placeholder="Search items, tags, or buyer..."
             className="flex-1 bg-transparent text-xs font-medium text-[#2B2118] placeholder-slate-400 focus:outline-none ks-dark:text-white"
           />
           {search ? (

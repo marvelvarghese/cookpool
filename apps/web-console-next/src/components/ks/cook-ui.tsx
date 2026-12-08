@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
-import { ChefHat, ChevronLeft, ChevronRight, Pause, Play, Timer, Trash2, UtensilsCrossed } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, Search, Timer, Trash2, Utensils, UtensilsCrossed, X } from "lucide-react";
 import type { KitchenRecipe } from "@saas/contracts/kitchen";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,7 +17,7 @@ import { KsCookedSheets } from "./cooked-ui";
 import { initialsOf } from "./avatar";
 import { ksToast } from "./toast";
 import { KsSettingsSheet } from "./settings-sheet";
-import { KsCheckbox, KsChip, KsGlassCard, KsScreen, KsSearch, KsStickyHeader, KsTabScreen, ksStagger } from "./ui";
+import { KsCheckbox, KsGlassCard, KsScreen, KsStickyHeader, KsTabScreen, ksStagger } from "./ui";
 import {
   COOK_FILTERS,
   PERSONAL_KITCHEN,
@@ -107,45 +107,72 @@ export function KsCookTab() {
 
   return (
     <KsTabScreen>
-      <KsStickyHeader className="space-y-4 px-5 pb-3 pt-4">
+      <KsStickyHeader className="space-y-4 px-5 pb-3.5 pt-4">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8C6239] text-white shadow-sm">
-              <ChefHat className="h-5 w-5" aria-hidden />
-            </span>
-            <div>
-              <span className="block font-ks-display text-lg font-bold leading-none text-[#2B2118] ks-dark:text-white">Cookpool</span>
-              <span className="text-[11px] font-medium text-slate-500 ks-dark:text-slate-400">{kitchen?.name ?? " "}</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => router.push(COOKED_SHEET_HREF)}
-              className="pressable flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
-            >
-              <UtensilsCrossed className="h-3.5 w-3.5 text-[#8C6239]" aria-hidden />
-              <span>Cooked{pending ? ` (${pending})` : ""}</span>
-            </button>
-            <button
-              type="button"
-              aria-label="Settings & Profile"
-              onClick={() => router.push(SETTINGS_SHEET_HREF)}
-              className="pressable flex h-10 w-10 items-center justify-center rounded-xl bg-[#4A3728] text-sm font-bold text-white shadow-sm ks-dark:bg-[#8C6239]"
-            >
-              {me ? initialsOf(me).slice(0, 1) : "?"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => router.push(COOKED_SHEET_HREF)}
+            className="pressable flex items-center gap-2 rounded-full bg-[#FBF1E4] px-4 py-2 text-xs font-bold text-[#2B2118] shadow-sm ks-dark:bg-[#9C6644]/25 ks-dark:text-[#F5EDE4]"
+          >
+            <Utensils className="h-3.5 w-3.5 text-[#8C6239] ks-dark:text-[#E6CCB2]" aria-hidden />
+            <span>Cooked{pending ? ` (${pending})` : ""}</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Settings & Profile"
+            onClick={() => router.push(SETTINGS_SHEET_HREF)}
+            className="pressable flex h-11 w-11 items-center justify-center rounded-full bg-[#FBF1E4] font-ks-display text-sm font-extrabold text-[#2B2118] shadow-sm ks-dark:bg-[#9C6644]/30 ks-dark:text-white"
+          >
+            {me ? initialsOf(me).slice(0, 1) : "?"}
+          </button>
         </div>
 
-        <KsSearch value={search} onChange={setSearch} placeholder="Search recipes..." />
+        <div>
+          <h1 className="font-ks-display text-[26px] font-extrabold leading-[1.15] tracking-tight text-[#1E1926] ks-dark:text-white">
+            Learn New
+            <br />
+            Dishes With Us
+          </h1>
+        </div>
 
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
-          {COOK_FILTERS.map((f) => (
-            <KsChip key={f.id} active={filter === f.id} activeTone="primary" onClick={() => setFilter(f.id)} className="rounded-xl px-4 py-2 font-semibold">
-              {f.label}
-            </KsChip>
-          ))}
+        <div className="flex items-center gap-2.5 rounded-2xl bg-[#F2F2F5] px-4 py-2.5 ks-dark:bg-white/10">
+          <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search recipes"
+            placeholder="Search recipes..."
+            className="flex-1 bg-transparent text-xs font-medium text-[#2B2118] placeholder-slate-400 focus:outline-none ks-dark:text-white"
+          />
+          {search ? (
+            <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="text-slate-400 hover:text-slate-600">
+              <X className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          ) : null}
+        </div>
+
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+          {COOK_FILTERS.map((f) => {
+            const label = f.id === "ready" ? "Ready now" : f.label;
+            const active = filter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(f.id)}
+                className={cn(
+                  "pressable shrink-0 rounded-full px-4 py-2 text-xs transition",
+                  active
+                    ? "bg-[#1C1924] font-bold text-white shadow-sm ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
+                    : "border border-stone-200/90 bg-white font-semibold text-stone-600 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-slate-300",
+                )}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </KsStickyHeader>
       <div className="space-y-4 px-5 pb-6 pt-1">
