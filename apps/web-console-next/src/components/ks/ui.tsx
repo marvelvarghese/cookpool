@@ -99,7 +99,7 @@ export function KsScreenHeader({
     <div className={cn("flex items-center justify-between gap-3", className)}>
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <h1 className="font-ks-display text-[26px] font-bold leading-tight text-[#2B2118] ks-dark:text-white">{title}</h1>
+          <h1 className="font-ks-display text-[22px] font-bold leading-tight text-[#2B2118] ks-dark:text-white">{title}</h1>
           {badge}
         </div>
         {subtitle ? <p className="text-xs text-slate-500 ks-dark:text-slate-400">{subtitle}</p> : null}

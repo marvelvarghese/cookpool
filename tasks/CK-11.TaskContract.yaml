@@ -1,0 +1,22 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: CK-11
+  title: "Tighten top header spacing across Cook, Kitchen, Add, Activity, SplitEco, and layout"
+spec:
+  goal: "Reduce wasted vertical space at the top of the Cook page and all other tabs (Kitchen, Add, Activity, SplitEco, Recipe Cook, and kitchen layout) so content sits cleanly near the top."
+  affects:
+    - apps/web-console-next/src/app/(kitchen)/layout.tsx
+    - apps/web-console-next/src/components/ks/ui.tsx
+    - apps/web-console-next/src/components/ks/cook-ui.tsx
+    - apps/web-console-next/src/components/kitchen/ks-pantry-ui.tsx
+    - apps/web-console-next/src/components/ks-pantry/ck-add-ui.tsx
+    - apps/web-console-next/src/components/kitchen/ck-activity-ui.tsx
+    - apps/web-console-next/src/components/kitchen/spliteco-tab-ui.tsx
+    - specs/epics/cookpool-clay-kitchen/IMPLEMENTATION-STATUS.md
+    - tasks/CK-11.TaskContract.yaml
+  doneWhen:
+    - "Cook page sticky header is compact with tighter padding, single-flow headline, and compact search/pills"
+    - "Kitchen, Add, Activity, SplitEco, Recipe Cook, and kitchen layout all have reduced top padding and tighter header spacing"
+    - "pnpm --filter @saas/web-console-next typecheck, lint, and tests pass"
+  gates: []

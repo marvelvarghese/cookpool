@@ -143,7 +143,7 @@ export default function KitchenLayout({ children }: { children: React.ReactNode 
             className={cn(
               "min-w-0 flex-1 bg-[var(--sw-bg)]",
               "min-h-dvh md:min-h-[calc(100dvh-50px)] md:border-x md:border-[var(--sw-line)] md:shadow-[0_0_12px_rgba(0,0,0,0.08)]",
-              "px-[var(--cp-gutter)] pt-[calc(env(safe-area-inset-top)+8px)] [--cp-gutter:16px] md:pt-4",
+              "px-[var(--cp-gutter)] pt-[env(safe-area-inset-top)] [--cp-gutter:16px] md:pt-2",
               "pb-[calc(env(safe-area-inset-bottom)+7.5rem)] md:pb-10",
             )}
           >

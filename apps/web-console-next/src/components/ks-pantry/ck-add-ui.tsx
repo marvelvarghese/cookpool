@@ -388,7 +388,7 @@ export function CkAddPage() {
       <div className="relative flex-1 overflow-hidden">
         {/* Top Bar — Kitchen switcher header with rounded-square icon & Gallery pill */}
         <div
-          className="relative z-10 flex items-center justify-between gap-2 px-4 pb-2 pt-3 transition-all duration-300"
+          className="relative z-10 flex items-center justify-between gap-2 px-4 pb-1.5 pt-2 transition-all duration-300"
           style={{
             opacity: Math.max(0, 1 - fullProg * 1.5),
             pointerEvents: fullProg > 0.45 ? "none" : "auto",
@@ -400,8 +400,8 @@ export function CkAddPage() {
             onClick={() => setPickerOpen(true)}
             className="pressable flex min-w-0 items-center gap-2.5 text-left"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#8C6239] text-white shadow-sm">
-              <MapPin className="h-5 w-5" aria-hidden />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#8C6239] text-white shadow-sm">
+              <MapPin className="h-4 w-4" aria-hidden />
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1">
@@ -420,9 +420,9 @@ export function CkAddPage() {
             onClick={() => galleryInputRef.current?.click()}
             aria-label="Choose photo from gallery"
             title="Choose from gallery"
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200/80 bg-white px-3.5 py-2 text-xs font-bold text-[#2B2118] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200/80 bg-white px-3 py-1.5 text-xs font-bold text-[#2B2118] shadow-sm ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-white"
           >
-            <ImagePlus className="h-4 w-4 text-[#8C6239] ks-dark:text-[#C89F7B]" aria-hidden />
+            <ImagePlus className="h-3.5 w-3.5 text-[#8C6239] ks-dark:text-[#C89F7B]" aria-hidden />
             <span>Gallery</span>
           </KsPressable>
         </div>

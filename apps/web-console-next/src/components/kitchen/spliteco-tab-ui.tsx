@@ -52,17 +52,17 @@ export function SplitecoTab() {
 
   return (
     <KsTabScreen>
-      <KsStickyHeader className="space-y-3 border-b border-[#4A3728]/10 px-5 pb-3 pt-4 ks-dark:border-white/10">
+      <KsStickyHeader className="space-y-2 border-b border-[#4A3728]/10 px-4 pb-2 pt-2 ks-dark:border-white/10">
         <KsScreenHeader title="Spliteco" badge={<KsBadge>Cookpool Only</KsBadge>} subtitle="Cookpool expenses only · Auto-synced with SplitEco" />
 
-        <div className="grid grid-cols-2 gap-3">
-          <KsGlassCard className="p-4">
+        <div className="grid grid-cols-2 gap-2.5">
+          <KsGlassCard className="p-3">
             <span className="text-[11px] font-semibold text-slate-500 ks-dark:text-slate-400">Owed to you</span>
-            <div className="mt-1 font-ks-display text-2xl font-extrabold tabular-nums text-[#8C6239] ks-dark:text-[#C89F7B]">{money(b?.owedToYou ?? 0)}</div>
+            <div className="mt-0.5 font-ks-display text-xl font-extrabold tabular-nums text-[#8C6239] ks-dark:text-[#C89F7B]">{money(b?.owedToYou ?? 0)}</div>
           </KsGlassCard>
-          <KsGlassCard className="p-4">
+          <KsGlassCard className="p-3">
             <span className="text-[11px] font-semibold text-slate-500 ks-dark:text-slate-400">You owe</span>
-            <div className="mt-1 font-ks-display text-2xl font-extrabold tabular-nums text-rose-600 ks-dark:text-rose-400">{money(b?.youOwe ?? 0)}</div>
+            <div className="mt-0.5 font-ks-display text-xl font-extrabold tabular-nums text-rose-600 ks-dark:text-rose-400">{money(b?.youOwe ?? 0)}</div>
           </KsGlassCard>
         </div>
 

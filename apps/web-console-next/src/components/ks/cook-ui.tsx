@@ -114,12 +114,12 @@ export function KsCookTab() {
 
   return (
     <KsTabScreen>
-      <KsStickyHeader className="space-y-4 px-5 pb-3.5 pt-4">
+      <KsStickyHeader className="space-y-2.5 px-4 pb-2 pt-2">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => router.push(COOKED_SHEET_HREF)}
-            className="pressable flex items-center gap-2 rounded-full bg-[#FBF1E4] px-4 py-2 text-xs font-bold text-[#2B2118] shadow-sm ks-dark:bg-[#9C6644]/25 ks-dark:text-[#F5EDE4]"
+            className="pressable flex items-center gap-1.5 rounded-full bg-[#FBF1E4] px-3.5 py-1.5 text-xs font-bold text-[#2B2118] shadow-sm ks-dark:bg-[#9C6644]/25 ks-dark:text-[#F5EDE4]"
           >
             <Utensils className="h-3.5 w-3.5 text-[#8C6239] ks-dark:text-[#E6CCB2]" aria-hidden />
             <span>Cooked{pending ? ` (${pending})` : ""}</span>
@@ -128,21 +128,17 @@ export function KsCookTab() {
             type="button"
             aria-label="Settings & Profile"
             onClick={() => router.push(SETTINGS_SHEET_HREF)}
-            className="pressable flex h-11 w-11 items-center justify-center rounded-full bg-[#FBF1E4] font-ks-display text-sm font-extrabold text-[#2B2118] shadow-sm ks-dark:bg-[#9C6644]/30 ks-dark:text-white"
+            className="pressable flex h-9 w-9 items-center justify-center rounded-full bg-[#FBF1E4] font-ks-display text-xs font-extrabold text-[#2B2118] shadow-sm ks-dark:bg-[#9C6644]/30 ks-dark:text-white"
           >
             {me ? initialsOf(me).slice(0, 1) : "?"}
           </button>
         </div>
 
-        <div>
-          <h1 className="font-ks-display text-[26px] font-extrabold leading-[1.15] tracking-tight text-[#1E1926] ks-dark:text-white">
-            Learn New
-            <br />
-            Dishes With Us
-          </h1>
-        </div>
+        <h1 className="font-ks-display text-[22px] font-extrabold leading-[1.15] tracking-tight text-[#1E1926] ks-dark:text-white">
+          Learn New Dishes With Us
+        </h1>
 
-        <div className="flex items-center gap-2.5 rounded-2xl bg-[#F2F2F5] px-4 py-2.5 ks-dark:bg-white/10">
+        <div className="flex items-center gap-2 rounded-xl bg-[#F2F2F5] px-3.5 py-2 ks-dark:bg-white/10">
           <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
           <input
             type="text"
@@ -159,7 +155,7 @@ export function KsCookTab() {
           ) : null}
         </div>
 
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
           {COOK_FILTERS.map((f) => {
             const label = f.id === "ready" ? "Ready now" : f.label;
             const active = filter === f.id;
@@ -170,7 +166,7 @@ export function KsCookTab() {
                 aria-pressed={active}
                 onClick={() => setFilter(f.id)}
                 className={cn(
-                  "pressable shrink-0 rounded-full px-4 py-2 text-xs transition",
+                  "pressable shrink-0 rounded-full px-3.5 py-1.5 text-xs transition",
                   active
                     ? "bg-[#1C1924] font-bold text-white shadow-sm ks-dark:bg-[#9C6644] ks-dark:text-slate-950"
                     : "border border-stone-200/90 bg-white font-semibold text-stone-600 ks-dark:border-white/10 ks-dark:bg-white/10 ks-dark:text-slate-300",
@@ -182,7 +178,7 @@ export function KsCookTab() {
           })}
         </div>
       </KsStickyHeader>
-      <div className="space-y-4 px-5 pb-6 pt-1">
+      <div className="space-y-3.5 px-4 pb-6 pt-1">
         {loading ? (
           <div className="space-y-4" aria-hidden>
             <Skeleton className="h-56 w-full rounded-2xl" />
@@ -332,7 +328,7 @@ function CookPage({ recipe, isCatalogue = false }: { recipe: KitchenRecipe; isCa
   return (
     <KsScreen className="fixed inset-0 z-[5] mx-0 min-h-0 overflow-hidden pt-[env(safe-area-inset-top)] pb-[calc(max(10px,env(safe-area-inset-bottom))+64px)] md:static md:-mx-0 md:h-[calc(100dvh-8rem)] md:pb-0 md:pt-0">
       <div className="flex h-full flex-col overflow-hidden">
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/50 px-5 pb-3 pt-4 ks-dark:border-white/10">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/50 px-4 pb-2 pt-2 ks-dark:border-white/10">
           <button
             type="button"
             aria-label="Back"

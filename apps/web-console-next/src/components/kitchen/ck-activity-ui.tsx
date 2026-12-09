@@ -175,10 +175,10 @@ export function CkActivityPage() {
 
   return (
     <KsTabScreen className="screen-enter">
-      <KsStickyHeader className="space-y-2.5 px-5 pb-3 pt-4">
+      <KsStickyHeader className="space-y-2 px-4 pb-2 pt-2">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h1 className="font-ks-display text-[26px] font-bold leading-tight text-[#2B2118] ks-dark:text-white">Activity</h1>
+            <h1 className="font-ks-display text-[22px] font-bold leading-tight text-[#2B2118] ks-dark:text-white">Activity</h1>
             <p className="truncate text-xs text-slate-500 ks-dark:text-slate-400">
               {active?.name ?? "Kitchen"} · {filtered.length} {filtered.length === 1 ? "entry" : "entries"}
             </p>
