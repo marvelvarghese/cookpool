@@ -31,10 +31,24 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|fontScale"
             android:exported="true"
             android:launchMode="singleTask"
+            android:theme="@style/Theme.CookPool.Splash"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Links open here once cookpool.store publishes assetlinks.json for this app. /auth/app is the app's own way back from sign-in; the website keeps /auth/callback. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="cookpool.store" />
+                <data android:pathPrefix="/r/" />
+                <data android:pathPrefix="/p/" />
+                <data android:pathPrefix="/u/" />
+                <data android:pathPrefix="/dishes/" />
+                <data android:path="/auth/app" />
             </intent-filter>
         </activity>
         <!-- No address is made for this phone until you are signed in and notifications are on. -->
