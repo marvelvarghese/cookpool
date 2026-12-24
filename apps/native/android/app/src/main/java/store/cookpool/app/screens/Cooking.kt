@@ -93,12 +93,14 @@ private fun exactSettings(c: android.content.Context) { if (Build.VERSION.SDK_IN
     // Its last words stay while it slides away.
     var c by remember { mutableStateOf(s.cooking) }; s.cooking?.let { c = it }; val now = c ?: return
     val mine = CookTimers.all.filter { it.recipe == now.recipe }; val t = mine.firstOrNull { it.rang } ?: mine.filter { it.running }.minByOrNull { it.endsAt!! } ?: mine.firstOrNull()
-    Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp).fillMaxWidth().height(64.dp).clip(RoundedCornerShape(20.dp)).background(P.raised).clickable(onClickLabel = "Open the steps") { nav.go(Place.Steps) }.padding(start = 12.dp, end = 14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    // The strip keeps its height, so large words get one line of it and the button its picture.
+    val large = LocalDensity.current.fontScale > 1.4f; val line = if (t?.rang == true) "Time’s up · step ${t.step + 1}" else "Step ${now.step + 1} of ${now.steps}"
+    Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp).fillMaxWidth().height(64.dp).clip(RoundedCornerShape(20.dp)).background(P.raised).clickable(onClickLabel = "Open the steps") { nav.go(Place.Steps) }.semantics { stateDescription = line }.padding(start = 12.dp, end = 14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Photo(now.photo, Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)))
         Column(Modifier.weight(1f)) { Text(now.name, color = P.ink, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (t?.rang == true) "Time’s up · step ${t.step + 1}" else "Step ${now.step + 1} of ${now.steps}", color = if (t?.rang == true) P.owe else P.muted, style = MaterialTheme.typography.bodyMedium.merge(Digits), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            if (!large) Text(line, color = if (t?.rang == true) P.owe else P.muted, style = MaterialTheme.typography.bodyMedium.merge(Digits), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         if (t != null) CountDown(t)
-        Text("Resume", color = P.ink, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        if (large) Glyph(R.drawable.ic_right, "Resume", tint = P.ink) else Text("Resume", color = P.ink, style = MaterialTheme.typography.titleMedium, maxLines = 1)
     }
 }
 
@@ -211,7 +213,7 @@ private fun exactSettings(c: android.content.Context) { if (Build.VERSION.SDK_IN
 @Composable private fun Ring(t: StepTimer?, total: Long) { val now by rememberNow(t?.running == true); val left = t?.left(now) ?: total; val back = P.raised; val color = if (t?.rang == true) P.owe else P.ink
     val beat = if (t?.rang != true || Motion.still) 1f else rememberInfiniteTransition(label = "up").animateFloat(1f, 0.35f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "up").value
     val word = if (t == null) "min : sec" else if (t.rang) "Time’s up" else if (t.running) "running" else "paused"
-    Box(Modifier.size(200.dp).clearAndSetSemantics { contentDescription = if (t?.rang == true) word else "${span((left / 1000).toInt())}, ${if (t == null) "not started" else word}"; if (t?.rang == true) liveRegion = LiveRegionMode.Assertive }, Alignment.Center) {
+    Box(Modifier.size(200.dp).clearAndSetSemantics { contentDescription = if (t?.rang == true) word else "${if (left < 60_000) "${left / 1000} seconds" else span((left / 1000).toInt())}, ${if (t == null) "not started" else word}"; if (t?.rang == true) liveRegion = LiveRegionMode.Assertive }, Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) { val w = 12.dp.toPx(); val box = Size(size.width - w, size.height - w); val from = Offset(w / 2, w / 2)
             drawArc(back, 0f, 360f, false, from, box, style = Stroke(w)); val part = if (t == null) 0f else if (t.rang) 1f else (left.toFloat() / t.total).coerceIn(0f, 1f)
             if (part > 0f) drawArc(color.copy(alpha = beat), -90f, 360f * part, false, from, box, style = Stroke(w, cap = StrokeCap.Round)) }
