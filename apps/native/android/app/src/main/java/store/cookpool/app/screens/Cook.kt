@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import kotlinx.coroutines.*
 import store.cookpool.app.R
 import store.cookpool.app.core.*
 import store.cookpool.app.design.*
@@ -25,23 +26,34 @@ data class RecipeBrief(val id: String, val name: String, val about: String, val 
 
 private enum class Sort(val label: String) { All("All recipes"), Ready("Ready now"), Fast("Under 20 min") }
 
-/** The built-in recipes, matched by name against the kitchen on screen, as the website does it. */
-@Composable private fun builtIn(s: Store): List<Pair<Catalogue.Spec, RecipeBrief>> = remember(s.items) {
-    val have = s.items.orEmpty().filter { it.canUse && it.qtyLeftMilli > 0 }.map { it.name.trim().lowercase() }
-    Catalogue.all.map { r ->
-        val missing = r.ingredients.count { l -> !l.toTaste && l.name.lowercase().split(Regex("[/,&()]+")).map(String::trim).filter { it.length >= 3 }.none { t -> have.any { t in it || it in t } } }
-        r to RecipeBrief(r.id, r.name, "${r.region} · ${r.minutes} min", "${r.kcal} kcal · ${r.proteinG} g protein", r.photoUrl, missing)
-    }.sortedBy { it.second.missing }
-}
+/** What is in the kitchen on screen, as a word: when it changes, the server is asked again what a recipe finds there. */
+@Composable fun stockWord(): String { val s = LocalStore.current; val i = s.items; return remember(i, s.kitchen) { s.kitchen + i.orEmpty().filter { it.qtyLeftMilli > 0 }.map { it.id }.sorted().hashCode() } }
+/** A recipe in a list: where it is from, and what it takes. [missing] is null while nobody knows. */
+fun brief(r: Recipe, missing: Int?): RecipeBrief { val spec = Catalogue.find(r.id); val by = if (spec != null) spec.region else if (!r.mine) "by ${r.ownerName?.substringBefore(' ') ?: "someone"}" else if (r.source?.ownerName != null) "yours, from ${r.source.ownerName.substringBefore(' ')}" else "yours"
+    return RecipeBrief(r.id, r.name, listOfNotNull(by, r.minutes?.let { "$it min" }).joinToString(" · "), if (spec != null) "${spec.kcal} kcal · ${spec.proteinG} g protein" else "serves ${Scale.halves(r.servesHalf)}", Catalogue.photo(r.id, r.name), missing) }
 
 @Composable fun CookTab() {
-    val s = LocalStore.current; val nav = LocalNav.current
+    val s = LocalStore.current; val nav = LocalNav.current; val stock = stockWord()
     var find by rememberSaveable { mutableStateOf("") }; var sort by rememberSaveable { mutableStateOf(Sort.All) }
-    val all = builtIn(s); val q = find.trim().lowercase(); val plain = q.isEmpty() && sort == Sort.All
-    val shown = all.filter { (r, b) -> (q.isEmpty() || q in r.name.lowercase() || q in r.region.lowercase()) && when (sort) { Sort.All -> true; Sort.Ready -> b.missing == 0; Sort.Fast -> r.minutes < 20 } }.map { it.second }
+    // Yours, your kitchens' and the built-in ones; both lists stay on the phone.
+    rememberLoad("mine") { Bench.readMine(s.api) }; rememberLoad("groups") { Bench.readGroups(s.api) }
+    val dishes = rememberLoad(s.kitchen) { s.api.myDishes(limit = 50).dishes }
+    val mine = Bench.mine.orEmpty(); val theirs = (mine + Bench.groups.orEmpty()).distinctBy { it.id }
+    // A few at a time: the server answers sixty questions a minute.
+    LaunchedEffect(stock, theirs.map { it.id }, s.offline) { if (s.items == null || s.offline) return@LaunchedEffect
+        for (four in theirs.take(20).filter { Bench.links(it.id)?.stock != stock }.chunked(4)) if (four.map { r -> async { runCatching { Bench.readLinks(s.api, r.id, stock) }.isSuccess } }.awaitAll().none { it }) break }
+    val built = remember(s.items) { Catalogue.all.map { val r = it.recipe(); r to Match.missing(Match.find(r, s.items.orEmpty())) } }
+    val all = remember(built, mine, theirs, s.items, theirs.map { Bench.links(it.id) }) {
+        // The lists come without ingredients, so a recipe's lines are the ones the server matched.
+        (theirs.map { r -> r to Bench.links(r.id)?.let { l -> Match.missing(Match.find(r.copy(lines = Bench.recipe(r.id)?.lines?.ifEmpty { null } ?: l.lines.map { RecipeLine(it.position, qtyMilli = 1, toTaste = it.always) }), s.items.orEmpty(), l)) } } +
+            built.filter { (r, _) -> mine.none { it.name.equals(r.name, true) } }).sortedBy { it.second ?: Int.MAX_VALUE }
+    }
+    val q = find.trim().lowercase(); val plain = q.isEmpty() && sort == Sort.All
+    val shown = all.filter { (r, m) -> (q.isEmpty() || q in r.name.lowercase() || q in Catalogue.find(r.id)?.region.orEmpty().lowercase()) && when (sort) { Sort.All -> true; Sort.Ready -> m == 0; Sort.Fast -> (r.minutes ?: 99) < 20 } }.map { (r, m) -> brief(r, m) }
     val cards = if (plain) shown.take(4) else emptyList(); val rows = if (plain) shown.drop(4) else shown
+    val toSplit = dishes.value.orEmpty().count { it.inKitchen(s) && it.orgId != null && it.state != "finalized" }
     Page("CookPool", root = true, refresh = { s.refresh() }, head = { Row(Modifier.semantics(true) { heading() }, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Logo(34.dp); Text("CookPool", fontWeight = FontWeight.Medium) } }, actions = {
-        CountButton(R.drawable.ic_skillet, "Cooked dishes") { nav.sheet = SheetFor.CookedDishes }
+        CountButton(R.drawable.ic_skillet, if (toSplit > 0) "Cooked dishes, $toSplit to split" else "Cooked dishes", toSplit) { nav.sheet = SheetFor.CookedDishes }
         CountButton(R.drawable.ic_bell, if (s.data.waiting > 0) "Notifications, ${s.data.waiting} waiting" else "Notifications", dot = s.data.waiting > 0) { nav.go(Place.Notifications) }
     }) {
         item("line") { Text("Learn new dishes with us", Modifier.padding(16.dp, 8.dp).semantics { heading() }, P.ink, style = MaterialTheme.typography.headlineLarge) }
@@ -55,6 +67,8 @@ private enum class Sort(val label: String) { All("All recipes"), Ready("Ready no
         }
     }
 }
+/** One of your own dishes, cooked for the kitchen on screen. */
+fun Dish.inKitchen(s: Store) = cook == s.data.me.id && state != "canceled" && (orgId ?: PERSONAL_KITCHEN) == s.kitchen
 
 /** A photo card. The card shares its bounds with the recipe page. */
 @Composable fun RecipeCard(b: RecipeBrief, where: String = "card") { val nav = LocalNav.current; val key = "recipe/${b.id}/$where"
