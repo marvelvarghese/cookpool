@@ -58,7 +58,7 @@ private enum class Sort(val label: String) { All("All recipes"), Ready("Ready no
 
 /** A photo card. The card shares its bounds with the recipe page. */
 @Composable fun RecipeCard(b: RecipeBrief, where: String = "card") { val nav = LocalNav.current; val key = "recipe/${b.id}/$where"
-    Box(Modifier.width(268.dp).height(262.dp).morph(key, 28.dp).clip(RoundedCornerShape(28.dp)).background(P.card).clickable(role = Role.Button) { nav.go(Place.Recipe(b.id, key)) }.semantics(true) { }) {
+    Box(Modifier.width(268.dp).heightIn(min = 262.dp).morph(key, 28.dp).clip(RoundedCornerShape(28.dp)).background(P.card).clickable(role = Role.Button) { nav.go(Place.Recipe(b.id, key)) }.semantics(true) { }) {
         Column {
             // No shared keys inside: photo and title already lie where the page has them, shrunk, so they travel with the card.
             Photo(b.photo, Modifier.fillMaxWidth().height(190.dp))

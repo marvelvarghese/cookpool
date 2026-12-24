@@ -59,7 +59,7 @@ import store.cookpool.app.design.*
             CellRow(Modifier.morph(key, 8.dp).combinedClickable(onLongClickLabel = "More", onLongClick = { menu = true }, onClickLabel = "Open") { nav.go(Place.Item(x.id, at, key)) }) {
                 FoodDisc(x.name, group, 42.dp, Modifier.travel("$key/icon"))
                 Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
-                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Box(Modifier.weight(1f, false).travelText("$key/title")) { Body(x.name) }; Day.due(x.daysToUseBy)?.let { Small(it, color = if ((x.daysToUseBy ?: 9) <= 1) P.owe else P.muted) } }
+                    FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) { Box(Modifier.travelText("$key/title")) { Body(x.name) }; Day.due(x.daysToUseBy)?.let { Small(it, color = if ((x.daysToUseBy ?: 9) <= 1) P.owe else P.muted) } }
                     Small("${Qty.text(x.qtyLeftMilli, x.base)} left" + (if (at == PERSONAL_KITCHEN) "" else " · ${if (mine) "yours" else owner}") + (if (ask) " · ask first" else ""), lines = 2)
                     LevelBar(left.toFloat() / x.qtyBoughtMilli.coerceAtLeast(1), (x.daysToUseBy ?: 9) <= 1, Modifier.widthIn(max = 190.dp))
                 }

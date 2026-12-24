@@ -3,6 +3,8 @@ package store.cookpool.app
 import android.app.Application
 import android.content.Intent
 import android.graphics.Color as AColor
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.*
@@ -15,6 +17,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import kotlinx.coroutines.launch
 import store.cookpool.app.core.*
 import store.cookpool.app.design.*
 import store.cookpool.app.screens.Main
@@ -50,9 +53,12 @@ class MainActivity : ComponentActivity() {
             }
         } } }
     }
+    /** The network is back: what was shown from the phone is read again. */
+    private val online = object : ConnectivityManager.NetworkCallback() { override fun onAvailable(network: Network) { store.scope.launch { if (store.offline || store.failed != null) store.wake() } } }
+    override fun onStart() { super.onStart(); runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(online) } }
     override fun onResume() { super.onResume(); store.wake() }
     /** The app may not come back: requests that wait for a snackbar go now. */
-    override fun onStop() { super.onStop(); store.rest() }
+    override fun onStop() { super.onStop(); runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(online) }; store.rest() }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); opened(intent) }
 
     private fun opened(i: Intent?) {

@@ -40,9 +40,9 @@ import store.cookpool.app.design.*
     }
 }
 /** Three figures side by side: the figure, what it is, and its colour. */
-@Composable fun Facts(vararg all: Triple<String, String, Color?>) = Row(Modifier.padding(16.dp, 10.dp).fillMaxWidth(), Arrangement.spacedBy(3.dp)) { all.forEachIndexed { i, (a, b, c) ->
+@Composable fun Facts(vararg all: Triple<String, String, Color?>) = Row(Modifier.padding(16.dp, 10.dp).fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(3.dp)) { all.forEachIndexed { i, (a, b, c) ->
     val l = if (i == 0) 20.dp else 5.dp; val r = if (i == all.lastIndex) 20.dp else 5.dp
-    Column(Modifier.weight(1f).background(P.card, RoundedCornerShape(l, r, r, l)).padding(horizontal = 10.dp, vertical = 12.dp).semantics(true) { }, horizontalAlignment = Alignment.CenterHorizontally) { Body(a, color = c ?: P.ink, weight = FontWeight.SemiBold, align = TextAlign.Center); Small(b, align = TextAlign.Center, lines = 2) }
+    Column(Modifier.weight(1f).fillMaxHeight().background(P.card, RoundedCornerShape(l, r, r, l)).padding(horizontal = 10.dp, vertical = 12.dp).semantics(true) { }, horizontalAlignment = Alignment.CenterHorizontally) { Body(a, color = c ?: P.ink, weight = FontWeight.SemiBold, align = TextAlign.Center); Small(b, align = TextAlign.Center, lines = 2) }
 } }
 
 @Composable fun RecipeVisibilitySheet(f: SheetFor.RecipeVisibility, gone: () -> Unit) = Sheet(gone, "Who can see it") { ToBuild(R.drawable.ic_share) }
