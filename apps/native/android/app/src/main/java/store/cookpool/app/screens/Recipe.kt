@@ -62,10 +62,9 @@ fun lineAmount(milli: Long, unit: String?) = "${plainUnit(milli, unit)} ${unit.o
     }
 }
 /** Two buttons side by side, or one above the other when the words are large. */
-@Composable fun Pair2(modifier: Modifier = Modifier, content: @Composable (Modifier) -> Unit) = if (LocalDensity.current.fontScale > 1.4f) Column(modifier, Arrangement.spacedBy(8.dp)) { content(Modifier) }
+@Composable fun Pair2(modifier: Modifier = Modifier, first: Float = 0.38f, content: @Composable (Modifier) -> Unit) = if (LocalDensity.current.fontScale > 1.4f) Column(modifier, Arrangement.spacedBy(8.dp)) { content(Modifier) }
     else androidx.compose.ui.layout.Layout({ content(Modifier) }, modifier) { all, c -> val gap = 8.dp.roundToPx(); val w = c.maxWidth - gap * (all.size - 1)
-        // The first is the smaller one.
-        val first = if (all.size == 2) (w * 0.38f).toInt() else w / all.size; val got = all.mapIndexed { i, m -> m.measure(Constraints.fixedWidth(if (all.size == 2 && i == 1) w - first else first)) }; val h = got.maxOf { it.height }
+        val a = (w * first).toInt(); val got = all.mapIndexed { i, m -> m.measure(Constraints.fixedWidth(if (i == 0) a else w - a)) }; val h = got.maxOf { it.height }
         layout(c.maxWidth, h) { var x = 0; got.forEach { it.placeRelative(x, (h - it.height) / 2); x += it.width + gap } } }
 
 private fun LazyListScope.recipeBody(s: Store, nav: Nav, r: Recipe, found: List<Found>, d: Sizing, from: String, start: (Recipe, Int, Int) -> Boolean) {
@@ -195,15 +194,16 @@ fun sendText(c: Context, text: String) { runCatching { c.startActivity(Intent.cr
         when {
             r == null -> if (load.failed != null) Failed(load.failed) { load.again() } else Skeleton(4)
             !r.mine -> Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), Arrangement.spacedBy(14.dp)) {
-                Body(if (r.isSystem) "CookPool made this one, so everyone can see it. Save your own copy to choose who sees yours." else "Only ${r.ownerName?.substringBefore(' ') ?: "its owner"} chooses who sees this recipe. Save your own copy to choose who sees yours.", color = P.muted, lines = 6)
-                if (Bench.copyOf(r) == null) MainButton("Save to my recipes", busy = busy) { busy = true; s.scope.launch { try { copyRecipe(s, r, once); Haptics.yum(true); s.say("Saved to my recipes"); close() } catch (e: Exception) { s.say(e) } finally { busy = false } } }
+                val copy = Bench.copyOf(r)
+                Body((if (r.isSystem) "CookPool made this one, so everyone can see it." else "Only ${r.ownerName?.substringBefore(' ') ?: "its owner"} chooses who sees this recipe.") + if (copy == null) " Save your own copy to choose who sees yours." else " You choose who sees your copy.", color = P.muted, lines = 6)
+                if (copy != null) MainButton("Open my copy") { close { nav.go(Place.Recipe(copy.id)) } } else MainButton("Save to my recipes", busy = busy) { busy = true; s.scope.launch { try { copyRecipe(s, r, once); Haptics.yum(true); s.say("Saved to my recipes"); close() } catch (e: Exception) { s.say(e) } finally { busy = false } } }
             }
             else -> { val now = want ?: r.level
                 Level.entries.forEachIndexed { i, l -> RadioRow(i, Level.entries.size, now == l, l.title, l.note) { change(l, null) {
                     s.api.changeRecipe(r.id, when (l) { Level.Me -> changes("visibility" to "only_me"); Level.Groups -> changes("visibility" to "groups"); Level.Link -> changes("visibility" to "link", "listed" to false); Level.Public -> changes("visibility" to "link", "listed" to true) }) } } }
                 val code = r.linkCode
                 if (code != null && r.visibility == "link") {
-                    Spacer(Modifier.height(14.dp)); Box(Modifier.padding(horizontal = 16.dp)) { Pair2 { m -> MainButton("Copy link", m, icon = R.drawable.ic_copy, enabled = !busy) { copyText(c, s, recipeUrl(code), "Link copied") }; MainButton("Send", m, quiet = true, icon = R.drawable.ic_share, enabled = !busy) { sendText(c, "${r.name}\n${recipeUrl(code)}") } } }
+                    Spacer(Modifier.height(14.dp)); Box(Modifier.padding(horizontal = 16.dp)) { Pair2(first = 0.54f) { m -> MainButton("Copy link", m, icon = R.drawable.ic_copy, enabled = !busy) { copyText(c, s, recipeUrl(code), "Link copied") }; MainButton("Send", m, quiet = true, icon = R.drawable.ic_share, enabled = !busy) { sendText(c, "${r.name}\n${recipeUrl(code)}") } } }
                     if (now == Level.Link) FlowRow(Modifier.padding(horizontal = 8.dp)) { LinkButton("New link", enabled = !busy) { change(null, "Old link stopped, new one made") { s.api.shareRecipe(r.id) } }; LinkButton("Turn off", enabled = !busy) { change(Level.Groups, "The link is off. Your groups can still see it") { s.api.stopSharing(r.id) } } }
                 }
             }
