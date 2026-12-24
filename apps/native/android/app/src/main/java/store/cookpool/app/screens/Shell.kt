@@ -74,7 +74,8 @@ private fun fab(p: Place?): Fab? = when (p) {
     val cooking = s.cooking != null; val strip = if (cooking) 68.dp else 0.dp
     CompositionLocalProvider(LocalNav provides nav, LocalStrip provides strip) { SharedTransitionLayout(Modifier.fillMaxSize().background(P.page)) { val shared = this; CompositionLocalProvider(LocalShared provides shared) { Box(Modifier.fillMaxSize()) {
         // A card's way home starts slowly under the finger: about a tenth of it at the most, whatever the finger does. Springs start with the square of time, hence the root.
-        ShapedBack({ if (here?.over == true && here.from.isNotEmpty()) 0.075f * sqrt(it) else 0.16f * sqrt(it) }) { NavHost(c, "tab-${Tab.Cook.name}", Modifier.fillMaxSize().nestedScroll(watch), enterTransition = { enter(false) }, exitTransition = { leave(false) }, popEnterTransition = { enter(true) }, popExitTransition = { leave(true) }) {
+        ShapedBack({ if (here?.over == true && here.from.isNotEmpty()) 0.075f * sqrt(it) else 0.66f * it }) { NavHost(c, "tab-${Tab.Cook.name}", Modifier.fillMaxSize().nestedScroll(watch), enterTransition = { enter(false) }, exitTransition = { leave(false) }, popEnterTransition = { enter(true) }, popExitTransition = { leave(true) },
+            predictivePopEnterTransition = { EnterTransition.None }, predictivePopExitTransition = { drag() }) {
             for (t in Tab.entries) navigation("${t.name}/$ROOT", "tab-${t.name}") {
                 composable("${t.name}/$ROOT") { Frame(false) { Show(t) } }
                 composable("${t.name}/$PLACE", listOf(navArgument("at") { type = NavType.StringType; defaultValue = "" })) { e -> val p = remember(e) { e.place() }; if (p != null) Frame(p.from.isEmpty()) { Show(p) } }
@@ -96,7 +97,7 @@ private fun fab(p: Place?): Fab? = when (p) {
 
 /** Every page: it knows whether it is coming or going, for shared bounds, and gets round corners as the back gesture shrinks it. */
 @Composable private fun AnimatedVisibilityScope.Frame(rounds: Boolean, content: @Composable () -> Unit) {
-    val corner by transition.animateDp({ Motion.page() }, label = "corner") { if (it == EnterExitState.PostExit && rounds) 39.dp else 0.dp }
+    val corner by transition.animateDp({ tween(200, easing = LinearEasing) }, label = "corner") { if (it == EnterExitState.PostExit && rounds) 39.dp else 0.dp }
     CompositionLocalProvider(LocalVisible provides this) { Box(Modifier.fillMaxSize().graphicsLayer { if (corner > 0.5.dp) { clip = true; shape = RoundedCornerShape(corner) } }) { content() } }
 }
 
@@ -120,6 +121,10 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.leave(pop: Boolean
     pop -> fadeOut(Motion.fade()) + slideOutHorizontally(Motion.page()) { dp(96) } + scaleOut(Motion.page(), 0.9f)
     else -> fadeOut(Motion.fade()) + slideOutHorizontally(Motion.page()) { -dp(48) }
 } }
+
+// Under the back gesture: 90 % with round corners over the first 200 of 300 ms, which is as far as the finger can take it. The rest plays when you let go.
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.drag(): ExitTransition = if (initialState.morphs()) fadeOut(tween(150, 80)) else
+    scaleOut(tween(200, easing = LinearEasing), 0.9f) + slideOutHorizontally(tween(100, 200)) { dp(96) } + fadeOut(tween(100, 200))
 
 @Composable private fun Bar(nav: Nav, here: Tab) = ShortNavigationBar(containerColor = P.card) { Tab.entries.forEach { t ->
     val on = here == t; val d = LocalDensity.current
