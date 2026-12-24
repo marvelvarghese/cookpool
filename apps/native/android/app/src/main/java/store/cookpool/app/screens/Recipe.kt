@@ -156,7 +156,7 @@ private fun toShop(s: Store, all: List<Pair<RecipeLine, Long?>>, failed: () -> U
         if (put.isEmpty()) s.say(if (one != null) "$one is on the list already" else "Those are on the list already") else s.undoable(if (one != null) "$one is on the list" else "Added ${put.size} to the shopping list") { put.forEach { s.api.removeFromShopping(at, it.id) }; s.refreshSoon() }
         s.refreshSoon()
     } }
-private fun addMissing(s: Store, found: List<Found>, d: Sizing) { val need = found.filter { it.line.position !in d.off && it.status(d.need(it.line)) in listOf("missing", "short") }
+private fun addMissing(s: Store, found: List<Found>, d: Sizing) { if (s.items == null) return s.say("Your kitchen hasn’t loaded yet"); val need = found.filter { it.line.position !in d.off && it.status(d.need(it.line)) in listOf("missing", "short") }
     if (need.isEmpty()) s.say("You have everything") else toShop(s, need.map { f -> val n = d.need(f.line); f.line to n?.minus(f.available)?.coerceAtLeast(0)?.let { Scale.line(it, if (Scale.base(f.line.unit) == "pcs") f.line.unit else Scale.base(f.line.unit), 1000) } }) }
 
 /** Your own copy. A built-in recipe isn't on the server, so it is written there as a new one, each ingredient with the food it is. */
