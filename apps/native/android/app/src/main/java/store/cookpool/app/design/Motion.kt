@@ -7,12 +7,12 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 
-/** The design's five springs and its fades. With animations off in the phone's settings, movements jump and only the fades stay. */
+/** The design's five springs and its fades. `near` is how close counts as arrived: without it a spring in pixels runs on unseen for a second. With animations off in the phone's settings, movements jump and only the fades stay. */
 object Motion {
     /** Push and pop, the tab indicator. */
-    fun <T> page(): FiniteAnimationSpec<T> = move(0.9f, 380f)
+    fun <T> page(near: T? = null): FiniteAnimationSpec<T> = move(0.9f, 380f, near)
     /** A card or row into a page and back, level bars. */
-    fun <T> zoom(): FiniteAnimationSpec<T> = move(0.8f, 300f)
+    fun <T> zoom(near: T? = null): FiniteAnimationSpec<T> = move(0.8f, 300f, near)
     /** Sheets, the item drawer, pull to refresh. */
     fun <T> sheet(): FiniteAnimationSpec<T> = move(0.8f, 380f)
     /** Menus, snackbars, ticks, found items. */
@@ -25,7 +25,7 @@ object Motion {
     /** A page leaving to the side. */
     fun <T> leave(): FiniteAnimationSpec<T> = if (still) snap(0) else tween(240, easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.2f))
 
-    private fun <T> move(damping: Float, stiffness: Float): FiniteAnimationSpec<T> = if (still) snap(0) else spring(damping, stiffness)
+    private fun <T> move(damping: Float, stiffness: Float, near: T? = null): FiniteAnimationSpec<T> = if (still) snap(0) else spring(damping, stiffness, near)
     /** Someone turned animations off: nothing may move by itself, loop or count up. */
     val still get() = !ValueAnimator.areAnimatorsEnabled()
 }

@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import androidx.navigation.*
 import androidx.navigation.compose.*
+import androidx.compose.ui.unit.IntOffset
 import kotlin.math.abs
 import kotlin.math.sqrt
 import store.cookpool.app.R
@@ -77,8 +78,8 @@ private fun fab(p: Place?): Fab? = when (p) {
         ShapedBack({ if (here?.over == true && here.from.isNotEmpty()) 0.075f * sqrt(it) else 0.66f * it }) { NavHost(c, "tab-${Tab.Cook.name}", Modifier.fillMaxSize().nestedScroll(watch), enterTransition = { enter(false) }, exitTransition = { leave(false) }, popEnterTransition = { enter(true) }, popExitTransition = { leave(true) },
             predictivePopEnterTransition = { EnterTransition.None }, predictivePopExitTransition = { drag() }) {
             for (t in Tab.entries) navigation("${t.name}/$ROOT", "tab-${t.name}") {
-                composable("${t.name}/$ROOT") { Frame(false, false) { Show(t) } }
-                composable("${t.name}/$PLACE", listOf(navArgument("at") { type = NavType.StringType; defaultValue = "" })) { e -> val p = remember(e) { e.place() }; if (p != null) Frame(p.from.isEmpty(), p.over) { Show(p) } }
+                composable("${t.name}/$ROOT") { e -> Frame(false, false, { entry?.id != e.id }) { Show(t) } }
+                composable("${t.name}/$PLACE", listOf(navArgument("at") { type = NavType.StringType; defaultValue = "" })) { e -> val p = remember(e) { e.place() }; if (p != null) Frame(p.from.isEmpty(), p.over, { entry?.id != e.id }) { Show(p) } }
             }
         } }
         AnimatedVisibility(!covered, with(shared) { Modifier.align(Alignment.BottomCenter).renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f) }, enter = slideInVertically(Motion.page()) { it } + fadeIn(Motion.fade()), exit = slideOutVertically(Motion.page()) { it } + fadeOut(Motion.fade())) {
@@ -100,11 +101,12 @@ private fun fab(p: Place?): Fab? = when (p) {
  * A page on its way out lets touches through to the one behind, so you can tap on at once. An empty clip does that: a page
  * closing into its card is drawn above everything by then, clip or not; any other has faded before it is cut.
  */
-@Composable private fun AnimatedVisibilityScope.Frame(rounds: Boolean, over: Boolean, content: @Composable () -> Unit) {
+@Composable private fun AnimatedVisibilityScope.Frame(rounds: Boolean, over: Boolean, left: () -> Boolean, content: @Composable () -> Unit) {
     val corner by transition.animateDp({ tween(200, easing = LinearEasing) }, label = "corner") { if (it == EnterExitState.PostExit && rounds) 39.dp else 0.dp }
-    val gone by transition.animateFloat({ tween(300, easing = LinearEasing) }, label = "gone") { if (it == EnterExitState.PostExit) 1f else 0f }
+    val gone by transition.animateFloat({ tween(300, easing = LinearEasing) }, label = "gone") { if (it == EnterExitState.Visible) 0f else 1f }
     CompositionLocalProvider(LocalVisible provides this) { Box(Modifier.fillMaxSize().graphicsLayer {
-        val leaving = transition.targetState == EnterExitState.PostExit
+        // Asked of the back stack: going back while a page still opens only plays it backwards, and it would keep the touches till the end.
+        val leaving = left()
         if (leaving && (gone >= 1f || (!rounds && over && !Motion.still))) { clip = true; shape = Nowhere } else if (corner > 0.5.dp) { clip = true; shape = RoundedCornerShape(corner) }
     }) { content() } }
 }
@@ -119,16 +121,16 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.enter(pop: Boolean
     pop && a.morphs() -> EnterTransition.None
     Motion.still -> fadeIn(Motion.fade())
     a.tab() != b.tab() -> fadeIn(tween(150, 60)) + scaleIn(Motion.tab(), 0.97f)
-    pop -> fadeIn(Motion.fade()) + slideInHorizontally(Motion.page()) { -dp(48) }
-    else -> fadeIn(Motion.fade()) + slideInHorizontally(Motion.page()) { dp(96) }
+    pop -> fadeIn(Motion.fade()) + slideInHorizontally(Motion.page(IntOffset(1, 1))) { -dp(48) }
+    else -> fadeIn(Motion.fade()) + slideInHorizontally(Motion.page(IntOffset(1, 1))) { dp(96) }
 } }
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.leave(pop: Boolean): ExitTransition { val a = initialState; val b = targetState; return when {
     !pop && b.morphs() -> ExitTransition.KeepUntilTransitionsFinished
     pop && a.morphs() -> fadeOut(Motion.fade())
     Motion.still -> fadeOut(Motion.fade())
     a.tab() != b.tab() -> fadeOut(tween(60))
-    pop -> fadeOut(Motion.fade()) + slideOutHorizontally(Motion.page()) { dp(96) } + scaleOut(Motion.page(), 0.9f)
-    else -> fadeOut(Motion.fade()) + slideOutHorizontally(Motion.page()) { -dp(48) }
+    pop -> fadeOut(Motion.fade()) + slideOutHorizontally(Motion.page(IntOffset(1, 1))) { dp(96) } + scaleOut(Motion.page(), 0.9f)
+    else -> fadeOut(Motion.fade()) + slideOutHorizontally(Motion.page(IntOffset(1, 1))) { -dp(48) }
 } }
 
 // Under the back gesture: 90 % with round corners over the first 200 of 300 ms, which is as far as the finger can take it. The rest plays when you let go.
