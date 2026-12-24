@@ -1,0 +1,9 @@
+/.gradle/
+/build/
+/app/build/
+/.kotlin/
+local.properties
+*.iml
+.idea/
+# Firebase config: put it in app/ to switch push on.
+google-services.json
