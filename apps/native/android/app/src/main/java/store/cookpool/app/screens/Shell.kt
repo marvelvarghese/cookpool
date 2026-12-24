@@ -77,8 +77,8 @@ private fun fab(p: Place?): Fab? = when (p) {
         ShapedBack({ if (here?.over == true && here.from.isNotEmpty()) 0.075f * sqrt(it) else 0.66f * it }) { NavHost(c, "tab-${Tab.Cook.name}", Modifier.fillMaxSize().nestedScroll(watch), enterTransition = { enter(false) }, exitTransition = { leave(false) }, popEnterTransition = { enter(true) }, popExitTransition = { leave(true) },
             predictivePopEnterTransition = { EnterTransition.None }, predictivePopExitTransition = { drag() }) {
             for (t in Tab.entries) navigation("${t.name}/$ROOT", "tab-${t.name}") {
-                composable("${t.name}/$ROOT") { Frame(false) { Show(t) } }
-                composable("${t.name}/$PLACE", listOf(navArgument("at") { type = NavType.StringType; defaultValue = "" })) { e -> val p = remember(e) { e.place() }; if (p != null) Frame(p.from.isEmpty()) { Show(p) } }
+                composable("${t.name}/$ROOT") { Frame(false, false) { Show(t) } }
+                composable("${t.name}/$PLACE", listOf(navArgument("at") { type = NavType.StringType; defaultValue = "" })) { e -> val p = remember(e) { e.place() }; if (p != null) Frame(p.from.isEmpty(), p.over) { Show(p) } }
             }
         } }
         AnimatedVisibility(!covered, with(shared) { Modifier.align(Alignment.BottomCenter).renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f) }, enter = slideInVertically(Motion.page()) { it } + fadeIn(Motion.fade()), exit = slideOutVertically(Motion.page()) { it } + fadeOut(Motion.fade())) {
@@ -95,11 +95,20 @@ private fun fab(p: Place?): Fab? = when (p) {
     } } } }
 }
 
-/** Every page: it knows whether it is coming or going, for shared bounds, and gets round corners as the back gesture shrinks it. */
-@Composable private fun AnimatedVisibilityScope.Frame(rounds: Boolean, content: @Composable () -> Unit) {
+/**
+ * Every page: it knows whether it is coming or going, for shared bounds, and gets round corners as the back gesture shrinks it.
+ * A page on its way out lets touches through to the one behind, so you can tap on at once. An empty clip does that: a page
+ * closing into its card is drawn above everything by then, clip or not; any other has faded before it is cut.
+ */
+@Composable private fun AnimatedVisibilityScope.Frame(rounds: Boolean, over: Boolean, content: @Composable () -> Unit) {
     val corner by transition.animateDp({ tween(200, easing = LinearEasing) }, label = "corner") { if (it == EnterExitState.PostExit && rounds) 39.dp else 0.dp }
-    CompositionLocalProvider(LocalVisible provides this) { Box(Modifier.fillMaxSize().graphicsLayer { if (corner > 0.5.dp) { clip = true; shape = RoundedCornerShape(corner) } }) { content() } }
+    val gone by transition.animateFloat({ tween(300, easing = LinearEasing) }, label = "gone") { if (it == EnterExitState.PostExit) 1f else 0f }
+    CompositionLocalProvider(LocalVisible provides this) { Box(Modifier.fillMaxSize().graphicsLayer {
+        val leaving = transition.targetState == EnterExitState.PostExit
+        if (leaving && (gone >= 1f || (!rounds && over && !Motion.still))) { clip = true; shape = Nowhere } else if (corner > 0.5.dp) { clip = true; shape = RoundedCornerShape(corner) }
+    }) { content() } }
 }
+private object Nowhere : androidx.compose.ui.graphics.Shape { override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density) = androidx.compose.ui.graphics.Outline.Rectangle(androidx.compose.ui.geometry.Rect.Zero) }
 
 // Same tab, new page: 96 dp in from the side, and the page behind shifts 48. Another tab: one fades through the other. Opened from a card or button: that grows by itself (Shared.kt).
 private fun NavBackStackEntry.morphs() = place().let { it != null && it.over && it.from.isNotEmpty() } && !Motion.still
