@@ -77,6 +77,8 @@ suspend fun Api.removeMember(org: String, person: String): List<Member> = send<M
 suspend fun Api.settings(org: String): KitchenSettings = get("${org(org)}/settings")
 /** [wastePolicy] is split_equally or buyer_absorbs. */
 suspend fun Api.setWaste(org: String, wastePolicy: String): KitchenSettings = send("PATCH", "${org(org)}/settings", fields("wastePolicy" to wastePolicy))
+/** For a new kitchen: its currency can be chosen until its first item or use, then it is fixed. */
+suspend fun Api.setRules(org: String, currency: String, wastePolicy: String): KitchenSettings = send("PATCH", "${org(org)}/settings", fields("currency" to currency, "wastePolicy" to wastePolicy))
 
 // Items
 
