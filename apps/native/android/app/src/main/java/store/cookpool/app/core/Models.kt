@@ -61,7 +61,7 @@ object PushKinds {
     /** count, mass, volume or pack. */
     val dimension: String = "count",
     val displayUnit: String = "pcs", val qtyBought: Double = 0.0, val qtyLeft: Double = 0.0, val qtyBoughtMilli: Long = 0, val qtyLeftMilli: Long = 0,
-    /** For all that was bought; [worthMinor] is for what is left; [unitPriceMinor] is for 1 kg, L, piece or pack. */
+    /** For all that was bought; [worthMinor] is for what is left; [unitPriceMinor] is for 1 g, ml, piece or pack, so it is too coarse to show. */
     val priceMinor: Long = 0, val currency: String = "INR", val unitPriceMinor: Long = 0, val worthMinor: Long = 0,
     val paidBy: String = "", val boughtOn: String = "", val expiresOn: String? = null, val daysToUseBy: Int? = null,
     val wastePolicy: String? = null, val wastePolicyOverride: String? = null,
