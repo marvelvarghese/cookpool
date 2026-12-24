@@ -34,8 +34,8 @@ enum class Tab(val label: String, val icon: Int, val fill: Int) {
     @Serializable data class Plan(val recipe: String) : Place { override val over get() = true }
     /** The step you are on, of the dish being cooked (Store.cooking). */
     @Serializable data object Steps : Place { override val over get() = true }
-    /** What's in the dish: from a recipe, or an empty one. */
-    @Serializable data class Making(val recipe: String = "", override val from: String = "") : Place { override val over get() = true }
+    /** What's in the dish: from a recipe, or an empty one, with [item] of the kitchen on screen already in it ("Cook with it"). */
+    @Serializable data class Making(val recipe: String = "", override val from: String = "", val item: String = "") : Place { override val over get() = true }
     @Serializable data class Dish(val id: String, override val from: String = "") : Place { override val over get() = true }
     /** "" is a new recipe. */
     @Serializable data class EditRecipe(val id: String = "") : Place { override val over get() = true }
@@ -51,7 +51,7 @@ enum class Tab(val label: String, val icon: Int, val fill: Int) {
     @Serializable data class AllowAssistant(val url: String) : Place { override val over get() = true }
 
     // Pushed inside a tab; the bar stays
-    @Serializable data object Shopping : Place
+    @Serializable data object Shopping : Place { override val over get() = true }
     @Serializable data object Notifications : Place
     @Serializable data object PushSettings : Place
     @Serializable data object Kitchens : Place

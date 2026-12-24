@@ -190,14 +190,14 @@ private val type @Composable @ReadOnlyComposable get() = MaterialTheme.typograph
     Text(text, color = fg, style = type.labelMedium, maxLines = 1)
 }
 
-@Composable fun Search(value: String, change: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
+@Composable fun Search(value: String, change: (String) -> Unit, hint: String, modifier: Modifier = Modifier, icon: Int = R.drawable.ic_search, done: (() -> Unit)? = null) {
     val focus = LocalFocusManager.current
     BasicTextField(value, change, modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().semantics { contentDescription = hint }, singleLine = true, cursorBrush = SolidColor(P.ink), textStyle = type.bodyLarge.copy(color = P.ink),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { focus.clearFocus() }) { inner ->
+        keyboardOptions = KeyboardOptions(imeAction = if (done != null) ImeAction.Done else ImeAction.Search), keyboardActions = KeyboardActions { if (done != null) done() else focus.clearFocus() }) { inner ->
         Row(Modifier.heightIn(min = 52.dp).background(P.raised, RoundedCornerShape(26.dp)).padding(start = 16.dp, end = 4.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            Glyph(R.drawable.ic_search, size = 22.dp, tint = P.muted)
+            Glyph(icon, size = 22.dp, tint = P.muted)
             Box(Modifier.weight(1f)) { if (value.isEmpty()) Text(hint, Modifier.clearAndSetSemantics { }, P.muted, style = type.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis); inner() }
-            if (value.isNotEmpty()) RoundButton(R.drawable.ic_close, "Clear search") { change("") }
+            if (value.isNotEmpty()) RoundButton(R.drawable.ic_close, if (done != null) "Clear" else "Clear search") { change("") }
         }
     }
 }

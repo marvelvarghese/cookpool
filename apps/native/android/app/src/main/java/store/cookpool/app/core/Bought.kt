@@ -44,7 +44,7 @@ object Units {
     fun milli(n: Double, unit: String): Long = (n * 1000 * (factor[unit] ?: 1.0)).roundToLong()
     /** [milli] thousandths of the base unit, as a number of [unit]. */
     fun number(milli: Long, unit: String): String = quantity((milli / (factor[unit] ?: 1.0)).roundToLong())
-    fun text(milli: Long?, unit: String?): String? { if (milli == null || milli <= 0) return null; val u = unit ?: "pcs"; val n = number(milli, u); return "$n ${if (u == "pcs" && n == "1") "pc" else u}" }
+    fun text(milli: Long?, unit: String?): String? { if (milli == null || milli <= 0) return null; val big = if (milli >= 1_000_000) mapOf("g" to "kg", "ml" to "L")[unit] else null; val u = big ?: unit ?: "pcs"; val n = number(milli, u); return "$n ${if (u == "pcs" && n == "1") "pc" else u}" }
     /** The units that turn into this one. */
     fun family(unit: String) = when (unit) { "g", "kg" -> listOf("g", "kg"); "ml", "L", "tsp", "tbsp", "cup" -> listOf("ml", "L"); "pack" -> listOf("pack"); else -> listOf("pcs", "dozen") }
 }
