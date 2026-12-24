@@ -143,7 +143,7 @@ private fun LazyListScope.recipeBody(s: Store, nav: Nav, r: Recipe, found: List<
 private fun LazyListScope.ask(s: Store, r: Recipe, found: List<Found>) {
     val links = Bench.links(r.id) ?: return; val missing = found.filter { !it.always && it.items.isEmpty() && it.line.foodKey != null }
     fun words(t: String) = t.lowercase().split(Regex("[^\\p{L}]+")).filter { it.length > 2 }.map { it.removeSuffix("s") }.toSet()
-    val (u, l) = links.unlinked.firstNotNullOfOrNull { u -> missing.firstOrNull { (words(it.line.name) intersect words(u.name)).isNotEmpty() }?.let { u to it.line } } ?: return
+    val (u, l) = links.unlinked.filter { u -> s.items.orEmpty().any { it.id == u.itemId } }.firstNotNullOfOrNull { u -> missing.firstOrNull { (words(it.line.name) intersect words(u.name)).isNotEmpty() }?.let { u to it.line } } ?: return
     item("food") { var busy by remember(u.nameKey) { mutableStateOf(false) }
         fun answer(yes: Boolean) { busy = true; s.attempt({ busy = false }) { links.unlinked.filter { it.nameKey == u.nameKey }.map { it.orgId }.distinct().forEach { s.api.nameFood(u.nameKey, if (yes) l.foodKey else null, it) }; Haptics.tick(); Bench.unlink(r.id); s.say(if (yes) "${u.name} counts as ${l.name} from now on" else "Kept apart") } }
         Plate { Body("Use ${u.name} for ${l.name}?", lines = 3); FlowRow { LinkButton("Yes", enabled = !busy) { answer(true) }; LinkButton("No", enabled = !busy, color = P.muted) { answer(false) } } } }
