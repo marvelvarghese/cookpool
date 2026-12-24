@@ -107,6 +107,7 @@ private suspend fun Call.await(): Response = suspendCancellableCoroutine { c ->
     c.invokeOnCancellation { cancel() }
     enqueue(object : Callback {
         override fun onFailure(call: Call, e: IOException) { if (!c.isCancelled) c.resumeWithException(e) }
-        override fun onResponse(call: Call, response: Response) { c.resume(response) { _, r, _ -> r.close() } }
+        // A screen that left first ends up here on the main thread, and closing reads what is left of the answer from the network.
+        override fun onResponse(call: Call, response: Response) { c.resume(response) { _, r, _ -> kotlin.concurrent.thread { runCatching { r.close() } } } }
     })
 }
