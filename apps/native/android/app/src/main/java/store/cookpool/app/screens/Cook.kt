@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.*
 import store.cookpool.app.R
@@ -51,7 +52,7 @@ fun brief(r: Recipe, missing: Int?): RecipeBrief { val spec = Catalogue.find(r.i
     val q = find.trim().lowercase(); val plain = q.isEmpty() && sort == Sort.All
     val shown = all.filter { (r, m) -> (q.isEmpty() || q in r.name.lowercase() || q in Catalogue.find(r.id)?.region.orEmpty().lowercase()) && when (sort) { Sort.All -> true; Sort.Ready -> m == 0; Sort.Fast -> (r.minutes ?: 99) < 20 } }.map { (r, m) -> brief(r, m) }
     val cards = if (plain) shown.take(4) else emptyList(); val rows = if (plain) shown.drop(4) else shown
-    val toSplit = dishes.value.orEmpty().count { it.inKitchen(s) && it.orgId != null && it.state != "finalized" }
+    val toSplit = dishes.value.orEmpty().count { it.inKitchen(s) && it.orgId != null && it.state != "finalized" && !Sending.has(it.id) }
     Page("CookPool", root = true, refresh = { s.refresh() }, head = { Row(Modifier.semantics(true) { heading() }, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Logo(34.dp); Text("CookPool", fontWeight = FontWeight.Medium) } }, actions = {
         CountButton(R.drawable.ic_skillet, if (toSplit > 0) "Cooked dishes, $toSplit to split" else "Cooked dishes", toSplit) { nav.sheet = SheetFor.CookedDishes }
         CountButton(R.drawable.ic_bell, if (s.data.waiting > 0) "Notifications, ${s.data.waiting} waiting" else "Notifications", dot = s.data.waiting > 0) { nav.go(Place.Notifications) }
@@ -60,7 +61,7 @@ fun brief(r: Recipe, missing: Int?): RecipeBrief { val spec = Catalogue.find(r.i
         item("find") { Search(find, { find = it }, "Search recipes") }
         item("sort") { ChipRow { Sort.entries.forEach { Chip(it.label, sort == it, chosen = sort == it) { if (sort != it) { Haptics.tick(); sort = it } } } } }
         gate(s, s.items != null, if (s.items.isNullOrEmpty()) ({ EmptyNote("Stock your kitchen first", "CookPool ranks recipes by what you already have.", "Add items") { nav.add() } }) else null, photos = true) {
-            if (cards.isNotEmpty()) item("cards") { LazyRow(Modifier.padding(top = 6.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(cards, { it.id }) { b -> RecipeCard(b) } } }
+            if (cards.isNotEmpty()) item("cards") { key(cards.first().id) { LazyRow(Modifier.padding(top = 6.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(cards, { it.id }) { b -> RecipeCard(b) } } } }
             item("head") { Section(if (plain) "All recipes" else "${shown.size} ${if (shown.size == 1) "recipe" else "recipes"}", if (plain) "Explore" else null) { nav.go(Place.Explore) } }
             if (shown.isEmpty()) item("none") { EmptyNote("No recipes match", "Try another word, or clear the filter.", "Clear", R.drawable.ic_search) { find = ""; sort = Sort.All } }
             cells(rows, { it.id }) { i, b -> RecipeRow(b, i, rows.size, "cook", Modifier.animateItem()) }
@@ -83,9 +84,11 @@ fun Dish.inKitchen(s: Store) = cook == s.data.me.id && state != "canceled" && (o
 }
 /** A recipe in a list; the row grows into the page. [where] tells two rows of one recipe apart. */
 @Composable fun RecipeRow(b: RecipeBrief, i: Int, n: Int, where: String, modifier: Modifier = Modifier) { val nav = LocalNav.current; val key = "recipe/${b.id}/$where"
+    // Beside large words there is no room for the tag.
+    val large = LocalDensity.current.fontScale > 1.4f; val tag = @Composable { if (b.missing != null) Tag(if (b.missing == 0) "Cook now" else "${b.missing} missing", b.missing == 0) }
     CellFrame(i, n, modifier) { CellRow(Modifier.morph(key, 8.dp).background(LocalCell.current ?: P.card).clickable(role = Role.Button) { nav.go(Place.Recipe(b.id, key)) }) {
         Photo(b.photo, Modifier.travel("$key/photo", RoundedCornerShape(16.dp)).size(60.dp).clip(RoundedCornerShape(16.dp)))
-        Column(Modifier.weight(1f)) { Box(Modifier.travelText("$key/title")) { Body(b.name) }; Small(b.about); Small(b.more) }
-        if (b.missing != null) Tag(if (b.missing == 0) "Cook now" else "${b.missing} missing", b.missing == 0)
+        Column(Modifier.weight(1f)) { Box(Modifier.travelText("$key/title")) { Body(b.name) }; Small(b.about); Small(b.more); if (large) tag() }
+        if (!large) tag()
     } }
 }

@@ -107,7 +107,7 @@ class QuickCook(private val maker: Maker, val go: () -> Unit) { val busy get() =
         if (past.isNotEmpty()) item("again") { ChipRow { Small("Cook again", Modifier.align(Alignment.CenterVertically)); past.forEach { d -> Chip(d.name) { nav.swap(Place.Making(d.recipeId!!)) } } } }
         item("facts") { Facts(Triple(now.total.money(cur), "cost", null), Triple(if (pan.step == 1) "${pan.half}" else Scale.halves(pan.half), pan.word + if (pan.half == pan.step) "" else "s", null), Triple(now.each.money(cur), "each", null)) }
         val save = r == null || !r.mine; val rows = if (save) 3 else 2
-        item("makes") { Cell(0, rows) { Body("Makes", Modifier.weight(1f)); Stepper(servings(pan.half, pan.word), pan.half.toLong(), { set(pan.makes(pan.half - pan.step)) }, { set(pan.makes(pan.half + pan.step)) }, what = "", canLess = pan.half > pan.step, canMore = pan.half < 200) } }
+        item("makes") { Cell(0, rows) { Body("Makes", Modifier.weight(1f)); Stepper(if (pan.step == 1) "${pan.half}" else Scale.halves(pan.half), pan.half.toLong(), { set(pan.makes(pan.half - pan.step)) }, { set(pan.makes(pan.half + pan.step)) }, what = "${pan.word}s", canLess = pan.half > pan.step, canMore = pan.half < 200) } }
         item("word") { var open by remember { mutableStateOf(false) }; Cell(1, rows, onClick = { open = true }, role = Role.Button) { Body("Served by", Modifier.weight(1f)); Box { Small(pan.word); Menu(open, { open = false }) { listOf("portion", "bowl", "plate", "piece").forEach { w -> MenuRow(w, chosen = w == pan.word) { open = false; if (w != pan.word) { Haptics.tick(); val n = pan.copy(word = w); set(if (n.step == 2 && n.half % 2 == 1) n.makes(n.half + 1) else n) } } } } }; Glyph(R.drawable.ic_down, size = 20.dp, tint = P.muted) } }
         if (save) item("save") { SwitchRow(2, rows, pan.save, "Save as my recipe", if (r != null) "Amounts and steps, for next time" else "What went in, for next time") { set(pan.copy(save = it)) } }
         item("in") { Section("In the dish · ${lines.size}") }
@@ -152,13 +152,14 @@ private fun lineOf(i: KitchenItem) = PanLine(0, i.name, i, minOf(i.qtyLeftMilli,
         if (all.isNotEmpty()) Section("Use soonest first")
         all.forEachIndexed { i, x -> Cell(i, all.size, onClick = { Haptics.tick(); close { add(lineOf(x)) } }, role = Role.Button) { FoodDisc(x.name, FoodGroup.of(x.kitchenCategory)); Two(x.name, listOfNotNull(Qty.text(x.qtyLeftMilli, x.base), if (x.kitchen == PERSONAL_KITCHEN) "Personal" else x.pantry.name, Day.due(x.daysToUseBy)).joinToString(" · "), lines = 2); Glyph(R.drawable.ic_plus, size = 22.dp, tint = P.ink) } }
         if (all.isEmpty()) Small(if (q.isEmpty()) "Every pantry is empty. Type what you used." else "No pantry has that.", Modifier.padding(28.dp, 12.dp), lines = 3)
-        if (q.isNotEmpty()) MainButton("Got “$q” just now", Modifier.padding(16.dp, 12.dp), quiet = true) { new = q.take(120) }
+        if (q.isNotEmpty()) MainButton("Got “$q” just now", Modifier.padding(16.dp, 12.dp), quiet = true) { new = q.take(120).replaceFirstChar(Char::uppercase) }
     } }
 /** Something you bought for this dish: it goes in your own kitchen and all of it into the dish. */
 @Composable private fun JustBought(name: String, add: (PanLine) -> Unit) { val s = LocalStore.current; var unit by remember { mutableStateOf("pcs") }; var amount by remember { mutableStateOf("1") }; var price by remember { mutableStateOf("") }; var wrong by remember { mutableIntStateOf(0) }
     fun num(t: String) = t.replace(',', '.').toDoubleOrNull()
     Column(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp)) {
         Segments(listOf("pcs", "g", "ml"), unit, { it }) { unit = it }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Small("Amount in $unit", Modifier.weight(1f)); Small("Price in ₹", Modifier.weight(1f)) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Field(amount, { amount = it.take(8) }, "Amount in $unit", Modifier.weight(1f), KeyboardType.Decimal); Field(price, { price = it.take(8) }, "Price in ₹", Modifier.weight(1f), KeyboardType.Decimal) }
         Small("It goes into the dish whole, paid by you.", lines = 2)
         MainButton("Add to the dish", Modifier.shake(wrong.takeIf { it > 0 })) { val a = num(amount); val m = num(price)
@@ -244,7 +245,7 @@ private fun Dish.worth(half: Int) = Math.round(totalMinor.toDouble() * half / po
 }
 /** "Goes to SplitEco in 9 min · Undo", and then a moment of sending. */
 @Composable private fun SendingButton(ends: Long, busy: Boolean, undo: () -> Unit) { var now by remember { mutableLongStateOf(System.currentTimeMillis()) }; LaunchedEffect(ends) { while (true) { now = System.currentTimeMillis(); delay(500) } }; val left = ends - now
-    MainButton(if (left <= 0) "Sending to SplitEco…" else "Goes to SplitEco in ${if (left > 60_000) "${(left + 59_999) / 60_000} min" else "${(left + 999) / 1000} s"} · Undo", enabled = left > 0, quiet = true, busy = busy, onClick = undo) }
+    MainButton(if (left <= 0) "Sending to SplitEco…" else "Goes to SplitEco in ${if (left > 60_000) "${(left + 30_000) / 60_000} min" else "${(left + 999) / 1000} s"} · Undo", enabled = left > 0, quiet = true, busy = busy, onClick = undo) }
 /** What became of the bill, when there is something to say. */
 private fun LazyListScope.run(r: Run?) { val (title, note) = when (r?.status) { "waiting" -> "Waiting to send" to "SplitEco couldn’t be reached. CookPool keeps trying, and nothing is sent twice"; "sent" -> "Sent to SplitEco" to null; "changed" -> "Changed in SplitEco" to "CookPool leaves it as it is there"; "empty" -> "Nothing to send" to "It didn’t cost anything"; "deleted" -> "Removed from SplitEco" to null; else -> return }
     item("run") { val c = LocalContext.current; val url = r?.splitecoUrl?.takeIf { it.startsWith("https://") }; Box(Modifier.padding(top = 6.dp)) { if (url != null) LinkRow(0, 1, R.drawable.ic_split, title, note ?: "Open it there") { runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } } else Cell { Glyph(R.drawable.ic_split, size = 22.dp, tint = P.ink); Two(title, note, lines = 3) } } } }
@@ -298,8 +299,8 @@ private fun LazyListScope.run(r: Run?) { val (title, note) = when (r?.status) { 
             Cell(i, all.size + 1, onClick = { close { nav.go(Place.Dish(d.id)) } }) { Photo(Catalogue.photo(d.recipeId, d.name), Modifier.align(Alignment.Top).size(52.dp).clip(RoundedCornerShape(14.dp)))
                 Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { Body(d.name, lines = 2); Small("${Day.label(Day.date(d.cookedAt))} · ${servings(d.portionsHalf, d.servingWord)} · ${d.totalMinor.money(d.currency)}", lines = 2)
                     if (split) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (going) Pill("Goes to SplitEco soon") { close { nav.go(Place.Dish(d.id)) } } else Pill(if (d.state == "finalized") "Edit split" else "Finalize split", solid = d.state != "finalized") { close { nav.sheet = SheetFor.SplitDish(d.id) } }
-                        if (!going && d.state != "finalized") Pill(if (d.state == "open") "In the kitchen" else "Post to kitchen", enabled = d.state == "draft" && busy.isEmpty()) { busy = d.id; s.scope.launch { try { once.send(d.id) { s.api.postDish(d.id, it) }; Haptics.save(); s.say("Posted. People can say what they had"); load.refresh(); s.refreshSoon() } catch (e: Exception) { s.say(e) } finally { busy = "" } } } } }
+                        if (going) Pill("Goes to SplitEco soon", small = true) { close { nav.go(Place.Dish(d.id)) } } else Pill(if (d.state == "finalized") "Edit split" else "Finalize split", solid = d.state != "finalized", small = true) { close { nav.sheet = SheetFor.SplitDish(d.id) } }
+                        if (!going && d.state != "finalized") Pill(if (d.state == "open") "In the kitchen" else "Post to kitchen", enabled = d.state == "draft" && busy.isEmpty(), small = true) { busy = d.id; s.scope.launch { try { once.send(d.id) { s.api.postDish(d.id, it) }; Haptics.save(); s.say("Posted. People can say what they had"); load.refresh(); s.refreshSoon() } catch (e: Exception) { s.say(e) } finally { busy = "" } } } } }
                 Chevron() } }
         if (all != null) LinkRow(if (all.isEmpty()) 0 else all.size, all.size + 1, R.drawable.ic_pot, "Something without a recipe", "Write down what went in") { close { nav.go(Place.Making()) } }
     }

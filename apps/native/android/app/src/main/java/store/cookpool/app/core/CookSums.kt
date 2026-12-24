@@ -126,8 +126,8 @@ object Words {
     fun phase(text: String) = if (wait.containsMatchIn(text)) Phase.Wait else if (off.containsMatchIn(text)) Phase.Off else Phase.On
     /** 0 off, 1 low, 2 medium, 3 high; null when it isn't on the stove at all. */
     fun heat(text: String) = when { phase(text) == Phase.Wait -> 0; !stove.containsMatchIn(text) -> null; text.contains("high", true) -> 3; text.contains("low", true) || text.contains("gentle", true) -> 1; else -> 2 }
-    /** "Fry the onions" of "Fry the onions, then add the garlic". */
-    fun first(text: String) = text.replace(Regex("\\s*\\([^)]*\\)?"), "").split(',', ';', '.').first().trim()
+    /** "Fry the onions" of "Fry the onions, then add the garlic", and all of "Fry the onion, garlic and tomato". */
+    fun first(text: String) = text.replace(Regex("\\s*\\([^)]*\\)?"), "").split(Regex("[;.]|, (and )?then ")).first().trim().let { if (it.length > 60) it.substringBefore(',').trim() else it }
     private val verbs = listOf("soak", "marinate", "rest", "rise", "proof", "chill", "ferment", "brine", "steep", "thaw", "defrost", "set")
     /** The button of a long wait: "Soak now, ping me". */
     fun startNow(text: String) = (verbs.firstOrNull { Regex("\\b$it", RegexOption.IGNORE_CASE).containsMatchIn(text) } ?: "start").replaceFirstChar(Char::uppercase) + " now, ping me"

@@ -131,10 +131,10 @@ private fun LazyListScope.recipeBody(s: Store, nav: Nav, r: Recipe, found: List<
     var text by remember(l.position) { mutableStateOf(plainUnit(milli, l.unit)) }; var mine by remember { mutableLongStateOf(milli) }
     if (milli != mine) { mine = milli; text = plainUnit(milli, l.unit) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        SmallField(text, { t -> if (t.length <= 7 && t.all { it.isDigit() || it == '.' || it == ',' }) { text = t; t.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { mine = Math.round(it * Scale.unit(l.unit)); set(mine) } } }, "${l.name} amount in ${l.unit ?: "pieces"}"); Small(l.unit.orEmpty(), Modifier.widthIn(min = 26.dp, max = 64.dp)) }
+        SmallField(text, { t -> if (t.length <= 7 && t.all { it.isDigit() || it == '.' || it == ',' }) { text = t; t.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { mine = Math.round(it * Scale.unit(l.unit)); set(mine) } } }, "${l.name} amount in ${l.unit ?: "pieces"}"); Small(l.unit.orEmpty(), Modifier.widthIn(min = 34.dp, max = 64.dp)) }
 }
 /** A number in a row, small enough to stand beside its name. */
-@Composable fun SmallField(value: String, change: (String) -> Unit, label: String, width: Dp = 68.dp) = androidx.compose.foundation.text.BasicTextField(value, change, Modifier.widthIn(min = width).width(IntrinsicSize.Min).semantics { contentDescription = label }, singleLine = true, cursorBrush = SolidColor(P.ink),
+@Composable fun SmallField(value: String, change: (String) -> Unit, label: String) = androidx.compose.foundation.text.BasicTextField(value, change, Modifier.width((24 + 11 * (value.length + 1).coerceIn(4, 9) * LocalDensity.current.fontScale).dp).semantics { contentDescription = label }, singleLine = true, cursorBrush = SolidColor(P.ink),
     textStyle = MaterialTheme.typography.bodyLarge.merge(Digits).copy(color = P.ink, textAlign = TextAlign.End), keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = androidx.compose.ui.text.input.ImeAction.Done)) { inner ->
     Box(Modifier.heightIn(min = 48.dp).background(P.raised, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp), Alignment.CenterEnd) { inner() } }
 
