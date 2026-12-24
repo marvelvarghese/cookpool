@@ -5,4 +5,10 @@
     <style name="Theme.CookPool" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
     </style>
+    <!-- The system's own splash, with the hat on its brown; the app's first frame goes on from there. -->
+    <style name="Theme.CookPool.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/page</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.CookPool</item>
+    </style>
 </resources>
