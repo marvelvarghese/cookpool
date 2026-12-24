@@ -38,8 +38,8 @@ class Maker(private val s: Store, private val nav: Nav) {
             val org = d.orgId; var goes: Run? = null
             if (org != null && p.claim) { if (d.myClaimHalf == 0) d = split.send { s.api.claim(org, d.id, minOf(p.step, d.portionsHalf), it) } }
             else if (org != null) { d = split.send(p.who) { s.api.splitPortions(org, d.id, p.who, key = it) }; d = close.send { s.api.finalize(d, it) }; Sending.saw(d.id, runCatching { s.api.run(org, d.id) }.getOrNull().also { goes = it }) }
-            if (p.save) try { Bench.keep(saving.send { k -> s.api.recipeFromDish(d.id, p.name.trim().ifEmpty { null }, steps = r?.guidedSteps?.map { NewStep(it.text, phase = it.phase, heat = it.heat, minSeconds = it.minSeconds, maxSeconds = it.maxSeconds, whistles = it.whistles, handsOff = it.handsOff, timeRule = it.timeRule, tip = it.tip) }, minutes = r?.minutes, key = k) }) } catch (e: ApiError) { s.say("The dish is made, but the recipe wasn’t saved. Save it from the dish", true) }
-            Haptics.save(); if (p.recipe.isNotEmpty()) { CookTimers.stopAll(p.recipe); Bench.finish(p.recipe) }; if (s.cooking?.recipe == p.recipe || p.recipe.isEmpty()) s.cook(null); Pan.keep(null)
+            if (p.save) try { val n = saving.send { k -> s.api.recipeFromDish(d.id, p.name.trim().ifEmpty { null }, steps = r?.guidedSteps?.map { NewStep(it.text, phase = it.phase, heat = it.heat, minSeconds = it.minSeconds, maxSeconds = it.maxSeconds, whistles = it.whistles, handsOff = it.handsOff, timeRule = it.timeRule, tip = it.tip) }, minutes = r?.minutes, key = k) }; Bench.keep(n); Bench.setMine(listOf(n) + Bench.mine.orEmpty().filter { it.id != n.id }) } catch (e: ApiError) { s.say("The dish is made, but the recipe wasn’t saved. Save it from the dish", true) }
+            Haptics.save(); if (p.recipe.isNotEmpty()) { CookTimers.stopAll(p.recipe); Bench.finish(p.recipe) }; if (s.cooking?.recipe == p.recipe) s.cook(null); Pan.keep(null)
             nav.home(); nav.go(Place.Dish(d.id)); s.refreshSoon(0)
             fun gone() { if ((nav.place as? Place.Dish)?.id == d.id) nav.back(); s.refreshSoon(0) }
             val name = s.data.pantries.firstOrNull { it.key == org }?.name ?: "the kitchen"
@@ -234,7 +234,7 @@ private fun Dish.worth(half: Int) = Math.round(totalMinor.toDouble() * half / po
                 if (after > 0) item("left") { val item = d.leftoverItemId; val open = v.final && item != null && mine
                     Cell(rows.size, rows.size + 1, onClick = if (!open) null else ({ s.attempt { val x = try { s.api.item(PERSONAL_KITCHEN, item) } catch (e: ApiError) { if (e.status == 404) null else throw e }; if (x == null || x.qtyLeftMilli <= 0) s.say("The leftovers are gone") else nav.go(Place.Item(item, PERSONAL_KITCHEN)) } })) { FoodDisc("Leftovers", FoodGroup.of("Cooked")); Two("Leftovers", if (v.final) (if (mine) "${servings(left, word)} in your Personal kitchen · ${d.unclaimedMinor.money(d.currency)}" else "kept by ${name(d.cook)}") else if (closed) "${servings(left, word)}, kept by ${if (mine) "you" else name(d.cook)}" else "still up for grabs", lines = 3); if (open) Small("Open") } }
             }
-            if (mine) { val known = d.recipeId?.let { id -> Bench.mine?.firstOrNull { it.id == id } }
+            if (mine) { val known = Bench.mine?.firstOrNull { if (d.recipeId == null) it.name.equals(d.name, true) else it.id == d.recipeId }
                 item("more") { Column(Modifier.padding(top = 16.dp)) {
                     if (known != null) LinkRow(0, 2, R.drawable.ic_book, "Open the recipe", known.name) { nav.go(Place.Recipe(known.id)) }
                     else LinkRow(0, 2, R.drawable.ic_book, "Save as recipe", "Keep the amounts and steps") { if (!busy) { busy = true; s.scope.launch { try { val steps = Bench.recipe(d.recipeId.orEmpty())?.guidedSteps ?: Catalogue.all.firstOrNull { it.name == d.name }?.recipe()?.guidedSteps
