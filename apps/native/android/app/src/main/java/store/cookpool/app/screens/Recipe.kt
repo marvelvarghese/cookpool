@@ -192,7 +192,7 @@ fun sendText(c: Context, text: String) { runCatching { c.startActivity(Intent.cr
         fun change(to: Level?, said: String?, send: suspend () -> Recipe) { if (busy) return; busy = true; want = to
             s.scope.launch { try { val n = send(); Bench.keep(n); load.value = n; s.refreshSoon(); if (said != null) s.say(said) } catch (e: ApiError) { if (e.reason == "no_profile") close { nav.go(Place.PublicProfile); s.say("Choose a handle first, then make it public") } else s.say(e) } finally { busy = false; want = null } } }
         when {
-            r == null -> if (load.failed != null) Failed(load.failed) { load.again() } else Skeleton(4)
+            r == null -> if (load.failed?.status == 404) EmptyNote("This recipe isn’t here", "It was deleted, or it’s no longer shared with you.", icon = R.drawable.ic_book) else if (load.failed != null) Failed(load.failed) { load.again() } else Skeleton(4)
             !r.mine -> Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), Arrangement.spacedBy(14.dp)) {
                 val copy = Bench.copyOf(r)
                 Body((if (r.isSystem) "CookPool made this one, so everyone can see it." else "Only ${r.ownerName?.substringBefore(' ') ?: "its owner"} chooses who sees this recipe.") + if (copy == null) " Save your own copy to choose who sees yours." else " You choose who sees your copy.", color = P.muted, lines = 6)
