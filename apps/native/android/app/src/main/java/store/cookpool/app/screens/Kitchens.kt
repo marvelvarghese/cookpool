@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.*
@@ -20,8 +21,15 @@ import store.cookpool.app.design.*
 @Composable fun StartKitchenSheet(gone: () -> Unit) = Sheet(gone, "Start a kitchen") { ToBuild(R.drawable.ic_house) }
 
 /** Shared kitchens and Personal, one tap apart. */
-@Composable fun PickKitchenSheet(gone: () -> Unit) { val s = LocalStore.current; val nav = LocalNav.current; val all = s.data.pantries.sortedBy { it.key == PERSONAL_KITCHEN }
-    Sheet(gone, "Kitchens") { all.forEachIndexed { i, k -> CellFrame(i, all.size) { CellRow(Modifier.selectable(k.key == s.kitchen, role = Role.RadioButton) { if (k.key != s.kitchen) Haptics.tick(); close { s.enter(k.key) } }) {
-        KitchenTile(k.key.takeIf { it != PERSONAL_KITCHEN }); Two(if (k.key == PERSONAL_KITCHEN) "Personal" else k.name, "${k.itemCount} ${if (k.itemCount == 1) "item" else "items"}" + if (k.key == PERSONAL_KITCHEN) " · only you see it" else ""); if (k.key == s.kitchen) Glyph(R.drawable.ic_check)
-    } } }; LinkButton("Start a kitchen", Modifier.padding(horizontal = 16.dp)) { close { nav.sheet = SheetFor.StartKitchen } } }
+@Composable fun PickKitchenSheet(gone: () -> Unit) { val s = LocalStore.current; val nav = LocalNav.current; var find by rememberSaveable { mutableStateOf("") }; val all = s.data.pantries.sortedBy { it.key == PERSONAL_KITCHEN }
+    fun name(k: Pantry) = if (k.key == PERSONAL_KITCHEN) "Personal" else k.name
+    val shown = all.filter { find.trim().lowercase() in name(it).lowercase() }; val n = shown.size.coerceAtLeast(1) + 1
+    Sheet(gone, "Select a kitchen") {
+        Search(find, { find = it }, "Search for your flat, villa or office"); Spacer(Modifier.height(8.dp))
+        shown.forEachIndexed { i, k -> val mine = k.key == PERSONAL_KITCHEN; val on = k.key == s.kitchen; CellFrame(i, n) { CellRow(Modifier.selectable(on, role = Role.RadioButton) { if (!on) Haptics.tick(); close { s.enter(k.key) } }) {
+            KitchenTile(k.key.takeIf { !mine }, 48.dp); Two(name(k), (if (mine) "Personal · nothing is split" else (s.data.members[k.key]?.let { count(it.size, "member") + " · " } ?: "") + "shared") + " · ${count(k.itemCount, "item")}", lines = 2); if (on) Glyph(R.drawable.ic_check)
+        } } }
+        if (shown.isEmpty()) Cell(0, n) { Small("No matching kitchens") }
+        LinkRow(n - 1, n, R.drawable.ic_plus, "Start a kitchen", end = {}) { close { nav.sheet = SheetFor.StartKitchen } }
+    }
 }
