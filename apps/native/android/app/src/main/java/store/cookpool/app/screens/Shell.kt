@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.*
 import androidx.navigation.*
 import androidx.navigation.compose.*
 import kotlin.math.abs
+import kotlin.math.sqrt
 import store.cookpool.app.R
 import store.cookpool.app.core.*
 import store.cookpool.app.design.*
@@ -59,6 +60,7 @@ private fun fab(p: Place?): Fab? = when (p) {
     val watch = remember { object : NestedScrollConnection {
         var run = 0f
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            if (nav.place?.over == true) return Offset.Zero
             if (consumed.y == 0f) { if (available.y > 0) nav.mini = false; return Offset.Zero }
             if (run * consumed.y < 0) run = 0f
             run += consumed.y
@@ -71,12 +73,13 @@ private fun fab(p: Place?): Fab? = when (p) {
     LaunchedEffect(s.link, busy) { val l = s.link; if (l != null && !busy) { s.link = null; placeOf(l)?.let { (t, p) -> nav.open(t, p) } } }
     val cooking = s.cooking != null; val strip = if (cooking) 68.dp else 0.dp
     CompositionLocalProvider(LocalNav provides nav, LocalStrip provides strip) { SharedTransitionLayout(Modifier.fillMaxSize().background(P.page)) { val shared = this; CompositionLocalProvider(LocalShared provides shared) { Box(Modifier.fillMaxSize()) {
-        NavHost(c, "tab-${Tab.Cook.name}", Modifier.fillMaxSize().nestedScroll(watch), enterTransition = { enter(false) }, exitTransition = { leave(false) }, popEnterTransition = { enter(true) }, popExitTransition = { leave(true) }) {
+        // A card's way home starts slowly under the finger: about a tenth of it at the most, whatever the finger does. Springs start with the square of time, hence the root.
+        ShapedBack({ if (here?.over == true && here.from.isNotEmpty()) 0.075f * sqrt(it) else 0.16f * sqrt(it) }) { NavHost(c, "tab-${Tab.Cook.name}", Modifier.fillMaxSize().nestedScroll(watch), enterTransition = { enter(false) }, exitTransition = { leave(false) }, popEnterTransition = { enter(true) }, popExitTransition = { leave(true) }) {
             for (t in Tab.entries) navigation("${t.name}/$ROOT", "tab-${t.name}") {
                 composable("${t.name}/$ROOT") { Frame(false) { Show(t) } }
                 composable("${t.name}/$PLACE", listOf(navArgument("at") { type = NavType.StringType; defaultValue = "" })) { e -> val p = remember(e) { e.place() }; if (p != null) Frame(p.from.isEmpty()) { Show(p) } }
             }
-        }
+        } }
         AnimatedVisibility(!covered, with(shared) { Modifier.align(Alignment.BottomCenter).renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f) }, enter = slideInVertically(Motion.page()) { it } + fadeIn(Motion.fade()), exit = slideOutVertically(Motion.page()) { it } + fadeOut(Motion.fade())) {
             Column { AnimatedVisibility(cooking) { CookingStrip() }; Bar(nav, entry.tab()) }
         }

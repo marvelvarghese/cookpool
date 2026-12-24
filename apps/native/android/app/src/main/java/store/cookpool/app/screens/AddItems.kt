@@ -94,9 +94,10 @@ private class DrawerState(private val scope: CoroutineScope, private val start: 
         }) }
     fun save() { if (busy) return; busy = true; s.attempt({ busy = false }) { s.buy(on.map { it.line(s.kitchen) }, once); Haptics.save(); nav.back(); s.say("Added ${on.size} ${if (on.size == 1) "item" else "items"} to ${s.kitchenName}") } }
 
+    LightIcons(true)
     BoxWithConstraints(Modifier.fillMaxSize().morph(p.from.ifEmpty { null }, 18.dp, page = true).background(Color.Black)) {
         val h = maxHeight.value; SideEffect { drawer.fit(h) }
-        if (drawer.y.value < 0) return@BoxWithConstraints
+        val placed by remember { derivedStateOf { drawer.y.value >= 0 } }; if (!placed) return@BoxWithConstraints
         // The picture keeps its size and slides, so following a finger costs no layout.
         val tall = (Drawer.stops[Drawer.CAMERA] * h + 30).dp
         Box(Modifier.fillMaxWidth().height(tall).graphicsLayer { translationY = (Drawer.camera(drawer.y.value) - tall.value) / 2 * density; alpha = Drawer.cameraAlpha(drawer.y.value) }) {
@@ -107,7 +108,7 @@ private class DrawerState(private val scope: CoroutineScope, private val start: 
         Column(Modifier.fillMaxWidth().offset { IntOffset(0, (drawer.y.value * density).roundToInt()) }.height((h * (1 - Drawer.stops[Drawer.FULL])).dp).clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(P.page).nestedScroll(nested)) {
             Column(handle.semantics { customActions = listOf(CustomAccessibilityAction("Show the whole list") { scope.launch { drawer.go(Drawer.FULL) }; true }, CustomAccessibilityAction("Show the camera") { scope.launch { drawer.go(Drawer.CAMERA) }; true }) }) {
                 Box(Modifier.fillMaxWidth().height(24.dp), Alignment.Center) { Box(Modifier.size(36.dp, 4.dp).background(P.strong, CircleShape)) }
-                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (on.isEmpty()) "Tick what you bought" else "${on.size} ticked", Modifier.weight(1f).semantics { heading(); liveRegion = LiveRegionMode.Polite }, P.ink, style = MaterialTheme.typography.titleLarge)
                     Chip(s.kitchenName, icon = R.drawable.ic_kitchen) { nav.sheet = SheetFor.PickKitchen }
                 }
@@ -154,9 +155,10 @@ private fun read(s: Store, nav: Nav, photo: Bitmap, receipt: Boolean) { s.say(if
 /** The live picture, once allowed. It asks here and nowhere else; the list works without it. */
 @Composable private fun Viewfinder(lens: MutableState<LifecycleCameraController?>) {
     val context = LocalContext.current; val owner = LocalLifecycleOwner.current
-    var allowed by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }; var asked by rememberSaveable { mutableStateOf(false) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
+    var allowed by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }; var asked by rememberSaveable { mutableStateOf(false) }; var said by rememberSaveable { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it; said = true }
     LaunchedEffect(Unit) { if (!allowed && !asked) { asked = true; ask.launch(Manifest.permission.CAMERA) } }
+    if (!allowed && !said) return
     if (!allowed) { Column(Modifier.fillMaxSize().padding(horizontal = 32.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         Text("CookPool can’t use the camera", color = Color.White, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center); LinkButton("Allow the camera", color = Color.White) { ask.launch(Manifest.permission.CAMERA) }
     }; return }

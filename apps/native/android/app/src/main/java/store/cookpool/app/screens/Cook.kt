@@ -56,12 +56,13 @@ private enum class Sort(val label: String) { All("All recipes"), Ready("Ready no
     }
 }
 
-/** A photo card. The card shares its bounds, its photo and its title with the recipe page. */
+/** A photo card. The card shares its bounds with the recipe page. */
 @Composable fun RecipeCard(b: RecipeBrief, where: String = "card") { val nav = LocalNav.current; val key = "recipe/${b.id}/$where"
     Box(Modifier.width(268.dp).height(262.dp).morph(key, 28.dp).clip(RoundedCornerShape(28.dp)).background(P.card).clickable(role = Role.Button) { nav.go(Place.Recipe(b.id, key)) }.semantics(true) { }) {
         Column {
-            Photo(b.photo, Modifier.travel("$key/photo", RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).fillMaxWidth().height(190.dp))
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { Box(Modifier.travelText("$key/title")) { Body(b.name, weight = FontWeight.SemiBold) }; Small(b.about) }
+            // No shared keys inside: photo and title already lie where the page has them, shrunk, so they travel with the card.
+            Photo(b.photo, Modifier.fillMaxWidth().height(190.dp))
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { Body(b.name, weight = FontWeight.SemiBold); Small(b.about) }
         }
         if (b.missing != null) Tag(if (b.missing == 0) "Cook now" else "${b.missing} missing", b.missing == 0, Modifier.padding(12.dp))
     }

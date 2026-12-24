@@ -36,11 +36,11 @@ val LocalVisible = compositionLocalOf<AnimatedVisibilityScope?> { null }
     if (key == null || shared == null || visible == null || Motion.still) return this
     return with(shared) { this@travel.sharedElement(rememberSharedContentState(key), visible, boundsTransform = { _, _ -> Motion.zoom() }, zIndexInOverlay = 0.7f, clipInOverlayDuringTransition = OverlayClip(shape)) }
 }
-/** A title that travels and grows: two sizes of the same words. */
+/** A title that travels and grows: two sizes of the same words. It passes behind the picture. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable fun Modifier.travelText(key: String?): Modifier {
     val shared = LocalShared.current; val visible = LocalVisible.current
     if (key == null || shared == null || visible == null || Motion.still) return this
-    return with(shared) { this@travelText.sharedBounds(rememberSharedContentState(key), visible, enter = fadeIn(tween(120)), exit = fadeOut(tween(120)), boundsTransform = { _, _ -> Motion.zoom() }, zIndexInOverlay = 0.8f,
+    return with(shared) { this@travelText.sharedBounds(rememberSharedContentState(key), visible, enter = fadeIn(tween(120)), exit = fadeOut(tween(120)), boundsTransform = { _, _ -> Motion.zoom() }, zIndexInOverlay = 0.6f,
         resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopStart)) }
 }

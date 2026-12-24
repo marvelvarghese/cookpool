@@ -40,6 +40,8 @@ import store.cookpool.app.core.*
 ) {
     val x = remember { Animatable(0f) }; val fade = remember { Animatable(1f) }; val scope = rememberCoroutineScope(); val d = LocalDensity.current; val store = LocalStore.current
     var wide by remember { mutableIntStateOf(1) }; var amount by remember { mutableLongStateOf(0L) }; var held by remember { mutableStateOf(false) }
+    // Once logged, the list itself has the new level; only the words on the pill stay.
+    var logged by remember { mutableStateOf(false) }
     val dragging = held || x.value > 0.5f
     val edge = P.action; val fill = P.raised
     fun put(to: Float) { with(d) { Measure.amount(to.toDp().value, wide.toDp().value, left, bought, pieces) }.let { if (it != amount) { Haptics.measure(); amount = it } } }
@@ -48,22 +50,22 @@ import store.cookpool.app.core.*
         .draggable(rememberDraggableState { by ->
             // At once: a late one would cancel the spring that follows the finger.
             scope.launch(start = CoroutineStart.UNDISPATCHED) { val to = (x.value + by).coerceIn(0f, wide.toFloat()); x.snapTo(to); put(to) }
-        }, Orientation.Horizontal, enabled, onDragStarted = { held = true; fade.snapTo(1f); put(x.value) }, onDragStopped = { v ->
+        }, Orientation.Horizontal, enabled, onDragStarted = { held = true; logged = false; fade.snapTo(1f); put(x.value) }, onDragStopped = { v ->
             held = false
             val a = amount; val why = if (a == 0L) null else blocked()
             if (why != null) { Haptics.error(); amount = 0; store.say(why, true); x.animateTo(0f, Motion.snap()) }
             else if (a == 0L) x.animateTo(0f, Motion.snap(), v.coerceAtMost(0f))
             else { Haptics.used(); scope.launch {
                 // The fill runs out to the right; the use is logged on the way, not at the end.
-                launch { delay(if (Motion.still) 0 else 140); use(a) }
+                launch { delay(if (Motion.still) 0 else 140); logged = true; use(a) }
                 launch { fade.animateTo(0f, Motion.fade(90)) }
-                x.animateTo(wide.toFloat(), Motion.sheet()); x.snapTo(0f); amount = 0; fade.snapTo(1f)
+                x.animateTo(wide.toFloat(), Motion.sheet()); x.snapTo(0f); amount = 0; logged = false; fade.snapTo(1f)
             } }
         })
         .drawBehind { wide = size.width.roundToInt(); if (x.value > 0f) {
             drawRect(fill, size = Size(x.value, size.height), alpha = fade.value); drawRect(edge, Offset(x.value - 3.dp.toPx(), 0f), Size(3.dp.toPx(), size.height), fade.value)
         } }) {
-        Box(Modifier.graphicsLayer { translationX = (x.value * 0.12f).coerceAtMost(22.dp.toPx()) }) { content(left - amount) }
+        Box(Modifier.graphicsLayer { translationX = (x.value * 0.12f).coerceAtMost(22.dp.toPx()) }) { content(if (logged) left else left - amount) }
         if (dragging) Row(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).graphicsLayer { alpha = fade.value * (x.value / 12.dp.toPx()).coerceIn(0f, 1f) }.height(44.dp).background(P.action, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp)
             .clearAndSetSemantics { }, Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
             val s = MaterialTheme.typography.bodyMedium.merge(Digits)

@@ -10,12 +10,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
+import androidx.core.view.WindowCompat
 import kotlinx.coroutines.CancellationException
 import store.cookpool.app.R
 import store.cookpool.app.core.*
@@ -54,11 +55,15 @@ val LocalStrip = compositionLocalOf { 0.dp }
     val nav = LocalNav.current; val list = rememberLazyListState(); val d = LocalDensity.current
     val past by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || with(d) { list.firstVisibleItemScrollOffset.toDp() } > height - 40.dp } }
     val solid by animateFloatAsState(if (past) 1f else 0f, Motion.fade(), label = "bar"); val key = from?.ifEmpty { null }; val card = P.card; val page = P.page
-    CompositionLocalProvider(LocalCell provides P.card) { Box(Modifier.fillMaxSize().morph(key, 28.dp, page = true).background(page)) {
+    LightIcons(!past)
+    // Composed while measuring, as the list's items are: their shared bounds then start on the same frame, and the photo stays on its page.
+    CompositionLocalProvider(LocalCell provides P.card) { BoxWithConstraints { Box(Modifier.fillMaxSize().morph(key, 28.dp, page = true).background(page)) {
         Column(Modifier.fillMaxSize().then(if (footer != null) Modifier.imePadding() else Modifier)) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), list, PaddingValues(bottom = 24.dp + if (footer == null) WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp)) {
                 item("photo") { Box(Modifier.fillMaxWidth().height(height).graphicsLayer { clip = true }) {
-                    Box(Modifier.fillMaxSize().travel(key?.let { "$it/photo" }, androidx.compose.ui.graphics.RectangleShape)) { photo(Modifier.fillMaxSize().graphicsLayer { if (!Motion.still && list.firstVisibleItemIndex == 0) translationY = list.firstVisibleItemScrollOffset * 0.35f }) }
+                    Box(Modifier.fillMaxSize().travel(key?.let { "$it/photo" }, androidx.compose.ui.graphics.RectangleShape)) { photo(Modifier.fillMaxSize().graphicsLayer { if (!Motion.still && list.firstVisibleItemIndex == 0) translationY = list.firstVisibleItemScrollOffset * 0.35f })
+                        // A little shade, so the clock reads on any photo.
+                        Box(Modifier.fillMaxWidth().height(72.dp).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.4f), Color.Transparent)))) }
                 } }
                 content()
             }
@@ -72,7 +77,11 @@ val LocalStrip = compositionLocalOf { 0.dp }
                 actions()
             }
         }
-    } }
+    } } }
+}
+/** White clock and battery while this page is on screen, for one that is dark behind them; the theme's own again when it leaves. */
+@Composable fun LightIcons(on: Boolean) { val view = LocalView.current; val dark = P.dark
+    DisposableEffect(on, dark) { val w = (view.context as? android.app.Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }; w?.isAppearanceLightStatusBars = !on && !dark; onDispose { w?.isAppearanceLightStatusBars = !dark } }
 }
 val LocalOnPhoto = compositionLocalOf { 0f }
 /** A button in a PhotoPage's bar. */
