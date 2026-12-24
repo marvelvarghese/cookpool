@@ -1,0 +1,39 @@
+{
+ "data": {
+  "pantries": [
+   {
+    "kind": "personal",
+    "name": "My pantry",
+    "itemCount": 2,
+    "useSoonCount": 0,
+    "expiredCount": 0,
+    "worthMinor": 44800,
+    "currency": "INR"
+   },
+   {
+    "kind": "group",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "slug": "flat-4b-bkrg24",
+    "name": "Flat 4B",
+    "itemCount": 17,
+    "useSoonCount": 4,
+    "expiredCount": 0,
+    "worthMinor": 277695,
+    "currency": "INR",
+    "wastePolicy": "split_equally"
+   },
+   {
+    "kind": "group",
+    "orgId": "org_335b9cc82b164be388551e7912015c21",
+    "slug": "office-pantry-36n8hi",
+    "name": "Office pantry",
+    "itemCount": 3,
+    "useSoonCount": 1,
+    "expiredCount": 0,
+    "worthMinor": 23430,
+    "currency": "INR",
+    "wastePolicy": "buyer_absorbs"
+   }
+  ]
+ }
+}

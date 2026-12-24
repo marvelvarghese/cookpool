@@ -1,0 +1,263 @@
+{
+ "data": {
+  "activity": [
+   {
+    "id": "exp_9b5a2c9003eff679b6",
+    "title": "Used 500 ml Coconut oil",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 15500,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 15500
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_nila",
+      "displayName": "Nila Menon",
+      "amountMinor": 15500
+     }
+    ]
+   },
+   {
+    "id": "exp_79977189cf94ab6ef2",
+    "title": "Used 360 ml Coconut oil",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 11160,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 11160
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 5580
+     },
+     {
+      "splitecoUserId": "se_meera",
+      "displayName": "Meera Nair",
+      "amountMinor": 5580
+     }
+    ]
+   },
+   {
+    "id": "exp_047159e317a2f7ad19",
+    "title": "Used 150 g Red onions",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 900,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_meera",
+      "displayName": "Meera Nair",
+      "amountMinor": 900
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_nila",
+      "displayName": "Nila Menon",
+      "amountMinor": 900
+     }
+    ]
+   },
+   {
+    "id": "exp_58c2659acda4831dbf",
+    "title": "Used 200 g Toor dal",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 3300,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_nila",
+      "displayName": "Nila Menon",
+      "amountMinor": 3300
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 3300
+     }
+    ]
+   },
+   {
+    "id": "exp_15eb13e6745ed8569d",
+    "title": "Used 1300 g Basmati rice",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 16640,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 16640
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 5547
+     },
+     {
+      "splitecoUserId": "se_nila",
+      "displayName": "Nila Menon",
+      "amountMinor": 5547
+     },
+     {
+      "splitecoUserId": "se_meera",
+      "displayName": "Meera Nair",
+      "amountMinor": 5546
+     }
+    ]
+   },
+   {
+    "id": "exp_f4f7bd5cc511bee8e0",
+    "title": "Used 500 g Basmati rice",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 6400,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 6400
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_nila",
+      "displayName": "Nila Menon",
+      "amountMinor": 6400
+     }
+    ]
+   },
+   {
+    "id": "exp_ce07e5246b15a0d4fe",
+    "title": "Used 90 ml Ghee",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 6120,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_nila",
+      "displayName": "Nila Menon",
+      "amountMinor": 6120
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_meera",
+      "displayName": "Meera Nair",
+      "amountMinor": 6120
+     }
+    ]
+   },
+   {
+    "id": "exp_49b2f2cda021d1f1b8",
+    "title": "Used 100 g Paneer",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 4750,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_nila",
+      "displayName": "Nila Menon",
+      "amountMinor": 4750
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 4750
+     }
+    ]
+   },
+   {
+    "id": "exp_7245ff00e2453f1c95",
+    "title": "Used 50 g King fish",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 5400,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 5400
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_nila",
+      "displayName": "Nila Menon",
+      "amountMinor": 5400
+     }
+    ]
+   },
+   {
+    "id": "exp_527544974062514353",
+    "title": "Used 250 ml Milk",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 1650,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_meera",
+      "displayName": "Meera Nair",
+      "amountMinor": 1650
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_nila",
+      "displayName": "Nila Menon",
+      "amountMinor": 1650
+     }
+    ]
+   },
+   {
+    "id": "exp_74afa520a56d134ff9",
+    "title": "Dal Tadka",
+    "date": "2026-12-24",
+    "currency": "INR",
+    "amountMinor": 4000,
+    "paidBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 4000
+     }
+    ],
+    "usedBy": [
+     {
+      "splitecoUserId": "se_dev",
+      "displayName": "Dev Iyer",
+      "amountMinor": 2000
+     },
+     {
+      "splitecoUserId": "se_nila",
+      "displayName": "Nila Menon",
+      "amountMinor": 1000
+     },
+     {
+      "splitecoUserId": "se_meera",
+      "displayName": "Meera Nair",
+      "amountMinor": 1000
+     }
+    ]
+   }
+  ],
+  "me": "se_nila"
+ }
+}

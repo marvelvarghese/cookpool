@@ -1,0 +1,27 @@
+{
+ "data": {
+  "members": [
+   {
+    "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "displayName": "Nila Menon",
+    "role": "admin",
+    "memberId": "se_nila",
+    "joinedAt": "2026-12-24T21:26:03.315Z"
+   },
+   {
+    "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+    "displayName": "Dev Iyer",
+    "role": "builder",
+    "memberId": "se_dev",
+    "joinedAt": "2026-12-24T21:26:03.345Z"
+   },
+   {
+    "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+    "displayName": "Meera Nair",
+    "role": "builder",
+    "memberId": "se_meera",
+    "joinedAt": "2026-12-24T21:26:03.394Z"
+   }
+  ]
+ }
+}

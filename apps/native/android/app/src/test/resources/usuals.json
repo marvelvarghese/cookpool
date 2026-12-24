@@ -1,0 +1,238 @@
+{
+ "data": {
+  "usuals": [
+   {
+    "itemId": "itm_a49e2b5aefdd4efaa60bab77c9baf8ff",
+    "name": "Basmati rice",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "slug": "flat-4b-bkrg24",
+     "name": "Flat 4B"
+    },
+    "lastQtyMilli": 500000,
+    "lastQuantity": 500,
+    "lastUnit": "g",
+    "lastLabel": null,
+    "consumers": [
+     "usr_9328fb9f092f4863b149a0c1e8affc76"
+    ],
+    "usedCount": 2,
+    "lastUsedAt": "2026-12-24T21:26:04.228Z",
+    "qtyLeftMilli": 3000000,
+    "measures": [],
+    "now": {
+     "bucket": "night",
+     "qtyMilli": 500000,
+     "quantity": 500,
+     "unit": "g",
+     "label": null,
+     "consumerIds": [
+      "usr_9328fb9f092f4863b149a0c1e8affc76"
+     ],
+     "count": 2
+    },
+    "strip": false
+   },
+   {
+    "itemId": "itm_32203e1d96c44ee9a46dcf2d4bb4623f",
+    "name": "Dark chocolate",
+    "pantry": {
+     "kind": "personal",
+     "name": "My pantry"
+    },
+    "lastQtyMilli": 1000,
+    "lastQuantity": 1,
+    "lastUnit": "pcs",
+    "lastLabel": null,
+    "consumers": [
+     "usr_9328fb9f092f4863b149a0c1e8affc76"
+    ],
+    "usedCount": 1,
+    "lastUsedAt": "2026-12-24T21:26:04.488Z",
+    "qtyLeftMilli": 3000,
+    "measures": [],
+    "now": null,
+    "strip": false
+   },
+   {
+    "itemId": "itm_b94f81eead2d434fac04883e28459872",
+    "name": "Rolled oats",
+    "pantry": {
+     "kind": "personal",
+     "name": "My pantry"
+    },
+    "lastQtyMilli": 300000,
+    "lastQuantity": 300,
+    "lastUnit": "g",
+    "lastLabel": null,
+    "consumers": [
+     "usr_9328fb9f092f4863b149a0c1e8affc76"
+    ],
+    "usedCount": 1,
+    "lastUsedAt": "2026-12-24T21:26:04.477Z",
+    "qtyLeftMilli": 700000,
+    "measures": [],
+    "now": null,
+    "strip": false
+   },
+   {
+    "itemId": "itm_6c0101ec2f914415b55adfb85573d88c",
+    "name": "Oat biscuits",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_335b9cc82b164be388551e7912015c21",
+     "slug": "office-pantry-36n8hi",
+     "name": "Office pantry"
+    },
+    "lastQtyMilli": 9000,
+    "lastQuantity": 9,
+    "lastUnit": "pcs",
+    "lastLabel": null,
+    "consumers": [
+     "usr_34bc3abc9a7b4093b3d7c94c1f8b94e4",
+     "usr_a2a01718d3c94f90b3c90f346078e999",
+     "usr_9328fb9f092f4863b149a0c1e8affc76"
+    ],
+    "usedCount": 1,
+    "lastUsedAt": "2026-12-24T21:26:04.428Z",
+    "qtyLeftMilli": 9000,
+    "measures": [],
+    "now": null,
+    "strip": false
+   },
+   {
+    "itemId": "itm_9229ca4492d24047bdb2582e49eef41e",
+    "name": "Filter coffee",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_335b9cc82b164be388551e7912015c21",
+     "slug": "office-pantry-36n8hi",
+     "name": "Office pantry"
+    },
+    "lastQtyMilli": 100000,
+    "lastQuantity": 100,
+    "lastUnit": "g",
+    "lastLabel": null,
+    "consumers": [
+     "usr_9328fb9f092f4863b149a0c1e8affc76"
+    ],
+    "usedCount": 1,
+    "lastUsedAt": "2026-12-24T21:26:04.385Z",
+    "qtyLeftMilli": 180000,
+    "measures": [],
+    "now": null,
+    "strip": false
+   },
+   {
+    "itemId": "itm_cb33de434c794473bd021e4cf8a62ac0",
+    "name": "Milk",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "slug": "flat-4b-bkrg24",
+     "name": "Flat 4B"
+    },
+    "lastQtyMilli": 250000,
+    "lastQuantity": 250,
+    "lastUnit": "ml",
+    "lastLabel": null,
+    "consumers": [
+     "usr_9328fb9f092f4863b149a0c1e8affc76"
+    ],
+    "usedCount": 1,
+    "lastUsedAt": "2026-12-24T21:26:04.340Z",
+    "qtyLeftMilli": 750000,
+    "measures": [
+     {
+      "id": "msr_a0ade7c64da246bd8b20480867e07292",
+      "one": "glass",
+      "many": "glasses",
+      "count": 4,
+      "amountMilli": 1000000
+     }
+    ],
+    "now": null,
+    "strip": false
+   },
+   {
+    "itemId": "itm_20404cb5b08a4678b9cdfe07e6cfc0f8",
+    "name": "King fish",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "slug": "flat-4b-bkrg24",
+     "name": "Flat 4B"
+    },
+    "lastQtyMilli": 50000,
+    "lastQuantity": 50,
+    "lastUnit": "g",
+    "lastLabel": null,
+    "consumers": [
+     "usr_9328fb9f092f4863b149a0c1e8affc76"
+    ],
+    "usedCount": 1,
+    "lastUsedAt": "2026-12-24T21:26:04.313Z",
+    "qtyLeftMilli": 450000,
+    "measures": [],
+    "now": null,
+    "strip": false
+   },
+   {
+    "itemId": "itm_d3c693ab85634488b078ab1ffd73d254",
+    "name": "Red onions",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "slug": "flat-4b-bkrg24",
+     "name": "Flat 4B"
+    },
+    "lastQtyMilli": 150000,
+    "lastQuantity": 150,
+    "lastUnit": "g",
+    "lastLabel": null,
+    "consumers": [
+     "usr_9328fb9f092f4863b149a0c1e8affc76"
+    ],
+    "usedCount": 1,
+    "lastUsedAt": "2026-12-24T21:26:04.156Z",
+    "qtyLeftMilli": 600000,
+    "measures": [
+     {
+      "id": "msr_a0f2d982b960486e8ea5d0b3e4532544",
+      "one": "onion",
+      "many": "onions",
+      "count": 1,
+      "amountMilli": 150000
+     }
+    ],
+    "now": null,
+    "strip": false
+   },
+   {
+    "itemId": "itm_86ae85d8c3bc4e3faac20534f11a91c6",
+    "name": "Coconut oil",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "slug": "flat-4b-bkrg24",
+     "name": "Flat 4B"
+    },
+    "lastQtyMilli": 500000,
+    "lastQuantity": 500,
+    "lastUnit": "ml",
+    "lastLabel": null,
+    "consumers": [
+     "usr_9328fb9f092f4863b149a0c1e8affc76"
+    ],
+    "usedCount": 1,
+    "lastUsedAt": "2026-12-24T21:26:04.090Z",
+    "qtyLeftMilli": 140000,
+    "measures": [],
+    "now": null,
+    "strip": false
+   }
+  ],
+  "bucket": "night"
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "data": {
+  "comments": [
+   {
+    "id": "cmt_88415f02d9be46989421228c9008e85e",
+    "postId": "pst_3da67586cc9841d1923d4ef4d8b1ad6f",
+    "author": {
+     "userId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+     "handle": "deviyer",
+     "name": "Dev Iyer",
+     "about": null,
+     "privacy": "public"
+    },
+    "body": "Save me some.",
+    "createdAt": "2026-12-24T21:26:05.708Z",
+    "mine": false,
+    "canRemove": true
+   }
+  ],
+  "count": 1,
+  "nextCursor": null
+ }
+}

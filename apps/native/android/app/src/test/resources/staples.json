@@ -1,0 +1,170 @@
+{
+ "data": {
+  "pantries": [
+   {
+    "owner": {
+     "kind": "personal"
+    },
+    "currency": "INR",
+    "splitAmong": [],
+    "staples": [
+     {
+      "id": "stp_89c49111591a4eaebd90089ea39f8ace",
+      "name": "Salt",
+      "foodKey": "salt",
+      "status": "ok",
+      "lastPriceMinor": null,
+      "currency": null,
+      "lastQtyMilli": null,
+      "lastUnit": null,
+      "wantQtyMilli": null,
+      "wantUnit": null,
+      "boughtAt": null,
+      "updatedBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "updatedAt": "1970-01-01T00:00:00.000Z"
+     },
+     {
+      "id": "stp_3ea590848bb743ffae9fbd6c8468cff3",
+      "name": "Water",
+      "foodKey": "water",
+      "status": "ok",
+      "lastPriceMinor": null,
+      "currency": null,
+      "lastQtyMilli": null,
+      "lastUnit": null,
+      "wantQtyMilli": null,
+      "wantUnit": null,
+      "boughtAt": null,
+      "updatedBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "updatedAt": "1970-01-01T00:00:00.000Z"
+     }
+    ],
+    "isSet": false,
+    "items": [
+     {
+      "id": "shp_296e403d906f4654aac4e2886ebb8fd8",
+      "name": "Chia seeds",
+      "qtyMilli": 200000,
+      "unit": "g",
+      "addedBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "createdAt": "2026-12-24T21:26:04.631Z",
+      "reason": null,
+      "lastPriceMinor": null,
+      "currency": null
+     }
+    ]
+   },
+   {
+    "owner": {
+     "kind": "group",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "slug": "flat-4b-bkrg24",
+     "name": "Flat 4B"
+    },
+    "currency": "INR",
+    "splitAmong": [
+     "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "usr_2cd9776345584a5eba37bbc488e31cf6",
+     "usr_fa068d1663e64b4fa2690af30a85ada9"
+    ],
+    "staples": [
+     {
+      "id": "stp_d7dfa1dec9cf4fb88465b9a981b1a04b",
+      "name": "Coconut oil",
+      "foodKey": "coconut_oil",
+      "status": "ok",
+      "lastPriceMinor": null,
+      "currency": null,
+      "lastQtyMilli": null,
+      "lastUnit": null,
+      "wantQtyMilli": null,
+      "wantUnit": null,
+      "boughtAt": null,
+      "updatedBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "updatedAt": "2026-12-24T21:26:04.620Z"
+     },
+     {
+      "id": "stp_26e180f46a824871a506fd9f46705781",
+      "name": "Dish soap",
+      "foodKey": null,
+      "status": "out",
+      "lastPriceMinor": null,
+      "currency": null,
+      "lastQtyMilli": null,
+      "lastUnit": null,
+      "wantQtyMilli": null,
+      "wantUnit": null,
+      "boughtAt": null,
+      "updatedBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "updatedAt": "2026-12-24T21:26:04.600Z"
+     }
+    ],
+    "isSet": true,
+    "items": [
+     {
+      "id": "shp_7b8ab43f5ca44dfd80e9ec6da63ee811",
+      "name": "Coconut oil",
+      "qtyMilli": null,
+      "unit": null,
+      "addedBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "createdAt": "2026-12-24T21:26:04.126Z",
+      "reason": "Running low in pantry",
+      "lastPriceMinor": 31000,
+      "currency": "INR"
+     },
+     {
+      "id": "shp_2e1b3fb0771944568886a0e14929c81b",
+      "name": "Ginger",
+      "qtyMilli": 100000,
+      "unit": "g",
+      "addedBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "createdAt": "2026-12-24T21:26:04.533Z",
+      "reason": null,
+      "lastPriceMinor": null,
+      "currency": null
+     },
+     {
+      "id": "shp_e45a51334ec94ee4895261e802ebbc77",
+      "name": "Curry leaves",
+      "qtyMilli": 1000,
+      "unit": "bunch",
+      "addedBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "createdAt": "2026-12-24T21:26:04.549Z",
+      "reason": null,
+      "lastPriceMinor": null,
+      "currency": null
+     }
+    ]
+   },
+   {
+    "owner": {
+     "kind": "group",
+     "orgId": "org_335b9cc82b164be388551e7912015c21",
+     "slug": "office-pantry-36n8hi",
+     "name": "Office pantry"
+    },
+    "currency": "INR",
+    "splitAmong": [
+     "usr_a2a01718d3c94f90b3c90f346078e999",
+     "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "usr_34bc3abc9a7b4093b3d7c94c1f8b94e4"
+    ],
+    "staples": [],
+    "isSet": true,
+    "items": [
+     {
+      "id": "shp_a06906f3eb644070bd0bae8b8f577838",
+      "name": "Milk",
+      "qtyMilli": 1000000,
+      "unit": "L",
+      "addedBy": "usr_a2a01718d3c94f90b3c90f346078e999",
+      "createdAt": "2026-12-24T21:26:04.567Z",
+      "reason": null,
+      "lastPriceMinor": null,
+      "currency": null
+     }
+    ]
+   }
+  ]
+ }
+}

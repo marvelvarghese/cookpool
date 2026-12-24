@@ -148,7 +148,11 @@ console.log("uses, a purchase and shopping lists");
 // ── Recipes ──────────────────────────────────────────────────
 const line = (name, quantity, unit, isMain = false) => (quantity === null ? { name, toTaste: true } : { name, quantity, unit, isMain });
 const timed = (text, minutes, more) => ({ text, ...(minutes ? { minSeconds: minutes * 60, maxSeconds: minutes * 60 } : {}), ...more });
+// A line only finds what is in the kitchen when it names a food the server knows.
+const foods = {};
+const food = async (name) => (foods[name] ??= ((await call("nila", "GET", `/v1/kitchen/foods?q=${encodeURIComponent(name)}`)).foods.find((f) => [f.name, f.matchedName].some((n) => n.toLowerCase() === name.toLowerCase())) ?? { key: null }).key);
 const recipe = async (who, body, listed) => {
+  for (const l of body.lines ?? []) l.foodKey = await food(l.name);
   const r = (await post(who, me("recipes"), body)).recipe;
   return listed ? (await call(who, "PATCH", me(`recipes/${r.id}`), { listed: true })).recipe : r;
 };

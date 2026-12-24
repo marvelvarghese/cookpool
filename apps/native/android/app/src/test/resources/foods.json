@@ -1,0 +1,33 @@
+{
+ "data": {
+  "foods": [
+   {
+    "key": "curd",
+    "name": "Curd (yogurt)",
+    "dimension": "mass",
+    "eachG": null,
+    "category": "dairy",
+    "gPerMl": 1.03,
+    "matchedName": "curd"
+   },
+   {
+    "key": "hung_curd",
+    "name": "Hung curd (Greek yogurt)",
+    "dimension": "mass",
+    "eachG": null,
+    "category": "dairy",
+    "gPerMl": null,
+    "matchedName": "hung curd"
+   },
+   {
+    "key": "tofu",
+    "name": "Tofu",
+    "dimension": "mass",
+    "eachG": null,
+    "category": "protein",
+    "gPerMl": null,
+    "matchedName": "bean curd"
+   }
+  ]
+ }
+}

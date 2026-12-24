@@ -1,0 +1,447 @@
+{
+ "data": {
+  "items": [
+   {
+    "id": "txn_b8899790de3e4d218ecf772d80f75614",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Tomato Rice: Basmati rice (200 g)",
+    "totalMinor": 2560,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:05.221Z",
+    "createdBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "createdAt": "2026-12-24T21:26:05.221Z",
+    "sourceKind": "dish",
+    "sourceId": "dsh_81962695fb0941aeaa4731ec0e96bf1d",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 2560,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 0,
+      "owedMinor": 2560
+     }
+    ]
+   },
+   {
+    "id": "txn_72198ace5e854136bbe53be8491653ed",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Nadan Egg Curry: Eggs (5 pcs), Red onions (150 g)",
+    "totalMinor": 4900,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:05.132Z",
+    "createdBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "createdAt": "2026-12-24T21:26:05.132Z",
+    "sourceKind": "dish",
+    "sourceId": "dsh_08971aa09bd1438789effe42271e8c70",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 4000,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "paidMinor": 900,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 0,
+      "owedMinor": 4900
+     }
+    ]
+   },
+   {
+    "id": "txn_61a8a693f97046b6905475fa9dcb9e82",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "dish",
+    "title": "Dal Tadka",
+    "totalMinor": 9820,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:05.096Z",
+    "createdBy": "usr_2cd9776345584a5eba37bbc488e31cf6",
+    "createdAt": "2026-12-24T21:26:05.096Z",
+    "sourceKind": "dish",
+    "sourceId": "dsh_f844872685094ce1b4923dc0e49f23f6",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 9820,
+      "owedMinor": 4910
+     },
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 0,
+      "owedMinor": 2455
+     },
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "paidMinor": 0,
+      "owedMinor": 2455
+     }
+    ]
+   },
+   {
+    "id": "txn_4bfc5df2c6984d86831582ca8313d64f",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Dal Tadka: Toor dal (200 g), Red onions (100 g), Tomato (100 g), Ghee (15 ml)",
+    "totalMinor": 5820,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:05.011Z",
+    "createdBy": "usr_2cd9776345584a5eba37bbc488e31cf6",
+    "createdAt": "2026-12-24T21:26:05.011Z",
+    "sourceKind": "dish",
+    "sourceId": "dsh_f844872685094ce1b4923dc0e49f23f6",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 5220,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "paidMinor": 600,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 0,
+      "owedMinor": 5820
+     }
+    ]
+   },
+   {
+    "id": "txn_f85d9662834843f4990735d713a447ee",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Milk (250 ml)",
+    "totalMinor": 1650,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:04.340Z",
+    "createdBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "createdAt": "2026-12-24T21:26:04.340Z",
+    "sourceKind": "item",
+    "sourceId": "itm_cb33de434c794473bd021e4cf8a62ac0",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "paidMinor": 1650,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 0,
+      "owedMinor": 1650
+     }
+    ]
+   },
+   {
+    "id": "txn_00d6d2610a6449e79908517f516ca91d",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "King fish (50 g)",
+    "totalMinor": 5400,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:04.313Z",
+    "createdBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "createdAt": "2026-12-24T21:26:04.313Z",
+    "sourceKind": "item",
+    "sourceId": "itm_20404cb5b08a4678b9cdfe07e6cfc0f8",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 5400,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 0,
+      "owedMinor": 5400
+     }
+    ]
+   },
+   {
+    "id": "txn_7b96db0ce12243a8b68457cb7ebe1f1c",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Paneer (100 g)",
+    "totalMinor": 4750,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:04.290Z",
+    "createdBy": "usr_2cd9776345584a5eba37bbc488e31cf6",
+    "createdAt": "2026-12-24T21:26:04.290Z",
+    "sourceKind": "item",
+    "sourceId": "itm_994b16cc85b84ed29e906895678cee83",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 4750,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 0,
+      "owedMinor": 4750
+     }
+    ]
+   },
+   {
+    "id": "txn_108c21642c6841dbaca69ae2683c52c7",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Ghee (90 ml)",
+    "totalMinor": 6120,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:04.249Z",
+    "createdBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+    "createdAt": "2026-12-24T21:26:04.249Z",
+    "sourceKind": "item",
+    "sourceId": "itm_2b113dd7c28c49d4b5ed8a69cedbd429",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 6120,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "paidMinor": 0,
+      "owedMinor": 6120
+     }
+    ]
+   },
+   {
+    "id": "txn_81cb81006daf49a2ac254405a2c98d2d",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Basmati rice (500 g)",
+    "totalMinor": 6400,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:04.228Z",
+    "createdBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "createdAt": "2026-12-24T21:26:04.228Z",
+    "sourceKind": "item",
+    "sourceId": "itm_a49e2b5aefdd4efaa60bab77c9baf8ff",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 6400,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 0,
+      "owedMinor": 6400
+     }
+    ]
+   },
+   {
+    "id": "txn_531c2d744b9f437f9bab27db95c998ba",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Basmati rice (1300 g)",
+    "totalMinor": 16640,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:04.198Z",
+    "createdBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "createdAt": "2026-12-24T21:26:04.198Z",
+    "sourceKind": "item",
+    "sourceId": "itm_a49e2b5aefdd4efaa60bab77c9baf8ff",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 16640,
+      "owedMinor": 5547
+     },
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 0,
+      "owedMinor": 5547
+     },
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "paidMinor": 0,
+      "owedMinor": 5546
+     }
+    ]
+   },
+   {
+    "id": "txn_19dab06ac08848e69d4be6fe17d46a41",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Toor dal (200 g)",
+    "totalMinor": 3300,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:04.179Z",
+    "createdBy": "usr_2cd9776345584a5eba37bbc488e31cf6",
+    "createdAt": "2026-12-24T21:26:04.179Z",
+    "sourceKind": "item",
+    "sourceId": "itm_c09a399ac26546478308f91230367961",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 3300,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 0,
+      "owedMinor": 3300
+     }
+    ]
+   },
+   {
+    "id": "txn_89e1da44e6c14141b963b30e0c1c9678",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Red onions (150 g)",
+    "totalMinor": 900,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:04.156Z",
+    "createdBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "createdAt": "2026-12-24T21:26:04.156Z",
+    "sourceKind": "item",
+    "sourceId": "itm_d3c693ab85634488b078ab1ffd73d254",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "paidMinor": 900,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 0,
+      "owedMinor": 900
+     }
+    ]
+   },
+   {
+    "id": "txn_21b3cd74989d485f977499313f809564",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Coconut oil (360 ml)",
+    "totalMinor": 11160,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:04.115Z",
+    "createdBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+    "createdAt": "2026-12-24T21:26:04.115Z",
+    "sourceKind": "item",
+    "sourceId": "itm_86ae85d8c3bc4e3faac20534f11a91c6",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 11160,
+      "owedMinor": 5580
+     },
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "paidMinor": 0,
+      "owedMinor": 5580
+     }
+    ]
+   },
+   {
+    "id": "txn_ea78b6a2af924512a8073b5f4f85d228",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "kind": "use",
+    "title": "Coconut oil (500 ml)",
+    "totalMinor": 15500,
+    "currency": "INR",
+    "occurredAt": "2026-12-24T21:26:04.090Z",
+    "createdBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "createdAt": "2026-12-24T21:26:04.090Z",
+    "sourceKind": "item",
+    "sourceId": "itm_86ae85d8c3bc4e3faac20534f11a91c6",
+    "reverses": null,
+    "reversed": false,
+    "reversedBy": null,
+    "method": null,
+    "note": null,
+    "splits": [
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "paidMinor": 15500,
+      "owedMinor": 0
+     },
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "paidMinor": 0,
+      "owedMinor": 15500
+     }
+    ]
+   }
+  ],
+  "nextCursor": null
+ }
+}

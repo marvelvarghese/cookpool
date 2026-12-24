@@ -1,0 +1,248 @@
+{
+ "data": {
+  "items": [
+   {
+    "kind": "use_soon",
+    "item": {
+     "id": "itm_d08f2185c87b4cfaa868510309cf5bc4",
+     "ref": "org:org_335b9cc82b164be388551e7912015c21:itm_d08f2185c87b4cfaa868510309cf5bc4",
+     "name": "Milk",
+     "pantry": {
+      "kind": "group",
+      "orgId": "org_335b9cc82b164be388551e7912015c21",
+      "slug": "office-pantry-36n8hi",
+      "name": "Office pantry"
+     },
+     "orgId": "org_335b9cc82b164be388551e7912015c21",
+     "qtyLeftMilli": 400000,
+     "quantity": 400,
+     "unit": "ml",
+     "expiresOn": "2026-12-24",
+     "daysToUseBy": 0,
+     "canUse": true
+    },
+    "usual": null
+   },
+   {
+    "kind": "claim_dish",
+    "dish": {
+     "id": "dsh_48f12233c8bb4be999378f1536773447",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "groupName": "Flat 4B",
+     "groupSlug": "flat-4b-bkrg24",
+     "name": "Banana Fritters",
+     "cook": "usr_fa068d1663e64b4fa2690af30a85ada9",
+     "cookName": "Meera Nair",
+     "state": "open",
+     "splitMode": "claims",
+     "portionsHalf": 6,
+     "claimedHalf": 2,
+     "unclaimedHalf": 4,
+     "perPortionMinor": 3000,
+     "totalMinor": 9000,
+     "currency": "INR",
+     "cookedAt": "2026-12-24T21:26:05.185Z"
+    }
+   },
+   {
+    "kind": "finalize_dish",
+    "dish": {
+     "id": "dsh_19125c2ee0474e55b3cb3ef8183c7e05",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "groupName": "Flat 4B",
+     "groupSlug": "flat-4b-bkrg24",
+     "name": "Palak Paneer",
+     "cook": "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "cookName": "Nila Menon",
+     "state": "draft",
+     "splitMode": "assign",
+     "portionsHalf": 6,
+     "claimedHalf": 0,
+     "unclaimedHalf": 6,
+     "perPortionMinor": 1025,
+     "totalMinor": 3075,
+     "currency": "INR",
+     "cookedAt": "2026-12-24T21:26:05.115Z"
+    }
+   },
+   {
+    "kind": "finalize_dish",
+    "dish": {
+     "id": "dsh_08971aa09bd1438789effe42271e8c70",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "groupName": "Flat 4B",
+     "groupSlug": "flat-4b-bkrg24",
+     "name": "Nadan Egg Curry",
+     "cook": "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "cookName": "Nila Menon",
+     "state": "open",
+     "splitMode": "claims",
+     "portionsHalf": 8,
+     "claimedHalf": 4,
+     "unclaimedHalf": 4,
+     "perPortionMinor": 2245,
+     "totalMinor": 8980,
+     "currency": "INR",
+     "cookedAt": "2026-12-24T21:26:05.132Z"
+    }
+   },
+   {
+    "kind": "finalize_dish",
+    "dish": {
+     "id": "dsh_81962695fb0941aeaa4731ec0e96bf1d",
+     "orgId": null,
+     "groupName": null,
+     "groupSlug": null,
+     "name": "Tomato Rice",
+     "cook": "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "cookName": "Nila Menon",
+     "state": "draft",
+     "splitMode": "assign",
+     "portionsHalf": 4,
+     "claimedHalf": 0,
+     "unclaimedHalf": 4,
+     "perPortionMinor": 1280,
+     "totalMinor": 2560,
+     "currency": "INR",
+     "cookedAt": "2026-12-24T21:26:05.221Z"
+    }
+   },
+   {
+    "kind": "use_soon",
+    "item": {
+     "id": "itm_cb33de434c794473bd021e4cf8a62ac0",
+     "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_cb33de434c794473bd021e4cf8a62ac0",
+     "name": "Milk",
+     "pantry": {
+      "kind": "group",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "slug": "flat-4b-bkrg24",
+      "name": "Flat 4B"
+     },
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "qtyLeftMilli": 750000,
+     "quantity": 750,
+     "unit": "ml",
+     "expiresOn": "2026-12-25",
+     "daysToUseBy": 1,
+     "canUse": true
+    },
+    "usual": {
+     "quantity": 250,
+     "unit": "ml",
+     "qtyMilli": 250000
+    }
+   },
+   {
+    "kind": "use_soon",
+    "item": {
+     "id": "itm_444a90bccb6e47f182e49c67cff098a2",
+     "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_444a90bccb6e47f182e49c67cff098a2",
+     "name": "Spinach",
+     "pantry": {
+      "kind": "group",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "slug": "flat-4b-bkrg24",
+      "name": "Flat 4B"
+     },
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "qtyLeftMilli": 250000,
+     "quantity": 250,
+     "unit": "g",
+     "expiresOn": "2026-12-25",
+     "daysToUseBy": 1,
+     "canUse": true
+    },
+    "usual": null
+   },
+   {
+    "kind": "use_soon",
+    "item": {
+     "id": "itm_20404cb5b08a4678b9cdfe07e6cfc0f8",
+     "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_20404cb5b08a4678b9cdfe07e6cfc0f8",
+     "name": "King fish",
+     "pantry": {
+      "kind": "group",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "slug": "flat-4b-bkrg24",
+      "name": "Flat 4B"
+     },
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "qtyLeftMilli": 450000,
+     "quantity": 450,
+     "unit": "g",
+     "expiresOn": "2026-12-26",
+     "daysToUseBy": 2,
+     "canUse": true
+    },
+    "usual": {
+     "quantity": 50,
+     "unit": "g",
+     "qtyMilli": 50000
+    }
+   }
+  ],
+  "counts": {
+   "claim_dish": 1,
+   "finalize_dish": 3,
+   "use_soon": 4,
+   "payment_due": 0,
+   "flag": 0,
+   "total": 8
+  },
+  "asks": [
+   {
+    "kind": "ask",
+    "ask": {
+     "id": "ask_f38f3ca2dbbb4d8487df7f8d8cf1c6f2",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "item": {
+      "id": "itm_1d0dedf3d1944e1a9cbd051361665b92",
+      "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_1d0dedf3d1944e1a9cbd051361665b92",
+      "name": "Darjeeling tea",
+      "pantry": {
+       "kind": "group",
+       "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+       "slug": "flat-4b-bkrg24",
+       "name": "Flat 4B"
+      },
+      "displayUnit": "g",
+      "qtyLeftMilli": 100000,
+      "qtyLeft": 100,
+      "state": "active"
+     },
+     "asker": "usr_2cd9776345584a5eba37bbc488e31cf6",
+     "askerName": "Dev Iyer",
+     "qtyMilli": 10000,
+     "quantity": 10,
+     "unit": "g",
+     "label": null,
+     "amount": "10 g",
+     "consumers": [
+      "usr_2cd9776345584a5eba37bbc488e31cf6"
+     ],
+     "consumerNames": [
+      "Dev Iyer"
+     ],
+     "weights": null,
+     "source": "pantry",
+     "state": "pending",
+     "createdAt": "2026-12-24T21:26:05.482Z",
+     "expiresAt": "2026-12-25T21:26:05.482Z",
+     "answeredAt": null,
+     "answeredBy": null,
+     "answerer": "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "answererName": "Nila Menon",
+     "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "costMinor": 5200,
+     "backMinor": 5200,
+     "currency": "INR",
+     "enough": true,
+     "moveId": null,
+     "txnId": null
+    }
+   }
+  ],
+  "splitReminders": []
+ }
+}
