@@ -51,8 +51,8 @@ import store.cookpool.app.design.*
         Text("CookPool uses your SplitEco account, so what you share is split there.", Modifier.padding(top = 12.dp, bottom = 48.dp).widthIn(max = 320.dp), P.muted, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         problem?.let { Text(it.message, Modifier.padding(bottom = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, P.owe, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
         MainButton("Continue with SplitEco", Modifier.widthIn(max = 420.dp).shake(problem), busy = busy) { start() }
-        // Only in builds that talk to a server on this machine; the release address is https, so this is compiled out.
-        if (BuildConfig.API_BASE.startsWith("http://")) {
+        // Only in builds for a server on this machine; a release has none of it.
+        if (BuildConfig.TEST_PEOPLE) {
             Small("Local test people", Modifier.padding(top = 28.dp, bottom = 4.dp))
             @OptIn(ExperimentalLayoutApi::class) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) { for (p in listOf("nila", "dev", "meera", "asha", "ben")) Chip(p.replaceFirstChar(Char::uppercase)) { run { s.testSignIn(p) } } }
         }

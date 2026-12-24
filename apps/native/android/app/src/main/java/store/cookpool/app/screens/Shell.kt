@@ -99,15 +99,17 @@ private fun fab(p: Place?): Fab? = when (p) {
 /**
  * Every page: it knows whether it is coming or going, for shared bounds, and gets round corners as the back gesture shrinks it.
  * A page on its way out lets touches through to the one behind, so you can tap on at once. An empty clip does that: a page
- * closing into its card is drawn above everything by then, clip or not; any other has faded before it is cut.
+ * closing into its card is drawn above everything once that movement has begun, clip or not; any other has faded before it is cut.
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable private fun AnimatedVisibilityScope.Frame(rounds: Boolean, over: Boolean, left: () -> Boolean, content: @Composable () -> Unit) {
     val corner by transition.animateDp({ tween(200, easing = LinearEasing) }, label = "corner") { if (it == EnterExitState.PostExit && rounds) 39.dp else 0.dp }
+    val shared = LocalShared.current
     val gone by transition.animateFloat({ tween(300, easing = LinearEasing) }, label = "gone") { if (it == EnterExitState.Visible) 0f else 1f }
     CompositionLocalProvider(LocalVisible provides this) { Box(Modifier.fillMaxSize().graphicsLayer {
         // Asked of the back stack: going back while a page still opens only plays it backwards, and it would keep the touches till the end.
         val leaving = left()
-        if (leaving && (gone >= 1f || (!rounds && over && !Motion.still))) { clip = true; shape = Nowhere } else if (corner > 0.5.dp) { clip = true; shape = RoundedCornerShape(corner) }
+        if (leaving && (gone >= 1f || (!rounds && over && shared?.isTransitionActive == true))) { clip = true; shape = Nowhere } else if (corner > 0.5.dp) { clip = true; shape = RoundedCornerShape(corner) }
     }) { content() } }
 }
 private object Nowhere : androidx.compose.ui.graphics.Shape { override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density) = androidx.compose.ui.graphics.Outline.Rectangle(androidx.compose.ui.geometry.Rect.Zero) }

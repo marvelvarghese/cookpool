@@ -29,12 +29,14 @@ android {
             resValue("string", "google_api_key", key)
         }
         buildConfigField("String", "API_BASE", "\"https://cookpool-api-edge-prod.cookpool.workers.dev\"")
+        buildConfigField("boolean", "TEST_PEOPLE", "false")
     }
     buildTypes {
         debug {
             // App ID (proposed): it follows the domain. Installs beside the released app, and talks to apps/native/dev/local-api.mjs on this computer.
             applicationIdSuffix = ".dev"
             buildConfigField("String", "API_BASE", "\"${providers.gradleProperty("apiBase").getOrElse("http://10.0.2.2:8788")}\"")
+            buildConfigField("boolean", "TEST_PEOPLE", "true")
         }
         release {
             isMinifyEnabled = true
@@ -47,6 +49,7 @@ android {
             applicationIdSuffix = ".dev"
             signingConfig = signingConfigs.getByName("debug")
             buildConfigField("String", "API_BASE", "\"${providers.gradleProperty("apiBase").getOrElse("http://10.0.2.2:8788")}\"")
+            buildConfigField("boolean", "TEST_PEOPLE", "true")
         }
     }
     buildFeatures { compose = true; buildConfig = true; resValues = true }

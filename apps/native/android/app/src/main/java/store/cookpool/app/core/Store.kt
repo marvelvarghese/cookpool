@@ -95,7 +95,7 @@ class Store(private val context: Context) {
         signedIn(back.token ?: throw ApiError("sign_in", if (back.code != null && verifier.isNotEmpty()) "This version can't finish that sign-in yet. Update CookPool." else "SplitEco sign-in didn't finish. Try again.", 0))
     }
     /** Local servers only: a made-up person from apps/native/dev, by name. */
-    suspend fun testSignIn(person: String) { check(BuildConfig.API_BASE.startsWith("http://")); signedIn(api.localSession(person)) }
+    suspend fun testSignIn(person: String) { check(BuildConfig.TEST_PEOPLE); signedIn(api.localSession(person)) }
     suspend fun signedIn(token: String) {
         api.token = token
         try { read() } catch (e: Exception) { api.token = null; throw e }
