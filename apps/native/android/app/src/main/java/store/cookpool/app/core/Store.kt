@@ -110,6 +110,7 @@ class Store(private val context: Context) {
         // Never wait long on a slow server to leave.
         if (remote) withTimeoutOrNull(2_500) { runCatching { api.signOut() } }
         api.token = null; phase = Phase.SignedOut
+        CookTimers.clear(); Bench.clear()
         withContext(Dispatchers.IO) { Prefs.token = null; Prefs.forget(); file.delete() }
         data = Data(); kitchen = PERSONAL_KITCHEN; cooking = null; offline = false; failed = null; link = null
     } }

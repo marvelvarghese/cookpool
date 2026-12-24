@@ -242,6 +242,9 @@ suspend fun Api.claim(org: String, dish: String, half: Int, key: String = newKey
 suspend fun Api.claimFor(org: String, dish: String, person: String, half: Int, key: String = newKey()): Dish = send<DishAnswer>("PUT", "${org(org)}/dishes/$dish/claims/$person", fields("portionsHalf" to half), key).dish
 /** Sets who pays what. [mode] is equal, servings, exact or percent. Before [finalize]. */
 suspend fun Api.split(org: String, dish: String, mode: String, members: List<SplitMember>, key: String = newKey()): Dish = send<DishAnswer>("PUT", "${org(org)}/dishes/$dish/shares", fields("mode" to mode, "members" to members), key).dish
+/** The same, with what each had in half portions; what nobody had stays the cook's, as leftovers. For a finalized dish, [correct]. */
+suspend fun Api.splitPortions(org: String, dish: String, half: Map<String, Int>, correct: Boolean = false, key: String = newKey()): Dish =
+    send<DishAnswer>(if (correct) "POST" else "PUT", "${org(org)}/dishes/$dish/${if (correct) "correct" else "shares"}", fields("shares" to half.filterValues { it > 0 }.map { (id, n) -> mapOf("subjectId" to id, "portionsHalf" to n) }), key).dish
 /**
  * As the website does it. A kitchen's dish is closed: its state stays draft or open for ten minutes, while [run] says
  * pending and [undoRun] takes it back; then the server finalizes it and sends the bill. A dish for the cook alone is final at once.

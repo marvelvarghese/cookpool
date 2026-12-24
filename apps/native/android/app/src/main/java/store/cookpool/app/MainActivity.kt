@@ -25,7 +25,7 @@ import store.cookpool.app.screens.SignIn
 
 class App : Application() {
     lateinit var store: Store
-    override fun onCreate() { super.onCreate(); Prefs.open(this); Catalogue.open(this); Photos.open(this); store = Store(this) }
+    override fun onCreate() { super.onCreate(); Prefs.open(this); Catalogue.open(this); Photos.open(this); Bench.open(); CookTimers.open(this); store = Store(this) }
 }
 
 class MainActivity : ComponentActivity() {
