@@ -130,7 +130,9 @@ class LocalServerTest {
         val rice = api.allItems(flat).first { it.name == "Basmati rice" }
         val d = api.cook(NewDish("Test rice", flat, 4, "assign", ingredients = listOf(UseInDish(rice.id, "100", "g"))))
         assertEquals("draft", d.state); assertEquals(d.totalMinor, api.split(flat, d.id, "percent", listOf(SplitMember(me, percentBp = 10_000))).amounts.sumOf { it.owedMinor })
-        assertEquals("open", api.postDish(d.id).state); assertEquals("canceled", api.cancelDish(d.id).state)
+        assertEquals("open", api.postDish(d.id).state)
+        assertNotEquals("finalized", api.finalize(d).state); assertEquals("pending", api.run(flat, d.id).status); assertEquals("open", api.undoRun(flat, d.id).status)
+        assertEquals("canceled", api.cancelDish(d.id).state)
         assertEquals("draft", api.cook(NewDish("Test toast", null, 2, "assign")).also { api.cancelDish(it.id) }.state)
         val timer = api.addTimer("Test", Instant.now().plus(5, ChronoUnit.MINUTES).toString()); api.cancelTimer(timer.id); assertTrue(api.timers().none { it.id == timer.id })
         val s = api.addToShopping(flat, "Test mint", 200_000, "g"); assertNull(api.changeShopping(flat, s.id, null, null).qtyMilli); api.removeFromShopping(flat, s.id)

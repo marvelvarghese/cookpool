@@ -242,8 +242,15 @@ suspend fun Api.claim(org: String, dish: String, half: Int, key: String = newKey
 suspend fun Api.claimFor(org: String, dish: String, person: String, half: Int, key: String = newKey()): Dish = send<DishAnswer>("PUT", "${org(org)}/dishes/$dish/claims/$person", fields("portionsHalf" to half), key).dish
 /** Sets who pays what. [mode] is equal, servings, exact or percent. Before [finalize]. */
 suspend fun Api.split(org: String, dish: String, mode: String, members: List<SplitMember>, key: String = newKey()): Dish = send<DishAnswer>("PUT", "${org(org)}/dishes/$dish/shares", fields("mode" to mode, "members" to members), key).dish
-/** Closes it: the bill goes to SplitEco in ten minutes, and until then [undoRun] takes it back. */
-suspend fun Api.finalize(dish: Dish, key: String = newKey()): Dish = send<DishAnswer>("POST", if (dish.orgId != null) "${org(dish.orgId)}/dishes/${dish.id}/finalize" else "$ME/dishes/${dish.id}/finalize", null, key).dish
+/**
+ * As the website does it. A kitchen's dish is closed: its state stays draft or open for ten minutes, while [run] says
+ * pending and [undoRun] takes it back; then the server finalizes it and sends the bill. A dish for the cook alone is final at once.
+ */
+suspend fun Api.finalize(dish: Dish, key: String = newKey()): Dish {
+    if (dish.orgId == null) return send<DishAnswer>("POST", "$ME/dishes/${dish.id}/finalize", null, key).dish
+    closeRun(dish.orgId, dish.id, key)
+    return dish(dish.id)
+}
 /** A new split for a finalized dish. */
 suspend fun Api.correct(org: String, dish: String, mode: String, members: List<SplitMember>, note: String? = null, key: String = newKey()): Dish = send<DishAnswer>("POST", "${org(org)}/dishes/$dish/correct", fields("mode" to mode, "members" to members, "note" to note), key).dish
 /** Never cooked: everything goes back to the kitchen. Its cook, before it is finalized. */
@@ -261,10 +268,10 @@ suspend fun Api.paymentHandles(org: String): List<PaymentHandle> = get<PaymentHa
 suspend fun Api.activity(org: String, cursor: String? = null, limit: Int? = null): Txns = get("${org(org)}/activity", "cursor" to cursor, "limit" to limit)
 /** Undoes a logged use or waste: the stock comes back too. By whoever logged it, or an owner or admin. */
 suspend fun Api.reverseTxn(org: String, txn: String, note: String? = null, key: String = newKey()): Txn = send<TxnAnswer>("POST", "${org(org)}/txns/$txn/reverse", fields("note" to note), key).txn
-/** Where a bill is on its way to SplitEco. [id] is AutoSplit.runId, a dish's ID or a purchase's. */
+/** Where a bill is on its way to SplitEco. [id] is a dish's ID or a purchase's; a use has none (its closesAt says when, [reverseTxn] takes it back). */
 suspend fun Api.run(org: String, id: String): Run = get<RunAnswer>("${org(org)}/runs/$id").run
 /** Sends it without waiting for more. */
-suspend fun Api.closeRun(org: String, id: String): Run = send<RunAnswer>("POST", "${org(org)}/runs/$id/close").run
+suspend fun Api.closeRun(org: String, id: String, key: String = newKey()): Run = send<RunAnswer>("POST", "${org(org)}/runs/$id/close", null, key).run
 /** Within ten minutes of closing. 409 undo_too_late. */
 suspend fun Api.undoRun(org: String, id: String): Run = send<RunAnswer>("POST", "${org(org)}/runs/$id/undo").run
 
@@ -312,7 +319,7 @@ private fun shown(s: PostShow) = fields("size" to s.size, "time" to s.time, "ate
 suspend fun Api.deletePost(id: String): PostDeleted = send("DELETE", "$ME/posts/$id")
 suspend fun Api.restorePost(id: String): Post = send<PostAnswer>("POST", "$ME/posts/$id/restore").post
 suspend fun Api.yum(post: String, on: Boolean): Yums = send<YumAnswer>(if (on) "POST" else "DELETE", "/v1/kitchen/posts/$post/yum").yums
-/** Newest first. */
+/** Oldest first. */
 suspend fun Api.comments(post: String, cursor: String? = null): Comments = get("/v1/kitchen/posts/$post/comments", "cursor" to cursor)
 suspend fun Api.addComment(post: String, body: String, key: String = newKey()): Comment = send<CommentAnswer>("POST", "/v1/kitchen/posts/$post/comments", fields("body" to body), key).comment
 /** Your own, or any on your post. It can't be undone. */
