@@ -1,0 +1,104 @@
+{
+ "data": {
+  "toAnswer": [
+   {
+    "id": "ask_f38f3ca2dbbb4d8487df7f8d8cf1c6f2",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "item": {
+     "id": "itm_1d0dedf3d1944e1a9cbd051361665b92",
+     "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_1d0dedf3d1944e1a9cbd051361665b92",
+     "name": "Darjeeling tea",
+     "pantry": {
+      "kind": "group",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "slug": "flat-4b-bkrg24",
+      "name": "Flat 4B"
+     },
+     "displayUnit": "g",
+     "qtyLeftMilli": 100000,
+     "qtyLeft": 100,
+     "state": "active"
+    },
+    "asker": "usr_2cd9776345584a5eba37bbc488e31cf6",
+    "askerName": "Dev Iyer",
+    "qtyMilli": 10000,
+    "quantity": 10,
+    "unit": "g",
+    "label": null,
+    "amount": "10 g",
+    "consumers": [
+     "usr_2cd9776345584a5eba37bbc488e31cf6"
+    ],
+    "consumerNames": [
+     "Dev Iyer"
+    ],
+    "weights": null,
+    "source": "pantry",
+    "state": "pending",
+    "createdAt": "2026-12-24T21:26:05.482Z",
+    "expiresAt": "2026-12-25T21:26:05.482Z",
+    "answeredAt": null,
+    "answeredBy": null,
+    "answerer": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "answererName": "Nila Menon",
+    "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "costMinor": 5200,
+    "backMinor": 5200,
+    "currency": "INR",
+    "enough": true,
+    "moveId": null,
+    "txnId": null
+   }
+  ],
+  "mine": [
+   {
+    "id": "ask_4043f0bada5047ce86b160627573bf98",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "item": {
+     "id": "itm_054e3a2938b34d5387fba2d2b1b375c5",
+     "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_054e3a2938b34d5387fba2d2b1b375c5",
+     "name": "Saffron",
+     "pantry": {
+      "kind": "group",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "slug": "flat-4b-bkrg24",
+      "name": "Flat 4B"
+     },
+     "displayUnit": "g",
+     "qtyLeftMilli": 2000,
+     "qtyLeft": 2,
+     "state": "active"
+    },
+    "asker": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "askerName": "Nila Menon",
+    "qtyMilli": 200,
+    "quantity": 0.2,
+    "unit": "g",
+    "label": null,
+    "amount": "0.2 g",
+    "consumers": [
+     "usr_9328fb9f092f4863b149a0c1e8affc76"
+    ],
+    "consumerNames": [
+     "Nila Menon"
+    ],
+    "weights": null,
+    "source": "pantry",
+    "state": "pending",
+    "createdAt": "2026-12-24T21:26:05.450Z",
+    "expiresAt": "2026-12-25T21:26:05.450Z",
+    "answeredAt": null,
+    "answeredBy": null,
+    "answerer": "usr_fa068d1663e64b4fa2690af30a85ada9",
+    "answererName": "Meera Nair",
+    "paidBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+    "costMinor": 4800,
+    "backMinor": 4800,
+    "currency": "INR",
+    "enough": true,
+    "moveId": null,
+    "txnId": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo at 108 dp in the middle of the system's 288 dp splash icon, where the app's first frame draws it too. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+    <path android:fillColor="#8C6239" android:pathData="M120.24,90h47.52a30.24,30.24 0,0 1,30.24 30.24v47.52a30.24,30.24 0,0 1,-30.24 30.24h-47.52a30.24,30.24 0,0 1,-30.24 -30.24v-47.52a30.24,30.24 0,0 1,30.24 -30.24z" />
+    <group android:scaleX="2.79" android:scaleY="2.79" android:translateX="110.52" android:translateY="110.52">
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M17,21a1,1 0,0 0,1 -1v-5.35c0,-0.457 0.316,-0.844 0.727,-1.041a4,4 0,0 0,-2.134 -7.589a5,5 0,0 0,-9.186 0a4,4 0,0 0,-2.134 7.588c0.411,0.198 0.727,0.585 0.727,1.041V20a1,1 0,0 0,1 1zM6,17h12" />
+    </group>
+</vector>

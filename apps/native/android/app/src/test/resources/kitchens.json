@@ -1,0 +1,20 @@
+{
+ "data": {
+  "kitchens": [
+   {
+    "id": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "name": "Flat 4B",
+    "slug": "flat-4b-bkrg24",
+    "createdAt": "2026-12-24T21:26:03.317Z",
+    "splitecoGroupId": "grp_6c55a5a13e8b26f3e0"
+   },
+   {
+    "id": "org_335b9cc82b164be388551e7912015c21",
+    "name": "Office pantry",
+    "slug": "office-pantry-36n8hi",
+    "createdAt": "2026-12-24T21:26:03.412Z",
+    "splitecoGroupId": "grp_1b60a153e34de3c0d0"
+   }
+  ]
+ }
+}

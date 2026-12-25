@@ -1,0 +1,120 @@
+{
+ "data": {
+  "tab": "following",
+  "posts": [
+   {
+    "id": "pst_3da67586cc9841d1923d4ef4d8b1ad6f",
+    "author": {
+     "userId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "handle": "nilacooks",
+     "name": "Nila Menon",
+     "about": "Kerala food in a small flat. Weeknights, mostly.",
+     "privacy": "public"
+    },
+    "title": "Nadan Egg Curry",
+    "caption": "Tuesday’s egg curry.",
+    "audience": "followers",
+    "show": {
+     "size": false,
+     "time": false,
+     "ate": false,
+     "steps": false
+    },
+    "stats": {},
+    "recipe": null,
+    "yums": {
+     "count": 2,
+     "mine": false,
+     "names": [
+      "Meera Nair",
+      "Dev Iyer"
+     ]
+    },
+    "comments": {
+     "count": 1
+    },
+    "mine": true,
+    "createdAt": "2026-12-24T21:26:05.651Z",
+    "editedAt": null
+   },
+   {
+    "id": "pst_de48ecc5e7c348f484601858712bd3f1",
+    "author": {
+     "userId": "usr_98371e68a73b45a2bde9b0447bd4b611",
+     "handle": "anu.eats",
+     "name": "Anu Joseph",
+     "about": "Amma’s recipes, written down at last.",
+     "privacy": "public"
+    },
+    "title": "Kerala Fish Moilee",
+    "caption": "Amma’s trick: turn the heat off before the thick coconut milk goes in.",
+    "audience": "public",
+    "show": {
+     "size": false,
+     "time": false,
+     "ate": false,
+     "steps": false
+    },
+    "stats": {},
+    "recipe": {
+     "id": "rcp_b115c36b532648a9b6f71646ecd7c69b",
+     "name": "Kerala Fish Moilee",
+     "linkCode": "WPYnmFc9cv"
+    },
+    "yums": {
+     "count": 3,
+     "mine": true,
+     "names": [
+      "Meera Nair",
+      "Dev Iyer"
+     ]
+    },
+    "comments": {
+     "count": 2
+    },
+    "mine": false,
+    "createdAt": "2026-12-24T21:26:05.640Z",
+    "editedAt": null
+   },
+   {
+    "id": "pst_a568870da6764325b1cc93b63ffb3540",
+    "author": {
+     "userId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+     "handle": "meeraskitchen",
+     "name": "Meera Nair",
+     "about": "Breakfast is the best meal.",
+     "privacy": "public"
+    },
+    "title": "Puttu & Kadala Curry",
+    "caption": "Sunday breakfast, done properly.",
+    "audience": "public",
+    "show": {
+     "size": false,
+     "time": false,
+     "ate": false,
+     "steps": false
+    },
+    "stats": {},
+    "recipe": {
+     "id": "rcp_57287faa1a674799b7145d6febd5a17c",
+     "name": "Puttu & Kadala Curry",
+     "linkCode": "CSLU2M73a4"
+    },
+    "yums": {
+     "count": 2,
+     "mine": true,
+     "names": [
+      "Anu Joseph"
+     ]
+    },
+    "comments": {
+     "count": 1
+    },
+    "mine": false,
+    "createdAt": "2026-12-24T21:26:05.607Z",
+    "editedAt": null
+   }
+  ],
+  "nextCursor": null
+ }
+}

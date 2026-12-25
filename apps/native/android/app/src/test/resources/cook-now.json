@@ -1,0 +1,210 @@
+{
+ "data": {
+  "recipes": [
+   {
+    "recipe": {
+     "id": "rcp_c00c0590000040008000000000000008",
+     "ownerId": "usr_cookpool",
+     "ownerName": "Cookpool",
+     "name": "Vadi matta rice",
+     "servesHalf": 8,
+     "serves": 4,
+     "minutes": 50,
+     "kind": "rice",
+     "visibility": "groups",
+     "isSystem": true,
+     "mine": false,
+     "source": null,
+     "savedBy": 0,
+     "lineCount": 3,
+     "main": {
+      "position": 0,
+      "foodKey": "rice",
+      "name": "Kerala matta rice",
+      "qtyMilli": 480000,
+      "quantity": 2,
+      "unit": "cup"
+     },
+     "lastCookedAt": null,
+     "createdAt": "2026-11-13T00:52:00.000Z",
+     "updatedAt": "2026-11-13T00:52:00.000Z",
+     "listed": false
+    },
+    "match": {
+     "lines": 3,
+     "have": 1,
+     "short": 0,
+     "missing": 0,
+     "always": 2,
+     "missingNames": [],
+     "maxFactorMilli": 7812
+    },
+    "forPortionsHalf": 16
+   },
+   {
+    "recipe": {
+     "id": "rcp_15a44c37086d42c8a6e0dde6c42cc7de",
+     "ownerId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+     "ownerName": "Dev Iyer",
+     "name": "Dal Tadka",
+     "servesHalf": 8,
+     "serves": 4,
+     "minutes": 35,
+     "kind": "dal_curry",
+     "visibility": "groups",
+     "isSystem": false,
+     "mine": false,
+     "source": null,
+     "savedBy": 0,
+     "lineCount": 6,
+     "main": {
+      "position": 0,
+      "foodKey": "toor_dal",
+      "name": "Toor dal",
+      "qtyMilli": 200000,
+      "quantity": 200,
+      "unit": "g"
+     },
+     "lastCookedAt": null,
+     "createdAt": "2026-12-24T21:26:04.831Z",
+     "updatedAt": "2026-12-24T21:26:04.831Z",
+     "listed": false
+    },
+    "match": {
+     "lines": 6,
+     "have": 5,
+     "short": 0,
+     "missing": 0,
+     "always": 1,
+     "missingNames": [],
+     "maxFactorMilli": 2800
+    },
+    "forPortionsHalf": 16
+   },
+   {
+    "recipe": {
+     "id": "rcp_a079de24b564464bacbe82b79e0a7c98",
+     "ownerId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "ownerName": "Nila Menon",
+     "name": "Nadan Egg Curry",
+     "servesHalf": 8,
+     "serves": 4,
+     "minutes": 30,
+     "kind": "dal_curry",
+     "visibility": "link",
+     "isSystem": false,
+     "mine": true,
+     "source": null,
+     "savedBy": 0,
+     "lineCount": 7,
+     "main": {
+      "position": 0,
+      "foodKey": "egg",
+      "name": "Eggs",
+      "qtyMilli": 6000,
+      "quantity": 6,
+      "unit": "pcs"
+     },
+     "lastCookedAt": "2026-12-24T21:26:05.132Z",
+     "createdAt": "2026-12-24T21:26:04.761Z",
+     "updatedAt": "2026-12-24T21:26:04.970Z",
+     "listed": false
+    },
+    "match": {
+     "lines": 7,
+     "have": 6,
+     "short": 0,
+     "missing": 0,
+     "always": 1,
+     "missingNames": [],
+     "maxFactorMilli": 1166
+    },
+    "forPortionsHalf": 9
+   },
+   {
+    "recipe": {
+     "id": "rcp_5e544679fc7b4351b252f8cc38c20432",
+     "ownerId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "ownerName": "Nila Menon",
+     "name": "Kerala Fish Moilee",
+     "servesHalf": 8,
+     "serves": 4,
+     "minutes": 25,
+     "kind": "dal_curry",
+     "visibility": "only_me",
+     "isSystem": false,
+     "mine": true,
+     "source": {
+      "recipeId": "rcp_b115c36b532648a9b6f71646ecd7c69b",
+      "ownerId": "usr_98371e68a73b45a2bde9b0447bd4b611",
+      "ownerName": "Anu Joseph"
+     },
+     "savedBy": 0,
+     "lineCount": 6,
+     "main": {
+      "position": 0,
+      "foodKey": "fish",
+      "name": "King fish",
+      "qtyMilli": 500000,
+      "quantity": 500,
+      "unit": "g"
+     },
+     "lastCookedAt": null,
+     "createdAt": "2026-12-24T21:26:04.956Z",
+     "updatedAt": "2026-12-24T21:26:04.956Z",
+     "listed": false
+    },
+    "match": {
+     "lines": 6,
+     "have": 4,
+     "short": 1,
+     "missing": 0,
+     "always": 1,
+     "missingNames": [],
+     "maxFactorMilli": 900
+    },
+    "forPortionsHalf": 7
+   },
+   {
+    "recipe": {
+     "id": "rcp_db324a37f23e47b68da6f09707c760ea",
+     "ownerId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "ownerName": "Nila Menon",
+     "name": "Palak Paneer",
+     "servesHalf": 6,
+     "serves": 3,
+     "minutes": 25,
+     "kind": "dal_curry",
+     "visibility": "only_me",
+     "isSystem": false,
+     "mine": true,
+     "source": null,
+     "savedBy": 0,
+     "lineCount": 5,
+     "main": {
+      "position": 0,
+      "foodKey": "spinach",
+      "name": "Spinach",
+      "qtyMilli": 300000,
+      "quantity": 300,
+      "unit": "g"
+     },
+     "lastCookedAt": "2026-12-24T21:26:05.115Z",
+     "createdAt": "2026-12-24T21:26:04.815Z",
+     "updatedAt": "2026-12-24T21:26:04.815Z",
+     "listed": false
+    },
+    "match": {
+     "lines": 5,
+     "have": 2,
+     "short": 2,
+     "missing": 0,
+     "always": 1,
+     "missingNames": [],
+     "maxFactorMilli": 750
+    },
+    "forPortionsHalf": 4
+   }
+  ]
+ }
+}

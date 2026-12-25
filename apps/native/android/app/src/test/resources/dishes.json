@@ -1,0 +1,442 @@
+{
+ "data": {
+  "dishes": [
+   {
+    "id": "dsh_48f12233c8bb4be999378f1536773447",
+    "cook": "usr_fa068d1663e64b4fa2690af30a85ada9",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "name": "Banana Fritters",
+    "portionsHalf": 6,
+    "portions": 3,
+    "extrasMinor": 6000,
+    "ingredientsMinor": 3000,
+    "totalMinor": 9000,
+    "currency": "INR",
+    "splitMode": "claims",
+    "state": "open",
+    "txnId": null,
+    "leftoverItemId": null,
+    "cookedAt": "2026-12-24T21:26:05.185Z",
+    "finalizedAt": null,
+    "canceledAt": null,
+    "createdAt": "2026-12-24T21:26:05.185Z",
+    "updatedAt": "2026-12-24T21:26:05.205Z",
+    "ingredients": [
+     {
+      "itemId": "itm_2fd83d9694b64391a554506eef944525",
+      "name": "Jaggery",
+      "orgId": null,
+      "paidBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "qtyMilli": 100000,
+      "quantity": 100,
+      "unit": "g",
+      "label": null,
+      "costMinor": 3000,
+      "useTxnId": null,
+      "recipeLine": null
+     }
+    ],
+    "recipeId": null,
+    "recipeFactorMilli": null,
+    "servingWord": "portion",
+    "servingPerHalfMilli": 500,
+    "splitAt": null,
+    "fromMineMinor": 3000,
+    "owes": [],
+    "shares": [
+     {
+      "id": "dsr_b534c338a19649718864f565a2394383",
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "portionsHalf": 2,
+      "exactMinor": null,
+      "source": "self",
+      "setBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "createdAt": "2026-12-24T21:26:05.205Z",
+      "updatedAt": "2026-12-24T21:26:05.205Z"
+     }
+    ],
+    "myClaimHalf": 0,
+    "claimedHalf": 2,
+    "unclaimedHalf": 4,
+    "unclaimedMinor": 6000,
+    "amounts": [
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "portionsHalf": 2,
+      "exactMinor": null,
+      "owedMinor": 9000
+     }
+    ],
+    "netting": []
+   },
+   {
+    "id": "dsh_08971aa09bd1438789effe42271e8c70",
+    "cook": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "name": "Nadan Egg Curry",
+    "portionsHalf": 8,
+    "portions": 4,
+    "extrasMinor": 3000,
+    "ingredientsMinor": 5980,
+    "totalMinor": 8980,
+    "currency": "INR",
+    "splitMode": "claims",
+    "state": "open",
+    "txnId": null,
+    "leftoverItemId": null,
+    "cookedAt": "2026-12-24T21:26:05.132Z",
+    "finalizedAt": null,
+    "canceledAt": null,
+    "createdAt": "2026-12-24T21:26:05.132Z",
+    "updatedAt": "2026-12-24T21:26:05.170Z",
+    "ingredients": [
+     {
+      "itemId": "itm_91bf9257fd444f5b9eee0f199e70fecc",
+      "name": "Eggs",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "paidBy": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "qtyMilli": 5000,
+      "quantity": 5,
+      "unit": "pcs",
+      "label": null,
+      "costMinor": 4000,
+      "useTxnId": "txn_72198ace5e854136bbe53be8491653ed",
+      "recipeLine": 0
+     },
+     {
+      "itemId": "itm_d3c693ab85634488b078ab1ffd73d254",
+      "name": "Red onions",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "paidBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "qtyMilli": 150000,
+      "quantity": 150,
+      "unit": "g",
+      "label": null,
+      "costMinor": 900,
+      "useTxnId": "txn_72198ace5e854136bbe53be8491653ed",
+      "recipeLine": 1
+     },
+     {
+      "itemId": "itm_31ef83b5ab7c4e8bb17943ac939a72ec",
+      "name": "Tomato",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "qtyMilli": 120000,
+      "quantity": 120,
+      "unit": "g",
+      "label": null,
+      "costMinor": 1080,
+      "useTxnId": null,
+      "recipeLine": 2
+     }
+    ],
+    "recipeId": "rcp_a079de24b564464bacbe82b79e0a7c98",
+    "recipeFactorMilli": 1000,
+    "servingWord": "portion",
+    "servingPerHalfMilli": 500,
+    "splitAt": null,
+    "fromMineMinor": 1080,
+    "owes": [
+     {
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "buyerId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "amountMinor": 4000
+     },
+     {
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "buyerId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "amountMinor": 900
+     }
+    ],
+    "shares": [
+     {
+      "id": "dsr_a93a8c590ac24bcc82410ae65ae5bf24",
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "portionsHalf": 2,
+      "exactMinor": null,
+      "source": "self",
+      "setBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "createdAt": "2026-12-24T21:26:05.155Z",
+      "updatedAt": "2026-12-24T21:26:05.155Z"
+     },
+     {
+      "id": "dsr_d79ff14aa961422bae273823238f71d0",
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "portionsHalf": 2,
+      "exactMinor": null,
+      "source": "self",
+      "setBy": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "createdAt": "2026-12-24T21:26:05.170Z",
+      "updatedAt": "2026-12-24T21:26:05.170Z"
+     }
+    ],
+    "myClaimHalf": 2,
+    "claimedHalf": 4,
+    "unclaimedHalf": 4,
+    "unclaimedMinor": 4490,
+    "amounts": [
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "portionsHalf": 2,
+      "exactMinor": null,
+      "owedMinor": 6735
+     },
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "portionsHalf": 2,
+      "exactMinor": null,
+      "owedMinor": 2245
+     }
+    ],
+    "netting": [
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "owesCookMinor": 2245,
+      "cookOwesMinor": 4000,
+      "netMinor": -1755
+     },
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "owesCookMinor": 0,
+      "cookOwesMinor": 900,
+      "netMinor": -900
+     }
+    ]
+   },
+   {
+    "id": "dsh_19125c2ee0474e55b3cb3ef8183c7e05",
+    "cook": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "name": "Palak Paneer",
+    "portionsHalf": 6,
+    "portions": 3,
+    "extrasMinor": 0,
+    "ingredientsMinor": 3075,
+    "totalMinor": 3075,
+    "currency": "INR",
+    "splitMode": "assign",
+    "state": "draft",
+    "txnId": null,
+    "leftoverItemId": null,
+    "cookedAt": "2026-12-24T21:26:05.115Z",
+    "finalizedAt": null,
+    "canceledAt": null,
+    "createdAt": "2026-12-24T21:26:05.115Z",
+    "updatedAt": "2026-12-24T21:26:05.115Z",
+    "ingredients": [
+     {
+      "itemId": "itm_444a90bccb6e47f182e49c67cff098a2",
+      "name": "Spinach",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "qtyMilli": 50000,
+      "quantity": 50,
+      "unit": "g",
+      "label": null,
+      "costMinor": 700,
+      "useTxnId": null,
+      "recipeLine": 0
+     },
+     {
+      "itemId": "itm_994b16cc85b84ed29e906895678cee83",
+      "name": "Paneer",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "qtyMilli": 50000,
+      "quantity": 50,
+      "unit": "g",
+      "label": null,
+      "costMinor": 2375,
+      "useTxnId": null,
+      "recipeLine": 1
+     }
+    ],
+    "recipeId": "rcp_db324a37f23e47b68da6f09707c760ea",
+    "recipeFactorMilli": 1000,
+    "servingWord": "portion",
+    "servingPerHalfMilli": 500,
+    "splitAt": null,
+    "fromMineMinor": 3075,
+    "owes": [],
+    "shares": [],
+    "myClaimHalf": 0,
+    "claimedHalf": 0,
+    "unclaimedHalf": 6,
+    "unclaimedMinor": 3075,
+    "amounts": [
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "portionsHalf": 0,
+      "exactMinor": null,
+      "owedMinor": 3075
+     }
+    ],
+    "netting": []
+   },
+   {
+    "id": "dsh_f844872685094ce1b4923dc0e49f23f6",
+    "cook": "usr_2cd9776345584a5eba37bbc488e31cf6",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "name": "Dal Tadka",
+    "portionsHalf": 8,
+    "portions": 4,
+    "extrasMinor": 4000,
+    "ingredientsMinor": 5820,
+    "totalMinor": 9820,
+    "currency": "INR",
+    "splitMode": "claims",
+    "state": "finalized",
+    "txnId": "txn_61a8a693f97046b6905475fa9dcb9e82",
+    "leftoverItemId": null,
+    "cookedAt": "2026-12-24T21:26:05.011Z",
+    "finalizedAt": "2026-12-24T21:26:05.096Z",
+    "canceledAt": null,
+    "createdAt": "2026-12-24T21:26:05.011Z",
+    "updatedAt": "2026-12-24T21:26:05.096Z",
+    "ingredients": [
+     {
+      "itemId": "itm_c09a399ac26546478308f91230367961",
+      "name": "Toor dal",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "qtyMilli": 200000,
+      "quantity": 200,
+      "unit": "g",
+      "label": null,
+      "costMinor": 3300,
+      "useTxnId": "txn_4bfc5df2c6984d86831582ca8313d64f",
+      "recipeLine": 0
+     },
+     {
+      "itemId": "itm_d3c693ab85634488b078ab1ffd73d254",
+      "name": "Red onions",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "paidBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "qtyMilli": 100000,
+      "quantity": 100,
+      "unit": "g",
+      "label": null,
+      "costMinor": 600,
+      "useTxnId": "txn_4bfc5df2c6984d86831582ca8313d64f",
+      "recipeLine": 1
+     },
+     {
+      "itemId": "itm_31ef83b5ab7c4e8bb17943ac939a72ec",
+      "name": "Tomato",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "qtyMilli": 100000,
+      "quantity": 100,
+      "unit": "g",
+      "label": null,
+      "costMinor": 900,
+      "useTxnId": "txn_4bfc5df2c6984d86831582ca8313d64f",
+      "recipeLine": 2
+     },
+     {
+      "itemId": "itm_2b113dd7c28c49d4b5ed8a69cedbd429",
+      "name": "Ghee",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "qtyMilli": 15000,
+      "quantity": 15,
+      "unit": "ml",
+      "label": null,
+      "costMinor": 1020,
+      "useTxnId": "txn_4bfc5df2c6984d86831582ca8313d64f",
+      "recipeLine": 3
+     }
+    ],
+    "recipeId": "rcp_15a44c37086d42c8a6e0dde6c42cc7de",
+    "recipeFactorMilli": 1000,
+    "servingWord": "portion",
+    "servingPerHalfMilli": 500,
+    "splitAt": null,
+    "fromMineMinor": 0,
+    "owes": [
+     {
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "buyerId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "amountMinor": 5220
+     },
+     {
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "buyerId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "amountMinor": 600
+     }
+    ],
+    "shares": [
+     {
+      "id": "dsr_7f4c0e56a3eb43c1b431a069833d4044",
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "portionsHalf": 4,
+      "exactMinor": null,
+      "source": "self",
+      "setBy": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "createdAt": "2026-12-24T21:26:05.062Z",
+      "updatedAt": "2026-12-24T21:26:05.062Z"
+     },
+     {
+      "id": "dsr_1d59ee763a68414ca3d6d6b306715bf6",
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "portionsHalf": 2,
+      "exactMinor": null,
+      "source": "self",
+      "setBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "createdAt": "2026-12-24T21:26:05.047Z",
+      "updatedAt": "2026-12-24T21:26:05.047Z"
+     },
+     {
+      "id": "dsr_e457da683f6242b2a912ee9354076cef",
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "portionsHalf": 2,
+      "exactMinor": null,
+      "source": "self",
+      "setBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "createdAt": "2026-12-24T21:26:05.078Z",
+      "updatedAt": "2026-12-24T21:26:05.078Z"
+     }
+    ],
+    "myClaimHalf": 2,
+    "claimedHalf": 8,
+    "unclaimedHalf": 0,
+    "unclaimedMinor": 0,
+    "amounts": [
+     {
+      "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+      "portionsHalf": 4,
+      "exactMinor": null,
+      "owedMinor": 4910
+     },
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "portionsHalf": 2,
+      "exactMinor": null,
+      "owedMinor": 2455
+     },
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "portionsHalf": 2,
+      "exactMinor": null,
+      "owedMinor": 2455
+     }
+    ],
+    "netting": [
+     {
+      "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+      "owesCookMinor": 2455,
+      "cookOwesMinor": 5220,
+      "netMinor": -2765
+     },
+     {
+      "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+      "owesCookMinor": 2455,
+      "cookOwesMinor": 600,
+      "netMinor": 1855
+     }
+    ]
+   }
+  ],
+  "nextCursor": null
+ }
+}

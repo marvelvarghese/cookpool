@@ -1,0 +1,166 @@
+{
+ "data": {
+  "items": [
+   {
+    "name": "Darjeeling tea",
+    "category": "Pantry",
+    "dimension": "mass",
+    "unit": "g",
+    "quantity": 100,
+    "qtyMilli": 100000,
+    "priceMinor": 52000,
+    "currency": "INR",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "name": "Flat 4B"
+    },
+    "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "wastePolicy": null,
+    "useByDays": 180,
+    "times": 1,
+    "lastBoughtOn": "2026-12-24"
+   },
+   {
+    "name": "Bananas",
+    "category": "Produce",
+    "dimension": "count",
+    "unit": "pcs",
+    "quantity": 6,
+    "qtyMilli": 6000,
+    "priceMinor": 4000,
+    "currency": "INR",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "name": "Flat 4B"
+    },
+    "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "wastePolicy": null,
+    "useByDays": 4,
+    "times": 1,
+    "lastBoughtOn": "2026-12-24"
+   },
+   {
+    "name": "Curd",
+    "category": "Dairy & Eggs",
+    "dimension": "mass",
+    "unit": "g",
+    "quantity": 400,
+    "qtyMilli": 400000,
+    "priceMinor": 4500,
+    "currency": "INR",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "name": "Flat 4B"
+    },
+    "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "wastePolicy": null,
+    "useByDays": 5,
+    "times": 1,
+    "lastBoughtOn": "2026-12-24"
+   },
+   {
+    "name": "Dark chocolate",
+    "category": "Pantry",
+    "dimension": "count",
+    "unit": "pcs",
+    "quantity": 4,
+    "qtyMilli": 4000,
+    "priceMinor": 42000,
+    "currency": "INR",
+    "pantry": {
+     "kind": "personal",
+     "orgId": null,
+     "name": "My pantry"
+    },
+    "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "wastePolicy": null,
+    "useByDays": 126,
+    "times": 1,
+    "lastBoughtOn": "2026-12-18"
+   },
+   {
+    "name": "Rolled oats",
+    "category": "Grains",
+    "dimension": "mass",
+    "unit": "g",
+    "quantity": 1000,
+    "qtyMilli": 1000000,
+    "priceMinor": 19000,
+    "currency": "INR",
+    "pantry": {
+     "kind": "personal",
+     "orgId": null,
+     "name": "My pantry"
+    },
+    "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "wastePolicy": null,
+    "useByDays": 106,
+    "times": 1,
+    "lastBoughtOn": "2026-12-18"
+   },
+   {
+    "name": "Milk",
+    "category": "Dairy & Eggs",
+    "dimension": "volume",
+    "unit": "ml",
+    "quantity": 1000,
+    "qtyMilli": 1000000,
+    "priceMinor": 6600,
+    "currency": "INR",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_335b9cc82b164be388551e7912015c21",
+     "name": "Office pantry"
+    },
+    "paidBy": "usr_34bc3abc9a7b4093b3d7c94c1f8b94e4",
+    "wastePolicy": null,
+    "useByDays": 6,
+    "times": 2,
+    "lastBoughtOn": "2026-12-18"
+   },
+   {
+    "name": "Oat biscuits",
+    "category": "Pantry",
+    "dimension": "count",
+    "unit": "pcs",
+    "quantity": 24,
+    "qtyMilli": 24000,
+    "priceMinor": 18000,
+    "currency": "INR",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_335b9cc82b164be388551e7912015c21",
+     "name": "Office pantry"
+    },
+    "paidBy": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "wastePolicy": null,
+    "useByDays": 31,
+    "times": 1,
+    "lastBoughtOn": "2026-12-18"
+   },
+   {
+    "name": "Filter coffee",
+    "category": "Pantry",
+    "dimension": "mass",
+    "unit": "g",
+    "quantity": 500,
+    "qtyMilli": 500000,
+    "priceMinor": 39000,
+    "currency": "INR",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_335b9cc82b164be388551e7912015c21",
+     "name": "Office pantry"
+    },
+    "paidBy": "usr_a2a01718d3c94f90b3c90f346078e999",
+    "wastePolicy": null,
+    "useByDays": 46,
+    "times": 1,
+    "lastBoughtOn": "2026-12-18"
+   }
+  ]
+ }
+}

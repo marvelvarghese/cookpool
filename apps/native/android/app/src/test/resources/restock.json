@@ -1,0 +1,36 @@
+{
+ "data": {
+  "finished": [],
+  "runningLow": [
+   {
+    "name": "Coconut oil",
+    "nameKey": "coconut oil",
+    "category": "Pantry",
+    "pantry": {
+     "kind": "group",
+     "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+     "slug": "flat-4b-bkrg24",
+     "name": "Flat 4B"
+    },
+    "canAdd": true,
+    "last": {
+     "itemId": "itm_86ae85d8c3bc4e3faac20534f11a91c6",
+     "quantityMilli": 1000000,
+     "unit": "ml",
+     "priceMinor": 31000,
+     "currency": "INR",
+     "wastePolicy": null,
+     "expiresAfterDays": 76,
+     "paidBy": "usr_2cd9776345584a5eba37bbc488e31cf6"
+    },
+    "reason": "running_low",
+    "why": {
+     "leftQtyMilli": 140000,
+     "boughtQtyMilli": 1000000,
+     "itemId": "itm_86ae85d8c3bc4e3faac20534f11a91c6"
+    }
+   }
+  ],
+  "usual": []
+ }
+}

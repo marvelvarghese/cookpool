@@ -1,0 +1,201 @@
+{
+ "data": {
+  "recipeId": "rcp_a079de24b564464bacbe82b79e0a7c98",
+  "factorMilli": 1000,
+  "portions": {
+   "portionsHalf": 8,
+   "about": false,
+   "label": "4"
+  },
+  "lines": [
+   {
+    "position": 0,
+    "status": "have",
+    "needMilli": 6000,
+    "needQuantity": 6,
+    "unit": "pcs",
+    "availableMilli": 7000,
+    "items": [
+     {
+      "itemId": "itm_91bf9257fd444f5b9eee0f199e70fecc",
+      "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_91bf9257fd444f5b9eee0f199e70fecc",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "pantry": {
+       "kind": "group",
+       "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+       "slug": "flat-4b-bkrg24",
+       "name": "Flat 4B"
+      },
+      "name": "Eggs",
+      "qtyLeftMilli": 7000,
+      "takeMilli": 6000,
+      "unit": "pcs",
+      "expiresOn": "2027-01-02"
+     }
+    ]
+   },
+   {
+    "position": 1,
+    "status": "have",
+    "needMilli": 200000,
+    "needQuantity": 200,
+    "unit": "g",
+    "availableMilli": 600000,
+    "items": [
+     {
+      "itemId": "itm_d3c693ab85634488b078ab1ffd73d254",
+      "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_d3c693ab85634488b078ab1ffd73d254",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "pantry": {
+       "kind": "group",
+       "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+       "slug": "flat-4b-bkrg24",
+       "name": "Flat 4B"
+      },
+      "name": "Red onions",
+      "qtyLeftMilli": 600000,
+      "takeMilli": 200000,
+      "unit": "g",
+      "expiresOn": "2027-01-04"
+     }
+    ]
+   },
+   {
+    "position": 2,
+    "status": "have",
+    "needMilli": 120000,
+    "needQuantity": 120,
+    "unit": "g",
+    "availableMilli": 280000,
+    "items": [
+     {
+      "itemId": "itm_31ef83b5ab7c4e8bb17943ac939a72ec",
+      "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_31ef83b5ab7c4e8bb17943ac939a72ec",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "pantry": {
+       "kind": "group",
+       "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+       "slug": "flat-4b-bkrg24",
+       "name": "Flat 4B"
+      },
+      "name": "Tomato",
+      "qtyLeftMilli": 280000,
+      "takeMilli": 120000,
+      "unit": "g",
+      "expiresOn": "2026-12-27"
+     }
+    ]
+   },
+   {
+    "position": 3,
+    "status": "have",
+    "needMilli": 200000,
+    "needQuantity": 200,
+    "unit": "ml",
+    "availableMilli": 400000,
+    "items": [
+     {
+      "itemId": "itm_5ffacad3a50d465481f11346329dd8e1",
+      "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_5ffacad3a50d465481f11346329dd8e1",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "pantry": {
+       "kind": "group",
+       "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+       "slug": "flat-4b-bkrg24",
+       "name": "Flat 4B"
+      },
+      "name": "Coconut milk",
+      "qtyLeftMilli": 400000,
+      "takeMilli": 200000,
+      "unit": "ml",
+      "expiresOn": "2027-02-22"
+     }
+    ]
+   },
+   {
+    "position": 4,
+    "status": "have",
+    "needMilli": 30000,
+    "needQuantity": 2,
+    "unit": "tbsp",
+    "availableMilli": 140000,
+    "items": [
+     {
+      "itemId": "itm_86ae85d8c3bc4e3faac20534f11a91c6",
+      "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_86ae85d8c3bc4e3faac20534f11a91c6",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "pantry": {
+       "kind": "group",
+       "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+       "slug": "flat-4b-bkrg24",
+       "name": "Flat 4B"
+      },
+      "name": "Coconut oil",
+      "qtyLeftMilli": 140000,
+      "takeMilli": 30000,
+      "unit": "ml",
+      "expiresOn": "2027-03-04"
+     }
+    ]
+   },
+   {
+    "position": 5,
+    "status": "have",
+    "needMilli": 4000,
+    "needQuantity": 4,
+    "unit": "pcs",
+    "availableMilli": 14000,
+    "items": [
+     {
+      "itemId": "itm_d3fe295df0cf415ea2462cf94a27cc2d",
+      "ref": "org:org_a45c5a39a9a64ca3b175064870d8c429:itm_d3fe295df0cf415ea2462cf94a27cc2d",
+      "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+      "pantry": {
+       "kind": "group",
+       "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+       "slug": "flat-4b-bkrg24",
+       "name": "Flat 4B"
+      },
+      "name": "Garlic",
+      "qtyLeftMilli": 14000,
+      "takeMilli": 4000,
+      "unit": "pcs",
+      "expiresOn": "2027-01-13"
+     }
+    ]
+   },
+   {
+    "position": 6,
+    "status": "always",
+    "needMilli": null,
+    "needQuantity": null,
+    "unit": null,
+    "availableMilli": 0,
+    "items": []
+   }
+  ],
+  "summary": {
+   "lines": 7,
+   "have": 6,
+   "short": 0,
+   "missing": 0,
+   "always": 1,
+   "missingNames": [],
+   "maxFactorMilli": 1166
+  },
+  "unlinked": [
+   {
+    "itemId": "itm_1d0dedf3d1944e1a9cbd051361665b92",
+    "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+    "name": "Darjeeling tea",
+    "nameKey": "darjeeling tea"
+   },
+   {
+    "itemId": "itm_6c0101ec2f914415b55adfb85573d88c",
+    "orgId": "org_335b9cc82b164be388551e7912015c21",
+    "name": "Oat biscuits",
+    "nameKey": "oat biscuits"
+   }
+  ]
+ }
+}

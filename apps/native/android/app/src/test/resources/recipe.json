@@ -1,0 +1,235 @@
+{
+ "data": {
+  "recipe": {
+   "id": "rcp_a079de24b564464bacbe82b79e0a7c98",
+   "ownerId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+   "ownerName": "Nila Menon",
+   "name": "Nadan Egg Curry",
+   "servesHalf": 8,
+   "serves": 4,
+   "minutes": 30,
+   "kind": "dal_curry",
+   "visibility": "link",
+   "isSystem": false,
+   "mine": true,
+   "source": null,
+   "savedBy": 0,
+   "lineCount": 7,
+   "main": {
+    "position": 0,
+    "foodKey": "egg",
+    "name": "Eggs",
+    "qtyMilli": 6000,
+    "quantity": 6,
+    "unit": "pcs"
+   },
+   "lastCookedAt": "2026-12-24T21:26:05.132Z",
+   "createdAt": "2026-12-24T21:26:04.761Z",
+   "updatedAt": "2026-12-24T21:26:04.970Z",
+   "listed": false,
+   "lines": [
+    {
+     "position": 0,
+     "foodKey": "egg",
+     "name": "Eggs",
+     "qtyMilli": 6000,
+     "quantity": 6,
+     "unit": "pcs",
+     "dimension": "count",
+     "toTaste": false,
+     "isMain": true
+    },
+    {
+     "position": 1,
+     "foodKey": "onion",
+     "name": "Red onions",
+     "qtyMilli": 200000,
+     "quantity": 200,
+     "unit": "g",
+     "dimension": "mass",
+     "toTaste": false,
+     "isMain": false
+    },
+    {
+     "position": 2,
+     "foodKey": "tomato",
+     "name": "Tomato",
+     "qtyMilli": 120000,
+     "quantity": 120,
+     "unit": "g",
+     "dimension": "mass",
+     "toTaste": false,
+     "isMain": false
+    },
+    {
+     "position": 3,
+     "foodKey": "coconut_milk",
+     "name": "Coconut milk",
+     "qtyMilli": 200000,
+     "quantity": 200,
+     "unit": "ml",
+     "dimension": "volume",
+     "toTaste": false,
+     "isMain": false
+    },
+    {
+     "position": 4,
+     "foodKey": "coconut_oil",
+     "name": "Coconut oil",
+     "qtyMilli": 30000,
+     "quantity": 2,
+     "unit": "tbsp",
+     "dimension": "volume",
+     "toTaste": false,
+     "isMain": false
+    },
+    {
+     "position": 5,
+     "foodKey": "garlic",
+     "name": "Garlic",
+     "qtyMilli": 4000,
+     "quantity": 4,
+     "unit": "pcs",
+     "dimension": "count",
+     "toTaste": false,
+     "isMain": false
+    },
+    {
+     "position": 6,
+     "foodKey": "salt",
+     "name": "Salt",
+     "qtyMilli": null,
+     "quantity": null,
+     "unit": null,
+     "dimension": null,
+     "toTaste": true,
+     "isMain": false
+    }
+   ],
+   "steps": [
+    "Boil the eggs, peel them and make light slits.",
+    "Fry the onions in coconut oil until golden.",
+    "Add garlic and tomato; cook until the oil separates.",
+    "Pour in the coconut milk, slip in the eggs and warm through."
+   ],
+   "linkCode": "EtcqhdD9mu",
+   "guidedSteps": [
+    {
+     "position": 0,
+     "key": "4ea4ce354edf4700828338e9eade51c6",
+     "text": "Boil the eggs, peel them and make light slits.",
+     "phase": "prep",
+     "lines": [
+      0
+     ],
+     "heat": 2,
+     "minSeconds": 600,
+     "maxSeconds": 600,
+     "whistles": null,
+     "handsOff": true,
+     "timeRule": "fixed",
+     "sense": null,
+     "checkpoint": null,
+     "tip": null
+    },
+    {
+     "position": 1,
+     "key": "fc43cd88441a4c978d62d264a720cdf9",
+     "text": "Fry the onions in coconut oil until golden.",
+     "phase": "cook",
+     "lines": [
+      1,
+      4
+     ],
+     "heat": 2,
+     "minSeconds": 480,
+     "maxSeconds": 480,
+     "whistles": null,
+     "handsOff": false,
+     "timeRule": "fixed",
+     "sense": "look",
+     "checkpoint": "Golden at the edges",
+     "tip": null
+    },
+    {
+     "position": 2,
+     "key": "da5cd8e97c1a4ec4b92862462dadaa1c",
+     "text": "Add garlic and tomato; cook until the oil separates.",
+     "phase": "cook",
+     "lines": [
+      2,
+      5
+     ],
+     "heat": 2,
+     "minSeconds": 360,
+     "maxSeconds": 360,
+     "whistles": null,
+     "handsOff": false,
+     "timeRule": "fixed",
+     "sense": null,
+     "checkpoint": null,
+     "tip": "A pinch of salt helps the tomato break down"
+    },
+    {
+     "position": 3,
+     "key": "5a81cdc2908a47e882f699297d8ae232",
+     "text": "Pour in the coconut milk, slip in the eggs and warm through.",
+     "phase": "cook",
+     "lines": [
+      0,
+      3,
+      6
+     ],
+     "heat": 1,
+     "minSeconds": 300,
+     "maxSeconds": 300,
+     "whistles": null,
+     "handsOff": false,
+     "timeRule": "fixed",
+     "sense": null,
+     "checkpoint": null,
+     "tip": null
+    }
+   ],
+   "tools": [
+    "Kadai"
+   ],
+   "longPrep": []
+  },
+  "lastCook": {
+   "dishId": "dsh_08971aa09bd1438789effe42271e8c70",
+   "cookedAt": "2026-12-24T21:26:05.132Z",
+   "recipeFactorMilli": 1000,
+   "portionsHalf": 8,
+   "lines": [
+    {
+     "recipeLine": 0,
+     "itemId": "itm_91bf9257fd444f5b9eee0f199e70fecc",
+     "name": "Eggs",
+     "qtyMilli": 5000,
+     "quantity": 5,
+     "unit": "pcs",
+     "label": null
+    },
+    {
+     "recipeLine": 1,
+     "itemId": "itm_d3c693ab85634488b078ab1ffd73d254",
+     "name": "Red onions",
+     "qtyMilli": 150000,
+     "quantity": 150,
+     "unit": "g",
+     "label": null
+    },
+    {
+     "recipeLine": 2,
+     "itemId": "itm_31ef83b5ab7c4e8bb17943ac939a72ec",
+     "name": "Tomato",
+     "qtyMilli": 120000,
+     "quantity": 120,
+     "unit": "g",
+     "label": null
+    }
+   ]
+  }
+ }
+}

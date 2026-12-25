@@ -1,0 +1,15 @@
+{
+ "data": {
+  "session": {
+   "id": "ses_53ac543e951d4826856f80f1bf0d65bd",
+   "expiresAt": "2027-01-23T21:25:50.902Z",
+   "createdAt": "2026-12-24T21:25:50.902Z"
+  },
+  "user": {
+   "id": "usr_9328fb9f092f4863b149a0c1e8affc76",
+   "email": "nila@example.com",
+   "displayName": "Nila Menon",
+   "lastOrgSlug": null
+  }
+ }
+}

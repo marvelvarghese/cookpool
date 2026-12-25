@@ -1,0 +1,18 @@
+{
+ "data": {
+  "handles": [
+   {
+    "splitecoUserId": "se_nila",
+    "upiId": "nila@upi"
+   },
+   {
+    "splitecoUserId": "se_dev",
+    "upiId": "dev@upi"
+   },
+   {
+    "splitecoUserId": "se_meera",
+    "upiId": "meera@upi"
+   }
+  ]
+ }
+}

@@ -32,3 +32,6 @@ spec:
     - name: "NV7 — the phone pass"
       exitCriteria: ["the budgets table in IMPLEMENTATION-STATUS.md is filled from a real iPhone and Android phone on stage, every row green or explained"]
       tasks: [NV-16]
+    - name: "NV8 — a native Android app"
+      exitCriteria: ["CookPool's kitchen, cooking, money and community screens run as a Kotlin app on an Android emulator against a local server, and what a release still needs is listed"]
+      tasks: [NV-18]

@@ -1,0 +1,26 @@
+{
+ "data": {
+  "fromGroups": [
+   {
+    "userId": "usr_34bc3abc9a7b4093b3d7c94c1f8b94e4",
+    "handle": "bencooks",
+    "name": "Ben Thomas",
+    "about": "Learning dosa, slowly.",
+    "privacy": "public",
+    "following": "none",
+    "why": "In Office pantry"
+   },
+   {
+    "userId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+    "handle": "deviyer",
+    "name": "Dev Iyer",
+    "about": null,
+    "privacy": "public",
+    "following": "none",
+    "why": "In Flat 4B"
+   }
+  ],
+  "fromRecipes": [],
+  "popular": []
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "data": {
+  "balances": {
+   "youOwe": [
+    {
+     "currency": "INR",
+     "amountMinor": 22227
+    }
+   ],
+   "youAreOwed": [],
+   "withYou": [
+    {
+     "splitecoUserId": "se_dev",
+     "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+     "displayName": "Dev Iyer",
+     "direction": "you_owe",
+     "currency": "INR",
+     "amountMinor": 22227
+    }
+   ],
+   "people": [
+    {
+     "splitecoUserId": "se_nila",
+     "subjectId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+     "displayName": "Nila Menon",
+     "isMe": true,
+     "net": [
+      {
+       "currency": "INR",
+       "amountMinor": -22227
+      }
+     ]
+    },
+    {
+     "splitecoUserId": "se_dev",
+     "subjectId": "usr_2cd9776345584a5eba37bbc488e31cf6",
+     "displayName": "Dev Iyer",
+     "isMe": false,
+     "net": [
+      {
+       "currency": "INR",
+       "amountMinor": 37923
+      }
+     ]
+    },
+    {
+     "splitecoUserId": "se_meera",
+     "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+     "displayName": "Meera Nair",
+     "isMe": false,
+     "net": [
+      {
+       "currency": "INR",
+       "amountMinor": -15696
+      }
+     ]
+    }
+   ],
+   "splitecoUrl": "http://10.0.2.2:8789/orgs/home/splits?group=grp_6c55a5a13e8b26f3e0"
+  }
+ }
+}

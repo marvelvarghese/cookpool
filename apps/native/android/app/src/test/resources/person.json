@@ -1,0 +1,26 @@
+{
+ "data": {
+  "profile": {
+   "userId": "usr_98371e68a73b45a2bde9b0447bd4b611",
+   "handle": "anu.eats",
+   "name": "Anu Joseph",
+   "about": "Amma’s recipes, written down at last.",
+   "privacy": "public"
+  },
+  "counts": {
+   "posts": 1,
+   "recipes": 1,
+   "followers": 2,
+   "following": 1
+  },
+  "relationship": {
+   "following": "accepted",
+   "followsYou": true,
+   "blocked": false,
+   "muted": false,
+   "isYou": false
+  },
+  "followedBy": [],
+  "canSee": true
+ }
+}

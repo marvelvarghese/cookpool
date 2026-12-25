@@ -1,0 +1,72 @@
+{
+ "data": {
+  "dish": {
+   "id": "dsh_48f12233c8bb4be999378f1536773447",
+   "cook": "usr_fa068d1663e64b4fa2690af30a85ada9",
+   "orgId": "org_a45c5a39a9a64ca3b175064870d8c429",
+   "name": "Banana Fritters",
+   "portionsHalf": 6,
+   "portions": 3,
+   "extrasMinor": 6000,
+   "ingredientsMinor": 3000,
+   "totalMinor": 9000,
+   "currency": "INR",
+   "splitMode": "claims",
+   "state": "open",
+   "txnId": null,
+   "leftoverItemId": null,
+   "cookedAt": "2026-12-24T21:26:05.185Z",
+   "finalizedAt": null,
+   "canceledAt": null,
+   "createdAt": "2026-12-24T21:26:05.185Z",
+   "updatedAt": "2026-12-24T21:26:05.205Z",
+   "ingredients": [
+    {
+     "itemId": "itm_2fd83d9694b64391a554506eef944525",
+     "name": "Jaggery",
+     "orgId": null,
+     "paidBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+     "qtyMilli": 100000,
+     "quantity": 100,
+     "unit": "g",
+     "label": null,
+     "costMinor": 3000,
+     "useTxnId": null,
+     "recipeLine": null
+    }
+   ],
+   "recipeId": null,
+   "recipeFactorMilli": null,
+   "servingWord": "portion",
+   "servingPerHalfMilli": 500,
+   "splitAt": null,
+   "fromMineMinor": 3000,
+   "owes": [],
+   "shares": [
+    {
+     "id": "dsr_b534c338a19649718864f565a2394383",
+     "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+     "portionsHalf": 2,
+     "exactMinor": null,
+     "source": "self",
+     "setBy": "usr_fa068d1663e64b4fa2690af30a85ada9",
+     "createdAt": "2026-12-24T21:26:05.205Z",
+     "updatedAt": "2026-12-24T21:26:05.205Z"
+    }
+   ],
+   "myClaimHalf": 0,
+   "claimedHalf": 2,
+   "unclaimedHalf": 4,
+   "unclaimedMinor": 6000,
+   "amounts": [
+    {
+     "subjectId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+     "portionsHalf": 2,
+     "exactMinor": null,
+     "owedMinor": 9000
+    }
+   ],
+   "netting": []
+  }
+ }
+}

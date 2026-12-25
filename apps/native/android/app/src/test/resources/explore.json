@@ -1,0 +1,123 @@
+{
+ "data": {
+  "recipes": [
+   {
+    "id": "rcp_56965dc7e08d4a95b453b0e0caceb12a",
+    "ownerId": "usr_34bc3abc9a7b4093b3d7c94c1f8b94e4",
+    "ownerName": "Ben Thomas",
+    "name": "Crispy Dosa",
+    "servesHalf": 4,
+    "serves": 2,
+    "minutes": 15,
+    "kind": "breakfast",
+    "visibility": "link",
+    "isSystem": false,
+    "mine": false,
+    "source": null,
+    "savedBy": 0,
+    "lineCount": 3,
+    "main": {
+     "position": 0,
+     "foodKey": "idli_batter",
+     "name": "Dosa batter",
+     "qtyMilli": 500000,
+     "quantity": 500,
+     "unit": "ml"
+    },
+    "lastCookedAt": null,
+    "createdAt": "2026-12-24T21:26:04.915Z",
+    "updatedAt": "2026-12-24T21:26:04.925Z",
+    "listed": true,
+    "match": {
+     "lines": 3,
+     "have": 1,
+     "short": 0,
+     "missing": 1,
+     "always": 1,
+     "missingNames": [
+      "Dosa batter"
+     ],
+     "maxFactorMilli": null
+    }
+   },
+   {
+    "id": "rcp_57287faa1a674799b7145d6febd5a17c",
+    "ownerId": "usr_fa068d1663e64b4fa2690af30a85ada9",
+    "ownerName": "Meera Nair",
+    "name": "Puttu & Kadala Curry",
+    "servesHalf": 6,
+    "serves": 3,
+    "minutes": 40,
+    "kind": "breakfast",
+    "visibility": "link",
+    "isSystem": false,
+    "mine": false,
+    "source": null,
+    "savedBy": 0,
+    "lineCount": 4,
+    "main": {
+     "position": 0,
+     "foodKey": "black_chana",
+     "name": "Kadala",
+     "qtyMilli": 250000,
+     "quantity": 250,
+     "unit": "g"
+    },
+    "lastCookedAt": null,
+    "createdAt": "2026-12-24T21:26:04.886Z",
+    "updatedAt": "2026-12-24T21:26:04.900Z",
+    "listed": true,
+    "match": {
+     "lines": 4,
+     "have": 0,
+     "short": 0,
+     "missing": 3,
+     "always": 1,
+     "missingNames": [
+      "Kadala",
+      "Puttu flour",
+      "Grated coconut"
+     ],
+     "maxFactorMilli": null
+    }
+   },
+   {
+    "id": "rcp_b115c36b532648a9b6f71646ecd7c69b",
+    "ownerId": "usr_98371e68a73b45a2bde9b0447bd4b611",
+    "ownerName": "Anu Joseph",
+    "name": "Kerala Fish Moilee",
+    "servesHalf": 8,
+    "serves": 4,
+    "minutes": 25,
+    "kind": "dal_curry",
+    "visibility": "link",
+    "isSystem": false,
+    "mine": false,
+    "source": null,
+    "savedBy": 1,
+    "lineCount": 6,
+    "main": {
+     "position": 0,
+     "foodKey": "fish",
+     "name": "King fish",
+     "qtyMilli": 500000,
+     "quantity": 500,
+     "unit": "g"
+    },
+    "lastCookedAt": null,
+    "createdAt": "2026-12-24T21:26:04.847Z",
+    "updatedAt": "2026-12-24T21:26:04.862Z",
+    "listed": true,
+    "match": {
+     "lines": 6,
+     "have": 4,
+     "short": 1,
+     "missing": 0,
+     "always": 1,
+     "missingNames": [],
+     "maxFactorMilli": 900
+    }
+   }
+  ]
+ }
+}

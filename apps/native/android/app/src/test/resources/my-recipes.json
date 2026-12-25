@@ -1,0 +1,94 @@
+{
+ "data": {
+  "recipes": [
+   {
+    "id": "rcp_a079de24b564464bacbe82b79e0a7c98",
+    "ownerId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "ownerName": "Nila Menon",
+    "name": "Nadan Egg Curry",
+    "servesHalf": 8,
+    "serves": 4,
+    "minutes": 30,
+    "kind": "dal_curry",
+    "visibility": "link",
+    "isSystem": false,
+    "mine": true,
+    "source": null,
+    "savedBy": 0,
+    "lineCount": 7,
+    "main": {
+     "position": 0,
+     "foodKey": "egg",
+     "name": "Eggs",
+     "qtyMilli": 6000,
+     "quantity": 6,
+     "unit": "pcs"
+    },
+    "lastCookedAt": "2026-12-24T21:26:05.132Z",
+    "createdAt": "2026-12-24T21:26:04.761Z",
+    "updatedAt": "2026-12-24T21:26:04.970Z",
+    "listed": false
+   },
+   {
+    "id": "rcp_db324a37f23e47b68da6f09707c760ea",
+    "ownerId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "ownerName": "Nila Menon",
+    "name": "Palak Paneer",
+    "servesHalf": 6,
+    "serves": 3,
+    "minutes": 25,
+    "kind": "dal_curry",
+    "visibility": "only_me",
+    "isSystem": false,
+    "mine": true,
+    "source": null,
+    "savedBy": 0,
+    "lineCount": 5,
+    "main": {
+     "position": 0,
+     "foodKey": "spinach",
+     "name": "Spinach",
+     "qtyMilli": 300000,
+     "quantity": 300,
+     "unit": "g"
+    },
+    "lastCookedAt": "2026-12-24T21:26:05.115Z",
+    "createdAt": "2026-12-24T21:26:04.815Z",
+    "updatedAt": "2026-12-24T21:26:04.815Z",
+    "listed": false
+   },
+   {
+    "id": "rcp_5e544679fc7b4351b252f8cc38c20432",
+    "ownerId": "usr_9328fb9f092f4863b149a0c1e8affc76",
+    "ownerName": "Nila Menon",
+    "name": "Kerala Fish Moilee",
+    "servesHalf": 8,
+    "serves": 4,
+    "minutes": 25,
+    "kind": "dal_curry",
+    "visibility": "only_me",
+    "isSystem": false,
+    "mine": true,
+    "source": {
+     "recipeId": "rcp_b115c36b532648a9b6f71646ecd7c69b",
+     "ownerId": "usr_98371e68a73b45a2bde9b0447bd4b611",
+     "ownerName": "Anu Joseph"
+    },
+    "savedBy": 0,
+    "lineCount": 6,
+    "main": {
+     "position": 0,
+     "foodKey": "fish",
+     "name": "King fish",
+     "qtyMilli": 500000,
+     "quantity": 500,
+     "unit": "g"
+    },
+    "lastCookedAt": null,
+    "createdAt": "2026-12-24T21:26:04.956Z",
+    "updatedAt": "2026-12-24T21:26:04.956Z",
+    "listed": false
+   }
+  ]
+ }
+}
