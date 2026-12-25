@@ -89,7 +89,7 @@ private fun LazyListScope.recipeBody(s: Store, nav: Nav, r: Recipe, found: List<
     val long = r.guidedSteps.firstOrNull { it.kind == Phase.Wait && (it.minSeconds ?: 0) >= 3600 && it.position !in d.done } ?: r.guidedSteps.firstOrNull()?.takeIf { it.kind == Phase.Wait && (it.minSeconds ?: 0) >= 720 && it.position !in d.done }
     if (long != null && CookTimers.of(r.id, long.position) == null) item("long") { Plate(Modifier.animateItem()) { Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) { Glyph(R.drawable.ic_wait, tint = P.ink); Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
         Body("Long prep first", weight = FontWeight.SemiBold); Body(long.text, color = P.muted, lines = 6); long.time(d.factor)?.let { Small(span(it)) }
-        FlowRow { LinkButton(Words.startNow(long.text)) { start(r, long.position, d.factor) }; LinkButton("Already done", color = P.muted) { Haptics.tick(); set(d.copy(done = d.done + long.position)) } }
+        FlowRow { LinkButton(StepWords.startNow(long.text)) { start(r, long.position, d.factor) }; LinkButton("Already done", color = P.muted) { Haptics.tick(); set(d.copy(done = d.done + long.position)) } }
     } } } }
     item("ing") { Section("Ingredients ($on/${r.lines.size})", "Add missing") { addMissing(s, found, d) } }
     cells(r.lines, { "i${it.position}" }) { i, l -> val f = found.getOrNull(i); IngredientRow(i, r.lines.size, l, f, d, s, r) }

@@ -120,7 +120,7 @@ enum class SplitMode(val label: String, val word: String) { Equal("Equal", "equa
 
 enum class Phase { On, Off, Wait }
 /** What the words of a step say, for the built-in recipes, which have nothing else. */
-object Words {
+object StepWords {
     private val wait = Regex("marinate|soak|rest ", RegexOption.IGNORE_CASE); private val off = Regex("simmer|pressure|steam|cook on low|dum|slow-roast|boil", RegexOption.IGNORE_CASE)
     private val stove = Regex("fry|saut|roast|boil|simmer|cook|heat|steam|brown|temper|caramel|sear|flame|poach|blanch|warm|golden|melt|toast|swirl|splutter", RegexOption.IGNORE_CASE)
     fun phase(text: String) = if (wait.containsMatchIn(text)) Phase.Wait else if (off.containsMatchIn(text)) Phase.Off else Phase.On
@@ -147,7 +147,7 @@ fun servings(half: Int, word: String = "portion") = if (word == "g") "${half * 5
 /** A built-in recipe in the shape of the server's own, so that one page shows both. */
 fun Catalogue.Spec.recipe() = Recipe(id, name = name, servesHalf = serves * 2, serves = serves.toDouble(), minutes = minutes, isSystem = true, visibility = "link", listed = true,
     lines = ingredients.mapIndexed { i, l -> RecipeLine(i, null, l.name, l.quantity?.let { (it * Scale.unit(l.unit)).roundToLong() }.takeIf { !l.toTaste }, l.quantity, l.unit, l.dimension, l.toTaste, l.isMain) },
-    guidedSteps = steps.mapIndexed { i, s -> val p = Words.phase(s.text); RecipeStep(i, "s$i", s.text, if (p == Phase.Wait) "prep" else "cook", heat = Words.heat(s.text), minSeconds = s.minutes?.times(60), maxSeconds = s.minutes?.times(60), handsOff = p != Phase.On) })
+    guidedSteps = steps.mapIndexed { i, s -> val p = StepWords.phase(s.text); RecipeStep(i, "s$i", s.text, if (p == Phase.Wait) "prep" else "cook", heat = StepWords.heat(s.text), minSeconds = s.minutes?.times(60), maxSeconds = s.minutes?.times(60), handsOff = p != Phase.On) })
 /** The line that scales the rest. */
 val Recipe.mainLine get() = lines.firstOrNull { it.isMain && it.qtyMilli != null } ?: lines.firstOrNull { it.qtyMilli != null }
 

@@ -57,7 +57,7 @@ class CookSumsTest {
         assertEquals(setOf("me"), e.toggle("anu").toggle("manu").toggle("me").on)
     }
     @Test fun wordsOfAStep() {
-        assertEquals(Phase.Wait, Words.phase("Marinate chicken")); assertEquals(Phase.Off, Words.phase("Pressure cook the dal")); assertEquals(Phase.On, Words.phase("Fry the onions")); assertEquals(3, Words.heat("Stir-fry on high flame")); assertEquals(0, Words.heat("Soak the rice")); assertNull(Words.heat("Chop the onions"))
-        assertEquals("Fry the onions", Words.first("Fry the onions (thin), then add")); assertEquals("Fry the onion, garlic and tomato in ghee", Words.first("Fry the onion, garlic and tomato in ghee.")); assertEquals("Soak now, ping me", Words.startNow("Soak the rice")); assertEquals("Start now, ping me", Words.startNow("Leave the dough"))
+        assertEquals(Phase.Wait, StepWords.phase("Marinate chicken")); assertEquals(Phase.Off, StepWords.phase("Pressure cook the dal")); assertEquals(Phase.On, StepWords.phase("Fry the onions")); assertEquals(3, StepWords.heat("Stir-fry on high flame")); assertEquals(0, StepWords.heat("Soak the rice")); assertNull(StepWords.heat("Chop the onions"))
+        assertEquals("Fry the onions", StepWords.first("Fry the onions (thin), then add")); assertEquals("Fry the onion, garlic and tomato in ghee", StepWords.first("Fry the onion, garlic and tomato in ghee.")); assertEquals("Soak now, ping me", StepWords.startNow("Soak the rice")); assertEquals("Start now, ping me", StepWords.startNow("Leave the dough"))
     }
 }

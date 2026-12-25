@@ -58,7 +58,7 @@ import store.cookpool.app.design.*
     if (late) Ask("Ring on time?", { late = false }, "Open Settings", "While the phone sleeps, Android may let a timer wait a few minutes. Allow alarms for CookPool, and it rings to the second.") { exactSettings(c); null }
     return { r, step, factor -> val st = r.guidedSteps.getOrNull(step); val time = st?.time(factor)
         if (st == null || time == null) false
-        else if (!CookTimers.start(r.id, step, r.name, Words.first(st.text), time)) { s.say("That timer is already running"); false }
+        else if (!CookTimers.start(r.id, step, r.name, StepWords.first(st.text), time)) { s.say("That timer is already running"); false }
         else { Haptics.timer(true); s.say("Started ${span(time)} timer")
             if (Build.VERSION.SDK_INT >= 33 && !CookTimers.allowed && !Prefs.flag("cook.asked")) { Prefs.setFlag("cook.asked", true); ask.launch(Manifest.permission.POST_NOTIFICATIONS) } else if (CookTimers.allowed) exact()
             true } }
@@ -115,7 +115,7 @@ private fun exactSettings(c: android.content.Context) { if (Build.VERSION.SDK_IN
         if (all.isEmpty()) item("none") { EmptyNote("No steps yet", "This recipe only has its ingredients.", icon = R.drawable.ic_list) } else item("head") { Section("Minute by minute") }
         cells(all, { it.position }) { i, st -> val from = times.take(i).sum(); val kind = st.kind; Cell(i, all.size) {
             Box(Modifier.align(Alignment.Top).size(32.dp).background(P.raised, CircleShape), Alignment.Center) { Text("${i + 1}", color = P.ink, fontSize = 14.dp.fixedSp()) }
-            Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) { Body(Words.first(st.text), lines = 4)
+            Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) { Body(StepWords.first(st.text), lines = 4)
                 if (times[i] > 0) { Bar(from.toFloat() / total, times[i].toFloat() / total, kind)
                     Small("${from / 60} to ${(from + times[i]) / 60} min · ${when (kind) { Phase.On -> "hands on"; Phase.Off -> "hands off, it cooks by itself"; Phase.Wait -> "long prep, do it first" }}", lines = 3) }
                 else Small(if (st.phase == "prep") "no set time · get it ready" else "no set time", lines = 2)
@@ -162,14 +162,14 @@ private fun exactSettings(c: android.content.Context) { if (Build.VERSION.SDK_IN
 }
 @Composable private fun StepView(r: Recipe, st: RecipeStep, i: Int, d: Sizing, start: (Recipe, Int, Int) -> Boolean, go: (Int) -> Unit) {
     val s = LocalStore.current; val nav = LocalNav.current; val kind = st.kind; val n = r.guidedSteps.size; val t = CookTimers.of(r.id, i); val others = CookTimers.all.filter { it.recipe == r.id && it.step != i }; val low = st.text.lowercase()
-    val lines = r.lines.filter { l -> l.position !in d.off && if (st.lines.isNotEmpty()) l.position in st.lines else Words.head(l.name).lowercase().let { it.length > 2 && it in low } }.take(if (st.lines.isNotEmpty()) 8 else 4)
+    val lines = r.lines.filter { l -> l.position !in d.off && if (st.lines.isNotEmpty()) l.position in st.lines else StepWords.head(l.name).lowercase().let { it.length > 2 && it in low } }.take(if (st.lines.isNotEmpty()) 8 else 4)
     val timed = st.minSeconds != null || st.maxSeconds != null; val whistles = st.whistles != null || (r.isSystem && low.contains("pressure")); val time = st.time(d.factor)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp, 18.dp), Arrangement.spacedBy(16.dp)) {
         Small("${r.name} · serves ${Scale.portions(r.servesHalf, d.factor).label}", lines = 2)
         Text(st.text, Modifier.semantics { heading() }, P.ink, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 35.sp))
         if (lines.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { lines.forEach { l -> val need = d.need(l)
             Row(Modifier.background(P.raised, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp).semantics(true) { }, Arrangement.spacedBy(6.dp)) { if (need != null) Body(lineAmount(need, l.unit), weight = FontWeight.SemiBold); Body(l.name.replace(Regex("\\(.*?\\)"), "").split('/').last().trim(), Modifier.weight(1f, false)) } } }
-        val heat = st.heat ?: if (kind == Phase.Wait) 0 else Words.heat(st.text)
+        val heat = st.heat ?: if (kind == Phase.Wait) 0 else StepWords.heat(st.text)
         if (heat != null || kind == Phase.Off) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { Glyph(if (heat == null) R.drawable.ic_hand else R.drawable.ic_flame, size = 20.dp, tint = P.ink)
             Body(listOfNotNull(when (heat) { 0 -> "Flame off"; 1 -> "Low flame"; 2 -> "Medium flame"; 3 -> "High flame"; else -> null }, if (kind == Phase.Off) "hands off" else null).joinToString(" · ").replaceFirstChar(Char::uppercase)) }
         st.checkpoint?.let { Body("${st.sense?.replaceFirstChar(Char::uppercase) ?: "Look"}: ${it.replaceFirstChar(Char::lowercase)}", color = P.muted, lines = 4) }
@@ -194,7 +194,7 @@ private fun exactSettings(c: android.content.Context) { if (Build.VERSION.SDK_IN
                 }
                 if (time != null && t == null) LinkButton("Can’t hear it? Ping me at about ${span(time)}") { start(r, i, d.factor) }
             } }
-        if (kind != Phase.On && i < n - 1) Row(Modifier.fillMaxWidth().background(P.card, RoundedCornerShape(20.dp)).padding(16.dp, 14.dp), Arrangement.spacedBy(14.dp)) { Glyph(R.drawable.ic_hand, tint = P.ink); Column { Body("Meanwhile", weight = FontWeight.SemiBold); Body(Words.first(r.guidedSteps[i + 1].text) + ".", color = P.muted, lines = 5) } }
+        if (kind != Phase.On && i < n - 1) Row(Modifier.fillMaxWidth().background(P.card, RoundedCornerShape(20.dp)).padding(16.dp, 14.dp), Arrangement.spacedBy(14.dp)) { Glyph(R.drawable.ic_hand, tint = P.ink); Column { Body("Meanwhile", weight = FontWeight.SemiBold); Body(StepWords.first(r.guidedSteps[i + 1].text) + ".", color = P.muted, lines = 5) } }
         if (others.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { others.forEach { o -> OtherTimer(o) { go(o.step) } } }
         Column {
             if (i == n - 1 && r.mine) LinkButton("Next time, use today’s times") { Bench.did(r.id, i); val times = Bench.today(r, d.factor)
