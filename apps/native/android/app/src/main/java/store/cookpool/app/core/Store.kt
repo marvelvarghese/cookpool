@@ -68,8 +68,10 @@ class Store(private val context: Context) {
     val pantry by derivedStateOf { data.pantries.firstOrNull { it.key == kitchen } }
     val personal get() = kitchen == PERSONAL_KITCHEN
     val kitchenName get() = if (personal) "Personal" else pantry?.name ?: "Kitchen"
-    val items by derivedStateOf { data.items[kitchen] }
-    fun item(id: String) = data.items.values.firstNotNullOfOrNull { l -> l.firstOrNull { it.id == id } }
+    /** Taken off here while the server is still to be asked: a new read must not bring them back meanwhile. */
+    private var hidden by mutableStateOf(emptySet<String>())
+    val items by derivedStateOf { data.items[kitchen]?.let { l -> if (hidden.isEmpty()) l else l.filter { it.id !in hidden } } }
+    fun item(id: String) = if (id in hidden) null else data.items.values.firstNotNullOfOrNull { l -> l.firstOrNull { it.id == id } }
 
     val members by derivedStateOf { data.members[kitchen].orEmpty() }
     fun name(id: String) = if (id == data.me.id) data.me.name.ifEmpty { "You" } else data.members.values.firstNotNullOfOrNull { l -> l.firstOrNull { it.subjectId == id }?.displayName } ?: "Someone"
@@ -155,22 +157,35 @@ class Store(private val context: Context) {
     /** One per item: a use whose answer was lost and that is swiped again counts once. */
     private val once = HashMap<String, Once>()
 
-    /** Uses [milli] thousandths of the item's base unit. The level drops at once and comes back if the server says no. */
-    fun use(i: KitchenItem, milli: Long) {
-        val before = item(i.id) ?: i; val left = (before.qtyLeftMilli - milli).coerceAtLeast(0)
+    /**
+     * Uses [milli] thousandths of the item's base unit. The level drops at once and comes back if the server says no. In a shared kitchen
+     * [consumers] had it; you alone when left out. [count] of one of the item's own [word]s is sent, and said, in that word.
+     */
+    fun use(i: KitchenItem, milli: Long, consumers: List<String>? = null, count: Double? = null, word: ItemMeasure? = null) {
+        val before = item(i.id) ?: i; val left = (before.qtyLeftMilli - milli).coerceAtLeast(0); val amount = if (count != null && word != null) Using.said(count, word) else Qty.text(milli, i.base)
         put(before.copy(qtyLeftMilli = left))
         attempt({ put(before) }) {
-            val r = once.getOrPut(i.id) { Once() }.send(milli) { api.use(i, milli, key = it) }; put(r.item)
-            val cost = r.txn?.let { r.move.costMinor }?.takeIf { it > 0 && i.paidBy != data.me.id }
-            undoable("Used ${Qty.text(milli, i.base)} ${i.name}" + (cost?.let { " · ${it.money(i.currency)}" } ?: "")) { put(api.undoMove(i, r.move.id).item); refreshSoon() }
+            val r = refusals(i) { once.getOrPut(i.id) { Once() }.send(listOf(milli, consumers, count, word?.one)) { if (count != null && word != null) api.useWord(i, count, word.one, consumers, it) else api.use(i, milli, consumers, key = it) } }; put(r.item)
+            val cost = r.txn?.let { r.move.costMinor }?.takeIf { it > 0 && i.paidBy != data.me.id && consumers.orEmpty().size < 2 }
+            undoable((if (left == 0L) "Finished ${i.name}" else "Used $amount ${if (word != null) "of " else ""}${i.name}") + (cost?.let { " · ${it.money(i.currency)}" } ?: "") + if (r.addedToShopping) " · on the shopping list" else "") { put(api.undoMove(i, r.move.id).item); refreshSoon() }
             refreshSoon()
         }
     }
+    /** Runs [send], and puts a refusal in words that fit this item. */
+    suspend fun <T> refusals(i: KitchenItem, send: suspend () -> T): T = try { send() } catch (e: ApiError) { if (e.status == 409) { refreshSoon(0); throw ApiError(e.code, e.about(i), e.status, e.details) }; throw e }
+    /** Takes an item off its lists here, or puts it back; the server is asked by the caller. */
+    fun drop(id: String) { hidden = hidden + id }
+    fun undrop(id: String) { hidden = hidden - id }
 
     /** Adds what was bought to the kitchen on screen, in one request. Keep [once] with the form, so trying again never adds it twice. */
-    suspend fun buy(lines: List<PurchaseLine>, once: Once) { val at = kitchen; val bought = once.send(lines) { api.buy(lines, key = it) }.items; data = data.copy(items = data.items + (at to (bought + data.items[at].orEmpty()))); refreshSoon() }
-    /** For an ask-first item: asks its owner; nothing is logged until they say yes. */
-    fun ask(i: KitchenItem, milli: Long) { attempt { once.getOrPut("ask" + i.id) { Once() }.send(milli) { api.ask(i, milli, key = it) }; say("Asked ${first(i.answerer ?: i.paidBy)} for ${Qty.text(milli, i.base)} ${i.name}"); refreshSoon() } }
+    suspend fun buy(lines: List<PurchaseLine>, once: Once, paidBy: String? = null): Purchase {
+        val r = once.send(listOf(lines, paidBy)) { api.buy(lines, paidBy, it) }
+        data = data.copy(items = data.items + r.items.groupBy { it.kitchen }.mapValues { (k, l) -> l + data.items[k].orEmpty().filter { o -> l.none { it.id == o.id } } }); refreshSoon(); return r
+    }
+    /** Says it, with an Undo that takes the purchase back and tells what stayed. [also] puts back what else changed. */
+    fun boughtNotice(text: String, purchase: String, also: suspend () -> Unit = {}) = undoable(text) { val u = api.undoPurchase(purchase); u.removed.forEach { drop(it.id) }; also(); refreshSoon(0); say(Buying.undone(u.removed.map { it.name }, u.kept.map { it.name })) }
+    /** For an ask-first item: asks whoever answers for it; nothing is logged until they say yes. */
+    fun ask(i: KitchenItem, milli: Long, consumers: List<String>? = null) { attempt { refusals(i) { once.getOrPut("ask" + i.id) { Once() }.send(listOf(milli, consumers)) { api.ask(i, milli, consumers, key = it) } }; say("Asked ${first(i.answerer ?: i.paidBy)}. Nothing comes off until they say yes"); refreshSoon() } }
 
     // Messages, and holding things back
 

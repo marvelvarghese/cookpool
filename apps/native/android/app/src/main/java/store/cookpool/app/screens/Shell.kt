@@ -11,6 +11,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
@@ -19,6 +20,7 @@ import androidx.navigation.compose.*
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.abs
 import kotlin.math.sqrt
+import kotlinx.coroutines.delay
 import store.cookpool.app.R
 import store.cookpool.app.core.*
 import store.cookpool.app.design.*
@@ -72,6 +74,8 @@ private fun fab(p: Place?): Fab? = when (p) {
     // A link or a tapped notification waits while a form is open, so nothing half typed is lost.
     val busy = here is Place.AddItems || here is Place.EditRecipe || here is Place.Bought || here is Place.Making
     LaunchedEffect(s.link, busy) { val l = s.link; if (l != null && !busy) { s.link = null; placeOf(l)?.let { (t, p) -> nav.open(t, p) } } }
+    // Slow to get ready, so it is done while nothing moves: Add items then opens at once.
+    val app = LocalContext.current; LaunchedEffect(Unit) { delay(2500); Lens.warm(app) }
     val cooking = s.cooking != null; val strip = if (cooking) 68.dp else 0.dp
     CompositionLocalProvider(LocalNav provides nav, LocalStrip provides strip) { SharedTransitionLayout(Modifier.fillMaxSize().background(P.page)) { val shared = this; CompositionLocalProvider(LocalShared provides shared) { Box(Modifier.fillMaxSize()) {
         // A card's way home starts slowly under the finger: about a tenth of it at the most, whatever the finger does. Springs start with the square of time, hence the root.

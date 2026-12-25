@@ -51,7 +51,7 @@ enum class Tab(val label: String, val icon: Int, val fill: Int) {
     @Serializable data class AllowAssistant(val url: String) : Place { override val over get() = true }
 
     // Pushed inside a tab; the bar stays
-    @Serializable data object Shopping : Place
+    @Serializable data object Shopping : Place { override val over get() = true }
     @Serializable data object Notifications : Place
     @Serializable data object PushSettings : Place
     @Serializable data object Kitchens : Place
