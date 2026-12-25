@@ -1,0 +1,16 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: NV-18
+  title: "A native CookPool app for Android"
+spec:
+  goal: "CookPool's screens as a native Android app (Kotlin, Compose, Material 3) that talks to the API as it is today, built and tested against a local server."
+  affects:
+    - apps/native/**
+    - specs/epics/cookpool-native/**
+    - tasks/NV-18.TaskContract.yaml
+  doneWhen:
+    - "apps/native/android builds, its unit tests pass, and no page is a placeholder"
+    - "Every tab and its pages open on an emulator against apps/native/dev/local-api.mjs"
+    - "What the server still lacks for a release is listed in apps/native/README.md"
+  gates: []

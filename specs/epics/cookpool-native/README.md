@@ -33,3 +33,4 @@
 | NV5 — works with no network | NV-11, NV-12, NV-13 | every tab opens offline; writes queue and sync; no reload mid-task |
 | NV6 — part of the phone | NV-14, NV-15 | share a receipt into bill scan; icon shortcuts; push with actions |
 | NV7 — the phone pass | NV-16 | budgets table filled from real phones on stage |
+| NV8 — a native Android app | NV-18 | the kitchen, cooking, money and community screens run as a Kotlin app on an emulator against a local server |

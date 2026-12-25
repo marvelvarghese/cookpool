@@ -10,6 +10,7 @@
 | NV5 — works with no network | ⏳ planned | |
 | NV6 — part of the phone | ⏳ planned | |
 | NV7 — the phone pass | ⏳ planned | |
+| NV8 — a native Android app | 🟡 in review | NV-18 (this PR): the app in `apps/native`, tested on an emulator against a local server; not released |
 
 ## Budgets
 
@@ -54,6 +55,9 @@
 20. **NV-6 runs Next 15.5.29, React 19.2.4 and OpenNext 1.20.16** (from 15.0.3, 19.0.0-rc and 1.0.4), each published at least three weeks before (OpenNext's newest, 1.20.19, came out the day before and was passed over; Next 16 is a major of its own). In the app router the React that runs is Next's own copy, so the Next upgrade is what replaced the release candidate, and with it React's December 2025 server-components fix. Every tab is 4–5 kB lighter for it.
 21. **NV-6: OpenNext 1.20 refuses `html_handling: "auto-trailing-slash"` with `run_worker_first`** (a request could reach a page around middleware). Cookpool has no middleware, but pages-as-files relied on that matching (`/home` finding `home.html`), so the assets now match exactly and `_redirects` names each page's file (`/home /home.html 200`, one rule per page, exact pages before dynamic ones). Checked with `wrangler dev`: every tab, `/pantry/new`, a dish, a group, a person, `/sw.js` and the manifest answer 200, an unknown path 404.
 22. **NV-6 also moved Spliteco and Tripeco's React types to stable** (their `package.json` only; their React and Next are unchanged). pnpm hoists one `@types/react`, and their RC alias was the one Next's own type files found, so the app saw two incompatible React types. Their suites pass (205, 320, 22). Upgrading those two apps' Next is theirs to do.
+
+23. **NV-18 adds a native Android app, which design.md turned down** ("Stay a web app"), at the owner's request (2026-12-24). The website stays as it is and nothing in it or the Workers changes. The app is in `apps/native`, has no `component.yaml`, and so is not built or deployed by CI.
+24. **NV-18's balances cover the kitchen's whole SplitEco group,** where its design said CookPool's own bills only: a total of those would never go down after someone pays. The page says what it covers.
 
 ## First harness run (2026-11-26, local, signed out, stage)
 

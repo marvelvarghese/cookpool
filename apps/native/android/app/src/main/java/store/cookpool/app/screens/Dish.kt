@@ -221,7 +221,7 @@ private fun Dish.worth(half: Int) = Math.round(totalMinor.toDouble() * half / po
                     Row(Modifier.fillMaxWidth().height(22.dp).clip(RoundedCornerShape(11.dp)).background(P.raised).clearAndSetSemantics { }, Arrangement.spacedBy(2.dp)) { val w = eaters.map { it to if (exact) d.amounts.firstOrNull { a -> a.subjectId == it }?.owedMinor?.toFloat() ?: 0f else had(it).toFloat() }.filter { it.second > 0 }
                         w.forEach { (id, n) -> Box(Modifier.weight(n).fillMaxHeight().background(Tint.colors(id).second)) }; if (left > 0) Spacer(Modifier.weight(left.toFloat())) else if (w.isEmpty()) Spacer(Modifier.weight(1f)) }
                     Small((if (left > 0) "${servings(left, word).substringBefore(' ')} of ${servings(total, word)} left" else "All shared out") + " · $people ${if (people == 1) "person" else "people"}", lines = 2) } }
-                run(v.run)
+                run(v.run, d.totalMinor)
                 val may = !closed && !exact && (d.state == "open" || mine)
                 if (may) item("me") { val n = had(me); Column { Section("How much did you have?"); Row(Modifier.fillMaxWidth().padding(24.dp, 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     HoldButton(R.drawable.ic_minus, "Less for you", enabled = n > 0, big = true) { typed = typed + (me to (had(me) - 1).coerceAtLeast(0)) }
@@ -247,7 +247,7 @@ private fun Dish.worth(half: Int) = Math.round(totalMinor.toDouble() * half / po
 @Composable private fun SendingButton(ends: Long, busy: Boolean, undo: () -> Unit) { var now by remember { mutableLongStateOf(System.currentTimeMillis()) }; LaunchedEffect(ends) { while (true) { now = System.currentTimeMillis(); delay(500) } }; val left = ends - now
     MainButton(if (left <= 0) "Sending to SplitEco…" else "Goes to SplitEco in ${if (left > 60_000) "${(left + 30_000) / 60_000} min" else "${(left + 999) / 1000} s"} · Undo", enabled = left > 0, quiet = true, busy = busy, onClick = undo) }
 /** What became of the bill, when there is something to say. */
-private fun LazyListScope.run(r: Run?) { val (title, note) = when (r?.status) { "waiting" -> "Waiting to send" to "SplitEco couldn’t be reached. CookPool keeps trying, and nothing is sent twice"; "sent" -> "Sent to SplitEco" to null; "changed" -> "Changed in SplitEco" to "CookPool leaves it as it is there"; "empty" -> "Nothing to send" to "It didn’t cost anything"; "deleted" -> "Removed from SplitEco" to null; else -> return }
+private fun LazyListScope.run(r: Run?, total: Long) { val (title, note) = when (r?.status) { "waiting" -> "Waiting to send" to "SplitEco couldn’t be reached. CookPool keeps trying, and nothing is sent twice"; "sent" -> "Sent to SplitEco" to null; "changed" -> "Changed in SplitEco" to "CookPool leaves it as it is there"; "empty" -> "Nothing to send" to if (total > 0) "Its food came from the kitchen, and was split when it was bought" else "It didn’t cost anything"; "deleted" -> "Removed from SplitEco" to null; else -> return }
     item("run") { val c = LocalContext.current; val url = r?.splitecoUrl?.takeIf { it.startsWith("https://") }; Box(Modifier.padding(top = 6.dp)) { if (url != null) LinkRow(0, 1, R.drawable.ic_split, title, note ?: "Open it there") { runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } } else Cell { Glyph(R.drawable.ic_split, size = 22.dp, tint = P.ink); Two(title, note, lines = 3) } } } }
 
 // Splitting it
