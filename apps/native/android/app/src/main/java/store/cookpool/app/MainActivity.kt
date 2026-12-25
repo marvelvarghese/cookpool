@@ -20,12 +20,13 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import kotlinx.coroutines.launch
 import store.cookpool.app.core.*
 import store.cookpool.app.design.*
+import store.cookpool.app.screens.Bars
 import store.cookpool.app.screens.Main
 import store.cookpool.app.screens.SignIn
 
 class App : Application() {
     lateinit var store: Store
-    override fun onCreate() { super.onCreate(); Prefs.open(this); Catalogue.open(this); Photos.open(this); store = Store(this) }
+    override fun onCreate() { super.onCreate(); Prefs.open(this); Catalogue.open(this); Photos.open(this); Bench.open(); CookTimers.open(this); store = Store(this) }
 }
 
 class MainActivity : ComponentActivity() {
@@ -39,9 +40,10 @@ class MainActivity : ComponentActivity() {
         setContent { CookPoolTheme(Prefs.appearance) { CompositionLocalProvider(LocalStore provides store) {
             val dark = P.dark; val view = LocalView.current
             LaunchedEffect(view) { Haptics.attach(view) }
-            LaunchedEffect(dark) {
-                val clear = AColor.TRANSPARENT; val bars = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
-                enableEdgeToEdge(bars, bars)
+            val white = dark || Bars.over > 0
+            LaunchedEffect(dark, white) {
+                fun bar(dark: Boolean) = AColor.TRANSPARENT.let { if (dark) SystemBarStyle.dark(it) else SystemBarStyle.light(it, it) }
+                enableEdgeToEdge(bar(white), bar(dark))
                 if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
             }
             Box(Modifier.fillMaxSize().background(P.page)) {

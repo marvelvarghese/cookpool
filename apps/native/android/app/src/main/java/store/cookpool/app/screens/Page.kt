@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
-import androidx.core.view.WindowCompat
 import kotlinx.coroutines.CancellationException
 import store.cookpool.app.R
 import store.cookpool.app.core.*
@@ -79,10 +78,10 @@ val LocalStrip = compositionLocalOf { 0.dp }
         }
     } } }
 }
-/** White clock and battery while this page is on screen, for one that is dark behind them; the theme's own again when it leaves. */
-@Composable fun LightIcons(on: Boolean) { val view = LocalView.current; val dark = P.dark
-    DisposableEffect(on, dark) { val w = (view.context as? android.app.Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }; w?.isAppearanceLightStatusBars = !on && !dark; onDispose { w?.isAppearanceLightStatusBars = !dark } }
-}
+/** White clock and battery while this page is on screen, for one that is dark behind them. Pages only say so here; MainActivity alone sets the bars, so a theme change can't leave them wrong. */
+@Composable fun LightIcons(on: Boolean) { if (on) DisposableEffect(Unit) { Bars.over++; onDispose { Bars.over-- } } }
+/** How many pages on screen are dark behind the clock. */
+object Bars { var over by mutableIntStateOf(0) }
 val LocalOnPhoto = compositionLocalOf { 0f }
 /** A button in a PhotoPage's bar. */
 @Composable fun PhotoButton(icon: Int, label: String, on: Boolean = false, onClick: () -> Unit) { val a = LocalOnPhoto.current; val bg = P.page; Box(Modifier.padding(horizontal = 2.dp).size(48.dp), Alignment.Center) {
