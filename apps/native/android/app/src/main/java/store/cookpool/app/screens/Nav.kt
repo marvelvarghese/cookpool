@@ -126,7 +126,9 @@ class Nav(val c: NavHostController) {
     /** A tab with one page open on it, from anywhere: a link, or a tapped notification. */
     fun open(t: Tab, to: Place? = null) {
         mini = false; sheet = null; quiet = false
-        c.navigate("tab-${t.name}") { popUpTo(c.graph.findStartDestination().id) { saveState = false }; launchSingleTop = true }
+        // The first page is there already on this tab, and always on Cook. Navigating to it again would swap its entry for a
+        // copy with the same ID, while a page still moving may show the old one: once that is destroyed, the app crashes.
+        if (t == tab || t == Tab.Cook) c.popBackStack("${t.name}/$ROOT", false) else c.navigate("tab-${t.name}") { popUpTo(c.graph.findStartDestination().id) }
         if (to != null) go(to)
     }
     fun add(receipt: Boolean = false, name: String = "") { Haptics.add(); go(Place.AddItems(receipt, name)) }
