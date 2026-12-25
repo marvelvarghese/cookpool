@@ -53,6 +53,7 @@
                 <data android:pathPrefix="/p/" />
                 <data android:pathPrefix="/u/" />
                 <data android:pathPrefix="/dishes/" />
+                <data android:path="/connect" />
                 <data android:path="/auth/app" />
             </intent-filter>
         </activity>

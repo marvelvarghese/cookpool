@@ -122,4 +122,3 @@ fun LazyListScope.gate(s: Store, ready: Boolean, empty: (@Composable () -> Unit)
 }
 
 /** Stands in for a screen that is still to be built. */
-@Composable fun ToBuild(icon: Int) = EmptyNote("Not built yet", "This page is on its way.", icon = icon)

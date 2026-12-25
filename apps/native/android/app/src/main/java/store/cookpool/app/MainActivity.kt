@@ -69,6 +69,6 @@ class MainActivity : ComponentActivity() {
         val u = i?.data ?: return
         if (u.scheme != "https" || u.host != "cookpool.store") return
         // What follows the # is a session: it is handed over and never logged, and the intent forgets it.
-        if (u.path == "/auth/app") { i.data = null; store.returned.tryEmit(SignInReturn.of(u.query, u.encodedFragment)) } else store.link = u.path
+        if (u.path == "/auth/app") { i.data = null; store.returned.tryEmit(SignInReturn.of(u.query, u.encodedFragment)) } else store.link = listOfNotNull(u.path, u.encodedQuery).joinToString("?")
     }
 }

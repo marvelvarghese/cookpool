@@ -67,12 +67,15 @@ internal object TakenOff { var ids by mutableStateOf(emptySet<String>()) }
             val b = RecipeRules.body(linked)
             val r = try { once.send(b) { if (new) s.api.addRecipe(b, it) else s.api.changeRecipe(p.id, changes("name" to b.name, "servesHalf" to b.servesHalf, "minutes" to b.minutes, "lines" to b.lines, "steps" to b.steps, "tools" to b.tools), it) } }
                 catch (e: ApiError) { if (e.status == 422) { wrong = RecipeRules.refused(v, e); throw ApiError(e.code, wrong.first ?: e.message, e.status, e.details) }; throw e }
-            done = true; keep(null); busy = false; Haptics.save(); s.refreshSoon(); s.say("${r.name} saved")
+            done = true; keep(null); busy = false; Haptics.save()
+            // The Cook tab and the recipe page keep their own copy.
+            Bench.keep(r); Bench.unlink(r.id); if (new) Bench.setMine(listOf(r) + Bench.mine.orEmpty().filter { it.id != r.id }); s.refreshSoon(); s.say("${r.name} saved")
             if (nav.place == p) { if (new) nav.swap(Place.Recipe(r.id)) else nav.back() }
         }
     }
     fun remove() { done = true; keep(null); Haptics.delete(); val name = load.value?.name ?: d?.name.orEmpty(); nav.back(); if ((nav.place as? Place.Recipe)?.id == p.id) nav.back()
-        TakenOff.ids += p.id; s.hold("$name deleted", { TakenOff.ids -= p.id }) { s.api.deleteRecipe(p.id) } }
+        val was = Bench.mine; Bench.setMine(was.orEmpty().filter { it.id != p.id })
+        TakenOff.ids += p.id; s.hold("$name deleted", { TakenOff.ids -= p.id; was?.let(Bench::setMine) }) { s.api.deleteRecipe(p.id); Bench.forget(p.id) } }
 
     Page(if (new) "New recipe" else "Edit recipe", close = true, back = ::leave, list = list, footer = if (d == null) null else ({ MainButton(if (new) "Save recipe" else "Save changes", Modifier.shake(tries.takeIf { wrong.any }), busy = busy) { save() } })) {
         if (d == null) { loaded(load, 6) { }; return@Page }
