@@ -39,9 +39,11 @@ On the server:
 4. **Push.** Registering an Android phone, and a Firebase project for it.
 5. **Terms and a privacy notice** at an address, for the app and the store.
 
-For the app: the owner's word on the app ID (`store.cookpool.app` is a
-proposal) and icon, a signing key, and a pass on real phones for haptics,
-TalkBack, the camera and paying by UPI.
+For the app: the owner's word on the icon, a signing key, and a pass on real
+phones for haptics, TalkBack, the camera and paying by UPI.
+
+The app ID is `cookpool.spliteco.app`, chosen by the owner; test builds add
+`.dev`. The Kotlin package is still `store.cookpool.app`, which nobody sees.
 
 ## What the app says it can't do
 

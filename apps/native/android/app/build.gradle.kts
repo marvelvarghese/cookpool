@@ -10,7 +10,7 @@ android {
     namespace = "store.cookpool.app"
     compileSdk = 37
     defaultConfig {
-        applicationId = "store.cookpool.app"
+        applicationId = "cookpool.spliteco.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
