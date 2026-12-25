@@ -62,8 +62,8 @@ enum class Tab(val label: String, val icon: Int, val fill: Int) {
     @Serializable data object CommunityActivity : Place
     @Serializable data object FindPeople : Place
     @Serializable data object MyRecipes : Place
-    @Serializable data object PublicProfile : Place
-    @Serializable data object YourName : Place
+    @Serializable data object PublicProfile : Place { override val over get() = true }
+    @Serializable data object YourName : Place { override val over get() = true }
     @Serializable data object Blocked : Place
     @Serializable data object Assistants : Place
     @Serializable data object Help : Place
@@ -141,13 +141,15 @@ fun placeOf(path: String): Pair<Tab, Place?>? {
         "p" -> if (id.isEmpty()) null else Tab.Cook to Place.Post(id)
         "u" -> if (id.isEmpty()) null else Tab.Cook to Place.Person(id)
         "dishes" -> Tab.Cook to id.ifEmpty { null }?.let { Place.Dish(it) }
-        "recipes" -> Tab.Cook to id.ifEmpty { null }?.let { Place.Recipe(it) }
+        "recipes" -> if (id == "new") Tab.Cook to Place.EditRecipe() else if (u.getOrNull(2) == "edit") Tab.Cook to Place.EditRecipe(id) else Tab.Cook to id.ifEmpty { null }?.let { Place.Recipe(it) }
         "cook" -> Tab.Cook to if (id == "session") Place.Steps else null
         "pantry" -> Tab.Kitchen to null
         "shop", "grocery", "shopping" -> Tab.Kitchen to Place.Shopping
         "activity" -> Tab.Activity to null
         "inbox", "notifications" -> Tab.Cook to Place.Notifications
         "balances", "settle" -> Tab.Money to null
+        // An assistant asking to be let in: /connect?req=…
+        "connect" -> Tab.Account to Place.AllowAssistant(path)
         else -> null
     }
 }

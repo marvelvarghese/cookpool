@@ -102,6 +102,16 @@ class Store(private val context: Context) {
         api.token = token
         try { read() } catch (e: Exception) { api.token = null; throw e }
         withContext(Dispatchers.IO) { Prefs.token = token }
+        nameless = runCatching { api.session().user }.getOrNull()?.takeIf { it.displayName.isNullOrBlank() }?.let { Names.guess(it.email) }
+        if (nameless == null) begin()
+    }
+    /** Signed in, but with no name yet: SignIn asks for one before the app opens. The text is a first guess. */
+    var nameless by mutableStateOf<String?>(null); private set
+    /** Your name was saved: it shows at once. */
+    fun renamed(name: String) { data = data.copy(me = data.me.copy(name = name)); persist() }
+    /** Opens the app, once signed in. */
+    fun begin() {
+        nameless = null
         // The first shared kitchen, as the website picks, else your own.
         val to = data.pantries.firstOrNull { it.key == Prefs.kitchen }?.key ?: data.pantries.firstOrNull { it.key != PERSONAL_KITCHEN }?.key ?: PERSONAL_KITCHEN
         phase = Phase.Ready
@@ -111,7 +121,7 @@ class Store(private val context: Context) {
         rest(); live?.stop(); live = null; soon?.cancel()
         // Never wait long on a slow server to leave.
         if (remote) withTimeoutOrNull(2_500) { runCatching { api.signOut() } }
-        api.token = null; phase = Phase.SignedOut
+        api.token = null; nameless = null; phase = Phase.SignedOut
         withContext(Dispatchers.IO) { Prefs.token = null; Prefs.forget(); file.delete() }
         data = Data(); kitchen = PERSONAL_KITCHEN; cooking = null; offline = false; failed = null; link = null
     } }
